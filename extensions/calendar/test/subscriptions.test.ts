@@ -445,6 +445,19 @@ describe('subscription reminders', () => {
 		expect(channel.sent).toHaveLength(1);
 	});
 
+	it('say the date when reminding two days before', async () => {
+		k.http.serve('https://h.example/tr.ics', { text: holiday });
+		await add('https://h.example/tr.ics', {
+			reminders: true,
+			reminderDays: 2,
+			reminderTime: '19:00',
+		});
+		k.clock.set(epochOf('2026-10-27', '19:00', TZ));
+		await k.worker.drain();
+		expect(channel.sent).toHaveLength(1);
+		expect(channel.sent[0]?.message.body).toBe('calendar:reminder_all_day_on');
+	});
+
 	it('plan again when the timing changes, and drop what was planned before', async () => {
 		k.http.serve('https://h.example/tr.ics', { text: holiday });
 		const sub = await add('https://h.example/tr.ics', { reminders: true });

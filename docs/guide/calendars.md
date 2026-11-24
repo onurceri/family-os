@@ -65,3 +65,5 @@ Each event has a **Reminder**; default 30 minutes before (timed) or the family's
 | All-day | **No reminder**, on the day at the reminder time, or 12 hours before it |
 
 Repeating events remind before each occurrence. They go to the people under **Who**, or everyone who sees the calendar if none ([Notifications](notifications.md)).
+
+A reminder shows the event's title, its time (or **All day**) and its place. One sent the day before says **Tomorrow**; one sent earlier still says the date.
