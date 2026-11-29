@@ -1,10 +1,52 @@
 {
 	"format": 1,
-	"issuedAt": 1795962520214,
+	"issuedAt": 1795971004903,
 	"product": {
-		"version": "0.15.2"
+		"version": "0.15.3"
 	},
 	"extensions": [
+		{
+			"id": "ambient",
+			"version": "0.15.3",
+			"sdk": "^0.8.0",
+			"url": "ambient/ambient-0.15.3.famext",
+			"sha256": "ce3e89924f4c22fab0abd90b8404b62ab54c78d75b2852d2d67cfc04dbefcbae",
+			"size": 145996,
+			"labels": {
+				"de": {
+					"name": "Fotos und Wetter",
+					"description": "Das Wetter auf Heute sowie Familienfotos und Wetter auf Familiendisplays."
+				},
+				"en": {
+					"name": "Photos and weather",
+					"description": "The weather on Today, and family photos and weather on family displays."
+				},
+				"es": {
+					"name": "Fotos y tiempo",
+					"description": "El tiempo en Hoy, y las fotos de la familia y el tiempo en las pantallas de la familia."
+				},
+				"nl": {
+					"name": "Foto’s en weer",
+					"description": "Het weer op Vandaag, en gezinsfoto’s en het weer op gezinsschermen."
+				},
+				"tr": {
+					"name": "Fotoğraflar ve hava durumu",
+					"description": "Bugün sayfasında hava durumu; aile ekranlarında fotoğraflar ve hava durumu."
+				}
+			},
+			"reach": {
+				"network": {
+					"hosts": [
+						"api.open-meteo.com",
+						"geocoding-api.open-meteo.com"
+					],
+					"userUrls": false,
+					"local": false
+				},
+				"capabilities": 3,
+				"dependsOn": []
+			}
+		},
 		{
 			"id": "ambient",
 			"version": "0.15.2",
@@ -174,44 +216,41 @@
 			}
 		},
 		{
-			"id": "ambient",
-			"version": "0.13.1",
+			"id": "assistant",
+			"version": "0.15.3",
 			"sdk": "^0.8.0",
-			"url": "ambient/ambient-0.13.1.famext",
-			"sha256": "7bda5d59c160d731980e556830c07d548e156d49df7a542d91b64e37905c40e0",
-			"size": 145991,
+			"url": "assistant/assistant-0.15.3.famext",
+			"sha256": "3ac22a8729620d35b9a01274c1d2d53e4ced9e2a318ea85663d26ab262202f39",
+			"size": 219147,
 			"labels": {
 				"de": {
-					"name": "Fotos und Wetter",
-					"description": "Das Wetter auf Heute sowie Familienfotos und Wetter auf Familiendisplays."
+					"name": "Assistent",
+					"description": "Stelle Fragen in Alltagssprache und erhalte Vorschläge zur Freigabe."
 				},
 				"en": {
-					"name": "Photos and weather",
-					"description": "The weather on Today, and family photos and weather on family displays."
+					"name": "Assistant",
+					"description": "Ask questions in plain language and get suggestions to approve."
 				},
 				"es": {
-					"name": "Fotos y tiempo",
-					"description": "El tiempo en Hoy, y las fotos de la familia y el tiempo en las pantallas de la familia."
+					"name": "Asistente",
+					"description": "Haz preguntas en lenguaje sencillo y recibe sugerencias para aprobar."
 				},
 				"nl": {
-					"name": "Foto’s en weer",
-					"description": "Het weer op Vandaag, en gezinsfoto’s en het weer op gezinsschermen."
+					"name": "Assistent",
+					"description": "Stel vragen in gewone taal en krijg voorstellen om goed te keuren."
 				},
 				"tr": {
-					"name": "Fotoğraflar ve hava durumu",
-					"description": "Bugün sayfasında hava durumu; aile ekranlarında fotoğraflar ve hava durumu."
+					"name": "Asistan",
+					"description": "Düz bir dille soru sorun, onaylayacağınız öneriler alın."
 				}
 			},
 			"reach": {
 				"network": {
-					"hosts": [
-						"api.open-meteo.com",
-						"geocoding-api.open-meteo.com"
-					],
+					"hosts": [],
 					"userUrls": false,
 					"local": false
 				},
-				"capabilities": 3,
+				"capabilities": 1,
 				"dependsOn": []
 			}
 		},
@@ -372,32 +411,32 @@
 			}
 		},
 		{
-			"id": "assistant",
-			"version": "0.13.1",
+			"id": "board",
+			"version": "0.15.3",
 			"sdk": "^0.8.0",
-			"url": "assistant/assistant-0.13.1.famext",
-			"sha256": "1591e7d3df19f422229b3fedf5ecf5da4cd65e857739fb74a794926fd99d15b6",
-			"size": 219144,
+			"url": "board/board-0.15.3.famext",
+			"sha256": "7a342182cd890020d3ec0491defada2c0b0ba0cce4884d432ffc53730192040e",
+			"size": 140926,
 			"labels": {
 				"de": {
-					"name": "Assistent",
-					"description": "Stelle Fragen in Alltagssprache und erhalte Vorschläge zur Freigabe."
+					"name": "Pinnwand",
+					"description": "Kurze Notizen für die ganze Familie auf Zetteln, mit Foto, Enddatum und Stecknadel. Auf einer eigenen Seite, auf Heute und auf Familiendisplays."
 				},
 				"en": {
-					"name": "Assistant",
-					"description": "Ask questions in plain language and get suggestions to approve."
+					"name": "Board",
+					"description": "Short notes for the whole family on papers, with a photo, an end date and a pin. Shown on its own page, on Today and on the family displays."
 				},
 				"es": {
-					"name": "Asistente",
-					"description": "Haz preguntas en lenguaje sencillo y recibe sugerencias para aprobar."
+					"name": "Tablón",
+					"description": "Notas cortas para toda la familia en papeles, con una foto, una fecha de fin y una chincheta. Se ven en su propia página, en Hoy y en las pantallas de la familia."
 				},
 				"nl": {
-					"name": "Assistent",
-					"description": "Stel vragen in gewone taal en krijg voorstellen om goed te keuren."
+					"name": "Prikbord",
+					"description": "Korte briefjes voor het hele gezin, met een foto, een einddatum en een punaise. Te zien op een eigen pagina, op Vandaag en op de gezinsschermen."
 				},
 				"tr": {
-					"name": "Asistan",
-					"description": "Düz bir dille soru sorun, onaylayacağınız öneriler alın."
+					"name": "Pano",
+					"description": "Tüm aile için kâğıtlara yazılmış kısa notlar; fotoğraf, bitiş günü ve sabitleme ile. Kendi sayfasında, Bugün'de ve aile ekranlarında görünür."
 				}
 			},
 			"reach": {
@@ -406,7 +445,7 @@
 					"userUrls": false,
 					"local": false
 				},
-				"capabilities": 1,
+				"capabilities": 3,
 				"dependsOn": []
 			}
 		},
@@ -567,39 +606,39 @@
 			}
 		},
 		{
-			"id": "board",
-			"version": "0.13.1",
+			"id": "calendar",
+			"version": "0.15.3",
 			"sdk": "^0.8.0",
-			"url": "board/board-0.13.1.famext",
-			"sha256": "ecb604824226b51ca78194daf9751bb3f1734cd56640e98713caf21f0b672b83",
-			"size": 140932,
+			"url": "calendar/calendar-0.15.3.famext",
+			"sha256": "df1108ba4bf7f679eeecefd1f07871981de03d8d3c6cf4d9acc727249eaed898",
+			"size": 514526,
 			"labels": {
 				"de": {
-					"name": "Pinnwand",
-					"description": "Kurze Notizen für die ganze Familie auf Zetteln, mit Foto, Enddatum und Stecknadel. Auf einer eigenen Seite, auf Heute und auf Familiendisplays."
+					"name": "Kalender",
+					"description": "Gemeinsamer Familienkalender mit einer Karte auf Heute."
 				},
 				"en": {
-					"name": "Board",
-					"description": "Short notes for the whole family on papers, with a photo, an end date and a pin. Shown on its own page, on Today and on the family displays."
+					"name": "Calendar",
+					"description": "Shared family calendar with a Today card."
 				},
 				"es": {
-					"name": "Tablón",
-					"description": "Notas cortas para toda la familia en papeles, con una foto, una fecha de fin y una chincheta. Se ven en su propia página, en Hoy y en las pantallas de la familia."
+					"name": "Calendario",
+					"description": "Calendario familiar compartido con una tarjeta en Hoy."
 				},
 				"nl": {
-					"name": "Prikbord",
-					"description": "Korte briefjes voor het hele gezin, met een foto, een einddatum en een punaise. Te zien op een eigen pagina, op Vandaag en op de gezinsschermen."
+					"name": "Agenda",
+					"description": "Gedeelde gezinsagenda met een kaart op Vandaag."
 				},
 				"tr": {
-					"name": "Pano",
-					"description": "Tüm aile için kâğıtlara yazılmış kısa notlar; fotoğraf, bitiş günü ve sabitleme ile. Kendi sayfasında, Bugün'de ve aile ekranlarında görünür."
+					"name": "Takvim",
+					"description": "Bugün kartıyla ortak aile takvimi."
 				}
 			},
 			"reach": {
 				"network": {
 					"hosts": [],
-					"userUrls": false,
-					"local": false
+					"userUrls": true,
+					"local": true
 				},
 				"capabilities": 3,
 				"dependsOn": []
@@ -762,39 +801,39 @@
 			}
 		},
 		{
-			"id": "calendar",
-			"version": "0.13.1",
+			"id": "chores",
+			"version": "0.15.3",
 			"sdk": "^0.8.0",
-			"url": "calendar/calendar-0.13.1.famext",
-			"sha256": "6673305277053ba9bb635d57641f0b37aaa2582f48806c398476beb18ea85d71",
-			"size": 512638,
+			"url": "chores/chores-0.15.3.famext",
+			"sha256": "57af3784432169c14c42d3b0026b9bbbbdb8343cb93faa5bbfde2150c9a187b9",
+			"size": 165074,
 			"labels": {
 				"de": {
-					"name": "Kalender",
-					"description": "Gemeinsamer Familienkalender mit einer Karte auf Heute."
+					"name": "Haushaltsaufgaben",
+					"description": "Haushaltsaufgaben fair abwechseln und mit einem Tippen abhaken."
 				},
 				"en": {
-					"name": "Calendar",
-					"description": "Shared family calendar with a Today card."
+					"name": "Chores",
+					"description": "Household chores that take turns fairly and are ticked off with one tap."
 				},
 				"es": {
-					"name": "Calendario",
-					"description": "Calendario familiar compartido con una tarjeta en Hoy."
+					"name": "Tareas de casa",
+					"description": "Tareas de casa que se turnan de forma justa y se marcan con un toque."
 				},
 				"nl": {
-					"name": "Agenda",
-					"description": "Gedeelde gezinsagenda met een kaart op Vandaag."
+					"name": "Klusjes",
+					"description": "Huishoudelijke klusjes die eerlijk rouleren en met één tik worden afgevinkt."
 				},
 				"tr": {
-					"name": "Takvim",
-					"description": "Bugün kartıyla ortak aile takvimi."
+					"name": "Ev işleri",
+					"description": "Sırayla adil paylaşılan ve tek dokunuşla işaretlenen ev işleri."
 				}
 			},
 			"reach": {
 				"network": {
 					"hosts": [],
-					"userUrls": true,
-					"local": true
+					"userUrls": false,
+					"local": false
 				},
 				"capabilities": 3,
 				"dependsOn": []
@@ -957,32 +996,32 @@
 			}
 		},
 		{
-			"id": "chores",
-			"version": "0.13.1",
+			"id": "home",
+			"version": "0.15.3",
 			"sdk": "^0.8.0",
-			"url": "chores/chores-0.13.1.famext",
-			"sha256": "237210b447853c580ca089b07bdccb44b63b09acb49a08ddba61cd5855ac2d09",
-			"size": 141212,
+			"url": "home/home-0.15.3.famext",
+			"sha256": "c63f679edcfba29b7d22deee2e772410470de87c6038960949cc93cddc61d946",
+			"size": 161313,
 			"labels": {
 				"de": {
-					"name": "Haushaltsaufgaben",
-					"description": "Haushaltsaufgaben fair abwechseln und mit einem Tippen abhaken."
+					"name": "Zuhause",
+					"description": "Die Wohnungen und Häuser des Haushalts mit Versicherungen und Wartungsterminen, Gegenständen mit Garantie, Versorgungsverträgen, Abos und Unterlagen."
 				},
 				"en": {
-					"name": "Chores",
-					"description": "Household chores that take turns fairly and are ticked off with one tap."
+					"name": "Home",
+					"description": "The household’s homes with their insurance and upkeep dates, the things in them with warranties, utilities and subscriptions, and papers."
 				},
 				"es": {
-					"name": "Tareas de casa",
-					"description": "Tareas de casa que se turnan de forma justa y se marcan con un toque."
+					"name": "Hogar",
+					"description": "Las casas del hogar con sus fechas de seguro y mantenimiento, las cosas que hay en ellas con garantías, los suministros y suscripciones, y los documentos."
 				},
 				"nl": {
-					"name": "Klusjes",
-					"description": "Huishoudelijke klusjes die eerlijk rouleren en met één tik worden afgevinkt."
+					"name": "Huis",
+					"description": "De woningen van het huishouden met hun verzekerings- en onderhoudsdata, de spullen erin met garanties, nutsvoorzieningen en abonnementen, en papieren."
 				},
 				"tr": {
-					"name": "Ev işleri",
-					"description": "Sırayla adil paylaşılan ve tek dokunuşla işaretlenen ev işleri."
+					"name": "Ev",
+					"description": "Evler: sigorta ve bakım tarihleri, içindeki eşyalar ve garantileri, abonelikler ve belgeler."
 				}
 			},
 			"reach": {
@@ -991,8 +1030,10 @@
 					"userUrls": false,
 					"local": false
 				},
-				"capabilities": 3,
-				"dependsOn": []
+				"capabilities": 2,
+				"dependsOn": [
+					"records"
+				]
 			}
 		},
 		{
@@ -1125,47 +1166,6 @@
 			"url": "home/home-0.14.0.famext",
 			"sha256": "162f1e5a1f854579bad39e8ab0afb5ee3a67b88a2f3d7de54c0ad5fa5fc4bede",
 			"size": 161300,
-			"labels": {
-				"de": {
-					"name": "Zuhause",
-					"description": "Die Wohnungen und Häuser des Haushalts mit Versicherungen und Wartungsterminen, Gegenständen mit Garantie, Versorgungsverträgen, Abos und Unterlagen."
-				},
-				"en": {
-					"name": "Home",
-					"description": "The household’s homes with their insurance and upkeep dates, the things in them with warranties, utilities and subscriptions, and papers."
-				},
-				"es": {
-					"name": "Hogar",
-					"description": "Las casas del hogar con sus fechas de seguro y mantenimiento, las cosas que hay en ellas con garantías, los suministros y suscripciones, y los documentos."
-				},
-				"nl": {
-					"name": "Huis",
-					"description": "De woningen van het huishouden met hun verzekerings- en onderhoudsdata, de spullen erin met garanties, nutsvoorzieningen en abonnementen, en papieren."
-				},
-				"tr": {
-					"name": "Ev",
-					"description": "Evler: sigorta ve bakım tarihleri, içindeki eşyalar ve garantileri, abonelikler ve belgeler."
-				}
-			},
-			"reach": {
-				"network": {
-					"hosts": [],
-					"userUrls": false,
-					"local": false
-				},
-				"capabilities": 2,
-				"dependsOn": [
-					"records"
-				]
-			}
-		},
-		{
-			"id": "home",
-			"version": "0.13.1",
-			"sdk": "^0.8.0",
-			"url": "home/home-0.13.1.famext",
-			"sha256": "8e8a06a8818e3a812e6f0680574b533b87273c7fa7b23df9d4335e711201b3f4",
-			"size": 161309,
 			"labels": {
 				"de": {
 					"name": "Zuhause",
@@ -1369,6 +1369,45 @@
 		},
 		{
 			"id": "inbox",
+			"version": "0.15.3",
+			"sdk": "^0.8.0",
+			"url": "inbox/inbox-0.15.3.famext",
+			"sha256": "8e3bd1c5ae3ef35290b679d334910c861f602302b2be5bf464d6fbc714e0ac86",
+			"size": 247739,
+			"labels": {
+				"de": {
+					"name": "Schnellerfassung",
+					"description": "Gib eine Nachricht, ein Foto oder ein Dokument hinzu; die KI schlägt passende Einträge vor."
+				},
+				"en": {
+					"name": "Quick add",
+					"description": "Give it a message, photo or document; the AI suggests what to add."
+				},
+				"es": {
+					"name": "Añadir rápido",
+					"description": "Dale un mensaje, una foto o un documento; la IA sugiere qué añadir."
+				},
+				"nl": {
+					"name": "Snel toevoegen",
+					"description": "Geef het een bericht, foto of document; de AI stelt voor wat er toegevoegd kan worden."
+				},
+				"tr": {
+					"name": "Hızlı ekle",
+					"description": "Ona mesaj, fotoğraf ya da belge ver; yapay zekâ ne ekleneceğini önerir."
+				}
+			},
+			"reach": {
+				"network": {
+					"hosts": [],
+					"userUrls": false,
+					"local": false
+				},
+				"capabilities": 1,
+				"dependsOn": []
+			}
+		},
+		{
+			"id": "inbox",
 			"version": "0.15.2",
 			"sdk": "^0.8.0",
 			"url": "inbox/inbox-0.15.2.famext",
@@ -1524,32 +1563,32 @@
 			}
 		},
 		{
-			"id": "inbox",
-			"version": "0.13.1",
+			"id": "kitchen",
+			"version": "0.15.3",
 			"sdk": "^0.8.0",
-			"url": "inbox/inbox-0.13.1.famext",
-			"sha256": "488c03f91bcc826a7f14462317ff725e9a9ace11d5c4875b1026bab690ccb305",
-			"size": 247733,
+			"url": "kitchen/kitchen-0.15.3.famext",
+			"sha256": "a4be33987a4a06920666ffb28f0262dfbbfaa478246815a48c9cf0f542cf69f7",
+			"size": 176424,
 			"labels": {
 				"de": {
-					"name": "Schnellerfassung",
-					"description": "Gib eine Nachricht, ein Foto oder ein Dokument hinzu; die KI schlägt passende Einträge vor."
+					"name": "Küche",
+					"description": "Selbst eingetragene Rezepte, ein wöchentlicher Speiseplan und Zutaten für die Einkaufsliste."
 				},
 				"en": {
-					"name": "Quick add",
-					"description": "Give it a message, photo or document; the AI suggests what to add."
+					"name": "Kitchen",
+					"description": "Recipes you type in, a weekly meal plan and ingredients to the shopping list."
 				},
 				"es": {
-					"name": "Añadir rápido",
-					"description": "Dale un mensaje, una foto o un documento; la IA sugiere qué añadir."
+					"name": "Cocina",
+					"description": "Recetas que escribes tú, un plan semanal de comidas y los ingredientes a la lista de la compra."
 				},
 				"nl": {
-					"name": "Snel toevoegen",
-					"description": "Geef het een bericht, foto of document; de AI stelt voor wat er toegevoegd kan worden."
+					"name": "Keuken",
+					"description": "Recepten die je zelf intypt, een weekmenu en ingrediënten naar de boodschappenlijst."
 				},
 				"tr": {
-					"name": "Hızlı ekle",
-					"description": "Ona mesaj, fotoğraf ya da belge ver; yapay zekâ ne ekleneceğini önerir."
+					"name": "Mutfak",
+					"description": "Yazdığın tarifler, haftalık yemek planı ve malzemeleri alışveriş listesine ekleme."
 				}
 			},
 			"reach": {
@@ -1558,7 +1597,7 @@
 					"userUrls": false,
 					"local": false
 				},
-				"capabilities": 1,
+				"capabilities": 2,
 				"dependsOn": []
 			}
 		},
@@ -1719,32 +1758,32 @@
 			}
 		},
 		{
-			"id": "kitchen",
-			"version": "0.13.1",
+			"id": "lists",
+			"version": "0.15.3",
 			"sdk": "^0.8.0",
-			"url": "kitchen/kitchen-0.13.1.famext",
-			"sha256": "e712864d636d4a0eafc1f970a1894f4147015deae13effbfb124d1d4e9908747",
-			"size": 176422,
+			"url": "lists/lists-0.15.3.famext",
+			"sha256": "ba20d8d7a3ae572eefde729b9ceb76e54a12d6b1d44cc9b0f858a79f3e3b07d8",
+			"size": 273633,
 			"labels": {
 				"de": {
-					"name": "Küche",
-					"description": "Selbst eingetragene Rezepte, ein wöchentlicher Speiseplan und Zutaten für die Einkaufsliste."
+					"name": "Listen",
+					"description": "Aufgaben und Einkaufsliste."
 				},
 				"en": {
-					"name": "Kitchen",
-					"description": "Recipes you type in, a weekly meal plan and ingredients to the shopping list."
+					"name": "Lists",
+					"description": "Tasks and the shopping list."
 				},
 				"es": {
-					"name": "Cocina",
-					"description": "Recetas que escribes tú, un plan semanal de comidas y los ingredientes a la lista de la compra."
+					"name": "Listas",
+					"description": "Tareas y la lista de la compra."
 				},
 				"nl": {
-					"name": "Keuken",
-					"description": "Recepten die je zelf intypt, een weekmenu en ingrediënten naar de boodschappenlijst."
+					"name": "Lijsten",
+					"description": "Taken en de boodschappenlijst."
 				},
 				"tr": {
-					"name": "Mutfak",
-					"description": "Yazdığın tarifler, haftalık yemek planı ve malzemeleri alışveriş listesine ekleme."
+					"name": "Listeler",
+					"description": "Görevler ve alışveriş listesi."
 				}
 			},
 			"reach": {
@@ -1753,7 +1792,7 @@
 					"userUrls": false,
 					"local": false
 				},
-				"capabilities": 2,
+				"capabilities": 5,
 				"dependsOn": []
 			}
 		},
@@ -1914,32 +1953,32 @@
 			}
 		},
 		{
-			"id": "lists",
-			"version": "0.13.1",
+			"id": "pets",
+			"version": "0.15.3",
 			"sdk": "^0.8.0",
-			"url": "lists/lists-0.13.1.famext",
-			"sha256": "7e72623738ee6301ba7d6a5af9516bf0c7414f44eab8593364746cb966c72cdc",
-			"size": 273638,
+			"url": "pets/pets-0.15.3.famext",
+			"sha256": "7a4e08b3d5e5d6656263d53de47c98d8742745eafd6366bb3e120185bee9e86f",
+			"size": 131635,
 			"labels": {
 				"de": {
-					"name": "Listen",
-					"description": "Aufgaben und Einkaufsliste."
+					"name": "Haustiere",
+					"description": "Die Haustiere der Familie mit Impf- und Parasitenbehandlungsterminen, Tierarztdaten, Papieren und Behandlungsverlauf."
 				},
 				"en": {
-					"name": "Lists",
-					"description": "Tasks and the shopping list."
+					"name": "Pets",
+					"description": "The household’s pets with their vaccination and parasite dates, vet details, papers and a treatment history."
 				},
 				"es": {
-					"name": "Listas",
-					"description": "Tareas y la lista de la compra."
+					"name": "Mascotas",
+					"description": "Las mascotas de la casa con sus fechas de vacunación y antiparasitarios, datos del veterinario, documentos e historial de tratamientos."
 				},
 				"nl": {
-					"name": "Lijsten",
-					"description": "Taken en de boodschappenlijst."
+					"name": "Huisdieren",
+					"description": "De huisdieren van het huishouden met hun vaccinatie- en ontwormingsdata, dierenartsgegevens, papieren en een behandelgeschiedenis."
 				},
 				"tr": {
-					"name": "Listeler",
-					"description": "Görevler ve alışveriş listesi."
+					"name": "Evcil hayvanlar",
+					"description": "Evdeki hayvanlar, aşı ve parazit tarihleri, veteriner bilgileri, belgeleri ve tedavi geçmişi."
 				}
 			},
 			"reach": {
@@ -1948,8 +1987,10 @@
 					"userUrls": false,
 					"local": false
 				},
-				"capabilities": 5,
-				"dependsOn": []
+				"capabilities": 2,
+				"dependsOn": [
+					"records"
+				]
 			}
 		},
 		{
@@ -2117,32 +2158,32 @@
 			}
 		},
 		{
-			"id": "pets",
-			"version": "0.13.1",
+			"id": "records",
+			"version": "0.15.3",
 			"sdk": "^0.8.0",
-			"url": "pets/pets-0.13.1.famext",
-			"sha256": "5d5f3ef6ce280bce3a373f676c0f2d2e77c46cbb58a1768f2ecdbf84c2f2a578",
-			"size": 131640,
+			"url": "records/records-0.15.3.famext",
+			"sha256": "78866c4be632dfbd2f0018147435f52193d3c7fe0857db0880b80a0e53c0bb35",
+			"size": 151983,
 			"labels": {
 				"de": {
-					"name": "Haustiere",
-					"description": "Die Haustiere der Familie mit Impf- und Parasitenbehandlungsterminen, Tierarztdaten, Papieren und Behandlungsverlauf."
+					"name": "Papiere",
+					"description": "Wiederkehrende Pflichten wie Verlängerungen, Wartungen und Impfungen mit Erinnerungen und den dazugehörigen Papieren."
 				},
 				"en": {
-					"name": "Pets",
-					"description": "The household’s pets with their vaccination and parasite dates, vet details, papers and a treatment history."
+					"name": "Records",
+					"description": "Duties that come back (renewals, services, vaccinations) with reminders, and the papers that go with them."
 				},
 				"es": {
-					"name": "Mascotas",
-					"description": "Las mascotas de la casa con sus fechas de vacunación y antiparasitarios, datos del veterinario, documentos e historial de tratamientos."
+					"name": "Registros",
+					"description": "Tareas que vuelven (renovaciones, revisiones, vacunas) con recordatorios, y los documentos que van con ellas."
 				},
 				"nl": {
-					"name": "Huisdieren",
-					"description": "De huisdieren van het huishouden met hun vaccinatie- en ontwormingsdata, dierenartsgegevens, papieren en een behandelgeschiedenis."
+					"name": "Administratie",
+					"description": "Terugkerende taken (verlengingen, onderhoud, vaccinaties) met herinneringen, en de papieren die erbij horen."
 				},
 				"tr": {
-					"name": "Evcil hayvanlar",
-					"description": "Evdeki hayvanlar, aşı ve parazit tarihleri, veteriner bilgileri, belgeleri ve tedavi geçmişi."
+					"name": "Kayıtlar",
+					"description": "Tekrar eden işler (yenilemeler, bakımlar, aşılar) ve hatırlatmaları; ayrıca belgeleri."
 				}
 			},
 			"reach": {
@@ -2152,9 +2193,7 @@
 					"local": false
 				},
 				"capabilities": 2,
-				"dependsOn": [
-					"records"
-				]
+				"dependsOn": []
 			}
 		},
 		{
@@ -2314,32 +2353,32 @@
 			}
 		},
 		{
-			"id": "records",
-			"version": "0.13.1",
+			"id": "vehicles",
+			"version": "0.15.3",
 			"sdk": "^0.8.0",
-			"url": "records/records-0.13.1.famext",
-			"sha256": "3e7e8586594b0c753f4f91e0af8584847cb3dd29dd7afa313291309705938053",
-			"size": 151983,
+			"url": "vehicles/vehicles-0.15.3.famext",
+			"sha256": "f5c31bd33099e2343b81a9414212e302947828d23c3a181f0494a69c76354733",
+			"size": 124183,
 			"labels": {
 				"de": {
-					"name": "Papiere",
-					"description": "Wiederkehrende Pflichten wie Verlängerungen, Wartungen und Impfungen mit Erinnerungen und den dazugehörigen Papieren."
+					"name": "Fahrzeuge",
+					"description": "Die Autos der Familie mit Versicherungs-, Prüf- und Wartungsterminen, Papieren und Wartungsverlauf."
 				},
 				"en": {
-					"name": "Records",
-					"description": "Duties that come back (renewals, services, vaccinations) with reminders, and the papers that go with them."
+					"name": "Vehicles",
+					"description": "The household’s cars with their insurance, inspection and service dates, papers and a service log."
 				},
 				"es": {
-					"name": "Registros",
-					"description": "Tareas que vuelven (renovaciones, revisiones, vacunas) con recordatorios, y los documentos que van con ellas."
+					"name": "Vehículos",
+					"description": "Los coches del hogar con sus fechas de seguro, revisión y mantenimiento, sus documentos y un registro de revisiones."
 				},
 				"nl": {
-					"name": "Administratie",
-					"description": "Terugkerende taken (verlengingen, onderhoud, vaccinaties) met herinneringen, en de papieren die erbij horen."
+					"name": "Voertuigen",
+					"description": "De auto’s van het huishouden met hun verzekerings-, keurings- en onderhoudsdata, papieren en een onderhoudslogboek."
 				},
 				"tr": {
-					"name": "Kayıtlar",
-					"description": "Tekrar eden işler (yenilemeler, bakımlar, aşılar) ve hatırlatmaları; ayrıca belgeleri."
+					"name": "Araçlar",
+					"description": "Evdeki araçlar: sigorta, muayene ve bakım tarihleri, belgeler ve bakım defteri."
 				}
 			},
 			"reach": {
@@ -2349,7 +2388,9 @@
 					"local": false
 				},
 				"capabilities": 2,
-				"dependsOn": []
+				"dependsOn": [
+					"records"
+				]
 			}
 		},
 		{
@@ -2482,47 +2523,6 @@
 			"url": "vehicles/vehicles-0.14.0.famext",
 			"sha256": "40e877ac74fb386d00182c8221650153b3fffc2016822ebfffd223bbc0ac4686",
 			"size": 124177,
-			"labels": {
-				"de": {
-					"name": "Fahrzeuge",
-					"description": "Die Autos der Familie mit Versicherungs-, Prüf- und Wartungsterminen, Papieren und Wartungsverlauf."
-				},
-				"en": {
-					"name": "Vehicles",
-					"description": "The household’s cars with their insurance, inspection and service dates, papers and a service log."
-				},
-				"es": {
-					"name": "Vehículos",
-					"description": "Los coches del hogar con sus fechas de seguro, revisión y mantenimiento, sus documentos y un registro de revisiones."
-				},
-				"nl": {
-					"name": "Voertuigen",
-					"description": "De auto’s van het huishouden met hun verzekerings-, keurings- en onderhoudsdata, papieren en een onderhoudslogboek."
-				},
-				"tr": {
-					"name": "Araçlar",
-					"description": "Evdeki araçlar: sigorta, muayene ve bakım tarihleri, belgeler ve bakım defteri."
-				}
-			},
-			"reach": {
-				"network": {
-					"hosts": [],
-					"userUrls": false,
-					"local": false
-				},
-				"capabilities": 2,
-				"dependsOn": [
-					"records"
-				]
-			}
-		},
-		{
-			"id": "vehicles",
-			"version": "0.13.1",
-			"sdk": "^0.8.0",
-			"url": "vehicles/vehicles-0.13.1.famext",
-			"sha256": "eb09c809e23f667133aacd46473abdf938f48d0e46764317eff9f186b1ad4cd4",
-			"size": 124184,
 			"labels": {
 				"de": {
 					"name": "Fahrzeuge",
