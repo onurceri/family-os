@@ -36,6 +36,10 @@ The image is the released one (computers and Raspberry Pi). The compose file is 
 
 Set `FAMOS_BASE_URL` in a `.env` file next to `docker-compose.yml` to the address those devices use, for example `http://192.168.1.20:3000`, and run `docker compose up -d`. The setup link in the log uses it. Installing on phones needs https: see [HTTPS and phones](https.md). Other variables are set as described in [Configuration](configuration.md).
 
+## On Home Assistant OS
+
+Install the FamilyOS app from the repository `https://github.com/onurceri/familyos-ha-apps`: in Home Assistant open **Settings → Apps → Install app**, then **⋮ → Repositories**, and add it. Before the first start, set **Address** in the app's **Configuration** tab to the address you open FamilyOS at. Start the app and find the setup link in its **Log** tab. See the app's [documentation](https://github.com/onurceri/familyos-ha-apps/blob/main/familyos/DOCS.md).
+
 ## Set up the account
 
 1. Pick **Choose your language** (preselected from your browser) and press **Continue**. It becomes the family's language; everyone can choose their own later. More languages can be added later under **Settings → Family → Language & region** ([Languages](languages.md)).

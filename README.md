@@ -78,6 +78,8 @@ docker compose logs famos
 
 **Open the address the last command prints.** It looks like `http://localhost:3000/setup?code=…` and contains the one-time setup code. On that page, choose a language and create the first admin account, then add the family under **Settings → Family → Members**.
 
+On Home Assistant OS, install the [FamilyOS app](https://github.com/onurceri/familyos-ha-apps) instead.
+
 Update with `docker compose pull && docker compose up -d`. The image (`ghcr.io/onurceri/familyos`, amd64 and arm64) runs on a Raspberry Pi too. Everything lives in the `famos-data` volume (`/data`). For a different port, building from source, HTTPS and installing on phones, see [Install](docs/guide/install.md), [HTTPS and phones](docs/guide/https.md) and [Configuration](docs/guide/configuration.md).
 
 ## Cost and what leaves your home
