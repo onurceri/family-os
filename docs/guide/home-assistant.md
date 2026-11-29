@@ -13,7 +13,7 @@ The FamilyOS integration for Home Assistant gives you:
 - sensors for chores due today, chores overdue and suggestions waiting for approval;
 - services to post, edit and remove board notes and to complete a chore.
 
-1. In HACS, open the menu, **Custom repositories**, add `https://github.com/onurceri/familyos-homeassistant` with the category **Integration**. Find **FamilyOS**, download it and restart Home Assistant.
+1. In Home Assistant 2026.11 or newer, open **Settings → Marketplace → Add from link**, enter `onurceri/familyos-homeassistant` (type **Integrations** if asked), then open **FamilyOS** and download it. On 2026.10, use HACS: menu, **Custom repositories**, the same address with the category **Integration**. Restart Home Assistant if it asks.
 2. In FamilyOS, as an admin, open **Settings → You → Connected apps** and add an app ([Connected apps](connected-apps.md)). Choose its role, and **Changes apply** or **Changes wait for approval**. Copy the key; it is shown once.
 3. In Home Assistant, open **Settings → Devices & services → Add integration → FamilyOS**. Enter your FamilyOS address and the key. Use an IP address or a real host name; `.local` names often do not work from Home Assistant.
 
