@@ -187,9 +187,14 @@
 		app.setQuery({ event: null, on: null }, { replace: true });
 		if (found) void openOnBoard(found);
 	});
-	const dayItems = $derived(visible.filter((o) => onDay(o, day, tz)));
+	const toggleMember = (id: string) =>
+		(memberFilter = memberFilter.includes(id)
+			? memberFilter.filter((m) => m !== id)
+			: [...memberFilter, id]);
+	const boardItems = $derived(filterBoard(visible, memberFilter, hiddenSources));
+	const dayItems = $derived(boardItems.filter((o) => onDay(o, day, tz)));
 	const dotsFor = (date: string) => {
-		const colors = visible
+		const colors = boardItems
 			.filter((o) => onDay(o, date, tz))
 			.flatMap((o) =>
 				o.source
@@ -208,7 +213,7 @@
 	// by time.
 	const MONTH_TITLES = 3;
 	const titlesFor = (date: string) =>
-		visible
+		boardItems
 			.filter((o) => onDay(o, date, tz))
 			.sort((a, b) => Number(b.allDay) - Number(a.allDay) || (a.start ?? 0) - (b.start ?? 0));
 
@@ -356,7 +361,6 @@
 			: addDays(day, (shown === 'day' ? 1 : 7) * direction);
 	}
 
-	const boardItems = $derived(filterBoard(visible, memberFilter, hiddenSources));
 	/** The subscribed calendars that have events in view, for their (dashed) filter chips. */
 	const sources = $derived([
 		...new Map(
@@ -644,10 +648,7 @@
 									aria-pressed={on}
 									aria-label={member.displayName}
 									title={member.displayName}
-									onclick={() =>
-										(memberFilter = on
-											? memberFilter.filter((id) => id !== member.id)
-											: [...memberFilter, member.id])}
+									onclick={() => toggleMember(member.id)}
 									class="focus-visible:ring-ring grid size-9 place-items-center rounded-full outline-none focus-visible:ring-2 {on
 										? 'ring-ink ring-offset-wall ring-2 ring-offset-2'
 										: memberFilter.length
@@ -795,6 +796,40 @@
 
 		<div class="grid gap-6">
 			<section class="grid gap-4" aria-label={formatDate(day, app.dateLocale())}>
+				{#if app.members().length > 1}
+					<div
+						class="flex flex-wrap items-center gap-1"
+						role="group"
+						aria-label={t('member_filter')}
+					>
+						{#each app.members() as member (member.id)}
+							{@const on = memberFilter.includes(member.id)}
+							<button
+								type="button"
+								aria-pressed={on}
+								aria-label={member.displayName}
+								onclick={() => toggleMember(member.id)}
+								class="group grid size-11 place-items-center rounded-full outline-none {memberFilter.length &&
+								!on
+									? 'opacity-55'
+									: ''}"
+							>
+								<span
+									class="group-focus-visible:ring-ring grid size-9 place-items-center rounded-full group-focus-visible:ring-2 {on
+										? 'ring-ink ring-offset-wall ring-2 ring-offset-2'
+										: ''}"
+								>
+									<Avatar
+										name={member.displayName}
+										color={member.color}
+										photo={member.photoUrl}
+										size={36}
+									/>
+								</span>
+							</button>
+						{/each}
+					</div>
+				{/if}
 				<div class="flex items-center gap-1">
 					<Button
 						variant="ghost"
@@ -910,8 +945,10 @@
 				{:else if agenda.length === 0}
 					<EmptyState
 						art="calendar"
-						title={tagFilter.length ? t('nothing_filtered') : t('nothing')}
-						hint={tagFilter.length || !mayAdd ? undefined : t('nothing_hint')}
+						title={tagFilter.length || memberFilter.length ? t('nothing_filtered') : t('nothing')}
+						hint={tagFilter.length || memberFilter.length || !mayAdd
+							? undefined
+							: t('nothing_hint')}
 					/>
 				{:else}
 					<Timeline items={agenda} {now} showNow={day === today} labels={agendaLabels} />

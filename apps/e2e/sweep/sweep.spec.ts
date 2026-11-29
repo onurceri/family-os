@@ -45,6 +45,7 @@ const PAGES: Entry[] = [
 	{ name: 'calendar-week', path: '/calendar' },
 	{ name: 'calendar-day', path: '/calendar', prep: pressIfThere('Day') },
 	{ name: 'calendar-month', path: '/calendar', prep: pressIfThere('Month') },
+	{ name: 'calendar-filtered', path: '/calendar', prep: pressIfThere('Noah Brandt') },
 	{ name: 'lists-tasks', path: '/lists/tasks' },
 	{ name: 'lists-shopping', path: '/lists/shopping' },
 	// `?ask` starts a new conversation even when one was opened before (`assistant-open`).
