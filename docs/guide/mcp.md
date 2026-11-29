@@ -64,9 +64,11 @@ An admin turns these on in **Connected apps**, under **AI apps, for the whole fa
   3. Run `/mcp`, choose **familyos**, authenticate. `claude -p` cannot sign in.
 
 ### Home Assistant
+This connects Home Assistant's AI (Assist). To use the family calendar and lists in Home Assistant itself, see the integration in [Home Assistant](home-assistant.md#familyos-in-home-assistant).
+
 If your family address is `http`, turn on **Allow on this home network without https** first.
 
-1. In **Connected apps**, press **Connect an AI app → Home Assistant (sign-in)**. Use Home Assistant's IP address (`http://192.168.1.20:8123`), not `homeassistant.local` ([why](home-assistant.md)); leave it empty for its cloud link. Press **Set up**. Copy the **client ID**, the **client secret** (shown once) and the address ending in `/mcp`.
+1. In **Connected apps**, press **Connect an AI app → Home Assistant (sign-in)**. Use Home Assistant's IP address (`http://192.168.1.20:8123`), not `homeassistant.local` ([why](home-assistant.md#connect-home-assistant)); leave it empty for its cloud link. Press **Set up**. Copy the **client ID**, the **client secret** (shown once) and the address ending in `/mcp`.
 2. In Home Assistant, **Settings → Devices & services**, add **Model Context Protocol** (not "… Server"). Enter the address ending in `/mcp`.
 3. Enter a name, the client ID and the secret, and press **Add**. It returns to the address step.
 4. Submit the address again, choose **Use existing credentials**, press **Open website**.
@@ -91,10 +93,8 @@ Only the person who set it up can connect it, and it acts as them. When a sign-i
 **Good to know**
 - Signing in needs a password sign-in. A PIN shows **Sign in with your password to connect an AI app**. Displays and connected apps can never decide.
 - Never decide on the name alone: an app names itself. A return address different from the app's own, or `localhost`, gets a warning. FamilyOS never loads an app's logo.
-- A request ends after 10 minutes. An approval the app never completes is not listed and is cleared within a day.
 - A connection ends after 90 days unused, on **Revoke**, when its sign-in is used twice, or on a restore from backup. You are told when one connects and when FamilyOS ends one.
 - Connecting the same app again replaces the earlier connection once the app finishes signing in; until then the earlier one keeps working.
-- Self-registered apps that were never approved are forgotten after a day. At most 50 can wait, and one network address can register 10 an hour.
 - Behind a reverse proxy, pass through `/mcp`, `/.well-known/` and `/oauth/`. An address with a path (`example.com/family`) cannot sign in.
 
 ## For developers
@@ -103,53 +103,10 @@ An app key is a bearer token. The settings for an **MCP server over HTTP with a 
 - **Address:** `https://<your FamilyOS address>/mcp` (the page shows yours)
 - **Header:** `Authorization: Bearer famos_…`. A token in the address (`?token=…`) is refused.
 
-```json
-{
-  "mcpServers": {
-    "familyos": {
-      "url": "https://<your FamilyOS address>/mcp",
-      "headers": { "Authorization": "Bearer famos_…" }
-    }
-  }
-}
-```
-
-Claude Desktop only starts local servers, so it bridges through `mcp-remote`:
-
-```json
-{
-  "mcpServers": {
-    "familyos": {
-      "command": "npx",
-      "args": ["mcp-remote", "https://<your FamilyOS address>/mcp", "--header", "Authorization:${AUTH_HEADER}"],
-      "env": { "AUTH_HEADER": "Bearer famos_…" }
-    }
-  }
-}
-```
-
-**Hermes Agent** (`~/.hermes/config.yaml`; keys can change, see [its MCP docs](https://hermes-agent.nousresearch.com/docs/user-guide/features/mcp)):
-
-```yaml
-mcp_servers:
-  familyos:
-    url: "https://<your FamilyOS address>/mcp"
-    headers:
-      Authorization: "Bearer famos_…"
-```
+The **Which app?** list under **Connect an AI app** writes the block for Claude Desktop, Claude Code and others with your address and key already in it.
 
 ### An agent in the cloud
-A hosted agent (Hermes on Nous Research's cloud, for example) needs a route in. Open only `/mcp`. With a [Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/) no router port is opened:
-
-```yaml
-ingress:
-  - hostname: familyos-mcp.example.com
-    path: ^/mcp
-    service: http://localhost:3000
-  - service: http_status:404   # everything else stays closed
-```
-
-Tailscale Funnel works too, but it opens the whole port. Once `/mcp` is public, the key is the only lock:
+A hosted agent needs a route in. Open only `/mcp`, for example with a [Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/) (no router port is opened) whose rule sends only the path `^/mcp` to FamilyOS and answers everything else with 404. Tailscale Funnel works too, but it opens the whole port. Once `/mcp` is public, the key is the only lock:
 - start with **Read only** and a short **Valid for**;
 - revoke a key as soon as you stop trusting where it is kept;
 - check **See what the AI did** for unexpected calls.

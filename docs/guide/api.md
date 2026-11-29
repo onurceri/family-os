@@ -2,6 +2,8 @@
 
 Programs (Home Assistant, a script, a phone shortcut) read and change your calendar, shopping lists, tasks, chores and board through an API. Each program is a [connected app](connected-apps.md): a key, a role, and a mode (changes apply, or wait for a person). It can do nothing a person with that role could not, and never what only people do (approve suggestions, manage people, keys or devices).
 
+The full contract is the OpenAPI document at `/api/public/v1/openapi.json`; this page gives the rules and examples.
+
 ## Set up
 
 1. As an admin: **Settings → You → Connected apps → Add an app**. Choose a name, role and mode; copy the key (shown once).
@@ -20,12 +22,12 @@ The key goes only in the `Authorization` header, never the address; a browser se
 ```json
 {
   "api": "v1",
-  "familyOS": "0.2.1",
+  "familyOS": "0.15.1",
   "timeZone": "Europe/Istanbul",
   "language": "en",
   "caller": { "app": { "id": "app_…", "name": "Hall script", "mode": "apply" }, "memberId": null },
   "actsFor": [{ "memberId": "member_…", "name": "Leo" }],
-  "extensions": [{ "id": "calendar", "version": "0.2.1", "enabled": true }, …],
+  "extensions": [{ "id": "calendar", "version": "0.15.1", "enabled": true }, …],
   "operations": [
     { "name": "calendar.createEvent", "method": "post", "path": "/api/public/v1/calendar/events",
       "summary": "Add an event", "outcome": "apply" },
@@ -38,7 +40,7 @@ The key goes only in the `Authorization` header, never the address; a browser se
 - `operations`: only what **this** key may do now. `outcome` is `read`, `apply` or `draft` (waits for a person).
 - An extension switched off in **Settings → Family → Extensions** shows `"enabled": false`, loses its operations, and answers `404` `feature_off`.
 
-Every operation is described in the OpenAPI document: `GET /openapi.json`, or `apps/server/public-openapi.json` in the source; generate client libraries from it.
+Generate client libraries from the OpenAPI document (`GET /openapi.json`, or `apps/server/public-openapi.json` in the source).
 
 ## The rules every answer follows
 
@@ -117,6 +119,7 @@ curl -X DELETE -H "Authorization: Bearer $KEY" $FAMOS/board/notes/board_note_019
 ```
 
 - A note can be changed or removed by whoever put it up and by anyone who manages the board. A note an app puts up on its own is the app's (the board shows the app's name; the API sets `createdByApp`); one put up for a member stays theirs.
+- Take a chore completion back with `POST /chores/completions/{completionId}/undo` (your own completion of today, or any if you may edit chores).
 - Verbs: `POST` adds or does something (`…/complete`, `…/reopen`, `…/uncheck`), `PATCH` changes the fields you send, `PUT` replaces the whole thing, `DELETE` removes it.
 - One date of a repeating event: `DELETE …/calendar/events/{id}?occurrence=<recurrenceId>` (write `+` in an offset as `%2B`); without `occurrence` the whole series goes.
 
@@ -139,31 +142,7 @@ curl -H "Authorization: Bearer $KEY" $FAMOS/drafts/draft_0192…
 
 `status` is `waiting`, `applied` (with the `result` the change would have answered), `rejected`, `undone`, `expired` or `failed`. A suggestion can be read by id only by the app (and the member) that made it.
 
-**The suggestions that wait.** A program that shows what waits for a decision lists them:
-
-```bash
-curl -H "Authorization: Bearer $KEY" "$FAMOS/drafts?status=waiting"
-```
-
-```json
-{
-  "items": [
-    { "id": "draft_0192…", "status": "waiting", "extension": "calendar",
-      "title": "Add an event", "subject": "Dentist",
-      "proposedAt": "2026-10-20T19:04:29+03:00", "proposedBy": "Leo via Hall script",
-      "canDecide": false }
-  ],
-  "next": null,
-  "timeZone": "Europe/Istanbul"
-}
-```
-
-- It is Quick add's list as far as this key may see. An app alone sees what it made as itself, and what it made for a member when acting for them. Acting for a member (`X-FamilyOS-On-Behalf-Of`) it sees what that member sees (their own and those they may decide), never more than its role allows.
-- Suggestions whose day passed or whose subject is gone are not listed.
-- `status`: `waiting`, or `failed` (approved, could not be made, will be retried).
-- `title` is the suggestion, `subject` what it is about (when known), `proposedBy` a person, an app or `Leo via Hall script` (null if nobody). All in the family's language.
-- `canDecide` is always `false`: people decide in FamilyOS.
-- Pages like other lists, newest first, with an `ETag`.
+To list what waits, use `GET $FAMOS/drafts?status=waiting`. Each item has `id`, `status` (`waiting`, or `failed`: approved, could not be made, will be retried), `title`, `subject`, `proposedAt` and `proposedBy` (such as `Leo via Hall script`). It shows only what this key may see, and `canDecide` is always `false`: people decide in FamilyOS.
 
 ## What changed since I looked
 
@@ -175,14 +154,9 @@ curl -H "Authorization: Bearer $KEY" $FAMOS/changes                 # {"changes"
 curl -H "Authorization: Bearer $KEY" "$FAMOS/changes?since=812"
 ```
 
-It lists each thing changed since the cursor once: `{ "extension": "calendar", "entity": "event", "id": "cal_event_…", "op": "upsert" }`. `upsert`: read it again; `delete`: gone for you.
+It lists each thing changed since the cursor once: `{ "extension": "calendar", "entity": "event", "id": "cal_event_…", "op": "upsert" }`. `upsert`: read it again; `delete`: gone for you. Send the new `cursor` next time; if `more` is true, ask again at once. Ignore kinds you do not know. A changed `subscription` (subscribed calendar) means: reread the occurrences.
 
-- A changed or removed `subscription` (subscribed calendar): reread the occurrences.
-- Expired or failed suggestions show as `draft`.
-- Ignore kinds you do not know.
-- Send the new `cursor` next time; if `more` is true, ask again at once.
-- Only what this key may see.
-- Kept 30 days; an older cursor answers `410 gone`: reread everything.
+Changes are kept 30 days; an older cursor answers `410 gone`: reread everything.
 
 ## Acting for a member
 

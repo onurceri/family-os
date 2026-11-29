@@ -10,6 +10,16 @@ Say "Hey Siri, add to FamilyOS" and the shopping list grows. Apple's Shortcuts (
 
 `ADDRESS` is your FamilyOS address, `KEY` the key, `MEMBER` your member id.
 
+## Check the answer
+
+Each shortcut ends with the same check, directly after **Get Contents of URL**. Without it, an error would be read as success or as an empty day.
+
+1. **Get Dictionary Value**: `error` from **Contents of URL**, then `message` from that. An error answer always has an `error`; a good one never does.
+2. **If** the message **has any value**: **Speak Text** "FamilyOS did not answer: " and the message, then **Stop This Shortcut**.
+3. **Otherwise**, for shortcuts that add something: **Get Dictionary Value** `status` from **Contents of URL**. If it is `drafted`, **Speak Text** "Waiting for approval" (see [Safety](#safety)); if not, say it was added.
+
+If the phone cannot reach FamilyOS, Shortcuts stops with its own error.
+
 ## Shortcut 1: Add to shopping
 
 In **Shortcuts** press **+** and name it **Add to FamilyOS** (what you say to Siri). Actions, in order:
@@ -23,12 +33,7 @@ In **Shortcuts** press **+** and name it **Add to FamilyOS** (what you say to Si
    - **Request Body**: JSON. Add a field `items` of type **Array**, and in it one **Dictionary** with the field `title` (Text) set to **Repeat Item**.
 
    The JSON body sets `Content-Type: application/json`. Each piece is its own request, landing on the default shopping list.
-5. Check the answer, inside the repeat, after **Get Contents of URL**:
-   1. **Get Dictionary Value**: `error` from **Contents of URL**, then `message` from that. An error answer always has an `error`; a good one never does.
-   2. **If** the message **has any value**: **Speak Text** "FamilyOS did not answer: " and the message, then **Stop This Shortcut**.
-   3. **Otherwise**: **Get Dictionary Value** `status` from **Contents of URL**. If it is `drafted`, **Speak Text** "Waiting for approval" (see [Safety](#safety)); if not, **Speak Text** "Added to the shopping list".
-
-If the phone cannot reach FamilyOS, Shortcuts stops with its own error (also "did not answer").
+5. Inside the repeat, after **Get Contents of URL**, [check the answer](#check-the-answer); on success say "Added to the shopping list".
 
 ## Shortcut 2: What is on today
 
@@ -37,7 +42,7 @@ Name it **What is on today**.
 1. **Current Date**.
 2. **Format Date**: **Current Date**, format **Custom**, `yyyy-MM-dd`. Call it `Today`.
 3. **Get Contents of URL**: `ADDRESS/api/public/v1/calendar/occurrences?from=Today&to=Today` (insert the `Today` variable in both places), method GET, header `Authorization` = `Bearer KEY`.
-4. **Get Dictionary Value**: `error` from the contents, then `message`. **If** the message **has any value**: **Speak Text** "FamilyOS did not answer: " and the message, then **Stop This Shortcut**. Without this check an error would be read as an empty day.
+4. [Check the answer](#check-the-answer), steps 1 and 2.
 5. **Get Dictionary Value**: `items` from the contents.
 6. **Repeat with Each** over the items. Inside:
    1. **Get Dictionary Value** `title`, then `start`.
@@ -49,7 +54,7 @@ Events come in day order. `start` has the family's time zone; keep the phone in 
 
 ## Shortcut 3 (optional): Add a task
 
-Name it **Add a task**. **Ask for Input**, then **Get Contents of URL**: `ADDRESS/api/public/v1/lists/tasks`, POST, the same two headers, JSON body `title` (Text) = the answer. Check as in Shortcut 1: `error` `message` → speak "FamilyOS did not answer" and the message; `status` `drafted` → "Waiting for approval"; else "Task added".
+Name it **Add a task**. **Ask for Input**, then **Get Contents of URL**: `ADDRESS/api/public/v1/lists/tasks`, POST, the same two headers, JSON body `title` (Text) = the answer. [Check the answer](#check-the-answer); on success say "Task added".
 
 ## Safety
 

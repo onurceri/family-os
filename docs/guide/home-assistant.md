@@ -1,37 +1,45 @@
 # Home Assistant
 
-Show the FamilyOS calendar in [Home Assistant](https://www.home-assistant.io), and Home Assistant's sensors, switches and who is home in FamilyOS.
+Two ways to connect FamilyOS and [Home Assistant](https://www.home-assistant.io):
 
-> For Home Assistant's AI using FamilyOS, see [Bring your own agent (MCP)](mcp.md#home-assistant).
+- [FamilyOS in Home Assistant](#familyos-in-home-assistant): the family calendar, lists, chores and board inside Home Assistant.
+- [Home Assistant in FamilyOS](#home-assistant-in-familyos): Home Assistant's sensors, switches and who is home inside FamilyOS.
 
-## Show the calendar in Home Assistant
+## FamilyOS in Home Assistant
 
-Read-only (change events in FamilyOS, see [Everyday use](everyday.md)). Works in its calendar panel, dashboards and automations. Nothing extra is installed in FamilyOS.
+The FamilyOS integration for Home Assistant gives you:
+- a calendar where you can add, change and delete events;
+- one to-do list per shopping list, and one for tasks;
+- sensors for chores due today, chores overdue and suggestions waiting for approval;
+- services to post, edit and remove board notes and to complete a chore.
 
-1. In FamilyOS: **Settings → You → Calendar on my phone**, choose **What to show**, press **Create address**, then **Copy address** ([Calendars](calendars.md#the-calendar-on-your-phone)). It is shown only once.
-2. In Home Assistant: **Settings → Devices & services → Add integration → Remote Calendar**.
-3. Name it, paste the address, finish.
+1. In HACS, open the menu, **Custom repositories**, add `https://github.com/onurceri/familyos-homeassistant` with the category **Integration**. Find **FamilyOS**, download it and restart Home Assistant.
+2. In FamilyOS, as an admin, open **Settings → You → Connected apps** and add an app ([Connected apps](connected-apps.md)). Choose its role, and **Changes apply** or **Changes wait for approval**. Copy the key; it is shown once.
+3. In Home Assistant, open **Settings → Devices & services → Add integration → FamilyOS**. Enter your FamilyOS address and the key. Use an IP address or a real host name; `.local` names often do not work from Home Assistant.
 
 **Good to know**
-- Plain `http://` works on your home network; `webcal://` is accepted.
-- Repeating, summer-time, all-day, multi-day, past-midnight events and places come through correctly.
-- Home Assistant reads the address once a day, so a new event can take a day to show. To refresh every 15 minutes, add this automation (replace the entity with your calendar's **Entity ID**, under **Settings → Devices & services → Entities**):
+- Needs FamilyOS 0.4.1 or newer and Home Assistant 2026.10 or newer.
+- The app's role limits what Home Assistant can do. A **Guest** app can only look.
+- With **Changes wait for approval**, a change made in Home Assistant is a suggestion that a person approves in FamilyOS first.
+- If the key is revoked, Home Assistant offers a **Repair** where you enter a new key. If the app is paused in FamilyOS, its entities show as unavailable and come back after **Resume**.
+- The full list of entities, services and options is in the [integration's README](https://github.com/onurceri/familyos-homeassistant#readme).
 
-```yaml
-alias: Refresh the FamilyOS calendar
-triggers:
-  - trigger: time_pattern
-    minutes: "/15"
-actions:
-  - action: homeassistant.update_entity
-    target:
-      entity_id: calendar.your_calendar_name
-```
+### Assist and AI
 
-- The address works like a password: anyone with it reads the calendar without signing in. Home Assistant keeps it in its settings and backups.
-- If it leaks: **Remove** (twice) next to it under **Your addresses**, make a new one, put it into Home Assistant. The old one stops at once.
+To let Home Assistant's AI (Assist) use FamilyOS, see [Bring your own agent (MCP)](mcp.md#home-assistant).
 
-## Connect FamilyOS to Home Assistant
+### Calendar only, nothing to install
+
+To only see the calendar, use Home Assistant's **Remote Calendar**. It is read-only.
+
+1. In FamilyOS, create a calendar address and copy it ([Calendars](calendars.md#the-calendar-on-your-phone)).
+2. In Home Assistant: **Settings → Devices & services → Add integration → Remote Calendar**, paste the address.
+
+Home Assistant reads the address about once a day. The address works like a password: anyone with it reads the calendar. To remove it, see [Calendars](calendars.md#the-calendar-on-your-phone).
+
+## Home Assistant in FamilyOS
+
+### Connect Home Assistant
 
 FamilyOS **never switches anything you did not allow**: a light, lock or cover is switched only after you turn that on for it, and only by allowed people. Home Assistant cannot limit a token, so FamilyOS keeps this by what it sends.
 
@@ -39,7 +47,7 @@ FamilyOS **never switches anything you did not allow**: a light, lock or cover i
 2. In Home Assistant, create a separate non-administrator user (say "FamilyOS") and sign in as it.
 3. Open **Profile → Security → Long-lived access tokens**, press **Create token**, copy it. It is shown once.
 4. In FamilyOS open **Settings → Family → Home Assistant**, press **Connect**:
-   - **Address**: `http://192.168.1.20:8123` or `https://ha.example.net`. Use the **IP address**; `.local` names do not work. A trailing `/` or `/api` is removed.
+   - **Address**: `http://192.168.1.20:8123` or `https://ha.example.net`. Use the **IP address**; `.local` names do not work from FamilyOS. A trailing `/` or `/api` is removed.
    - **Token**: the one you copied.
 5. Press **Test connection** (nothing saved). After a good test press **Save**; after a failed one fix it and **Test again**, or **Save anyway** (say, Home Assistant is off). Editing the address or token clears the result.
 
@@ -57,7 +65,7 @@ FamilyOS **never switches anything you did not allow**: a light, lock or cover i
 | **Cannot be reached**, **No answer** | Is it running, is the address right? Use the IP, not `.local`. |
 | **Check failed** | **Check again**, or **Change**. |
 
-## Show sensors on Today and on the display
+### Show sensors on Today and on the display
 
 When the page says **Connected**, use **What to show**:
 
@@ -70,30 +78,22 @@ When the page says **Connected**, use **What to show**:
 - Sensors, doors, windows, lights, switches, locks, covers, thermostats, scenes and anything with a state. Lights and locks show state only; [switching](#switch-things-from-familyos) needs its own permission.
 - **People, phones and places** are not offered: see [Who is home](#who-is-home).
 - Everyone who may see Home Assistant values sees them on Today, in a section hideable in **What Today shows**.
-- A family display shows them when allowed in **Settings → Devices**. Add the page **Around the house** under **Pages** in the screen's panel ([Family displays](displays.md#pages)) for a whole screen: two columns on a large one, with a count of those that do not fit.
+- A family display shows them when allowed in **Settings → Family → Devices and displays**. Add the page **Around the house** under **Pages** in the screen's panel ([Family displays](displays.md#pages)) for a whole screen: two columns on a large one, with a count of those that do not fit.
 - Values are live, at most about a minute old. When Home Assistant is unreachable nothing is shown (never an old value).
 - Numbers keep Home Assistant's unit and your region's format.
 
 | Kind | Reads |
 |---|---|
-| Doors, windows, covers, valves | **Open** / **Closed** |
+| Doors, windows, covers | **Open** / **Closed** |
 | Locks | **Locked** / **Unlocked** |
-| Motion | **Detected** / **Clear** |
-| Smoke, problem | **Alert** / **OK** |
-| Lights, switches, humidifiers | **On** / **Off** |
 | Dimmable lights | **On · 60 %** |
-| Humidifiers | **On · 45 %** (the target), with the mode if it is short: **On · 45 % · Sleep** |
-| Covers and valves with a position | **Open · 40 %**, **Closed** |
-| Fans with speeds | **Speed 2**, or the preset when one is active (**Auto**), **Off** |
-| Thermostat | Mode and current temperature |
-| Vacuum | **Cleaning**, **Docked**, **Going home**, **Paused**, **Idle**, **Error** |
-| Media player | **Playing**, **Paused**, **Idle**, **On**, **Off**, **Standby**, **Loading** |
-| Scene, button | **Last run 22:10** (with the date if another day), **Never run** |
-| No value | **Not available** |
+| Anything unknown | **Not available** |
+
+Other things (motion, fans, vacuums, media players, scenes) read as you would expect, for example **Detected** / **Clear**, **Speed 2**, **Docked**, **Playing**, **Last run 22:10**.
 
 Anything else is worded as Home Assistant words it.
 
-## Switch things from FamilyOS
+### Switch things from FamilyOS
 
 Lights (and their brightness), switches, fans (on and off, the speed of a fan with a few, and its presets), humidifiers (on and off, target humidity and mode), on/off helpers (`input_boolean`), covers and water valves (and their position), locks, scenes, scripts, buttons, vacuums and media players (play, pause, power and volume), one by one:
 
@@ -111,7 +111,21 @@ The row on Today and on this page then has a switch (lights, switches, fans, hum
 - **Switched lately** (same page) lists the last 10: "Tom turned on Living room light", "Mara ran Movie night", "Tom unlocked Front door"; failures read "Could not switch Living room light" with who asked. Entries keep the name the thing had then, survive rename and removal, are kept about 3 months and are visible to everyone who can open the page. A display not allowed names says "Someone". A switchable thing also shows its own last 5.
 - On failure the person sees "Could not switch …". **Token refused**: new token, **Change**. Thing gone from Home Assistant: remove or re-pick it. No answer: FamilyOS retries once, then gives up; it never switches later.
 
-## Who is home
+### Levels, positions and modes
+
+A thing with more than on and off has a sheet: tap its name on Today. The row shows the state (**On · 60 % ›**) and keeps its own control. What the sheet offers comes from what Home Assistant reports for that thing.
+
+| Thing | Sheet |
+|---|---|
+| Light that dims | **Power**, **Brightness** (1 to 100 %) |
+| Cover, valve with a position | **Position** (0 to 100 %, **Closed** to **Open**) |
+| Humidifier | **Power**, **Target humidity** (within its own limits), **Mode** |
+| Media player with a volume | **Volume** (0 to 100 %); Play and Pause stay on the row |
+| Fan | **Power**, **Speed** (two to six speeds), **Preset** |
+
+Choosing is sent when you let go of a slider or tap a tile; the row says **Switching…** until the thing answers. With **Ask before switching**, the sheet has **Cancel** and **Set**, and nothing changes until **Set**. FamilyOS sends only values Home Assistant says the thing accepts; anything else is refused. **Switched lately** says, for example, "Tom set Kitchen light to 60 %".
+
+### Who is home
 
 Today can show beside each name **Home**, **Away** or **At School**, from Home Assistant (its app or router). Only what each person chooses to share; nobody, admins included, can choose for another.
 
@@ -122,7 +136,7 @@ Today can show beside each name **Home**, **Away** or **At School**, from Home A
    - **Place**: the Home Assistant zone name (School, Work), else **Away**. Zones: Home Assistant **Settings → Areas, labels & zones**.
 
    Unlinked people see "Not linked to anyone in Home Assistant yet. Ask whoever set up Home Assistant."
-3. **Displays**: **Show on family displays** starts off. When on, a display allowed to see who is home (**Settings → Devices**) shows them; when off, never.
+3. **Displays**: **Show on family displays** starts off. When on, a display allowed to see who is home (**Settings → Family → Devices and displays**) shows them; when off, never.
 
 **Good to know**
 - Needs the role permission **See who is home** (every role at first; **Settings → Family → Roles**). Shown on Today in every style as the block **Who is home**, hideable under **What Today shows**.
@@ -130,7 +144,7 @@ Today can show beside each name **Home**, **Away** or **At School**, from Home A
 - FamilyOS keeps only who is linked to whom and each choice: no history, no places, no coordinates (discarded before anything else is read). The map stays in Home Assistant.
 - The assistant and connected AI apps ([MCP](mcp.md)) are never told where anyone is.
 
-## Notifications on your phone
+### Notifications on your phone
 
 FamilyOS can send notifications to the Home Assistant app on a member's phone, via your Home Assistant with the same token. The app must be set up on the phone first.
 
@@ -140,29 +154,8 @@ FamilyOS can send notifications to the Home Assistant app on a member's phone, v
 
 Texts go only to your Home Assistant, then through its push service to the phone. Its address must be the **IP address** or an `https` address.
 
-### Levels, positions and modes
+### Not possible yet
 
-A thing that can be set to more than on or off has a sheet. Its row says the state under the name (**On · 60 % ›**), keeps its own control at the end (the switch, or Open, Close, Stop, Play, Pause), and opens the sheet when you tap the name on Today. The sheet is a small form of labelled groups. What it shows comes from what Home Assistant reports for that thing right now:
-
-| Thing | Sheet |
-|---|---|
-| Light that dims | **Power**, **Brightness** (1 to 100 %) |
-| Cover, valve with a position | **Position** (0 to 100 %, **Closed** to **Open**) |
-| Humidifier | **Power**, **Target humidity** (between the lowest and highest it reports), **Mode** |
-| Media player with a volume | **Volume** (0 to 100 %); Play and Pause stay on the row |
-| Fan | **Power**, **Speed** (two to six speeds, one tile each: **1 2 3 4**), **Preset** |
-
-A number is a slider with **−** and **+** at the ends and its value beside them (**60 %**). Moving the slider sends nothing until you let go; **−** and **+** send after a short pause, so five taps are one change. A mode or a preset is a tile for each word Home Assistant lists (up to six, otherwise a list); the common words (Auto, Sleep, Normal, Eco …) are translated, any other is shown as Home Assistant words it. Choosing is sent at once, the row says **Switching…** until the thing answers (and the value goes back if it could not be done), and **Done** closes the sheet.
-
-With **Ask before switching** the sheet has **Cancel** and **Set**: the switch, the sliders and the tiles only choose, nothing changes until you tap **Set**, and then each thing you changed is sent. Choosing a brightness or a speed on something that is off turns it on. People who may not switch things, and displays, see the values but nothing to tap. A thing that reports nothing to set (a light that is only on or off, a fan without speeds) has just its control.
-
-**Switched lately** says "Tom set Kitchen light to 60 %", "Tom set Bedroom humidifier to Sleep" or "Tom set the volume of TV to 30 %".
-
-FamilyOS sends only these settings with a switch, one at a time and only what Home Assistant says the thing allows: a brightness of 1 to 100, a position of 0 to 100, a humidity inside the thing's own limits, a volume of 0 to 100, and a mode or preset the thing lists. Anything else is refused, and nothing is sent.
-
-## Not possible yet
-
-- Home Assistant's Assist reaches FamilyOS through [MCP](mcp.md#home-assistant), as the person who set it up, read and suggest only.
 - The assistant cannot know who is home or switch anything.
 - No map, only a place's name.
 - Thermostats and alarm panels can be shown, not switched (no temperature setting, arming, disarming).
