@@ -385,7 +385,9 @@
 									aria-label={t('shopping_list_choice')}
 									class="border-input bg-wall h-9 rounded-[var(--r-ctl)] border px-2.5 text-sm"
 								>
-									{#each shoppingLists as l (l.id)}<option value={l.id}>{l.name}</option>{/each}
+									{#each shoppingLists as l (l.id)}<option value={l.id}
+											>{l.name || app.t('lists:default_list')}</option
+										>{/each}
 								</select>
 							</div>
 						{/if}
