@@ -1,6 +1,6 @@
 # Appearance
 
-How FamilyOS looks is two choices: a **style** (how things are arranged) and a **theme** (the colors). Any style works with any theme. Day, night, "system" or "by time" is a third choice each device makes for itself (Appearance); every theme has a day and a night look. "By time" is night from 20:00 until 06:00 in the family's time zone and switches by itself. **Text size** (Small, Normal, Large, Larger) is also per device: it makes all text bigger for a screen read from across the room. Family displays follow the time of day; each display's text size is chosen in its look ([Displays](displays.md)).
+How FamilyOS looks is two choices: a **style** (how things are arranged) and a **theme** (the colors). Any style works with any theme. Every theme has a day and a night look; each device also chooses between them ([Choosing](#choosing)).
 
 ## The styles
 
@@ -40,6 +40,15 @@ A style sets how **Today** and the [family displays](displays.md) are arranged a
 - A theme may suggest a style. It is used only while the family has never chosen one; **Family style** then says which theme suggests it.
 - Changes show on open screens within a moment, without a reload.
 
+### Day, night and text size
+
+Each device chooses for itself, under **Settings → You → Appearance**:
+
+- **Day, night, system or by time.** "By time" is night from 20:00 until 06:00 in the family's time zone and switches by itself.
+- **Text size** (Small, Normal, Large, Larger) makes all text bigger, for a screen read from across the room.
+
+Family displays follow the time of day; each display's text size is chosen in its look ([Displays](displays.md)).
+
 ### What Today shows
 
 Under the style, **What Today shows** lists every part of Today (the time and date, the sentence, the weather, the photo, next up, the rest of the day, where everyone is, chores, For you to check, meals, the next days, done today, and the cards of each feature such as the board, tasks, shopping, coming up and Ask the assistant), each with a switch. A part you turn off is not there, and the style arranges what is left (a column with nothing left gives its room to the others). It is show or hide only; the order stays the style's.
@@ -69,7 +78,7 @@ Trying is only on this screen and only for now: it ends when you sign out, when 
 
 On **Settings → Family → Family look**, **Add a theme** (family settings permission required):
 
-- **From a file.** Choose a theme pack as one `.json` file (see below).
+- **From a file.** Choose a theme pack as one `.json` file ([how to make one](#checking-and-installing)).
 - **From an address.** Enter an `https` address that returns the pack as JSON. FamilyOS fetches it in the background with the same protections as other outbound requests (https only, no private addresses, a size limit).
 
 **Good to know**
@@ -78,7 +87,11 @@ On **Settings → Family → Family look**, **Add a theme** (family settings per
 - Installed packs are stored in `<data>/themes/<id>/` and are part of [backups](backups.md).
 - A theme is data, never code: no CSS, script or image. The server writes the stylesheet from the validated values, so a pack cannot hide a warning, load something from another server or make text unreadable.
 
-## Making your own theme
+## For developers
+
+A theme is a folder you can check with `pnpm theme:check`, then add to a family or ship with the app.
+
+### Making your own theme
 
 A pack is a folder named after its id (`my-theme`):
 
@@ -138,7 +151,7 @@ A manifest may also name `"style"`: `"broadsheet"`, `"lanes"` or `"wall"`, the s
 | `sky-cloud` | The weather sky: clouds and fog banks, over the sky behind text. Light in both palettes; keep it faint at night. May be transparent. |
 | `sky-flake` | The weather sky: snowflakes. Light in both palettes. |
 
-The board and its notes (see [The family board](board.md)): `note-ink` and `note-ink-soft` must reach 4.5:1 on each of the five papers, and `ink` and `ink-soft` must reach 4.5:1 on `board`. Make the five papers clearly different from each other and still recognisably paper; at night, softly lit paper (the bundled packs sit at OKLCH lightness 0.50 with the day hue), not mud and not glow.
+On the board ([The family board](board.md)), `note-ink` and `note-ink-soft` must reach 4.5:1 on each of the five papers, and `ink` and `ink-soft` must reach 4.5:1 on `board`. Make the five papers clearly different; at night, use softly lit paper (the bundled packs sit at OKLCH lightness 0.50 with the day hue).
 
 Four more tokens are set once, beside `day` and `night`:
 
@@ -161,7 +174,7 @@ Example `tokens.json`:
 }
 ```
 
-### The contrast rule
+#### The contrast rule
 
 A pack is checked on install, in both palettes, against WCAG 2.2. For every pair that your pack changes:
 
@@ -172,9 +185,9 @@ A pack is checked on install, in both palettes, against WCAG 2.2. For every pair
 
 `sun` and `heat` only color icons next to a text label, and nothing writes on them, so they have no rule. The bundled packs pass every rule.
 
-Pairs you did not touch keep what Ev Işığı gives them. Keep state colors different in hue as well as lightness; **High contrast** is a good model (aim for 7 : 1 for AAA).
+Pairs you did not touch keep what Ev Işığı gives them. **High contrast** is a good model (aim for 7 : 1 for AAA).
 
-### Fonts
+#### Fonts
 
 FamilyOS bundles four families and serves them from its own address; nothing loads from another server (your pack's fonts too). Each ships only its latin and latin-ext subsets (other latin-script languages included); other scripts use the device's fonts.
 
@@ -193,9 +206,9 @@ Ship a font as a `.woff2` file of at most 400 KB (eight files, 1.5 MB for the wh
 "fonts": { "My Sans": [{ "file": "my-sans.woff2", "weight": "100 900" }] }
 ```
 
-then set `"font": "My Sans"` (or `font-display`, `font-serif`) in `tokens.json`. Only WOFF2 is accepted. Check the font's license allows it.
+then set `"font": "My Sans"` (or `font-display`, `font-serif`) in `tokens.json`. Only WOFF2 is accepted. Check that the font's license allows it.
 
-### Checking and installing
+#### Checking and installing
 
 ```bash
 pnpm theme:check themes/my-theme

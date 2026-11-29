@@ -3,8 +3,8 @@
 On your home network, `http://<server>:3000` works in any browser. To **install FamilyOS on phones** and use **Share → FamilyOS**, browsers require HTTPS.
 
 1. Pick option A or B below.
-2. Set `FAMOS_BASE_URL` to the address people will use and restart (`docker compose up -d`).
-3. If people also use another address (e.g. the server's IP at home), list it in `FAMOS_TRUSTED_ORIGINS`, comma-separated. Request origins are checked against these.
+2. Set `FAMOS_BASE_URL` to the address people will use (in a `.env` file next to `docker-compose.yml`) and restart (`docker compose up -d`).
+3. If people also use another address (e.g. the server's IP at home), list it in `FAMOS_TRUSTED_ORIGINS`, comma-separated. Request origins are checked against these. This one is not passed through from `.env`: add it under `environment:` ([Configuration](configuration.md)).
 
 ## Option A: Tailscale (no open ports)
 
@@ -40,7 +40,7 @@ volumes:
   caddy-data:
 ```
 
-Caddy gets and renews the certificate by itself.
+`FAMOS_TRUSTED_PROXIES` goes under `environment:` as shown ([Configuration](configuration.md)). Caddy gets and renews the certificate by itself.
 
 ### Good to know
 
@@ -55,4 +55,4 @@ Caddy gets and renews the certificate by itself.
 
 Where it does not appear, paste or attach the item under **Add to Quick add** on the Quick add page.
 
-For a shared tablet in the kitchen, see [Family members, roles and devices](members.md): an admin marks it once under **Settings → Family → Devices**, and from then on the family picks their profile there and enters their PIN.
+For a shared tablet in the kitchen, see [Family members, roles and devices](members.md): an admin marks it once under **Settings → Family → Devices and displays**, and from then on the family picks their profile there and enters their PIN.

@@ -49,30 +49,13 @@ FamilyOS has not had an independent security audit.
 
 ## What the server trusts to run
 
-Extensions are code that runs inside the server with the family's data, so the server runs only
-code it can trust:
+Extensions are code that runs inside the server with the family's data, so the server runs only code it can trust:
 
-- **Packages shipped with the app** (`/app/extensions` in the image) are trusted by where they
-  are: they come with the image you chose to run, and no setting moves that folder.
-- **Packages installed from a file** (a `.famext`, kept in `/data/extensions`) are trusted only by
-  their signature: an ed25519 signature over the package's `famos-package.json`, which lists the
-  SHA-256 of every file in it. The server checks it against its trust roots, the public keys
-  committed in `apps/server/src/packages/trust.ts`, when the file is uploaded and again at every
-  start, before any of its code runs. A file that is changed, added or replaced by a link after
-  signing refuses the package. Archives are read with strict limits (20 MB compressed, 60 MB
-  unpacked, 2000 files), regular files only, and no path that leaves the package.
-- **The only trust root is the FamilyOS project's release key** (id `3bab2b9c2b26fecd`), whose
-  private half exists only as a secret of the project's release workflow. There is no setting or
-  environment variable that adds a key. Installing needs an admin who is signed in (never an API
-  token, an agent or the AI).
-- **Packages from the official index** (Settings → Extensions → Look for updates, or Look for
-  more) are downloaded only when an admin asks. The index is read only when an admin asks, or
-  once a week when an admin switched that on; the weekly look never downloads or installs. The index (`index.json` on the project's GitHub Pages) must carry a
-  signature by a trust root; the server follows no redirect, reads only https from the index's
-  own host, caps every size, and checks each download's size and SHA-256 against the index
-  before it checks the package itself like a file from the family. The signed index also names the newest FamilyOS version; the server only shows it and never applies it.
-- **Workspace source** (`FAMOS_DEV_EXTENSIONS`) is for development only, unsigned, and refused when
-  `NODE_ENV=production`.
+- **Packages shipped with the app** are trusted by where they are: they come with the image you chose to run.
+- **Packages installed from a file or from the official index** are trusted only by their ed25519 signature, checked against the trust roots in `apps/server/src/packages/trust.ts` when the package is installed and at every start. The only trust root is the FamilyOS project's release key; no setting or environment variable adds one.
+- Installing needs an admin who is signed in (never an API token, an agent or the AI). The extension index is read only when an admin asks (**Check for updates** or **Look for more** under **Settings → Family → Extensions**), or once a week if an admin switched that on; the weekly look never downloads or installs.
+
+How packages are checked, and the limits on them: [docs/architecture.md](docs/architecture.md).
 
 ## Out of scope
 

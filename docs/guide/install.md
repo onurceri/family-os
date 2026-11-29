@@ -32,11 +32,9 @@ The image is the released one (computers and Raspberry Pi). The compose file is 
 3. Set `FAMOS_BASE_URL=http://localhost:8080` in a `.env` file next to `docker-compose.yml`, so links FamilyOS writes (the setup link too) use the new port.
 4. Run `docker compose up -d` and open `http://localhost:8080`.
 
-### Phones and Home Assistant
+### Phones, Home Assistant and other devices
 
-1. Set `FAMOS_BASE_URL` in a `.env` file next to `docker-compose.yml` to the address those devices use, for example `http://192.168.1.20:3000`.
-2. Restart with `docker compose up -d`. The setup link in the log uses this address.
-3. Installing on phones needs https: see [HTTPS and phones](https.md).
+Set `FAMOS_BASE_URL` in a `.env` file next to `docker-compose.yml` to the address those devices use, for example `http://192.168.1.20:3000`, and run `docker compose up -d`. The setup link in the log uses it. Installing on phones needs https: see [HTTPS and phones](https.md). Other variables are set as described in [Configuration](configuration.md).
 
 ## Set up the account
 
@@ -50,8 +48,8 @@ The image is the released one (computers and Raspberry Pi). The compose file is 
 ### Good to know
 
 - Change the time zone and formats later under **Settings → Family → Language & region** (see [Region and formats](region.md)), and the weather place under **Settings → Family → Photos and weather** (changing the place leaves the weather switch as it is).
-- **Settings** opens **Profile & sign-in** on a wide screen and **More** on a phone, for everyone.
-- The setup code stops anyone else setting up a new instance reachable from the internet. It is stored as `setup-code`; to choose it, set `FAMOS_SETUP_CODE` (at least 8 characters).
+- **Settings** opens **Profile & sign-in** on a wide screen and **More** on a phone.
+- The setup code stops anyone else setting up a new instance reachable from the internet. It is stored as `setup-code`; to choose it, set `FAMOS_SETUP_CODE` (at least 8 characters, see [Configuration](configuration.md)).
 - Settings that are not in the app are environment variables. They are listed in [Configuration](configuration.md).
 
 Everything lives in the `famos-data` volume (`/data` in the container):
@@ -69,16 +67,7 @@ Everything lives in the `famos-data` volume (`/data` in the container):
 
 ## Add the family
 
-Open **Settings → Family → Members** and add each person with a role.
-
-| Role | For |
-|---|---|
-| **Admin** | Can do everything |
-| **Member** | Adults |
-| **Supervised** | Children, and anyone whose changes should be checked |
-| **Guest** | Can only look |
-
-Who can do what, how people sign in and the kitchen tablet: [Family members, roles and devices](members.md).
+Open **Settings → Family → Members** and add each person with a role (Admin, Member, Supervised or Guest). Who can do what, how people sign in and the kitchen tablet: [Family members, roles and devices](members.md).
 
 ## Choose what FamilyOS does
 
@@ -92,7 +81,7 @@ In the folder with `docker-compose.yml`:
 docker compose pull && docker compose up -d
 ```
 
-FamilyOS writes a backup before any update that changes the database, and keeps people signed in. To stay on a version, set `FAMOS_VERSION` (for example `FAMOS_VERSION=0.1`, which still gets that version's fixes) in a `.env` file next to `docker-compose.yml`. What each version brings is on the [releases page](https://github.com/onurceri/family-os/releases). Once an admin has checked for updates, or switched the weekly check on, **Settings → Extensions** shows when a newer version is out. Extensions you downloaded update separately, under **Extensions → Updates**, after you update FamilyOS.
+FamilyOS writes a backup before any update that changes the database, and keeps people signed in. To stay on a version, set `FAMOS_VERSION` (for example `FAMOS_VERSION=0.1`, which still gets that version's fixes) in a `.env` file next to `docker-compose.yml`. What each version brings is on the [releases page](https://github.com/onurceri/family-os/releases). Once an admin has checked for updates, or switched the weekly check on, **Settings → Family → Extensions** shows when a newer version is out. Extensions you downloaded update separately, under **Updates** on that page, after you update FamilyOS ([Extensions](extensions.md)).
 
 ### Building from source
 
