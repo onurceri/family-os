@@ -94,6 +94,8 @@ jobs:
           push: false
           tags: familyos:scan
           cache-from: type=gha
+          # Rebuild the runtime stage so its Debian upgrade always runs, never a cached one.
+          no-cache-filters: runtime
       - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: familyos:scan
