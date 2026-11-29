@@ -10,7 +10,8 @@ import { signOutSafely } from './sign-out-flow.js';
 import { toasts } from './toast.svelte.js';
 
 export type SignInResult =
-	| { kind: 'ok' | 'invalid' | 'untrusted' | 'error' }
+	/** `address`: the server refused the address this page was opened at (not its own base URL). */
+	| { kind: 'ok' | 'invalid' | 'untrusted' | 'address' | 'error' }
 	/**
 	 * Too many tries; `minutes` is the wait the server reported (rounded up, at least one).
 	 * `locked`: this account had too many wrong secrets. `limited`: this device sent too many
@@ -18,7 +19,9 @@ export type SignInResult =
 	 */
 	| { kind: 'locked' | 'limited'; minutes: number };
 
-const result = (kind: 'ok' | 'invalid' | 'untrusted' | 'error'): SignInResult => ({ kind });
+const result = (kind: 'ok' | 'invalid' | 'untrusted' | 'address' | 'error'): SignInResult => ({
+	kind,
+});
 
 /** The wait in whole minutes, from the server's `Retry-After` (seconds); one minute if it sent none. */
 function waitMinutes(res: Response): number {
@@ -39,10 +42,11 @@ async function post(path: string, body: unknown): Promise<SignInResult> {
 			return { kind: body?.code === 'LOCKED' ? 'locked' : 'limited', minutes: waitMinutes(res) };
 		}
 		if (res.status === 403) {
-			// Only the PIN check says the device is not trusted; any other refusal (an address the
-			// server does not take as its own) is not about PINs.
+			// Only the PIN check says the device is not trusted, and only the origin check says the
+			// page was opened at the wrong address; any other refusal is neither.
 			const body = (await res.json().catch(() => null)) as { code?: unknown } | null;
-			return result(body?.code === 'UNTRUSTED_DEVICE' ? 'untrusted' : 'error');
+			if (body?.code === 'UNTRUSTED_DEVICE') return result('untrusted');
+			return result(body?.code === 'INVALID_ORIGIN' ? 'address' : 'error');
 		}
 		if (res.status === 401 || res.status === 400) return result('invalid');
 		return result('error');

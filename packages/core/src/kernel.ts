@@ -118,6 +118,8 @@ export interface KernelOptions {
 	 */
 	infrastructureJobs?: readonly AnyJobDefinition[];
 	appVersion: string;
+	/** The address the family opens FamilyOS at (`FAMOS_BASE_URL`); sign-in works only from it. */
+	address?: string;
 	/** The one-time code first-run setup requires. */
 	setupCode: string;
 	worker?: WorkerOptions;
@@ -350,6 +352,7 @@ export function createKernel(options: KernelOptions): Kernel {
 		emailSettings: options.emailSettings,
 		telegramLinks: options.telegramLinks,
 		appVersion: options.appVersion,
+		address: options.address ?? null,
 		setupCode: options.setupCode,
 		draftNotifyDelayMs: options.draftNotifyDelayMs ?? DEFAULT_DRAFT_NOTIFY_DELAY_MS,
 		languages: () => options.languages ?? anyLanguage,

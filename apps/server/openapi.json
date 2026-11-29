@@ -15531,12 +15531,19 @@
 										},
 										"appVersion": {
 											"type": "string"
+										},
+										"address": {
+											"type": [
+												"string",
+												"null"
+											]
 										}
 									},
 									"required": [
 										"needsSetup",
 										"needsCode",
-										"appVersion"
+										"appVersion",
+										"address"
 									]
 								}
 							}

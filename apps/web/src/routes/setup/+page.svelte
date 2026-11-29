@@ -16,6 +16,7 @@
 	import { Label } from '@famos/ui/label';
 	import { api } from '#lib/api.js';
 	import { signInWithPassword } from '#lib/auth.js';
+	import WrongAddress from '#lib/WrongAddress.svelte';
 	import { browserLocales, family } from '#lib/family.svelte.js';
 	import { dateTimeFormat, numberFormat } from '#lib/format.svelte.js';
 	import { getLanguages, getLocale, setLocale, t } from '#lib/i18n.svelte.js';
@@ -32,7 +33,7 @@
 	import type { SlotContribution } from '@famos/ui/slots';
 
 	/** Setup starts with the language; the rest of it continues in the chosen one. */
-	let step = $state<'language' | 'account' | 'more'>('language');
+	let step = $state<'language' | 'account' | 'address' | 'more'>('language');
 	// Optional steps that extensions offer once the account exists (`setup.step`), one at a time.
 	// They are not filtered by `requires`: the session's capabilities are not loaded yet, and the
 	// founder holds all of them.
@@ -185,7 +186,12 @@
 					},
 				}),
 			);
-			await signInWithPassword(checked.body.email, password);
+			const signedIn = await signInWithPassword(checked.body.email, password);
+			if (signedIn.kind === 'address') {
+				// The family exists; only this address is refused, so say where to open it.
+				step = 'address';
+				return;
+			}
 			if (sharedDevice) {
 				await api.POST('/api/v1/core/devices/trust', { body: { name: t('setup_device_name') } });
 			}
@@ -245,6 +251,11 @@
 		</div>
 		<p class="text-ink-soft text-sm">{t('setup_language_more')}</p>
 		<Button type="button" onclick={() => (step = 'account')}>{t('setup_continue')}</Button>
+	{:else if step === 'address'}
+		<h1 id="setup-title" class="text-2xl font-extrabold tracking-tight">
+			{t('setup_created_title')}
+		</h1>
+		<WrongAddress address={session.address} primary />
 	{:else if step === 'more'}
 		{#key extraIndex}
 			<Slot

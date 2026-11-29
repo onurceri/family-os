@@ -21,6 +21,8 @@ class Session {
 	appVersion = $state('');
 	/** First-run setup asks for the one-time code from the server log. */
 	setupNeedsCode = $state(false);
+	/** The address FamilyOS expects to be opened at; named when a sign-in is refused for another one. */
+	address = $state<string | null>(null);
 
 	/** Whether the signed-in member's role grants a capability. The API decides; this only shapes the UI. */
 	can(capability: string): boolean {
@@ -38,6 +40,7 @@ class Session {
 			if (!setup.data) throw new Error('setup status unavailable');
 			this.appVersion = setup.data.appVersion;
 			this.setupNeedsCode = setup.data.needsCode;
+			this.address = setup.data.address;
 			if (setup.data.needsSetup) {
 				this.me = null;
 				this.status = 'setup';

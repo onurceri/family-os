@@ -9,6 +9,7 @@
 	import { type SignInResult, signInWithPassword, signInWithPin } from '#lib/auth.js';
 	import { getLanguages, getLocale, setLocale, t } from '#lib/i18n.svelte.js';
 	import { session } from '#lib/session.svelte.js';
+	import WrongAddress from '#lib/WrongAddress.svelte';
 
 	type Profile = { id: string; displayName: string; color: string; photo: string | null };
 
@@ -20,6 +21,8 @@
 	let password = $state('');
 	let error = $state<string | null>(null);
 	let busy = $state(false);
+	/** The refusal is about the address this page was opened at, not about the secret. */
+	let addressRefused = $state(false);
 	/** Profiles and PINs are only offered on family devices. */
 	let trustedDevice = $state(true);
 	/** The family's name, only for a trusted family device. */
@@ -54,6 +57,7 @@
 
 	async function finish(result: SignInResult, invalid: string, locked: 'pin' | 'email') {
 		busy = false;
+		addressRefused = result.kind === 'address';
 		if (result.kind === 'ok') await session.refresh();
 		else {
 			error = message(result, invalid, locked);
@@ -189,7 +193,10 @@
 					</button>
 				{/each}
 			</div>
-			{#if error}<p class="text-attention text-center text-sm font-semibold" role="alert">
+			{#if error && addressRefused}<WrongAddress address={session.address} />{:else if error}<p
+					class="text-attention text-center text-sm font-semibold"
+					role="alert"
+				>
 					{error}
 				</p>{/if}
 			<Button variant="ghost" onclick={back}>{t('login_back')}</Button>
@@ -215,7 +222,12 @@
 						autocomplete="current-password"
 					/>
 				</div>
-				{#if error}<p class="text-attention text-sm font-semibold" role="alert">{error}</p>{/if}
+				{#if error && addressRefused}<WrongAddress address={session.address} />{:else if error}<p
+						class="text-attention text-sm font-semibold"
+						role="alert"
+					>
+						{error}
+					</p>{/if}
 				<Button type="submit" disabled={busy}>{t('login_submit')}</Button>
 				{#if trustedDevice}
 					<Button type="button" variant="ghost" onclick={back}>{t('login_back')}</Button>

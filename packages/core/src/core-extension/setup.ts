@@ -36,6 +36,8 @@ export function createSetup(
 			/** Setup asks for the one-time code printed in the server log. */
 			needsCode: z.boolean(),
 			appVersion: z.string(),
+			/** The address FamilyOS must be opened at to sign in (the family's own base URL, not a secret). */
+			address: z.string().nullable(),
 		}),
 		async handle(ctx) {
 			const any = await members(ctx.db)
@@ -47,6 +49,7 @@ export function createSetup(
 				needsSetup: any === undefined,
 				needsCode: true,
 				appVersion: deps.appVersion,
+				address: deps.address,
 			};
 		},
 	});

@@ -153,6 +153,7 @@ export function openRuntime(
 		baseURL: config.baseURL,
 		trustedOrigins: config.trustedOrigins,
 		...(options.quiet && { quiet: true }),
+		logger,
 		...(options.passwordHasher && { passwordHasher: options.passwordHasher }),
 		mayUsePin: async (memberId) => {
 			const kernel = kernelRef;
@@ -309,6 +310,7 @@ export function openRuntime(
 			{ scope: 'backup', migrations: backupMigrations },
 		],
 		appVersion: APP_VERSION,
+		address: config.baseURL,
 		setupCode: config.setupCode,
 		translate: createTranslate(languages),
 		vocabulary: createVocabulary(languages),
