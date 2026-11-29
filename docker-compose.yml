@@ -13,8 +13,9 @@ services:
       # Public URL of this instance. Must be HTTPS for installing the PWA / Share Target on phones.
       FAMOS_BASE_URL: ${FAMOS_BASE_URL:-http://localhost:3000}
       TZ: ${TZ:-UTC}
-      # Optional: FAMOS_SECRET (generated and stored in the volume if unset), FAMOS_BACKUP_HOUR, LOG_LEVEL
-      # Optional: an AI provider kept in line with these on every start (or add one in More → AI):
+      # Only FAMOS_BASE_URL, TZ and FAMOS_VERSION come from a .env file. Any other variable goes here (docs/guide/configuration.md),
+      # for example FAMOS_SECRET (generated and stored in the volume if unset), FAMOS_BACKUP_HOUR, LOG_LEVEL
+      # Optional: an AI provider kept in line with these on every start (or add one in Settings → AI):
       # FAMOS_AI_PROVIDER: openrouter          # or ollama (with the profile below: FAMOS_AI_BASE_URL=http://ollama:11434/v1)
       # FAMOS_AI_API_KEY: sk-or-...
       # FAMOS_AI_MODEL: google/gemini-2.5-flash

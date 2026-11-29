@@ -30,7 +30,7 @@ Admins only.
 - Free OpenRouter models: after **Test connection**, type `:free` in a model field; names end in `:free`. They are slower, sometimes busy, and may be served by providers that keep what they receive (see **Only providers that keep no data** below). FamilyOS never limits your model choice. Tested and known to work for Quick add: `nvidia/nemotron-3-ultra-550b-a55b:free`, `nvidia/nemotron-3.5-super-vl:free`.
 - Tap a provider to edit its name, address or key (sheet on phones). **Remove key** deletes only the key; **Remove** deletes the provider (its roles become unset).
 - Keys are stored encrypted, never shown again. Changing an address removes the stored key; enter it again with the new address (saving without one keeps the panel open and asks).
-- **Monthly limits**: **Budget (USD)** (as the provider reports) or **Model calls**; AI pauses until next month when reached. Months follow the family time zone. Empty means no limit. Usage per feature: **This month**.
+- **Monthly limits**: **Budget (USD)** (as the provider reports) or **AI calls**; AI pauses until next month when reached. Months follow the family time zone. Empty means no limit. Limits and usage per feature (**This month**) are on **Settings → AI → Usage & limits**.
 - Providers set with `FAMOS_AI_*` variables (see [Configuration](configuration.md)) apply on every start, show as set by the server configuration, and cannot be changed in the app.
 
 ## What the AI sees
@@ -39,12 +39,12 @@ Per shared item, FamilyOS sends:
 - what was shared: text, link, text files, and (if allowed) photos and PDFs;
 - today's date and the next two weeks, the family's time zone, language and date/time format ([Region and formats](region.md));
 - (if allowed) member names and "about" text;
-- (for areas the AI may use) up to 50 household records of each kind, as short handles, not ids: vehicles (name, plate, make, model, year, fuel), pets (name, species, breed), homes (name, rented or owned) and their things (brand, model, room, warranty end), open duties like "Car insurance (Family car), due 2026-11-01". No chassis numbers, addresses, amounts or notes;
+- (for areas the AI may use) up to 50 short household records of each kind (vehicles, pets, homes and their things, open duties), as handles, not ids. No chassis numbers, addresses, amounts or notes;
 - the kinds it may suggest (event, task, shopping items) and their fields.
 
 Never sent: your calendar, lists, other shared items, email addresses, PINs, passwords. FamilyOS keeps no prompts or answers, only each call's count, tokens and cost.
 
-JPEG, PNG, WebP and GIF pictures lose location and other metadata (EXIF, XMP, IPTC, comments) before storage or sending. PDFs are stored and sent as they are, with whatever their author, scanner or app wrote into them; remove that yourself first if it matters. This holds for every photo you upload to FamilyOS, not only those shared to Quick add: recipe photos, board photos and display photos are cleaned on the server as well.
+JPEG, PNG, WebP and GIF pictures lose location and other metadata before storage or sending, for every photo you upload. PDFs are sent as they are, with whatever their author wrote into them.
 
 ## Keeping areas away from the AI
 
@@ -65,7 +65,7 @@ JPEG, PNG, WebP and GIF pictures lose location and other metadata (EXIF, XMP, IP
 
 ### See what the AI did
 
-**Settings → AI → Usage & limits → See what the AI did** lists every model call, newest first: time, purpose (e.g. **Read shared items**), **which areas it looked at** (a record's area too, e.g. **Vehicles**, so you can check a locked area stayed out), provider and model, cost, result. Refusals because an area is off show too. Never the shared content or answers. **Show older** loads more.
+**Settings → AI → Usage & limits → See what the AI did** lists every model call, newest first: time, purpose (e.g. **Read what is added**), **which areas it looked at** (a record's area too, e.g. **Vehicles**, so you can check a locked area stayed out), provider and model, cost, result. Refusals because an area is off show too. Never the shared content or answers. **Show older** loads more.
 
 ### When the AI does not answer
 
@@ -92,5 +92,5 @@ With **Only providers that keep no data** on and no suitable provider, the share
 
 **Settings → AI → What the AI may read → AI**:
 - **Use AI** off stops every AI call. Shared items are kept unread (**AI is off. Kept here unread.**); **Read now** reads them once AI is back on.
-- Single features (**Read shared items**, **Turn voice notes into text**) have their own switches below.
+- Single features (**Read what is added**, **Turn voice notes into text**) have their own switches below.
 - To remove Quick add entirely: **Settings → Family → Extensions**.

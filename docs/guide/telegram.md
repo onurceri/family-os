@@ -15,7 +15,7 @@ The page shows **Connected as @yourbot** and a state; **Working** means polling.
 - The token is stored encrypted, never shown again.
 - **Use another token** replaces it. Same bot keeps links; a different bot removes them and everyone links again.
 - **Disconnect bot** (**Yes, disconnect**) removes the bot and every link.
-- Needs the FamilyOS worker running (default, see `FAMOS_ROLES`).
+- Needs the background worker, which runs by default ([Configuration](configuration.md)).
 - One token, one running program: a second poller gets Telegram 409 and the page says another instance is polling. Use a separate bot for testing, never the family's.
 
 ## Link your account (everyone)

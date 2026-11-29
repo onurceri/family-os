@@ -15,7 +15,7 @@ English is built in. Every other language is a **language pack**: text files you
 
 **Settings → Family → Language & region** lists **Available languages**: English is **Built in**, others **Included** or **Installed**, with how much each translates. Under **Add a language**:
 
-- **From a file.** Choose a pack as one `.json` file (below).
+- **From a file.** Choose a pack as one `.json` file ([how to make one](#sharing-a-single-file)).
 - **From an address.** Enter an `https` address returning the pack as JSON, press **Install**. Fetched in the background (https only, no private addresses, size limit); the page says if it fails.
 
 **Remove**, then confirm, removes an installed pack.
@@ -27,7 +27,9 @@ English is built in. Every other language is a **language pack**: text files you
 - A pack with an included code (`tr`) replaces it; removing it brings the included one back. With none included, the family falls back to English and people who used it follow the family language.
 - Stored in `<data>/languages/<code>/`, part of backups.
 
-## Making a pack
+## For developers
+
+### Making a pack
 
 A pack is a folder named after its BCP 47 code (`de`, `pt-BR`):
 
@@ -58,7 +60,7 @@ Features bring their own translations (`extensions/<id>/src/messages/<code>.json
 
 Each catalog has the same keys as the English one (`apps/web/src/messages/en.json`, `extensions/<id>/src/messages/en.json`). Keep the `{{placeholders}}` exactly as in English: `"Hello, {{name}}"` becomes `"Hallo, {{name}}"`. Plurals use the language's own forms (`Intl.PluralRules`): English has `items_one` and `items_other`; Arabic would add `items_zero`, `items_two`, `items_few`, `items_many`; Japanese needs only `items_other`. There is no HTML in catalogs; strings are shown as text.
 
-### Tools
+#### Tools
 
 ```bash
 pnpm lang:template de        # writes languages/de/ from the English catalogs
@@ -69,7 +71,7 @@ pnpm lang:check extensions/calendar       # the translations one feature ships
 
 `lang:template` fills every file with the English text, so you translate each value in place. `lang:check` on a pack counts the features' own translations of the same language too, and how many strings are still identical to English (many are fine, such as names). Included languages must be 100% complete and valid; CI enforces it.
 
-### Sharing a single file
+#### Sharing a single file
 
 To install from a file or an address, put the whole pack in one JSON document:
 
@@ -80,4 +82,4 @@ To install from a file or an address, put the whole pack in one JSON document:
 }
 ```
 
-To include a language with FamilyOS itself, send a pull request that adds `languages/<code>/` with `manifest.json` and `app.json`, and each feature's translation as `extensions/<id>/src/messages/<code>.json` next to its `en.json` (all must be complete; `lang:template` writes every file into the pack folder, so move the features' files over). There is no public directory of packs yet.
+To include a language with FamilyOS itself, see [Contributing](../../CONTRIBUTING.md#good-first-contributions). There is no public directory of packs yet.

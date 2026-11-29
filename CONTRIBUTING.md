@@ -13,7 +13,7 @@ it keeps working, it keeps the family's data safe, and it stays small enough to 
 
 ## Set up
 
-Requirements: Node.js 24 or later and pnpm 12. The pnpm version is pinned in `package.json`;
+Requirements: Node.js 24.12 or later (below 27, see `engines` in `package.json`) and pnpm 12. The pnpm version is pinned in `package.json`;
 run `corepack enable`, or use `npx pnpm@12.9.1` in place of `pnpm`.
 
 ```bash
@@ -98,6 +98,28 @@ By contributing you agree that your contribution is licensed under the project's
   for contrast with `pnpm theme:check <dir>`. See [Appearance](docs/guide/appearance.md).
 - **The user guide.** If something in [docs/guide](docs/guide/README.md) was unclear when you set
   FamilyOS up, a pull request that makes it clearer helps the next family.
+
+## Writing a guide page
+
+A page is read by someone in the middle of setting something up. Help them find the step, the setting or the limit
+they need, and stop.
+
+- **Start with what it is for**, in one or two sentences. Send readers looking for something else to the right page in
+  a short quote.
+- **Steps are numbered** and name the exact place and words on screen (**Settings → Family → Extensions**). One action
+  per step.
+- **Use a table** when several things are compared on the same points: switches and their defaults, which apps work
+  how, symptoms and fixes.
+- **Collect the rest in "Good to know"**: one short line per fact (a limit, who may do it, when something stops).
+- **Keep every concrete fact**: names of settings and buttons, numbers and limits, who may do what, what is kept or
+  sent where, commands, and every warning about data or privacy. Shorten the sentence, not the fact.
+- **Leave out** reasons why the software is built a certain way (they belong in
+  [architecture.md](docs/architecture.md)), repeats of a warning that has its own page (link to it), and introductions
+  or summaries of what the page is about to say or just said.
+- **Say it once.** If two pages need the same explanation, one page explains it and the other links there.
+- Write plain English for someone who is not a developer. Developer details go last, under **For developers**.
+- Keep the headings that other pages link to (`page.md#heading`), or update those links in the same change.
+- Add a new page to the list in [docs/guide/README.md](docs/guide/README.md), under the heading it fits.
 
 ## Code of conduct
 

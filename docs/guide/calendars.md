@@ -57,7 +57,7 @@ Up to 5 per event (school, health, car): **Tags** in the event form, Enter or co
 
 ## Reminders
 
-Each event has a **Reminder**; default 30 minutes before (timed) or the family's [reminder time](region.md) on the day (all-day, 09:00 unless changed).
+Each event has a **Reminder**: 30 minutes before for a timed event, or the family's [reminder time](region.md) on the day for an all-day event (09:00 unless changed).
 
 | Event | Choices |
 |---|---|

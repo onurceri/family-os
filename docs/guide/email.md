@@ -23,7 +23,7 @@ FamilyOS logs in over IMAP with a user name and an **app password**. Use a mailb
 - A failed test says why: wrong user name or password, server not reachable, certificate refused, mailbox missing, folder not usable. Your input is saved, but reading stays off until a test works.
 - Always encrypted: port 993 uses TLS; port 143 must upgrade with STARTTLS or is refused. No plain option.
 - The password is stored encrypted and never shown; leave it empty on later saves to keep it.
-- Needs the FamilyOS worker running (default, see `FAMOS_ROLES`).
+- Needs the background worker, which runs by default ([Configuration](configuration.md)).
 
 ## Allow senders
 
@@ -55,7 +55,7 @@ Read and kept:
 
 Never:
 - Loading any picture, link, font or script, so tracking pixels do nothing. HTML mail is never shown.
-- Text people cannot see is removed (zero-width and direction-control characters; `display:none`, zero font size, white on white), a way to slip instructions to an AI.
+- Hidden text (invisible characters, `display:none`, white on white) is removed.
 - Other attachments (programs, archives, calendar and Office files) are ignored.
 - Logging the password, addresses, subjects or text. Logs only count messages.
 

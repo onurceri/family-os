@@ -1,6 +1,6 @@
 # Vehicles
 
-**Household → Vehicles**: cars and other vehicles with insurance, inspection and tax dates, papers and a service log.
+**Household → Vehicles**: cars and other vehicles with insurance, inspection and tax dates, papers and a service log. This is an extension an admin installs ([Extensions](extensions.md)).
 
 ## Add a vehicle
 
@@ -24,7 +24,7 @@
 
 ## Papers
 
-Share a policy, invoice or registration card to Quick add, **Add to…**, the vehicle (or **File into…**). It sits under **Papers**; **the AI does not read it**.
+Share a policy, invoice or registration card to Quick add, **Add to…**, the vehicle (or **File into…**). It sits under **Papers**; the AI does not read it ([What needs doing and Papers](records.md#papers)).
 
 ## Service and repairs
 
@@ -42,5 +42,5 @@ To exclude vehicles, set **Vehicles** to **Off** in **Settings → AI → What t
 ## Who can do what
 
 - Members who may edit vehicles change them directly.
-- Supervised members get the same forms, marked "After you save, someone has to approve this."; their changes wait.
+- Supervised members get the same forms; their changes wait for approval ([Quick add](quick-add.md#when-you-may-not-approve)).
 - **Archive vehicle** (page bottom, tap again) hides it and stops reminders; papers and history stay.

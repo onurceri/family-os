@@ -16,7 +16,7 @@ Asked what there is ("what is on this week?", "do I need to pick up Leo on Thurs
 
 - **First line:** what it understood: parts, people, days ("Calendar · Leo · Thursday, 22 October"). Wrong? Rephrase.
 - **Facts:** per part, with notes. Tap an event, task, chore, meal or duty to open it. An empty part says so and names the next thing: "Nothing this weekend; next: Saturday, 31 October, 19:00: Date night".
-- **Sentence above:** one or two sentences, checked against the facts first; dropped if it has a numeric date, a weekday that doesn't fit its date, a day or name not in the facts, or "nothing" where there is something. Facts always show.
+- **Sentence above:** one or two sentences, checked against the facts. If it does not fit them, it is dropped; the facts always show.
 - **Missing parts:** not installed, closed to the assistant or not yours: "Pets: not installed here".
 
 **Good to know**
@@ -43,8 +43,7 @@ FamilyOS works days out before the assistant answers (same words, same days), fr
 | "Next week" | The whole week after this one |
 | "This weekend" on Sunday | Today |
 
-- Weekday/date mismatch ("Wednesday 20 October", a Tuesday) is caught before it answers (all installed languages; numeric dates in your region's order); it says so and asks which you mean.
-- A wrong weekday in its answer is corrected. Numeric dates ("2026-10-20") become words in your format ("Tuesday 20 October") unless you wrote them so.
+- A weekday that does not fit its date ("Wednesday 20 October", a Tuesday): it says so and asks which you mean.
 
 ## What it sees
 
@@ -59,8 +58,7 @@ Cards appear under the answer, as in Quick add: those who may approve can approv
 
 **Good to know**
 - "Was it approved?" lists this conversation's suggestions, outcome and decider ("approved by Sofia"). Others (Quick add, other conversations, connected apps) are not reported.
-- Each suggestion gets a fixed line from the suggestion itself: "Suggested, not added yet: Add shopping items: Milk, Oat milk", "Suggested, not added yet: Add a task: Pack my football kit for Thursday, 22 October", "Added automatically: …". The app shows the card instead; the line shows when cards can't, and in Telegram under the answer, even with no answer text.
-- An assistant that keeps looking things up is stopped in time to answer with what it found.
+- Where cards cannot show (Telegram), a line says "Suggested, not added yet: Add shopping items: Milk, Oat milk", or "Added automatically: …".
 - Events use existing calendar tags; new ones only if you name them.
 - Name the shopping list ("add picture wire to the Hardware store list"); otherwise the first. An unknown name gets your list names.
 - Follow-ups ("yes, move it to 18:00") use the events and items looked at earlier in the conversation, also after a question.
@@ -88,4 +86,4 @@ Members with a personal AI agent can connect it: same visibility, changes as sug
 
 ## Turning it off
 
-Admin: **Assistant chat** switch in Settings → AI. It then answers "The assistant is turned off." and sends nothing to a model. To hide it entirely, turn **Assistant** off in **Settings → Family → Extensions**.
+Admin: **Assistant chat** switch in Settings → AI. It then answers "The assistant is turned off." and sends nothing to a model. To turn off all AI, see [AI and privacy](ai.md#turning-ai-off). To hide the assistant entirely, turn **Assistant** off in **Settings → Family → Extensions**.

@@ -1,6 +1,6 @@
 # Connected apps
 
-A connected app is a program that works with your family's data by itself (Home Assistant, a script, a phone shortcut). Each has its own **key**, a **role** limiting what it may do, and a **mode**: its changes happen at once or wait for a person.
+A connected app is a program that works with your family's data by itself (Home Assistant, a script, a phone shortcut). For Home Assistant there is a ready-made [integration](home-assistant.md#familyos-in-home-assistant). Each has its own **key**, a **role** limiting what it may do, and a **mode**: its changes happen at once or wait for a person.
 
 > Admins manage apps in **Settings → You → Connected apps**, under **Apps and scripts**; others see only their own [AI apps](mcp.md) there. See also [the API](api.md) and [Siri and Shortcuts](siri.md).
 
@@ -41,7 +41,7 @@ An app allowed to act for Leo sends `X-FamilyOS-On-Behalf-Of: <Leo's id>` (**Cop
 
 Open an app to see each key's last use and end; the page warns two weeks before a key ends.
 
-- **Replace a key**: **Add a key**, put it in the app, **Revoke** the old one (both work meanwhile).
+- **Replace a key**: **Add a key**, put it in the app, **Revoke** the old one (both work meanwhile). An app can hold up to 5 live keys.
 - **Pause** stops all its keys; **Resume** undoes it. **Revoke app** ends it for good.
 - Role, mode and **May act for** changes apply from the next request.
 - After a [backup restore](backups.md) every app is paused (a key may have leaked since). Resume the ones you trust.

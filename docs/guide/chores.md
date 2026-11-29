@@ -21,11 +21,10 @@
 
 **Good to know**
 - New weekly chores pick the first date's weekday and follow date changes; a line under the days names the next date.
-- A chore due on the 31st falls on the last day of shorter months.
 - Moving the date or days of a saved repeating chore asks **Only this one** (this turn moves, repeat stays) or **This one and the ones after** (repeat changes from now; done turns kept). Tasks and events ask the same.
 - Groups: **Overdue**, **Today**, **Coming up**, **Done** (finished one-offs). **Mine** shows your turns and anyone-may-do chores; **Everyone** shows all.
 - Tap a name to open, edit or **Archive** (tap again).
-- Without edit rights you see **Suggest a chore**; the form says "After you save, someone has to approve this." and the change waits.
+- Without edit rights you see **Suggest a chore**; the change waits for approval ([Quick add](quick-add.md#when-you-may-not-approve)).
 - A chore you ticked today shows "You marked this done today." with **Undo**.
 
 ## Doing a chore
@@ -34,7 +33,6 @@ Tap its circle. The next date is set, the turn passes on, and a notice offers **
 
 **Good to know**
 - Undo your own tick the same day; editors can undo any.
-- Double taps count once.
 - Ticking ahead is allowed (a weekly one a day early); the notice names the day, like **Walk the dog done for tomorrow**.
 - After a long miss, the next date is after today: chores never pile up behind a holiday.
 - A non-repeating chore moves to **Done** with who did it.
@@ -43,7 +41,9 @@ Tap its circle. The next date is set, the turn passes on, and a notice offers **
 
 ## Reminders
 
-At the family's [reminder time](region.md) (09:00 unless changed) on the due day, the person whose turn it is gets a notification. Anyone-may-do chores remind nobody. Turn off per person in notification preferences. To hear how many of yours are still open, switch on **Your chores still open today** in [notification preferences](notifications.md#what-goes-where). It comes at the times the family sets (18:00 unless changed; up to four a day). **Daily reminder**, the last row on Chores, shows the times and whether it is on for you, with a link to your notification settings; those who manage chores change the times there, everyone else sees them.
+- At the family's [reminder time](region.md) (09:00 unless changed) on the due day, the person whose turn it is gets a notification. Anyone-may-do chores remind nobody. Turn it off per person in notification preferences.
+- To hear how many of yours are still open, switch on **Your chores still open today** in [notification preferences](notifications.md#what-goes-where). It comes at the times the family sets (18:00 unless changed; up to four a day).
+- **Daily reminder**, the last row on Chores, shows those times and whether it is on for you, with a link to your notification settings. Those who manage chores change the times there.
 
 ## What the AI does here
 

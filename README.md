@@ -40,7 +40,7 @@ Share a message, photo or voice note. Tick the suggestions; undo anything.
 <td width="50%" valign="top">
 <img src="docs/images/readme-your-ai.webp" width="100%" alt="Left: the Hermes Agent chat, asked what is for dinner tomorrow and to put milk and eggs on the shopping list, shows its FamilyOS tool calls and the answer, lentil soup, with the shopping change waiting for approval. Right: FamilyOS shows that suggestion from Hermes Agent, Milk and Eggs, waiting with Reject, Edit and Add to list buttons"><br>
 <b>Your own AI</b><br>
-Ask Hermes Agent, Claude or any MCP app about your family. Its changes wait for your approval.
+Connect Hermes Agent, Claude or any MCP app with a key or by signing in, and ask about your family. Its changes wait for your approval.
 </td>
 </tr>
 <tr>
@@ -76,22 +76,9 @@ docker compose up -d
 docker compose logs famos
 ```
 
-**After it starts, open the address that the last command prints.** It looks like
-`http://localhost:3000/setup?code=…` and contains the one-time setup code. If you do not see it
-yet, wait a few seconds and run `docker compose logs famos` again.
+**Open the address the last command prints.** It looks like `http://localhost:3000/setup?code=…` and contains the one-time setup code. On that page, choose a language and create the first admin account, then add the family under **Settings → Family → Members**.
 
-The image (`ghcr.io/onurceri/familyos`, amd64 and arm64) runs on a Raspberry Pi too. Update with
-`docker compose pull && docker compose up -d`; to build from source, run
-`docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build`.
-
-On that page, choose a language and create the first admin account. The setup code is also stored
-in the data volume as `setup-code`, so nobody else can claim a fresh instance before you do. Then
-add the family under **Settings → Family → Members**. Everything lives in the `famos-data` volume
-(`/data`): database, files, backups, packs and a generated secret.
-
-To install FamilyOS as an app on phones and share to it, serve it over **HTTPS** (Tailscale, or
-behind Caddy) with `FAMOS_BASE_URL` set to that address. The [user guide](docs/guide/README.md)
-covers installation, HTTPS and [configuration](docs/guide/configuration.md).
+Update with `docker compose pull && docker compose up -d`. The image (`ghcr.io/onurceri/familyos`, amd64 and arm64) runs on a Raspberry Pi too. Everything lives in the `famos-data` volume (`/data`). For a different port, building from source, HTTPS and installing on phones, see [Install](docs/guide/install.md), [HTTPS and phones](docs/guide/https.md) and [Configuration](docs/guide/configuration.md).
 
 ## Cost and what leaves your home
 
@@ -102,7 +89,7 @@ It makes an outside connection only when you set one up:
   your place rounded to about a kilometre.
 - **AI:** only to a provider you add, per area, and you can keep areas **Off** or **Local only**
   ([AI and privacy](docs/guide/ai.md)).
-- **Extensions:** the signed list is fetched only when you press **Look for updates** or **Look for more**, or once a week if an admin switched that on.
+- **Extensions:** the signed list is fetched only when you press **Check for updates** or **Look for more**, or once a week if an admin switched that on.
 - **Telegram, email, backup targets, calendar subscriptions, Home Assistant:** only the addresses you enter.
 
 Details: [AI and privacy](docs/guide/ai.md), [extensions](docs/guide/extensions.md),
@@ -120,18 +107,9 @@ as its browser is Chrome 106 or newer.
 - [x] Install and remove extensions from Settings (official, signed packages); pets, vehicles, home,
       kitchen and photos & weather become optional
 - [x] AI apps sign in with OAuth instead of a pasted key, for the person who approves them
-- **Home Assistant**
-  - [x] Sensors and who is home on Today and the wall display, and switching the devices you choose:
-        lights (with brightness), switches, fans (speeds and presets), humidifiers (target and mode), covers and valves
-        (position), locks, buttons, scenes and scripts, robot vacuums (start, pause, send home) and media
-        players (play, pause, on and off, volume)
-  - [x] FamilyOS notifications in the Home Assistant app
-  - [x] [Integration](https://github.com/onurceri/familyos-homeassistant) (HACS custom repository): the
-        family calendar, shopping lists, tasks and chores as entities, and a waiting-for-approval sensor
-  - [x] Actions from your automations: add to a list, tick off a chore, post a note on the board
-  - [x] Assist talks to FamilyOS as your own AI app, over OAuth
-  - [ ] The integration in HACS's default list
-  - [ ] Thermostat temperature and alarm panels from FamilyOS
+- [x] Home Assistant: sensors, who is home and switching what you allow, the integration (HACS custom
+      repository), actions from automations and Assist; see [Home Assistant](docs/guide/home-assistant.md)
+- [ ] The Home Assistant integration in HACS's default list; thermostat temperature and alarm panels from FamilyOS
 - [ ] Extensions from other authors, with your explicit consent
 - [ ] 1.0: a stable data format and API, with a backward-compatibility promise
 

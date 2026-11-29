@@ -1,6 +1,6 @@
 # Auto-approval
 
-Applies routine AI suggestions without waiting. Admins only: **Settings → AI → Auto-approval**. It covers suggestions from Quick add, the [assistant](assistant.md) and connected agents ([MCP](mcp.md)).
+Applies routine AI suggestions without waiting, instead of waiting for a person in [Quick add](quick-add.md). Admins only: **Settings → AI → Auto-approval**. It covers suggestions from Quick add, the [assistant](assistant.md) and connected agents ([MCP](mcp.md)).
 
 1. Open **Settings → AI → Auto-approval**.
 2. Turn on the switch for a kind.

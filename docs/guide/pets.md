@@ -1,6 +1,6 @@
 # Pets
 
-**Household → Pets**: animals with vaccination and parasite-treatment dates, vet details, papers and a treatment history.
+**Household → Pets**: animals with vaccination and parasite-treatment dates, vet details, papers and a treatment history. This is an extension an admin installs ([Extensions](extensions.md)).
 
 ## Add a pet
 
@@ -30,7 +30,7 @@
 
 ## Papers
 
-Share a vet card, prescription or receipt to Quick add, **Add to…**, the pet (or **File into…**). It sits under **Papers**; **the AI does not read it**.
+Share a vet card, prescription or receipt to Quick add, **Add to…**, the pet (or **File into…**). It sits under **Papers**; the AI does not read it ([What needs doing and Papers](records.md#papers)).
 
 ## What the AI does here
 
@@ -41,5 +41,5 @@ To exclude pets, set **Pets** to **Off** in **Settings → AI → What the AI ma
 ## Who can do what
 
 - Members who may edit pets change them directly.
-- Supervised members get the same forms, marked "After you save, someone has to approve this."; their changes wait.
+- Supervised members get the same forms; their changes wait for approval ([Quick add](quick-add.md#when-you-may-not-approve)).
 - **Archive pet** (page bottom, tap again) hides it and stops reminders; papers and history stay.

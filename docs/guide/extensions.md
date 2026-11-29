@@ -35,41 +35,26 @@ For a `.famext` file, such as a newer version of one you have:
 - A newer FamilyOS with a newer version uses that one.
 - File-installed extensions are in your [backups](backups.md).
 
-| If it says | Meaning |
-|---|---|
-| **FamilyOS cannot confirm who made this file** | Not signed by FamilyOS, or signed by someone else. |
-| **This file is too large** | Maximum 20 MB. |
-| **This extension is made for another version of FamilyOS** | Update FamilyOS, or find the file made for yours. |
-| **This file holds an older version** | FamilyOS already has a newer one. |
-| **This is not an extension file FamilyOS can read** | Damaged or changed. |
+If an install is refused, the message says why. The common ones:
 
-## Updates
+- **FamilyOS cannot confirm who made this file**: it is not signed by FamilyOS.
+- **This extension is made for another version of FamilyOS**: update FamilyOS, or find the file made for yours.
+- **This file holds an older version**: FamilyOS already has a newer one.
 
-**Updates** is the first section of **Extensions**. It says when FamilyOS last checked, how many updates there are, and has **Check for updates**.
+## Updates and finding more online
 
-1. **Check for updates** (or **⋯** → **Look for more**) makes FamilyOS fetch its signed index. It never does this at start or in the background, unless you switch on the weekly check below.
-2. Each update is a row: **Version 1.1.0 is out; you have 1.0.0**. Press **Update**, or tap the row, for what it reaches and **Who made it**. FamilyOS downloads it and checks it against the index. Press **Update** again, then restart ([Restart](#restart)). The extension's row in **Installed** also says **Version 1.1.0 is out**.
-3. Nothing to update says **Every installed extension is up to date**.
+**Updates** is the first section of **Extensions**. It says when FamilyOS last checked, how many updates there are, and has **Check for updates** (**⋯** → **Look for more** does the same check). The check makes FamilyOS fetch its signed index. It never does this at start or in the background, unless you switch on the weekly check below.
+
+1. Each update is a row: **Version 1.1.0 is out; you have 1.0.0**. Press **Update**, or tap the row, for what it reaches and **Who made it**. FamilyOS downloads it and checks it against the index. Press **Update** again, then restart ([Restart](#restart)). The extension's row in **Installed** also says **Version 1.1.0 is out**. With nothing to update it says **Every installed extension is up to date**.
+2. **Found online** lists what you lack: extensions not bundled (a bundled, uninstalled one appears only with a newer version). Tap one for purpose, version and download size, press **Download** (checked against the index), then **Install** after reading what it reaches and **Who made it**.
 
 **Check for updates once a week** is off until an admin turns it on (turning it on checks at once). FamilyOS then reads its signed list from the internet about every seven days, and admins get a notification when a newer version of an extension you downloaded is out (choose who hears it under [Notifications](notifications.md)). It sends nothing about your family and never downloads or installs by itself. If a weekly check does not work, the page says so and FamilyOS tries again the next day.
 
 **Good to know**
 - Extensions that come with FamilyOS update with FamilyOS. The ones you downloaded or installed from a file update here.
-- The same check also tells admins when a newer FamilyOS is out: two rows at the top of **Updates** (**FamilyOS 0.13.0 is out**, which opens what is new, and **How to update**), and a notification when the weekly check is on. FamilyOS never updates itself; you update it where it runs ([Update](install.md#update)).
-
-## Look for more online
-
-1. **⋯** → **Look for more** does the same check as **Check for updates**.
-2. **Found online** lists what you lack: extensions not bundled. A bundled, uninstalled extension appears only with a newer version. Updates of what you installed are under **Updates**.
-3. Tap one for purpose, version and download size, press **Download** (checked against the index), then **Install** after reading what it reaches and **Who made it**.
-
-| If it says | Meaning |
-|---|---|
-| **has not published its list of extensions yet** | Nothing to download. What comes with FamilyOS is under Available and installs without the internet. |
-| Index could not be reached | Check this server's internet connection. |
-| **not signed by FamilyOS** | Nothing in it is offered. |
-| Not one your version can read | Update FamilyOS. |
-| A download does not match the index | It is not used. Try again. |
+- The same check tells admins when a newer FamilyOS is out: two rows at the top of **Updates** (**FamilyOS x.y.z is out**, which opens what is new, and **How to update**), and a notification when the weekly check is on. FamilyOS never updates itself; you update it where it runs ([Update](install.md#update)).
+- If the check fails, the page says why: for example the index could not be reached (check this server's internet connection), or it is **not signed by FamilyOS** (nothing in it is offered). A download that does not match the index is not used; try again.
+- Some extensions are not published yet: with **has not published its list of extensions yet** there is nothing to download. What comes with FamilyOS is under **Available** and installs without the internet.
 
 ## Restart
 
@@ -94,9 +79,9 @@ An extension that cannot run is skipped; its row says **Left out: it could not s
 - **Details** in its **⋯** menu shows the server's reason.
 - **Try again** (could not start) retries at the next restart.
 
-## From the command line
+## For developers
 
-The server's command line does the same; changes load at the next restart:
+The server's command line does the same as the page; changes load at the next restart:
 
 ```bash
 docker compose exec famos node /app/server/main.mjs extensions list
@@ -117,6 +102,6 @@ docker compose exec famos node /app/server/main.mjs extensions purge pets
 
 - It says what it will remove and asks you to type the extension's name; `--yes` skips the question.
 - It writes a [backup](backups.md) first and stops if that fails.
-- It removes the extension's tables, files, waiting jobs, drafts and notifications, and what FamilyOS kept about it: **Roles** permissions, what displays may show, its switch, its **AI** area, notification choices and what Today hides. It ends with a list of what it removed. The audit log and counted AI usage stay.
+- It removes the extension's tables, files, waiting jobs, drafts and notifications, and what FamilyOS kept about it (**Roles** permissions, what displays may show, its switch, its **AI** area, notification choices, what Today hides). The audit log and counted AI usage stay.
 - It refuses an extension still installed, one not yet restarted since uninstall, one that is always there, and one that never ran on this server.
 - Installed again later, it starts empty. To get the data back, restore the backup written before removal.
