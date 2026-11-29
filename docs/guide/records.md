@@ -12,11 +12,11 @@ A duty must happen by a date (renew insurance, vaccinate Luna, service the heati
 4. When done: **Done**, optional note ("new policy number"), **Save as done**.
 
 **Good to know**
-- Repeats count from the **first due date**, not from when you did it. The 31st falls on a shorter month's last day and returns to the 31st (31 Jan, 28 Feb, 31 Mar); 29 Feb falls on 28 Feb in other years.
+- Repeats count from the **first due date**, not from when you did it. A duty due on the 31st falls on the last day of a shorter month and returns to the 31st.
 - A repeating duty moves to its next date; the old one goes to **History**. If late, the next date is the first after today. A non-repeating duty is finished and listed under "finished".
 - **Edit** changes it; **Remove** (tap again) deletes it.
 - **Overdue** when late; **Due soon** inside the reminder window.
-- Today's **Coming up** lists duties due within 30 days or overdue (five, then "and N more"). A wall display can show it too ([Family displays](displays.md)).
+- **Today** shows overdue duties (four rows, then "and N more") and **Coming up**: duties due within the next 30 days (four rows). A wall display shows up to two **Coming up** rows ([Family displays](displays.md)).
 
 ### Reminders
 
@@ -30,7 +30,7 @@ A duty must happen by a date (renew insurance, vaccinate Luna, service the heati
 
 Files for a vehicle, pet, home, thing or service: policy, invoice, vet card, warranty.
 
-1. Share to Quick add and choose **Add to…**, then the record. For something already in Quick add: **File into…**.
+1. Share to [Quick add](quick-add.md) and choose **Add to…**, then the record. For something already in Quick add: **File into…**.
 2. Pick a **Kind of paper**: Policy, Invoice, Card, Receipt, Other.
 
 **Good to know**

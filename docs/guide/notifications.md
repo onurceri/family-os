@@ -14,7 +14,10 @@ Everything is listed in the app; phone notifications and [Telegram](telegram.md)
 | Chores | Whose turn it is | The [reminder time](region.md) on the due day. Anyone-may-do chores remind nobody ([Chores](chores.md)). |
 | Your chores still open today | Whose turn it is, only if switched on | At the times the family sets (18:00 unless changed; up to four a day; **Daily reminder** at the foot of Chores, changed by those who manage chores): how many of yours are due today or late. Off until you switch it on. Opens Chores. |
 | Duties | Assignee (all who see records if none) | Days before, and on the due day, at the [reminder time](region.md) ([What needs doing and Papers](records.md)). |
+| New note on the board | Everyone who sees the board, except the writer | Someone puts a new note on the board ([The family board](board.md)). |
 | Backup could not be sent off | Admins | [Backups](backups.md) |
+| A backup was restored | Admins | What the restore kept from before it, and that everyone signs in again ([Backups](backups.md)). |
+| An AI app was connected / disconnected | Members who may use AI apps, for their own account | An AI app was connected to your account, or its sign-in was used twice and FamilyOS disconnected it ([Connected apps](connected-apps.md)). |
 | Auto-approval stopped | Admins | [Auto-approval](auto-approval.md) |
 | Updates for extensions you downloaded | Admins | The weekly check finds a newer version ([Extensions](extensions.md)). Opens Extensions. |
 | A newer FamilyOS is out | Admins | The weekly check finds a newer FamilyOS, once per version. Opens Extensions, which shows how to update. |
@@ -60,4 +63,8 @@ Switch on **Quiet hours**, set **From** and **Until** (default 22:00–07:00; ma
 
 ## What goes where
 
-Under quiet hours the kinds come in three groups, **Day to day**, **Approvals** and **Account and system**: one row per kind, with a switch per channel in a column (**Phone notifications** once a device is on, **Telegram** once linked). Some rows say in a line what the kind is, and link to where it is set up (**Reminder times** for the evening chores count). Choices are yours alone and saved at once. Without a channel the page lists the kinds you get in the app, with no switches, and says how to get them on a phone or in Telegram too. Kinds you can never get (backup message for non-admins) are not listed. Some kinds (**Your chores still open today**, marked **Optional**) are off until you switch one of their channels on, and then arrive in the app too; they need a phone or Telegram channel, so without one they are not listed and do not arrive.
+Under quiet hours the kinds come in three groups, **Day to day**, **Approvals** and **Account and system**. There is one row per kind and one switch per channel (**Phone notifications** once a device is on, **Telegram** once linked).
+
+- Your choices are yours alone and save at once. Without a channel the page lists the kinds you get in the app, with no switches, and says how to add a phone or Telegram.
+- Kinds you can never get (a backup message for a non-admin) are not listed.
+- Kinds marked **Optional** (**Your chores still open today**) are off until you switch one of their channels on, and then arrive in the app too. Without a phone or Telegram channel they are not listed and do not arrive.

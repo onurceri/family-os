@@ -1,6 +1,6 @@
 # Kitchen
 
-**Household → Kitchen**: recipes and a simple meal plan, in tabs **Recipes** and **Meal plan**. No units or conversions; ingredients are lines of text.
+**Household → Kitchen**: recipes and a simple meal plan, in tabs **Recipes** and **Meal plan**. No units or conversions; ingredients are lines of text. This is an extension an admin installs ([Extensions](extensions.md)).
 
 ## Recipes
 
@@ -49,5 +49,5 @@ To exclude the kitchen, set **Kitchen** to **Off** in **Settings → AI → What
 ## Who can do what
 
 - Members who may edit the kitchen change things directly.
-- Supervised members can look; their recipe and meal plan changes wait for approval. Only editors add photos.
+- Supervised members can look; their recipe and meal plan changes wait for approval ([Quick add](quick-add.md#when-you-may-not-approve)). Only editors add photos.
 - Archiving a recipe hides it; planned meals using it stay.

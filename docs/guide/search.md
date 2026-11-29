@@ -1,6 +1,6 @@
 # Search
 
-Finds things by meaning: "the boiler warranty" finds the boiler in Home, "red lentil soup" the recipe. Use the search box at the top of **Today** (wide screen) or **More** (phone). The [assistant](assistant.md) and [MCP](mcp.md) apps use it too.
+Finds things by meaning: "the boiler warranty" finds the boiler in Home, "red lentil soup" the recipe. Use the search box at the top of **Today** (the **Broadsheet** and **Wall** styles on a wide screen) or the one under **More** (phones, and every other screen and style; see [Everyday use](everyday.md)). The [assistant](assistant.md) and [MCP](mcp.md) apps use it too.
 
 ## Turn it on
 

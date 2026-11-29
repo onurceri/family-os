@@ -24,12 +24,12 @@ Rows say how each person signs in: "Email and password", "PIN on family devices"
 
 ### Photos
 
-A photo helps people tell each other apart: it shows beside the name wherever the person appears (Today, lists, the calendar, the sign-in page), inside a ring in their color, because the color still says whose thing something is. Without a photo, or when it cannot load, the initial shows as before.
+A photo shows beside the person's name wherever they appear (Today, lists, the calendar, the sign-in page), inside a ring in their color. Without a photo, the initial shows.
 
 - **Your own**: **Settings → You → Profile & sign-in** → **Photo** → **Choose a photo**, then **Replace photo** or **Remove photo**.
 - **Someone else's**: only people who may manage members: **Settings → Family → Members** → **Edit** → **Photo**. Displays, connected apps and the AI never set one.
 - Use a JPEG, PNG or WebP picture. The app cuts the middle square and shrinks it before sending; location data in the picture is removed. A change shows at once, also on other open screens.
-- **Privacy**: the photo is kept on your home server and goes nowhere else. FamilyOS does not look people up on Gravatar or any other service. It is visible to whoever may see the family's names: members, displays that show names, and, on a family device, the sign-in page for people with a PIN.
+- **Privacy**: the photo stays on your home server; nothing is looked up on Gravatar or any other service. Whoever may see the family's names sees it, including displays that show names and the PIN sign-in page on a family device.
 - Removing a member keeps their photo with their record.
 
 ### Remove a member
@@ -42,8 +42,8 @@ A photo helps people tell each other apart: it shows beside the name wherever th
 |---|---|---|
 | Admin | Whoever runs FamilyOS (several allowed) | Everything. Only admins manage members, roles, devices, features, AI, auto-approval, backups, Telegram, email, languages, region, calendar subscriptions, display content |
 | Member | Adults | See and change all else, approve suggestions, ask the assistant, connect own [AI apps](mcp.md) |
-| Supervised | Children, or anyone to be checked | See everything. Directly: add and tick off shopping items, tick off tasks and own chores, post on the board, share to Quick add, ask the assistant (can keep notes for them). No app-key AI apps unless an admin allows it in **Roles**. Own things (shopping items, tasks made for themselves, board notes, own chore tick that day) they can also change or remove. Other people's things, and new events, become suggestions for someone who may approve (Admins and Members by default): the form says "After you save, someone has to approve this.", the button reads **Send for approval**, then "Sent for approval" |
-| Guest | Babysitter, visiting grandparents | Look only: calendar, lists, chores, recipes, records, vehicles, home, pets. No sharing, suggesting or assistant |
+| Supervised | Children, or anyone to be checked | See everything. Directly: add and tick off shopping items, tick off tasks and own chores, post on the board, share to Quick add, ask the assistant. They can also change or remove what they made themselves. Other people's things, and new events, become suggestions for someone who may approve (Admins and Members by default): see [Quick add](quick-add.md#when-you-may-not-approve). No app-key AI apps unless an admin allows it in **Roles** |
+| Guest | Babysitter, visiting grandparents | Look only: calendar, lists, chores, board, recipes, records, vehicles, home, pets. No sharing, suggesting or assistant |
 
 Everyone sees their own notifications and the other members.
 
@@ -76,7 +76,7 @@ PINs work only on a **family device**, a tablet or phone an admin marked. Elsewh
 ### Mark a device
 
 1. Open FamilyOS on the device and sign in as admin (on first setup tick **This is a shared device at home** instead).
-2. **Settings → Family → Devices** → **Add a device** → **A tablet or phone the family shares**. At **Make it a family device**, enter a **Device name** ("Kitchen tablet") and press **Make this a family device** (also under **This device** at the top).
+2. **Settings → Family → Devices and displays** → **Add a device** → **A tablet or phone the family shares**. At **Make it a family device**, enter a **Device name** ("Kitchen tablet") and press **Make this a family device** (also under **This device** at the top). The same step offers **Dark screen at night** ([Sleep hours](displays.md#sleep-hours)).
 3. Sign out.
 
 A browser cookie remembers it; clearing site data forgets it.
@@ -87,27 +87,23 @@ A browser cookie remembers it; clearing site data forgets it.
 2. Enter the PIN, press the check mark (✓, read as **Sign in**).
 3. Adults: **Sign in with email** below the names (only form shown if nobody has a PIN).
 
-A PIN sign-in lasts while the device is a family device and the role allows PINs. Left untouched for a while, a family device shows the family's photos with the day's plan beside them; a touch brings back the page, still signed in. It shows nothing while nobody is signed in, and you can turn it off for one device in **Settings → Devices** (see [Family displays](displays.md#add-a-tablet-or-phone-the-family-shares)); the tablet's own screen timeout must be longer than **Start after**.
+A PIN sign-in lasts while the device is a family device and the role allows PINs. When nobody uses the device it can show the family's photos ([The slideshow](photos.md#the-slideshow)).
 
 ### Stop a device
 
-- On the device: **Settings → Family → Devices** → **Stop using** under **This device**. Like **Remove**: it leaves the list, everyone signed in there with a PIN is signed out, the sign-in page shows only email.
+- On the device: **Settings → Family → Devices and displays** → **Stop using** under **This device**. Like **Remove**: it leaves the list, everyone signed in there with a PIN is signed out, the sign-in page shows only email.
 - From an admin's device: tap it under **The family's devices** → **Remove** → **Tap again to remove**. Stops at once. Do this for lost, sold or given-away tablets.
 
 **Sign out** (person menu at the side bar's foot, or **More** on phones) ends this device's sign-in. **Sign out everywhere** ends all devices and also stops your app keys and calendar addresses. A new password or archiving you does the same.
 
 ### Sign-in limits
 
-| What | Limit | Then |
-|---|---|---|
-| Wrong PINs, one person | 5 | Locked 15 minutes on any device, even with the right PIN: "Too many wrong PINs. Try again in 15 minutes." Only wrong PINs count (not right ones or refusals on non-family devices) |
-| Wrong passwords, one person, same internet address | 5 | That address waits 15 minutes: "Too many wrong attempts. Try again in 15 minutes." Others, and the person elsewhere, unaffected |
-| Wrong passwords, one person, many places | 20 per hour | Password refused for an hour on unknown devices; previously signed-in browsers and family devices still work |
-| Wrong PINs, one device, anyone | 10 per minute | "Too many tries from this device. Wait 1 minute and try again." Right PINs do not count |
+Five wrong PINs for one person lock that person's PIN sign-in for 15 minutes on every device, even with the right PIN: "Too many wrong PINs. Try again in 15 minutes." Five wrong passwords from one internet address make that address wait 15 minutes: "Too many wrong attempts. Try again in 15 minutes."
 
+**Good to know**
 - Wrong passwords from elsewhere cannot lock you out of a device you signed in on before.
-- A restart clears all locks. Waits shown come from the server.
+- A restart clears all locks.
 
 ## Displays
 
-A wall display cannot sign anyone in or change anything. **Add a device** → **A screen for the wall or a TV**; manage on **Settings → Family → Devices**. See [Family displays](displays.md).
+A wall display cannot sign anyone in or change anything. **Add a device** → **A screen for the wall or a TV**; manage on **Settings → Family → Devices and displays**. See [Family displays](displays.md).
