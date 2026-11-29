@@ -6,7 +6,7 @@ Writing or changing a page: see [Contributing](../../CONTRIBUTING.md#writing-a-g
 
 ## Get started
 
-- [Install](install.md): Docker, first setup, adding the family.
+- [Install](install.md): Docker or Home Assistant OS, first setup, adding the family.
 - [HTTPS and phones](https.md): reach FamilyOS from phones, install the app, share to it.
 - [Setup status](setup-status.md): what is set up and what a missing item costs.
 - [Family members, roles and devices](members.md): add people, choose what each may do, set up phones and tablets.

@@ -13,9 +13,9 @@ The FamilyOS integration for Home Assistant gives you:
 - sensors for chores due today, chores overdue and suggestions waiting for approval;
 - services to post, edit and remove board notes and to complete a chore.
 
-1. In Home Assistant 2026.11 or newer, open **Settings → Marketplace → Add from link**, enter `onurceri/familyos-homeassistant` (type **Integrations** if asked), then open **FamilyOS** and download it. On 2026.10, use HACS: menu, **Custom repositories**, the same address with the category **Integration**. Restart Home Assistant if it asks.
+1. In Home Assistant 2026.11 or newer, the easiest start is this [My Home Assistant link](https://my.home-assistant.io/redirect/marketplace_repository/?owner=onurceri&repository=familyos-homeassistant&category=integration). Or open **Settings → Marketplace → Add from link** (the Marketplace first asks you to connect a GitHub account), enter `onurceri/familyos-homeassistant` (type **Integrations** if asked), then open **FamilyOS** and download it. On 2026.10, use HACS: menu, **Custom repositories**, the same address with the category **Integration**. Restart Home Assistant if it asks.
 2. In FamilyOS, as an admin, open **Settings → You → Connected apps** and add an app ([Connected apps](connected-apps.md)). Choose its role, and **Changes apply** or **Changes wait for approval**. Copy the key; it is shown once.
-3. In Home Assistant, open **Settings → Devices & services → Add integration → FamilyOS**. Enter your FamilyOS address and the key. Use an IP address or a real host name; `.local` names often do not work from Home Assistant.
+3. In Home Assistant, open **Settings → Devices & services → Add integration → FamilyOS**. Enter your FamilyOS address and the key. Use an IP address or a real host name; `.local` names often do not work from Home Assistant. If FamilyOS runs as the [Home Assistant app](install.md#on-home-assistant-os), use `http://4a24c910-familyos:3000` if its repository was added with the button or the exact URL; otherwise use Home Assistant's IP address with port 3000 (for example `http://192.168.1.20:3000`).
 
 **Good to know**
 - Needs FamilyOS 0.4.1 or newer and Home Assistant 2026.10 or newer.
@@ -47,7 +47,7 @@ FamilyOS **never switches anything you did not allow**: a light, lock or cover i
 2. In Home Assistant, create a separate non-administrator user (say "FamilyOS") and sign in as it.
 3. Open **Profile → Security → Long-lived access tokens**, press **Create token**, copy it. It is shown once.
 4. In FamilyOS open **Settings → Family → Home Assistant**, press **Connect**:
-   - **Address**: `http://192.168.1.20:8123` or `https://ha.example.net`. Use the **IP address**; `.local` names do not work from FamilyOS. A trailing `/` or `/api` is removed.
+   - **Address**: `http://192.168.1.20:8123` or `https://ha.example.net`. Use the **IP address**, or `http://homeassistant:8123` if FamilyOS runs as the [Home Assistant app](install.md#on-home-assistant-os); `.local` names do not work from FamilyOS. A trailing `/` or `/api` is removed.
    - **Token**: the one you copied.
 5. Press **Test connection** (nothing saved). After a good test press **Save**; after a failed one fix it and **Test again**, or **Save anyway** (say, Home Assistant is off). Editing the address or token clears the result.
 
