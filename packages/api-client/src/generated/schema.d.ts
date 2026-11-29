@@ -9852,6 +9852,7 @@ export interface operations {
                         needsSetup: boolean;
                         needsCode: boolean;
                         appVersion: string;
+                        address: string | null;
                     };
                 };
             };

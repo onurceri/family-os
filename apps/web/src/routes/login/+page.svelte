@@ -9,6 +9,7 @@
 	import { type SignInResult, signInWithPassword, signInWithPin } from '#lib/auth.js';
 	import { getLanguages, getLocale, setLocale, t } from '#lib/i18n.svelte.js';
 	import { session } from '#lib/session.svelte.js';
+	import { wrongAddressText } from '#lib/wrong-address.js';
 
 	type Profile = { id: string; displayName: string; color: string; photo: string | null };
 
@@ -48,6 +49,7 @@
 			});
 		if (result.kind === 'limited') return t('login_limited', { count: result.minutes });
 		if (result.kind === 'untrusted') return t('login_untrusted');
+		if (result.kind === 'address') return wrongAddressText(session.address);
 		if (result.kind === 'invalid') return invalid;
 		return t('error_generic');
 	}

@@ -359,7 +359,10 @@ afterEach(async () => {
 
 /** One start of the server on `dataDir`, with its store checked as `main` does. */
 async function start(dataDir: string, bundled: AvailableExtension[] = []) {
-	const config = await loadConfig({ FAMOS_DATA_DIR: dataDir, FAMOS_BASE_URL: 'http://localhost' });
+	const config = await loadConfig({
+		FAMOS_DATA_DIR: dataDir,
+		FAMOS_BASE_URL: 'http://localhost:3000',
+	});
 	const store = createExtensionStore({ dir: config.extensionsDir, trustRoots: TEST_ROOTS });
 	const scan = await store.scan();
 	const handle = openDatabase({ path: config.dbPath });

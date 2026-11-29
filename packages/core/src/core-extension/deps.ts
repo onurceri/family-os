@@ -39,6 +39,8 @@ export interface CoreExtensionDeps {
 	/** Records what the credential routes did (they run outside actions). */
 	audit: AuditTrail;
 	appVersion: string;
+	/** The address sign-in is accepted from, when the host knows it. */
+	address: string | null;
 	access: () => Access;
 	features: () => Features;
 	/** Ids of every registered extension (core first). */

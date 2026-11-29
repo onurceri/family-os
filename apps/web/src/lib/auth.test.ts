@@ -41,8 +41,16 @@ describe('sign-in results', () => {
 		expect(await signInWithPin('member_a', '1234')).toEqual({ kind: 'ok' });
 	});
 
-	it('does not blame PINs for a refused email sign-in', async () => {
+	it('tells a page opened at the wrong address from a device that is not trusted', async () => {
 		answer(403, { code: 'INVALID_ORIGIN', message: 'Invalid origin' });
+		expect(await signInWithPassword('a@example.com', 'secret')).toEqual({ kind: 'address' });
+		expect(await signInWithPin('member_a', '1234')).toEqual({ kind: 'address' });
+	});
+
+	it('does not blame the address or PINs for another refusal', async () => {
+		answer(403, { code: 'FORBIDDEN' });
+		expect(await signInWithPassword('a@example.com', 'secret')).toEqual({ kind: 'error' });
+		answer(403, 'not json');
 		expect(await signInWithPassword('a@example.com', 'secret')).toEqual({ kind: 'error' });
 	});
 });

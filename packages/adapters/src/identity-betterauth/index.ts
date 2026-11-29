@@ -1,4 +1,4 @@
-import { type DbExecutor, FamosError, type IdentityAdmin } from '@famos/sdk';
+import { type DbExecutor, FamosError, type IdentityAdmin, type Logger } from '@famos/sdk';
 import { type BetterAuthOptions, type BetterAuthPlugin, betterAuth } from 'better-auth';
 import { APIError, createAuthEndpoint } from 'better-auth/api';
 import { setSessionCookie } from 'better-auth/cookies';
@@ -26,6 +26,8 @@ export interface IdentityOptions {
 	secureCookies?: boolean;
 	/** Silence better-auth's own logger (OpenAPI generation, tests). */
 	quiet?: boolean;
+	/** Where better-auth's own messages (a refused origin) go, instead of its plain-text console lines. */
+	logger?: Logger;
 	/**
 	 * The trusted family device a request comes from, or null. PIN sign-in is refused otherwise, so
 	 * a short PIN can never be guessed from outside the home. PIN sessions remember the
@@ -164,6 +166,12 @@ function pinPlugin(
 	};
 }
 
+/** better-auth's messages as lines of the app's own log (the message only, never its extra arguments). */
+function routeLog(logger: Logger) {
+	const auth = logger.child({ source: 'auth' });
+	return (level: 'debug' | 'info' | 'warn' | 'error', message: string) => auth[level]({}, message);
+}
+
 export function authOptions(options: IdentityOptions): BetterAuthOptions {
 	return {
 		appName: 'FamilyOS',
@@ -212,8 +220,13 @@ export function authOptions(options: IdentityOptions): BetterAuthOptions {
 			// Our migrations own the schema. better-auth's runtime check would run before they apply on
 			// first start and cache the mismatch; test/identity.test.ts verifies the schema instead.
 			database: { validateSchema: false },
+			// better-auth turns the origin check off by itself under a test runner; keep it on so tests
+			// meet what a family's browser meets.
+			disableOriginCheck: false,
 		},
-		...(options.quiet && { logger: { disabled: true } }),
+		...(options.quiet
+			? { logger: { disabled: true } }
+			: options.logger && { logger: { log: routeLog(options.logger) } }),
 		plugins: [pinPlugin(options)],
 	};
 }

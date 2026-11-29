@@ -16,6 +16,7 @@
 	import { Label } from '@famos/ui/label';
 	import { api } from '#lib/api.js';
 	import { signInWithPassword } from '#lib/auth.js';
+	import { wrongAddressText } from '#lib/wrong-address.js';
 	import { browserLocales, family } from '#lib/family.svelte.js';
 	import { dateTimeFormat, numberFormat } from '#lib/format.svelte.js';
 	import { getLanguages, getLocale, setLocale, t } from '#lib/i18n.svelte.js';
@@ -185,7 +186,12 @@
 					},
 				}),
 			);
-			await signInWithPassword(checked.body.email, password);
+			const signedIn = await signInWithPassword(checked.body.email, password);
+			if (signedIn.kind === 'address') {
+				// The family exists; only this address is refused, so say where to open it.
+				error = wrongAddressText(session.address);
+				return;
+			}
 			if (sharedDevice) {
 				await api.POST('/api/v1/core/devices/trust', { body: { name: t('setup_device_name') } });
 			}
