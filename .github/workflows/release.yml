@@ -85,6 +85,8 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+          # Rebuild the runtime stage so its Debian upgrade always runs, never a cached one.
+          no-cache-filters: runtime
 
       - name: GitHub release with notes from the commits
         env:
