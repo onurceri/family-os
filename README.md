@@ -109,9 +109,11 @@ as its browser is Chrome 106 or newer.
 - [x] Install and remove extensions from Settings (official, signed packages); pets, vehicles, home,
       kitchen and photos & weather become optional
 - [x] AI apps sign in with OAuth instead of a pasted key, for the person who approves them
-- [x] Home Assistant: sensors, who is home and switching what you allow, the integration (from the
-      Marketplace), actions from automations and Assist; see [Home Assistant](docs/guide/home-assistant.md)
-- [ ] Thermostat temperature and alarm panels from FamilyOS
+- Home Assistant ([guide](docs/guide/home-assistant.md))
+  - [x] Sensors, who is home and switching what you allow
+  - [x] The app for Home Assistant OS
+  - [x] The integration, in the Marketplace catalog, with actions from automations and Assist
+  - [ ] Thermostat temperature and alarm panels from FamilyOS
 - [ ] Extensions from other authors, with your explicit consent
 - [ ] 1.0: a stable data format and API, with a backward-compatibility promise
 
