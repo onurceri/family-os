@@ -3371,6 +3371,10 @@
 						"type": "string",
 						"description": "The version of this FamilyOS server"
 					},
+					"instanceId": {
+						"type": "string",
+						"description": "Names this installation for good: made once, kept across restarts, upgrades and a changed address, and kept by a restore of its own backup. It identifies and grants nothing"
+					},
 					"timeZone": {
 						"type": "string",
 						"description": "The family time zone"
@@ -3510,6 +3514,7 @@
 				"required": [
 					"api",
 					"familyOS",
+					"instanceId",
 					"timeZone",
 					"language",
 					"caller",

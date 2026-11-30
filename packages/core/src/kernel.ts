@@ -58,6 +58,7 @@ import {
 import { familyReader } from './family.ts';
 import { createFeatures, type Features, ownerOf } from './features.ts';
 import { createHostDoors, type HostDoors } from './host-doors.ts';
+import { ensureInstanceId } from './instance.ts';
 import { anyLanguage, type LanguagePort } from './languages.ts';
 import { createMentionKinds } from './mention-kinds.ts';
 import {
@@ -806,6 +807,7 @@ export function createKernel(options: KernelOptions): Kernel {
 				hostSteps,
 			),
 		async start() {
+			await ensureInstanceId(options.db, options.ids, options.clock.now());
 			await schemaNames.refresh(options.db);
 			await access.refresh(options.db);
 			await features.refresh(options.db);

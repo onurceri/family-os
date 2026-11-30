@@ -2,6 +2,7 @@ import { copyFile, mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { silentLogger } from '@famos/adapters/runtime';
+import { readInstanceId } from '@famos/core';
 import { afterEach, expect, it } from 'vitest';
 import { loadConfig } from '../src/config.ts';
 import { migrate, openRuntime, type Runtime } from '../src/runtime.ts';
@@ -89,6 +90,11 @@ it('upgrades the previous release’s database, every migration it applied still
 
 	expect(await migrate(runtime)).toBeGreaterThan(0);
 	await runtime.kernel.start();
+	// A database from before installations had an id gets one at its first start, and keeps it.
+	const instanceId = await readInstanceId(runtime.kernel.ctx.db);
+	expect(instanceId).toMatch(/^instance_[0-9a-f-]{36}$/);
+	await runtime.kernel.start();
+	expect(await readInstanceId(runtime.kernel.ctx.db)).toBe(instanceId);
 
 	// What the family put in is still there, read the way the app reads it.
 	const read = async (id: string) => {

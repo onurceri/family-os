@@ -2,7 +2,7 @@ import { mkdtemp, readdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { silentLogger } from '@famos/adapters/runtime';
-import type { CoreTables } from '@famos/core';
+import { type CoreTables, readInstanceId } from '@famos/core';
 import type { MemberId } from '@famos/sdk';
 import { sql } from 'kysely';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -182,6 +182,7 @@ describe('a restore does not bring back what the family ended after the backup',
 				values (${memberId}, ${userId}, ${userId}, 1)`.execute(r.handle.db);
 
 		const { path: backup } = await backupNow(r, 'manual');
+		const instanceId = await readInstanceId(r.kernel.ctx.db);
 
 		// After the backup: the family ends and changes things.
 		const listed = await r.kernel.apiTokens.list(admin2);
@@ -225,6 +226,9 @@ describe('a restore does not bring back what the family ended after the backup',
 		await restoreFile(config, backup, { extensions });
 		const restored = await boot(config);
 		await restored.kernel.worker.drain();
+
+		// The installation is the same one: its id came back with the backup.
+		expect(await readInstanceId(restored.kernel.ctx.db)).toBe(instanceId);
 
 		// Revoked things stay revoked; what was not revoked works as before.
 		expect(await mcpStatus(revokedKey)).toBe(401);
@@ -285,6 +289,7 @@ describe('a restore does not bring back what the family ended after the backup',
 			scope: 'read',
 		});
 		const { path: backup } = await backupNow(r, 'manual');
+		const instanceId = await readInstanceId(r.kernel.ctx.db);
 		await r.close();
 		runtime = undefined;
 
@@ -293,6 +298,8 @@ describe('a restore does not bring back what the family ended after the backup',
 		const restored = await boot(target);
 		await restored.kernel.worker.drain();
 
+		// A new server restored from a backup is that family's installation: the backup's id wins.
+		expect(await readInstanceId(restored.kernel.ctx.db)).toBe(instanceId);
 		expect((await call('GET', '/api/v1/core/me', undefined, cookie)).status).toBe(401);
 		expect((await signIn('parent@example.com', PASSWORD)).status).toBe(200);
 		// Keys were not touched: nothing says they were ended.

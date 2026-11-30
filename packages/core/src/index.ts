@@ -33,6 +33,7 @@ export * from './features.ts';
 export * from './forget-extension.ts';
 export { type ChannelShare, type HostDoors, mimeAccepted } from './host-doors.ts';
 export { IDEMPOTENCY_KEEP_MS, IDEMPOTENCY_KEY } from './idempotency.ts';
+export * from './instance.ts';
 export * from './kernel.ts';
 export * from './languages.ts';
 export { coreMigrations } from './migrations/0001_init.ts';
