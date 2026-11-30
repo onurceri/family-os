@@ -23,6 +23,7 @@ The key goes only in the `Authorization` header, never the address; a browser se
 {
   "api": "v1",
   "familyOS": "0.15.1",
+  "instanceId": "instance_…",
   "timeZone": "Europe/Istanbul",
   "language": "en",
   "caller": { "app": { "id": "app_…", "name": "Hall script", "mode": "apply" }, "memberId": null },
@@ -36,6 +37,7 @@ The key goes only in the `Authorization` header, never the address; a browser se
 }
 ```
 
+- `instanceId`: names this FamilyOS for good, so use it (not the address) to recognise a server you connected before. It is made once, survives restarts, upgrades and a changed address, and comes back with a restore of the same installation's backup (a backup made before this id existed gets a new one when restored; restoring another installation's backup brings that one's id). It identifies and grants nothing, so it is not a secret. A server from before it was added does not send it, so treat a missing `instanceId` as "unknown".
 - `actsFor`: people the app may act for (still in the family), each `memberId` for `X-FamilyOS-On-Behalf-Of`; empty if none.
 - `operations`: only what **this** key may do now. `outcome` is `read`, `apply` or `draft` (waits for a person).
 - An extension switched off in **Settings → Family → Extensions** shows `"enabled": false`, loses its operations, and answers `404` `feature_off`.

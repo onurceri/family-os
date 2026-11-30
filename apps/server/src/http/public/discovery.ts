@@ -1,4 +1,4 @@
-import { CORE_CAPABILITIES, publicPath } from '@famos/core';
+import { CORE_CAPABILITIES, publicPath, readInstanceId } from '@famos/core';
 import { appOf } from '@famos/sdk';
 import { z } from 'zod';
 import {
@@ -21,6 +21,11 @@ export function mountDiscovery(parts: PublicParts) {
 		.object({
 			api: z.literal('v1'),
 			familyOS: z.string().describe('The version of this FamilyOS server'),
+			instanceId: z
+				.string()
+				.describe(
+					'Names this installation for good: made once, kept across restarts, upgrades and a changed address, and kept by a restore of its own backup. It identifies and grants nothing',
+				),
 			timeZone: z.string().describe('The family time zone'),
 			language: z.string().describe('The family language'),
 			caller: z.object({
@@ -119,6 +124,7 @@ export function mountDiscovery(parts: PublicParts) {
 			{
 				api: 'v1' as const,
 				familyOS: deps.appVersion,
+				instanceId: await readInstanceId(kernel.ctx.db),
 				timeZone: settings.timeZone,
 				language: settings.locale,
 				caller: {

@@ -3,7 +3,7 @@ import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { silentLogger } from '@famos/adapters/runtime';
-import { type CoreTables, publicPath } from '@famos/core';
+import { type CoreTables, publicPath, readInstanceId } from '@famos/core';
 import { ERROR_HTTP_STATUS, type MemberId } from '@famos/sdk';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { loadConfig } from '../src/config.ts';
@@ -330,10 +330,12 @@ describe('discovery', () => {
 		expect(found.body).toMatchObject({
 			api: 'v1',
 			familyOS: APP_VERSION,
+			instanceId: await readInstanceId(runtime.kernel.ctx.db),
 			timeZone: 'UTC',
 			language: 'en',
 			caller: { app: { name: 'Test app', mode: 'apply' }, memberId: null },
 		});
+		expect(found.body.instanceId).toMatch(/^instance_[0-9a-f-]{36}$/);
 		expect(found.body.extensions).toEqual(
 			expect.arrayContaining([{ id: 'calendar', version: expect.any(String), enabled: true }]),
 		);
