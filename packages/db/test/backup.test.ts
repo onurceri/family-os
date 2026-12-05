@@ -124,7 +124,7 @@ describe('backup', () => {
 			reason: 'manual',
 		});
 		const entries: string[] = [];
-		await tar.t({ file: path, onReadEntry: (e) => void entries.push(e.path) });
+		await tar.t({ file: path, onEntry: (e) => void entries.push(e.path) });
 		expect(entries).toEqual(
 			expect.arrayContaining([
 				'manifest.json',

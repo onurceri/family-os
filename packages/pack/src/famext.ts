@@ -191,16 +191,16 @@ export async function readPackedDescription(file: string): Promise<{
 	labels: IndexEntry['labels'];
 	reach: IndexReach;
 }> {
-	const chunks: Buffer[] = [];
+	let raw: string | undefined;
 	await tar.t({
 		file,
 		filter: (path) => path === PACKAGE_FILE,
-		onReadEntry: (entry) => {
-			entry.on('data', (chunk: Buffer) => chunks.push(chunk));
+		onEntry: async (entry) => {
+			raw = await entry.text();
 		},
 	});
-	if (chunks.length === 0) throw new Error(`${file} holds no ${PACKAGE_FILE}`);
-	const description = JSON.parse(Buffer.concat(chunks).toString('utf8')) as {
+	if (raw === undefined) throw new Error(`${file} holds no ${PACKAGE_FILE}`);
+	const description = JSON.parse(raw) as {
 		manifest?: Record<string, unknown> & { id?: unknown; version?: unknown; sdk?: unknown };
 		labels?: IndexEntry['labels'];
 	};

@@ -108,62 +108,55 @@ export async function readArchive(bytes: Uint8Array): Promise<PackageFiles> {
 	const files: PackageFiles = new Map();
 	let problem: { message: string; code: PackageProblem; params?: Record<string, string> } | null =
 		null;
-	const parser = new tar.Parser({
-		strict: true,
-		onReadEntry: (entry) => {
-			const fail = (message: string, code: PackageProblem, params?: Record<string, string>) => {
-				problem ??= { message, code, ...(params && { params }) };
-				entry.resume();
-			};
+	const fail = (message: string, code: PackageProblem, params?: Record<string, string>) => {
+		problem ??= { message, code, ...(params && { params }) };
+	};
+	try {
+		// Strict: any warning (a bad checksum, a cut-off body) ends the read as an error. After a
+		// problem the rest is still read, unopened, so a damaged archive is reported as such.
+		for await (const entry of tar.entries(plain, {
+			strict: true,
+			onwarn: (_code, message) =>
+				fail(`The package is not a valid archive: ${message}`, 'not_archive'),
+		})) {
+			if (problem) continue;
 			const path = { path: entry.path.slice(0, 120) };
-			if (problem) return entry.resume();
 			if (entry.type === 'Directory') {
 				if (!isSafePath(entry.path.replace(/\/$/, '')))
-					return fail(
-						`The package holds an unsafe path: ${printable(entry.path)}`,
-						'unsafe_path',
-						path,
-					);
-				return entry.resume();
+					fail(`The package holds an unsafe path: ${printable(entry.path)}`, 'unsafe_path', path);
+				continue;
 			}
-			if (entry.type !== 'File' && entry.type !== 'OldFile')
-				return fail(
+			if (entry.type !== 'File' && entry.type !== 'OldFile') {
+				fail(
 					`The package holds a ${entry.type} entry (${printable(entry.path)}): only files are allowed`,
 					'not_a_file',
 					path,
 				);
-			if (!isSafePath(entry.path))
-				return fail(
-					`The package holds an unsafe path: ${printable(entry.path)}`,
-					'unsafe_path',
-					path,
-				);
-			if (files.has(entry.path))
-				return fail(`The package holds ${printable(entry.path)} twice`, 'duplicate_path', path);
-			if (files.size >= ARCHIVE_LIMITS.files)
-				return fail(`The package holds more than ${ARCHIVE_LIMITS.files} files`, 'too_many_files', {
+				continue;
+			}
+			if (!isSafePath(entry.path)) {
+				fail(`The package holds an unsafe path: ${printable(entry.path)}`, 'unsafe_path', path);
+				continue;
+			}
+			if (files.has(entry.path)) {
+				fail(`The package holds ${printable(entry.path)} twice`, 'duplicate_path', path);
+				continue;
+			}
+			if (files.size >= ARCHIVE_LIMITS.files) {
+				fail(`The package holds more than ${ARCHIVE_LIMITS.files} files`, 'too_many_files', {
 					limit: String(ARCHIVE_LIMITS.files),
 				});
-			const chunks: Buffer[] = [];
-			entry.on('data', (chunk: Buffer) => chunks.push(chunk));
-			entry.on('end', () => {
-				if (!problem) files.set(entry.path, Buffer.concat(chunks));
-			});
-		},
-	});
-	await new Promise<void>((resolve, reject) => {
-		parser.on('error', (error: Error) =>
-			reject(refuse(`The package is not a valid archive: ${error.message}`, 'not_archive')),
+				continue;
+			}
+			const body = await entry.bytes();
+			files.set(entry.path, Buffer.from(body.buffer, body.byteOffset, body.byteLength));
+		}
+	} catch (error) {
+		throw refuse(
+			`The package is not a valid archive: ${error instanceof Error ? error.message : String(error)}`,
+			'not_archive',
 		);
-		parser.on('warn', (_code: string, message: string | Error) => {
-			problem ??= {
-				message: `The package is not a valid archive: ${message instanceof Error ? message.message : message}`,
-				code: 'not_archive',
-			};
-		});
-		parser.on('end', () => resolve());
-		parser.end(plain);
-	});
+	}
 	const found = problem as {
 		message: string;
 		code: PackageProblem;

@@ -37,10 +37,8 @@ async function entries(file: string): Promise<Map<string, Buffer>> {
 	const found = new Map<string, Buffer>();
 	await tar.t({
 		file,
-		onReadEntry: (entry) => {
-			const chunks: Buffer[] = [];
-			entry.on('data', (c: Buffer) => chunks.push(c));
-			entry.on('end', () => found.set(entry.path, Buffer.concat(chunks)));
+		onEntry: async (entry) => {
+			found.set(entry.path, Buffer.from(await entry.bytes()));
 		},
 	});
 	return found;
