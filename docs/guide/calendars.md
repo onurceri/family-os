@@ -24,12 +24,15 @@ Needs a password sign-in, not a PIN. An address stops when its maker signs out e
 
 ## Share one event
 
-To send a single event to someone without FamilyOS (a grandparent, a babysitter), open the event and tap **Share**:
+To send a single event to someone without FamilyOS (a grandparent, a babysitter), open the event and tap **Share** (on a phone it is at the bottom of the event, next to **Delete**). Pick how it goes, check the preview, and tap **Send**: your phone's share sheet opens, so any app you use works (WhatsApp, Messages, email…).
 
-- **Send as a message** opens your phone's share sheet (WhatsApp, Messages, email…) with the title, the date and time, and the place. Where the browser cannot share, the text is copied for you to paste.
-- **Send as a calendar file** shares an `.ics` file any calendar app can add; on a computer it downloads.
+- **Picture**: a card with the date, title, time and place, in your theme's colours. Easiest to read in a chat.
+- **Text**: the same in a short message, which you can still edit before sending.
+- **Calendar file**: an `.ics` file that their calendar app adds. On an iPhone tapping it offers to add it; on Android it depends on their calendar app.
 
-Only the date you opened is shared, never the whole series, and never the notes or who in the family it is for. Sharing needs the page on `https` on most phones; on a plain `http` address the message is copied and the file downloads.
+FamilyOS remembers the way you picked last time. Only the date you opened is shared, never the whole series, and never the notes or who in the family it is for.
+
+Where the browser cannot share (a computer, or a plain `http` address), **Send** becomes **Save picture**, **Copy text** or **Download**. Android's browser cannot hand a calendar file to another app, so there it downloads and you send it from your downloads.
 
 ## Subscribe to other calendars
 

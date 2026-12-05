@@ -1,4 +1,4 @@
-import { addDays } from '@famos/time';
+import { addDays, formatDate, formatTime, type HourCycle } from '@famos/time';
 import { escapeText, foldLine } from '../contract/ics-text.js';
 import type { Occurrence } from '../contract/index.js';
 
@@ -61,12 +61,60 @@ export function icsFileName(title: string): string {
 	return `${base || 'event'}.ics`;
 }
 
-/** The message: the title, then when, then where, one per line. */
-export function occurrenceMessage(
-	occurrence: Pick<Occurrence, 'title' | 'location'>,
-	when: string,
-): string {
-	return [occurrence.title, when, occurrence.location].filter(Boolean).join('\n');
+/** How the event is said to someone else: each line of the card and the message. */
+export interface ShareWords {
+	title: string;
+	/** "Saturday", "12", "December 2026": the card's date block. */
+	weekday: string;
+	day: string;
+	monthYear: string;
+	/** "Saturday, December 12", or a range for a date event over several days. */
+	date: string;
+	/** "5:30 PM – 7:00 PM", or the all-day label for a one-day date event; null when `date` says it. */
+	time: string | null;
+	place: string | null;
+}
+
+/** The words of an occurrence in the reader's date locale and the family's time zone. */
+export function shareWords(
+	occurrence: Occurrence,
+	options: { locale: string; timeZone: string; hourCycle?: HourCycle; allDay: string },
+): ShareWords {
+	const { locale, timeZone } = options;
+	const startDate = occurrence.allDay
+		? (occurrence.startDate as string)
+		: new Intl.DateTimeFormat('en-CA', { timeZone }).format(occurrence.start as number);
+	const part = (o: Intl.DateTimeFormatOptions) => formatDate(startDate, locale, o);
+	const endDate = occurrence.allDay ? occurrence.endDate : null;
+	const several = Boolean(endDate && endDate !== startDate);
+	const clock = (ms: number) => formatTime(ms, timeZone, locale, options.hourCycle);
+	return {
+		title: occurrence.title,
+		weekday: part({ weekday: 'long' }),
+		day: part({ day: 'numeric' }),
+		monthYear: part({ month: 'long', year: 'numeric' }),
+		date: several
+			? `${formatDate(startDate, locale)} – ${formatDate(endDate as string, locale)}`
+			: formatDate(startDate, locale),
+		time: occurrence.allDay
+			? several
+				? null
+				: options.allDay
+			: `${clock(occurrence.start as number)} – ${clock(occurrence.end as number)}`,
+		place: occurrence.location,
+	};
+}
+
+/** The message: one line each for the title, the date, the time and the place. */
+export function shareMessage(words: ShareWords): string {
+	return [
+		`\u{1F4C5} ${words.title}`,
+		words.date,
+		words.time && `\u{1F552} ${words.time}`,
+		words.place && `\u{1F4CD} ${words.place}`,
+	]
+		.filter(Boolean)
+		.join('\n');
 }
 
 /** What the browser can do here; Web Share exists only on secure pages, mostly on phones. */
@@ -78,10 +126,19 @@ type Sharer = {
 /** How a share ended: sent to the system's share sheet, cancelled there, or not possible here. */
 export type Shared = 'shared' | 'cancelled' | 'unavailable';
 
+/** Whether this browser can hand `data` to the system's share sheet (Android cannot pass .ics). */
+export function canSystemShare(data: ShareData, sharer: Sharer = navigator): boolean {
+	if (typeof sharer.share !== 'function') return false;
+	try {
+		return !sharer.canShare || sharer.canShare(data);
+	} catch {
+		return false;
+	}
+}
+
 /** Opens the system's share sheet with `data` when this browser can share it. */
 export async function systemShare(data: ShareData, sharer: Sharer = navigator): Promise<Shared> {
-	if (typeof sharer.share !== 'function') return 'unavailable';
-	if (sharer.canShare && !sharer.canShare(data)) return 'unavailable';
+	if (!canSystemShare(data, sharer) || !sharer.share) return 'unavailable';
 	try {
 		await sharer.share(data);
 		return 'shared';
@@ -105,3 +162,31 @@ export function downloadFile(file: File): void {
 	// Some browsers read the address after click returns.
 	setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
+
+/** The ways an event can be sent. */
+export const SHARE_KINDS = ['picture', 'text', 'file'] as const;
+export type ShareKind = (typeof SHARE_KINDS)[number];
+
+const KIND_KEY = 'famos.calendar.shareKind';
+
+/** The way this device last shared an event; a picture the first time. */
+export function loadShareKind(): ShareKind {
+	try {
+		const kind = localStorage.getItem(KIND_KEY);
+		return SHARE_KINDS.find((k) => k === kind) ?? 'picture';
+	} catch {
+		return 'picture';
+	}
+}
+
+export function saveShareKind(kind: ShareKind): void {
+	try {
+		localStorage.setItem(KIND_KEY, kind);
+	} catch {
+		// Not remembered; sharing still works.
+	}
+}
+
+/** A file name with another extension (the picture of `Recital.ics` is `Recital.png`). */
+export const withExtension = (name: string, extension: string) =>
+	name.replace(/\.ics$/, `.${extension}`);

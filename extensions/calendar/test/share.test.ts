@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import type { Occurrence } from '../src/contract/index.ts';
-import { icsFileName, occurrenceIcs, occurrenceMessage, systemShare } from '../src/web/share.ts';
+import {
+	canSystemShare,
+	icsFileName,
+	occurrenceIcs,
+	shareMessage,
+	shareWords,
+	systemShare,
+	withExtension,
+} from '../src/web/share.ts';
+import { wrapText } from '../src/web/share-card.ts';
 
 const base: Occurrence = {
 	eventId: 'cal_event_1',
@@ -76,12 +85,65 @@ describe('occurrenceIcs', () => {
 	});
 });
 
-describe('occurrenceMessage', () => {
-	it('puts the title, when and where on their own lines', () => {
-		expect(occurrenceMessage(base, 'Fri 12 Dec, 17:30–19:00')).toBe(
-			'Recital; bring flowers\nFri 12 Dec, 17:30–19:00\nCity Hall, room 2',
+describe('shareWords and shareMessage', () => {
+	const options = {
+		locale: 'en-US',
+		timeZone: 'UTC',
+		hourCycle: 'h12' as const,
+		allDay: 'All day',
+	};
+
+	it('says a timed event with its date block, time and place', () => {
+		const words = shareWords(base, options);
+		expect(words).toMatchObject({
+			weekday: 'Friday',
+			day: '12',
+			monthYear: 'December 2025',
+			date: 'Friday, December 12',
+			place: 'City Hall, room 2',
+		});
+		expect(words.time).toMatch(/^5:30\sPM – 7:00\sPM$/);
+		expect(shareMessage(words).split('\n')).toEqual([
+			'\u{1F4C5} Recital; bring flowers',
+			'Friday, December 12',
+			`\u{1F552} ${words.time}`,
+			'\u{1F4CD} City Hall, room 2',
+		]);
+	});
+
+	it('uses the family time zone for the day', () => {
+		expect(shareWords(base, { ...options, timeZone: 'Pacific/Kiritimati' }).day).toBe('13');
+	});
+
+	it('says a date event as all day, or as a range over several days', () => {
+		const oneDay = { ...base, allDay: true, start: null, end: null, location: null };
+		const one = shareWords({ ...oneDay, startDate: '2025-12-30', endDate: null }, options);
+		expect(one.time).toBe('All day');
+		expect(shareMessage(one)).toBe(
+			'\u{1F4C5} Recital; bring flowers\nTuesday, December 30\n\u{1F552} All day',
 		);
-		expect(occurrenceMessage({ title: 'Swim', location: null }, 'Today')).toBe('Swim\nToday');
+		const several = shareWords(
+			{ ...oneDay, startDate: '2025-12-30', endDate: '2026-01-02' },
+			options,
+		);
+		expect(several.time).toBeNull();
+		expect(several.date).toBe('Tuesday, December 30 – Friday, January 2');
+	});
+});
+
+describe('wrapText', () => {
+	const measure = (text: string) => text.length * 10;
+
+	it('wraps at words and keeps a word longer than the line whole', () => {
+		expect(wrapText('Leo piano recital', 100, measure, 3)).toEqual(['Leo piano', 'recital']);
+		expect(wrapText('Supercalifragilistic', 50, measure, 3)).toEqual(['Supercalifragilistic']);
+	});
+
+	it('ends the last kept line in an ellipsis that fits', () => {
+		const lines = wrapText('one two three four five six', 90, measure, 2);
+		expect(lines).toHaveLength(2);
+		expect(lines[1]?.endsWith('\u2026')).toBe(true);
+		expect(measure(lines[1] as string)).toBeLessThanOrEqual(90);
 	});
 });
 
@@ -89,6 +151,17 @@ describe('icsFileName', () => {
 	it('drops characters file systems refuse', () => {
 		expect(icsFileName('Leo: recital / 7pm?')).toBe('Leo recital 7pm.ics');
 		expect(icsFileName(' // ')).toBe('event.ics');
+		expect(withExtension('Recital.ics', 'png')).toBe('Recital.png');
+	});
+});
+
+describe('canSystemShare', () => {
+	it('is false without Web Share and when the browser refuses the kind of file', () => {
+		expect(canSystemShare({ text: 'a' }, {})).toBe(false);
+		expect(canSystemShare({ text: 'a' }, { share: async () => {}, canShare: () => false })).toBe(
+			false,
+		);
+		expect(canSystemShare({ text: 'a' }, { share: async () => {} })).toBe(true);
 	});
 });
 
