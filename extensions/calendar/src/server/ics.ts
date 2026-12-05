@@ -1,4 +1,5 @@
 import { addDays, DAY_MS, Temporal, zoned } from '@famos/time';
+import { escapeText, foldLine } from '../contract/ics-text.ts';
 import { type EventRow, tagsOf } from './store.ts';
 
 /**
@@ -8,38 +9,8 @@ import { type EventRow, tagsOf } from './store.ts';
  */
 
 const CRLF = '\r\n';
-const encoder = new TextEncoder();
 
-/** TEXT values: backslash, semicolon, comma and line breaks are escaped (RFC 5545 §3.3.11). */
-export function escapeText(value: string): string {
-	return value
-		.replace(/\r\n|\r|\n/g, '\n')
-		.replace(/[\\;,]/g, (c) => `\\${c}`)
-		.replace(/\n/g, '\\n');
-}
-
-/** Folds a content line at 75 octets, never inside a UTF-8 character (RFC 5545 §3.1). */
-export function foldLine(line: string): string {
-	if (encoder.encode(line).length <= 75) return line;
-	const parts: string[] = [];
-	let current = '';
-	let size = 0;
-	// Continuation lines start with a space, which counts toward their 75 octets.
-	let limit = 75;
-	for (const char of line) {
-		const bytes = encoder.encode(char).length;
-		if (size + bytes > limit) {
-			parts.push(current);
-			current = ' ';
-			size = 1;
-			limit = 75;
-		}
-		current += char;
-		size += bytes;
-	}
-	parts.push(current);
-	return parts.join(CRLF);
-}
+export { escapeText, foldLine };
 
 const pad = (n: number, width = 2) => String(n).padStart(width, '0');
 

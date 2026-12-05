@@ -22,6 +22,15 @@ Needs a password sign-in, not a PIN. An address stops when its maker signs out e
 - Tags go out as categories.
 - Bringing calendars in is under **Settings → Family → Calendars & tags**, for whoever manages calendars (admins by default); this page links there.
 
+## Share one event
+
+To send a single event to someone without FamilyOS (a grandparent, a babysitter), open the event and tap **Share**:
+
+- **Send as a message** opens your phone's share sheet (WhatsApp, Messages, email…) with the title, the date and time, and the place. Where the browser cannot share, the text is copied for you to paste.
+- **Send as a calendar file** shares an `.ics` file any calendar app can add; on a computer it downloads.
+
+Only the date you opened is shared, never the whole series, and never the notes or who in the family it is for. Sharing needs the page on `https` on most phones; on a plain `http` address the message is copied and the file downloads.
+
 ## Subscribe to other calendars
 
 Needs permission to manage the calendar (admins have it). Any ICS or webcal address works:
