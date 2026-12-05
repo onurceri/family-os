@@ -5,7 +5,7 @@
 	import { Dialog, Segmented } from '@famos/ui/famos';
 	import type { Occurrence } from '../contract/index.js';
 	import { useCalendar } from './i18n.js';
-	import { drawCard } from './share-card.js';
+	import { type CardMode, drawCard, pageLook } from './share-card.js';
 	import {
 		canSystemShare,
 		downloadFile,
@@ -31,6 +31,8 @@
 
 	let open = $state(false);
 	let kind = $state<ShareKind>('picture');
+	// The card goes to someone else once, so its colours are picked here, not taken from the page.
+	let cardMode = $state<CardMode>('day');
 	let picture = $state<{ file: File; url: string } | null>(null);
 	let said = $state('');
 	let busy = $state(false);
@@ -78,6 +80,7 @@
 
 	function start() {
 		kind = loadShareKind();
+		cardMode = 'day';
 		said = '';
 		open = true;
 	}
@@ -87,7 +90,7 @@
 		if (!open) return;
 		let url = '';
 		let gone = false;
-		void drawCard(words, t('share_card_footer'), withExtension(name, 'png'))
+		void drawCard(words, t('share_card_footer'), withExtension(name, 'png'), pageLook(cardMode))
 			.then((file) => {
 				if (gone) return;
 				url = URL.createObjectURL(file);
@@ -165,6 +168,18 @@
 				</div>
 			{/if}
 		</div>
+		{#if kind === 'picture'}
+			<Segmented
+				options={[
+					{ value: 'day', label: t('share_card_light') },
+					{ value: 'night', label: t('share_card_dark') },
+				]}
+				bind:value={cardMode}
+				label={t('share_card_colours')}
+				size="sm"
+				grow
+			/>
+		{/if}
 		<p class="text-ink-soft text-xs">{t('share_private')}</p>
 		<p class="text-sm font-semibold empty:hidden" role="status">{said}</p>
 	</div>

@@ -26,7 +26,7 @@ Needs a password sign-in, not a PIN. An address stops when its maker signs out e
 
 To send a single event to someone without FamilyOS (a grandparent, a babysitter), open the event and tap **Share** (on a phone it is at the bottom of the event, next to **Delete**). Pick how it goes, check the preview, and tap **Send**: your phone's share sheet opens, so any app you use works (WhatsApp, Messages, email…).
 
-- **Picture**: a card with the date, title, time and place, in your theme's colours. Easiest to read in a chat.
+- **Picture**: a card with the date, title, time and place in your theme's colours, **Light** or **Dark** (you pick each time). Easiest to read in a chat.
 - **Text**: the same in a short message, which you can still edit before sending.
 - **Calendar file**: an `.ics` file that their calendar app adds. On an iPhone tapping it offers to add it; on Android it depends on their calendar app.
 

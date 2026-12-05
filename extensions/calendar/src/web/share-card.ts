@@ -50,9 +50,33 @@ export interface CardLook {
 	serif: string;
 }
 
-export function pageLook(): CardLook {
-	const style = getComputedStyle(document.documentElement);
-	const value = (name: string) => style.getPropertyValue(name).trim();
+/** The card's palette: the theme's day or night colours, whichever the page shows now. */
+export type CardMode = 'day' | 'night';
+
+/**
+ * The theme's values in `mode`. The page's night class is set for the read and put back at once,
+ * in the same task, so nothing on screen changes; the theme pack's own night colours apply.
+ */
+export function pageLook(mode: CardMode): CardLook {
+	const root = document.documentElement;
+	const was = root.classList.contains('dark');
+	root.classList.toggle('dark', mode === 'night');
+	const style = getComputedStyle(root);
+	const read = new Map<string, string>();
+	for (const name of [
+		'--accent',
+		'--on-accent',
+		'--surface',
+		'--ink',
+		'--ink-soft',
+		'--line',
+		'--font-family',
+		'--font-family-serif',
+		'--style-font-serif',
+	])
+		read.set(name, style.getPropertyValue(name).trim());
+	root.classList.toggle('dark', was);
+	const value = (name: string) => read.get(name) ?? '';
 	const font = value('--font-family') || 'sans-serif';
 	return {
 		accent: value('--accent'),
@@ -91,7 +115,7 @@ export async function drawCard(
 	words: ShareWords,
 	footer: string,
 	fileName: string,
-	look: CardLook = pageLook(),
+	look: CardLook,
 ): Promise<File> {
 	const canvas = document.createElement('canvas');
 	const c = canvas.getContext('2d');
