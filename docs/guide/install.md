@@ -2,6 +2,8 @@
 
 FamilyOS runs as one Docker container. A Raspberry Pi 4 is enough.
 
+To look around first, the [demo](https://demo.family-os.site) runs a sample family in your browser, with nothing to install.
+
 ## Start it
 
 1. Download the compose file and start FamilyOS:
