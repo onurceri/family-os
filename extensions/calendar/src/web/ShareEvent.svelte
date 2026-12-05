@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { CalendarPlus, Share2 } from '@lucide/svelte';
+	import { CalendarPlus, Check, Image, MessageSquareText, Send, Share2 } from '@lucide/svelte';
 	import { Button } from '@famos/ui/button';
 	import { copyText } from '@famos/ui/clipboard';
-	import { Dialog, Segmented } from '@famos/ui/famos';
+	import { colorVars, Dialog, Sheet, wide } from '@famos/ui/famos';
 	import type { Occurrence } from '../contract/index.js';
 	import { useCalendar } from './i18n.js';
-	import { type CardMode, drawCard, pageLook } from './share-card.js';
+	import { type CardLook, type CardMode, drawCard, pageLook } from './share-card.js';
 	import {
 		canSystemShare,
 		downloadFile,
@@ -33,6 +33,8 @@
 	let kind = $state<ShareKind>('picture');
 	// The card goes to someone else once, so its colours are picked here, not taken from the page.
 	let cardMode = $state<CardMode>('day');
+	let looks = $state<Record<CardMode, CardLook> | null>(null);
+	const kindIcons = { picture: Image, text: MessageSquareText, file: CalendarPlus };
 	let picture = $state<{ file: File; url: string } | null>(null);
 	let said = $state('');
 	let busy = $state(false);
@@ -74,13 +76,24 @@
 							: 'share_save_picture',
 				),
 	);
-	const options = $derived(
-		SHARE_KINDS.map((value) => ({ value, label: t(`share_kind_${value}`) })),
-	);
+	function pick(next: ShareKind) {
+		kind = next;
+		said = '';
+	}
+	function onkindkey(e: KeyboardEvent) {
+		const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+		if (!step) return;
+		e.preventDefault();
+		const at = SHARE_KINDS.indexOf(kind);
+		const next = SHARE_KINDS[(at + step + SHARE_KINDS.length) % SHARE_KINDS.length] as ShareKind;
+		pick(next);
+		(e.currentTarget as HTMLElement).querySelector<HTMLElement>(`[data-kind="${next}"]`)?.focus();
+	}
 
 	function start() {
 		kind = loadShareKind();
 		cardMode = 'day';
+		looks = { day: pageLook('day'), night: pageLook('night') };
 		said = '';
 		open = true;
 	}
@@ -90,7 +103,12 @@
 		if (!open) return;
 		let url = '';
 		let gone = false;
-		void drawCard(words, t('share_card_footer'), withExtension(name, 'png'), pageLook(cardMode))
+		void drawCard(
+			words,
+			t('share_card_footer'),
+			withExtension(name, 'png'),
+			looks?.[cardMode] ?? pageLook(cardMode),
+		)
 			.then((file) => {
 				if (gone) return;
 				url = URL.createObjectURL(file);
@@ -132,63 +150,135 @@
 	<Share2 aria-hidden="true" />{t('share')}
 </Button>
 
-<Dialog {open} title={t('share_title')} onclose={() => (open = false)}>
-	<div class="grid gap-3" data-testid="share-sheet">
-		<Segmented
-			{options}
-			bind:value={kind}
-			label={t('share_kind')}
-			grow
-			onchange={() => (said = '')}
-		/>
-		<div class="bg-idle grid min-h-40 place-items-center rounded-xl p-3">
+{#snippet body()}
+	<div class="grid gap-5" data-testid="share-sheet">
+		<div
+			role="radiogroup"
+			aria-label={t('share_kind')}
+			tabindex="-1"
+			class="grid grid-cols-3 gap-2 outline-none"
+			onkeydown={onkindkey}
+		>
+			{#each SHARE_KINDS as value (value)}
+				{@const Icon = kindIcons[value]}
+				<button
+					type="button"
+					role="radio"
+					aria-checked={kind === value}
+					tabindex={kind === value ? 0 : -1}
+					data-kind={value}
+					onclick={() => pick(value)}
+					class="bg-idle text-ink-soft aria-checked:bg-surface aria-checked:text-ink aria-checked:shadow-lit aria-checked:ring-ink focus-visible:ring-info grid h-18 cursor-pointer place-items-center content-center gap-1.5 rounded-[var(--r-ctl)] px-1 transition-colors focus-visible:ring-2 focus-visible:outline-none aria-checked:ring-2 motion-reduce:transition-none"
+				>
+					<Icon class="size-5" aria-hidden="true" />
+					<span class="block max-w-full truncate text-sm font-semibold"
+						>{t(`share_kind_${value}`)}</span
+					>
+				</button>
+			{/each}
+		</div>
+
+		<div class="grid h-72 place-items-center">
 			{#if kind === 'picture'}
 				{#if picture}
 					<img
 						src={picture.url}
 						alt={text}
-						class="max-h-[45vh] w-auto max-w-full rounded-lg shadow-sm"
+						class="shadow-lit max-h-72 w-auto max-w-full rounded-[var(--r-card)]"
 						data-testid="share-picture"
 					/>
 				{/if}
 			{:else if kind === 'text'}
 				<p
-					class="bg-surface w-full rounded-lg p-3 text-sm break-words whitespace-pre-line shadow-sm"
+					class="bg-idle w-full rounded-[var(--r-card)] rounded-ee-sm px-4 py-3 text-[0.9375rem] leading-relaxed break-words whitespace-pre-line"
 					data-testid="share-text"
 				>
 					{text}
 				</p>
 			{:else}
-				<div class="bg-surface flex w-full items-center gap-3 rounded-lg p-3 shadow-sm">
-					<CalendarPlus class="text-ink-soft size-8 shrink-0" aria-hidden="true" />
+				<div class="bg-idle flex w-full items-center gap-3 rounded-[var(--r-card)] px-4 py-3">
+					<span class="bg-surface shadow-lit grid size-11 shrink-0 place-items-center rounded-lg">
+						<CalendarPlus class="text-ink-soft size-5" aria-hidden="true" />
+					</span>
 					<div class="min-w-0">
-						<p class="truncate text-sm font-semibold">{name}</p>
-						<p class="text-ink-soft text-xs">{t('share_file_hint')}</p>
+						<p class="truncate text-[0.9375rem] font-semibold">{name}</p>
+						<p class="text-ink-soft text-sm">{t('share_file_hint')}</p>
 					</div>
 				</div>
 			{/if}
 		</div>
-		{#if kind === 'picture'}
-			<Segmented
-				options={[
-					{ value: 'day', label: t('share_card_light') },
-					{ value: 'night', label: t('share_card_dark') },
-				]}
-				bind:value={cardMode}
-				label={t('share_card_colours')}
-				size="sm"
-				grow
-			/>
+
+		{#if looks}
+			<!-- Kept in place for the other ways too, so the sheet does not change height. -->
+			<div
+				class="flex items-center justify-between gap-3"
+				class:invisible={kind !== 'picture'}
+				inert={kind !== 'picture'}
+				role="radiogroup"
+				aria-label={t('share_card_colours')}
+			>
+				<span
+					class="text-ink-soft text-xs font-semibold tracking-widest uppercase"
+					aria-hidden="true">{t('share_card_colours')}</span
+				>
+				<div class="flex gap-3">
+					{#each ['day', 'night'] as const as mode (mode)}
+						{@const look = looks[mode]}
+						<button
+							type="button"
+							role="radio"
+							aria-checked={cardMode === mode}
+							aria-label={t(mode === 'day' ? 'share_card_light' : 'share_card_dark')}
+							onclick={() => (cardMode = mode)}
+							style="{colorVars('band', look.accent)}; {colorVars(
+								'paper',
+								look.surface,
+							)}; {colorVars('mark', look.ink)}"
+							class="ring-line aria-checked:ring-ink focus-visible:ring-info relative grid h-11 w-16 cursor-pointer grid-rows-[2fr_3fr] overflow-hidden rounded-lg ring-1 focus-visible:ring-2 focus-visible:outline-none aria-checked:ring-2"
+						>
+							<span class="bg-(--band)"></span>
+							<span class="grid place-items-center bg-(--paper)">
+								{#if cardMode === mode}<Check
+										class="size-4 text-(--mark)"
+										aria-hidden="true"
+									/>{/if}
+							</span>
+						</button>
+					{/each}
+				</div>
+			</div>
 		{/if}
-		<p class="text-ink-soft text-xs">{t('share_private')}</p>
-		<p class="text-sm font-semibold empty:hidden" role="status">{said}</p>
+
+		<p class="text-ink-soft text-center text-xs">{t('share_private')}</p>
+		<p class="text-center text-sm font-semibold empty:hidden" role="status">{said}</p>
 	</div>
-	{#snippet actions()}
-		<Button variant="ghost" onclick={() => (open = false)}>{t('cancel')}</Button>
-		<Button
-			disabled={busy || (kind === 'picture' && !picture)}
-			onclick={send}
-			data-testid="share-send">{sendLabel}</Button
-		>
-	{/snippet}
-</Dialog>
+{/snippet}
+
+{#if wide.current}
+	<Dialog {open} title={t('share_title')} onclose={() => (open = false)}>
+		{@render body()}
+		{#snippet actions()}
+			<Button variant="ghost" onclick={() => (open = false)}>{t('cancel')}</Button>
+			<Button
+				disabled={busy || (kind === 'picture' && !picture)}
+				onclick={send}
+				data-testid="share-send"
+				>{#if sendable}<Send aria-hidden="true" />{/if}{sendLabel}</Button
+			>
+		{/snippet}
+	</Dialog>
+{:else}
+	<Sheet
+		{open}
+		half
+		title={t('share_title')}
+		onclose={() => (open = false)}
+		cancelLabel={t('cancel')}
+		saveLabel={sendLabel}
+		saveDisabled={busy || (kind === 'picture' && !picture)}
+		onsave={send}
+		testid="share-send-sheet"
+	>
+		{@render body()}
+	</Sheet>
+{/if}
