@@ -33,6 +33,7 @@
 	} from './board.js';
 	import { eventLink, occurrenceFor } from './deep-link.js';
 	import EventDetailView from './EventDetailView.svelte';
+	import ShareEvent from './ShareEvent.svelte';
 	import MonthBoard from './MonthBoard.svelte';
 	import WeekBoard from './WeekBoard.svelte';
 	import {
@@ -546,6 +547,10 @@
 {/snippet}
 
 {#snippet eventDanger()}
+	{#if editing?.mode === 'edit' && !tablet.current}
+		<!-- On phones an event opens straight in its form, so sharing it starts here. -->
+		<span class="me-auto"><ShareEvent occurrence={editing.occurrence} /></span>
+	{/if}
 	{#if editing?.mode === 'edit' && mayDelete}
 		{#if editing.occurrence.recurring}
 			<ConfirmButton
@@ -987,7 +992,9 @@
 		approval={editing && form
 			? app.approval(editing.mode === 'new' ? 'calendar.createEvent' : 'calendar.updateEvent')
 			: undefined}
-		danger={editing?.mode === 'edit' && form && mayDelete ? eventDanger : undefined}
+		danger={editing?.mode === 'edit' && form && (mayDelete || !tablet.current)
+			? eventDanger
+			: undefined}
 		{dirty}
 		discard={{
 			title: t('discard_title'),

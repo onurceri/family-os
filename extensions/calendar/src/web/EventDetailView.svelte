@@ -12,6 +12,7 @@
 	import { describeWhen } from './format.js';
 	import { reminderKey } from './form.js';
 	import { useCalendar } from './i18n.js';
+	import ShareEvent from './ShareEvent.svelte';
 	import TagChip from './TagChip.svelte';
 	import { colorOf } from './tags.js';
 	import { isWaiting } from './waiting.js';
@@ -87,6 +88,8 @@
 				event.reminder === null ? t('reminder_none') : t(reminderKey(event.allDay, event.reminder)),
 		},
 	]);
+
+	const sharable = $derived(!isWaiting(occurrence));
 </script>
 
 <div class="grid gap-5">
@@ -120,11 +123,14 @@
 			</div>
 		{/if}
 	</dl>
-	{#if mayEdit || mayDelete}
+	{#if mayEdit || mayDelete || sharable}
 		<div class="flex flex-wrap items-center gap-2">
 			{#if mayEdit}<Button type="button" size="lg" onclick={onedit}
 					>{editLabel(app, 'calendar.updateEvent', t('edit_event'))}</Button
 				>{/if}
+			{#if sharable}
+				<ShareEvent {occurrence} />
+			{/if}
 			{#if mayDelete}
 				<span class="ms-auto flex flex-wrap gap-1">
 					{#if occurrence.recurring}
