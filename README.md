@@ -4,6 +4,9 @@
 chores, recipes and paperwork, on your own hardware (a Raspberry Pi is enough). An AI model of your
 choice suggests; a person in the family approves.
 
+**[Try the demo →](https://demo.family-os.site)** A sample family, running entirely in your browser:
+no account, no install, and nothing you do leaves your device.
+
 ![FamilyOS on a phone and on a display on the kitchen wall: Today shows the time, the weather, the next thing, each person's day, chores, shopping and the board](docs/images/hero-kitchen.webp)
 
 https://github.com/user-attachments/assets/c530a767-677e-4c81-8ee2-4bf47a80ccce

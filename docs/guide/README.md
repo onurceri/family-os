@@ -6,6 +6,7 @@ Writing or changing a page: see [Contributing](../../CONTRIBUTING.md#writing-a-g
 
 ## Get started
 
+- [Try the demo](https://demo.family-os.site): a sample family in your browser, before you install anything.
 - [Install](install.md): Docker or Home Assistant OS, first setup, adding the family.
 - [HTTPS and phones](https.md): reach FamilyOS from phones, install the app, share to it.
 - [Setup status](setup-status.md): what is set up and what a missing item costs.
