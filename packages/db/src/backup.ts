@@ -206,12 +206,8 @@ export async function readBackupManifest(file: string): Promise<BackupManifest> 
 	await tar.t({
 		file,
 		filter: (path) => path === 'manifest.json',
-		onReadEntry: (entry) => {
-			const chunks: Buffer[] = [];
-			entry.on('data', (c: Buffer) => chunks.push(c));
-			entry.on('end', () => {
-				raw = Buffer.concat(chunks).toString('utf8');
-			});
+		onEntry: async (entry) => {
+			raw = await entry.text();
 		},
 	});
 	if (raw === undefined) throw new Error(`${file} is not a FamilyOS backup (no manifest.json)`);
@@ -227,10 +223,9 @@ export async function readBackupExtensions(file: string): Promise<string[]> {
 	await tar.t({
 		file,
 		filter: (path) => path.startsWith('extensions/'),
-		onReadEntry: (entry) => {
+		onEntry: (entry) => {
 			const [, id, , rest] = entry.path.split('/');
 			if (id && !id.startsWith('.') && rest === 'famos-package.json') ids.add(id);
-			entry.resume();
 		},
 	});
 	return [...ids].sort();

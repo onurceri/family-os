@@ -136,6 +136,27 @@ describe('a signed package', () => {
 		await expect(stage(archive)).rejects.toThrow(/entry .*only files are allowed/);
 	});
 
+	it('is refused when it holds a path twice or is not a valid archive', async () => {
+		const twice = gzipSync(
+			ustar([
+				{ path: 'a.txt', body: 'one' },
+				{ path: 'a.txt', body: 'two' },
+			]),
+		);
+		await expect(readArchive(twice)).rejects.toMatchObject({
+			details: { reason: 'invalid', code: 'duplicate_path', path: 'a.txt' },
+		});
+		const damaged = ustar([{ path: 'a.txt', body: 'one' }]);
+		damaged.write('x', 0, 'ascii');
+		await expect(readArchive(gzipSync(damaged))).rejects.toMatchObject({
+			details: { reason: 'invalid', code: 'not_archive' },
+		});
+		const cut = ustar([{ path: 'a.txt', body: 'x'.repeat(2000) }]).subarray(0, 1024);
+		await expect(readArchive(gzipSync(cut))).rejects.toMatchObject({
+			details: { reason: 'invalid', code: 'not_archive' },
+		});
+	});
+
 	it('is refused when it is too large, unpacks too far or holds too many files', async () => {
 		await expect(readArchive(Buffer.alloc(ARCHIVE_LIMITS.compressedBytes + 1))).rejects.toThrow(
 			/larger than 20 MB/,
