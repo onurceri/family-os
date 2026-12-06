@@ -99,6 +99,10 @@ describe('timed events', () => {
 		);
 		await advanceTo(at('2026-10-09', '14:00'));
 		expect(channel.sent).toHaveLength(1);
+		// Sent the day before, so it says so.
+		expect(channel.sent[0]?.message.body).toBe(
+			'en|calendar:reminder_timed_tomorrow|{"time":"14:00"}',
+		);
 	});
 
 	it('moves the reminder when the start changes: the old job does nothing', async () => {
@@ -348,6 +352,7 @@ describe('all-day events', () => {
 		expect(channel.sent).toHaveLength(0);
 		await advanceTo(at('2026-10-11', '21:00'));
 		expect(channel.sent).toHaveLength(1);
+		expect(channel.sent[0]?.message.body).toBe('en|calendar:reminder_all_day_tomorrow|{}');
 	});
 
 	it('fires at local time across a daylight saving change (Europe/Berlin, March 2026)', async () => {
