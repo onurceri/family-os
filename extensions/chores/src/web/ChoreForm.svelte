@@ -15,6 +15,7 @@
 	import { ROTATIONS } from '../contract/index.js';
 	import type { ChoreFormValue } from './form.js';
 	import { useChores } from './i18n.js';
+	import PointsPill from './PointsPill.svelte';
 
 	/**
 	 * The chore form: what, when, how often, who takes turns (in order) and how the turn moves on.
@@ -24,12 +25,15 @@
 		errors = {},
 		saved = false,
 		idPrefix = 'chore',
+		pointsOn = false,
 	}: {
 		value: ChoreFormValue;
 		errors?: FieldErrors;
 		/** The item is already saved: moving its date leaves its repeat days as they are. */
 		saved?: boolean;
 		idPrefix?: string;
+		/** The family uses points: the form says what the chore earns. */
+		pointsOn?: boolean;
 	} = $props();
 
 	const { app, t } = useChores();
@@ -174,6 +178,35 @@
 					{#each ROTATIONS as r (r)}<option value={r}>{t(`rotation_${r}`)}</option>{/each}
 				</select>
 				<small class="text-ink-soft text-xs">{t(`rotation_${value.rotation}_hint`)}</small>
+			</div>
+		{/if}
+
+		{#if pointsOn}
+			<div class="grid gap-1.5 @2xl:col-span-2">
+				<Label for={id('points')}
+					>{t('field_points')} <span class="text-ink-soft font-normal">{t('optional')}</span></Label
+				>
+				<div class="relative w-36">
+					<Input
+						id={id('points')}
+						bind:value={value.points}
+						inputmode="numeric"
+						maxlength={4}
+						class="pe-16 tabular-nums"
+						{...fieldAria(errors.points, id('points'))}
+					/>
+					<span
+						class="text-ink-soft pointer-events-none absolute inset-y-0 end-3 grid items-center text-sm font-semibold"
+						>{t('points_unit')}</span
+					>
+				</div>
+				<FieldError for={id('points')} error={errors.points} />
+				<small class="text-ink-soft text-[0.8125rem]">
+					{t('field_points_hint')}
+					<span class="inline-block align-middle"
+						><PointsPill points={Number(value.points) || 5} small /></span
+					>
+				</small>
 			</div>
 		{/if}
 

@@ -17,7 +17,10 @@ it('creates STRICT chores tables from empty', async () => {
 	expect(found.map((t) => t.name).sort()).toEqual([
 		'chores_assignees',
 		'chores_chores',
+		'chores_collectors',
 		'chores_completions',
+		'chores_points',
+		'chores_rewards',
 		'chores_settings',
 	]);
 	expect(found.every((t) => t.strict === 1)).toBe(true);
@@ -45,9 +48,7 @@ it('keeps one live completion per chore and due date', async () => {
 
 it('upgrades a 0.14 database: chores stay as they were and the evening count keeps its default', async () => {
 	const { db } = openDatabase({ path: ':memory:' });
-	const released = Object.fromEntries(
-		Object.entries(migrations).filter(([name]) => name !== '0003_settings'),
-	);
+	const released = Object.fromEntries(Object.entries(migrations).filter(([name]) => name < '0003'));
 	await runMigrations(db, [{ scope: 'chores', migrations: released }]);
 	await sql`insert into chores_chores (id, title, start_date, next_due, created_at, updated_at)
 		values ('c1', 'Dishes', '2026-10-06', '2026-10-06', 1, 1)`.execute(db);
@@ -60,4 +61,34 @@ it('upgrades a 0.14 database: chores stay as they were and the evening count kee
 	expect(settings.rows).toEqual([]); // no row: the default time applies
 	const list = await sql<{ name: string; strict: number }>`pragma table_list`.execute(db);
 	expect(list.rows.find((t) => t.name === 'chores_settings')?.strict).toBe(1);
+});
+
+it('upgrades a 0.17 database: chores earn nothing and points are off', async () => {
+	const { db } = openDatabase({ path: ':memory:' });
+	const released = Object.fromEntries(
+		Object.entries(migrations).filter(([name]) => name !== '0004_rewards'),
+	);
+	await runMigrations(db, [{ scope: 'chores', migrations: released }]);
+	await sql`insert into chores_chores (id, title, start_date, next_due, created_at, updated_at)
+		values ('c1', 'Dishes', '2026-10-06', '2026-10-06', 1, 1)`.execute(db);
+	await sql`insert into chores_settings (id, left_today_times, updated_at)
+		values ('main', '["19:00"]', 1)`.execute(db);
+
+	await runMigrations(db, [{ scope: 'chores', migrations }]);
+
+	const chore = await sql`select title, points from chores_chores`.execute(db);
+	expect(chore.rows).toEqual([{ title: 'Dishes', points: null }]);
+	const settings = await sql`select left_today_times, rewards_on from chores_settings`.execute(db);
+	expect(settings.rows).toEqual([{ left_today_times: '["19:00"]', rewards_on: 0 }]);
+});
+
+it('keeps one credit and one reversal per completion', async () => {
+	const db = await open();
+	const row = (id: string, kind: string, delta: number) =>
+		sql`insert into chores_points (id, member_id, delta, kind, completion_id, title, created_at)
+			values (${id}, 'm1', ${delta}, ${kind}, 'd1', 'Dishes', 1)`.execute(db);
+	await row('p1', 'chore', 5);
+	await expect(row('p2', 'chore', 5)).rejects.toThrow();
+	await row('p3', 'reversal', -5);
+	await expect(row('p4', 'other', 1)).rejects.toThrow();
 });

@@ -28,12 +28,13 @@ import {
 	UpdateChoreSchema,
 } from '../contract/index.ts';
 import { choresEdit, choresUse, choresView } from './capabilities.ts';
+import { reverseCredit } from './points.ts';
 import { api } from './public.ts';
 import { scheduleChoreReminder } from './reminders.ts';
 import { nextAssignee } from './rotation.ts';
 import { dueAfterDone, dueFrom } from './schedule.ts';
 import { choresChanged, choreView, choreViews, loadChore, memberIdOf } from './shared.ts';
-import { type ChoreRow, parseRecurrence, tables } from './store.ts';
+import { type ChoreRow, parseRecurrence, rewardsOn, tables } from './store.ts';
 
 /** A finished one-off chore stays on the list this long. */
 const DONE_VISIBLE_MS = 7 * DAY_MS;
@@ -135,6 +136,7 @@ export const createChore = defineAction({
 			id: uow.ids.next('chore'),
 			...fieldsOf(input),
 			next_due: nextDue,
+			points: null,
 			assignee_id: input.assigneeIds[0] ?? null,
 			created_by: memberIdOf(uow.actor),
 			created_at: now,
@@ -418,6 +420,26 @@ export const markDone = defineAction({
 			.where('id', '=', id)
 			.execute();
 		await scheduleReminder(uow, id);
+		// What the chore earns waits for approval (or is given at once by someone who may).
+		if (row.points && (await rewardsOn(uow.db))) {
+			const collector = await t
+				.selectFrom('chores_collectors')
+				.select('member_id')
+				.where('member_id', '=', doneBy)
+				.executeTakeFirst();
+			if (collector)
+				await uow.enqueue(
+					'chores.proposePoints',
+					{
+						completionId: completion.id,
+						memberId: doneBy,
+						tappedBy: self ?? doneBy,
+						points: row.points,
+						title: row.title,
+					},
+					{ dedupeKey: `chores.proposePoints:${completion.id}` },
+				);
+		}
 		uow.emit(choresChanged, { choreId: id });
 		return {
 			chore: await choreView(uow.db, await loadChore(uow.db, id), today),
@@ -503,6 +525,9 @@ export const undoDone = defineAction({
 			.where('id', '=', done.chore_id)
 			.execute();
 		await scheduleReminder(uow, done.chore_id);
+		// Points that waited are withdrawn; points already given are taken back.
+		await uow.rejectDraftsOf({ kind: 'chores', id: done.id });
+		await reverseCredit(uow, done.id);
 		uow.emit(choresChanged, { choreId: done.chore_id });
 		return choreView(uow.db, await loadChore(uow.db, done.chore_id), today);
 	},

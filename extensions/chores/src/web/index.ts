@@ -1,11 +1,14 @@
 import { defineWebExtension } from '@famos/ui/slots';
-import { SquareCheckBig } from '@lucide/svelte';
+import { Gift, SquareCheckBig } from '@lucide/svelte';
 import pkg from '../../package.json' with { type: 'json' };
+import { POINTS_SETTINGS_PATH } from '../contract/index.js';
 import en from '../messages/en.json' with { type: 'json' };
 import {
 	archiveChorePresenter,
 	createChorePresenter,
+	creditPointsPresenter,
 	markDonePresenter,
+	requestRewardPresenter,
 	setAssigneesPresenter,
 } from './presenters.js';
 import { choresBlock, choresToday } from './today.js';
@@ -32,8 +35,27 @@ export default defineWebExtension({
 			order: 5,
 			requires: 'chores.view',
 		},
+		{
+			// Off by default: until a family switches it on the page only holds the switch.
+			id: 'chores.points',
+			path: POINTS_SETTINGS_PATH,
+			labelKey: 'chores:points_title',
+			icon: Gift,
+			placement: 'more',
+			group: 'settings',
+			section: 'family',
+			// After Photos and weather.
+			order: 36,
+			requires: 'chores.rewards.manage',
+		},
 	],
 	pages: [
+		{
+			id: 'chores.pointsSettings',
+			requires: 'chores.rewards.manage',
+			path: POINTS_SETTINGS_PATH,
+			component: () => import('./PointsSettingsPage.svelte'),
+		},
 		{
 			id: 'chores.page',
 			requires: 'chores.view',
@@ -59,8 +81,24 @@ export default defineWebExtension({
 			requires: 'chores.use',
 			component: () => import('./ChoresCard.svelte'),
 		},
+		{
+			// Each person's points toward their goal, only where names may be shown.
+			slot: 'display.widget',
+			id: 'chores.points',
+			labelKey: 'chores:points_section',
+			order: 15,
+			requires: 'chores.view',
+			component: () => import('./DisplayPoints.svelte'),
+		},
 	],
 	blocks: [choresBlock],
 	today: [choresToday],
-	drafts: [createChorePresenter, setAssigneesPresenter, markDonePresenter, archiveChorePresenter],
+	drafts: [
+		createChorePresenter,
+		setAssigneesPresenter,
+		markDonePresenter,
+		archiveChorePresenter,
+		creditPointsPresenter,
+		requestRewardPresenter,
+	],
 });
