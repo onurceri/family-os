@@ -1,6 +1,6 @@
-import { describeRecurrence } from '@famos/time';
+import { describeRecurrence, formatTime } from '@famos/time';
 import { changed, type DraftPresenter, draftDate, removalPresenter } from '@famos/ui/slots';
-import { SquareCheckBig, Users } from '@lucide/svelte';
+import { Gift, SquareCheckBig, Star, Users } from '@lucide/svelte';
 import type { CreateChoreInput } from '../contract/index.js';
 
 const nameOf = (members: readonly { id: string; displayName: string }[], id: string) =>
@@ -117,3 +117,66 @@ export const archiveChorePresenter = removalPresenter({
 	titleKey: 'chores:draft_title_archive_chore',
 	icon: SquareCheckBig,
 });
+
+interface CreditDraft {
+	completionId: string;
+	memberId: string;
+	points: number;
+	title: string;
+	doneAt?: number;
+}
+
+/** Points a chore earned, waiting for someone else to say yes. */
+export const creditPointsPresenter: DraftPresenter<CreditDraft> = {
+	actionId: 'chores.creditPoints',
+	kind: (c) => c.t('chores:kind_points'),
+	icon: Star,
+	memberId: (input) => input.memberId,
+	title: (input) => `${input.title} · +${input.points}`,
+	fields: (input, c) => [
+		{ label: c.t('chores:draft_for'), value: nameOf(c.members, input.memberId) },
+		...(input.doneAt
+			? [
+					{
+						label: c.t('chores:draft_done_at'),
+						value: c.t('chores:draft_done_value', {
+							time: formatTime(input.doneAt, c.timeZone, c.dateLocale, c.hourCycle),
+						}),
+					},
+				]
+			: []),
+	],
+	approveLabel: (c, input) =>
+		input ? c.t('chores:give_points', { count: input.points }) : c.t('chores:draft_approve_points'),
+	appliedLabel: (c) => c.t('chores:draft_points_given'),
+};
+
+interface RewardDraft {
+	rewardId: string;
+	memberId: string;
+	points: number;
+	title: string;
+	balance?: number;
+}
+
+/** A reward someone asks for: the points come off when it is given. */
+export const requestRewardPresenter: DraftPresenter<RewardDraft> = {
+	actionId: 'chores.requestReward',
+	kind: (c) => c.t('chores:kind_reward'),
+	icon: Gift,
+	memberId: (input) => input.memberId,
+	title: (input) => `${input.title} · −${input.points}`,
+	fields: (input, c) => [
+		{ label: c.t('chores:draft_asked_by'), value: nameOf(c.members, input.memberId) },
+		...(typeof input.balance === 'number'
+			? [
+					{
+						label: c.t('chores:draft_has'),
+						value: c.t('chores:draft_has_value', { count: input.balance }),
+					},
+				]
+			: []),
+	],
+	approveLabel: (c) => c.t('chores:give_reward'),
+	appliedLabel: (c) => c.t('chores:draft_reward_given'),
+};

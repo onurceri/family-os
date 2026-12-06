@@ -19,6 +19,8 @@ export type ChoresTables = {
 		/** Null once a one-off chore is done. */
 		next_due: string | null;
 		rotation: Rotation;
+		/** What the chore earns once approved; null or 0 earns nothing. */
+		points: number | null;
 		/** Who is up now; null means anyone. No foreign key. */
 		assignee_id: string | null;
 		created_by: string | null;
@@ -51,11 +53,101 @@ export type ChoresTables = {
 		id: string;
 		/** JSON array of `HH:MM` times of the evening count, in order. */
 		left_today_times: string;
+		/** 1 when the family uses points and rewards. */
+		rewards_on: Generated<number>;
 		updated_at: number;
+	};
+	/** The people who collect points. No foreign key to members. */
+	chores_collectors: {
+		member_id: string;
+		/** The reward they save for; null: the cheapest they cannot yet afford. */
+		goal_reward_id: string | null;
+		added_at: number;
+	};
+	chores_rewards: {
+		id: string;
+		title: string;
+		points: number;
+		/** JSON array of member ids; null: every collector. */
+		member_ids: string | null;
+		notes: string | null;
+		created_by: string | null;
+		created_at: number;
+		updated_at: number;
+		archived_at: number | null;
+		version: Generated<number>;
+	};
+	/** Approved movements only; a person's points are the sum of their `delta`. */
+	chores_points: {
+		id: string;
+		member_id: string;
+		delta: number;
+		kind: 'chore' | 'reward' | 'reversal';
+		/** The completion that earned it; one credit per completion. */
+		completion_id: string | null;
+		reward_id: string | null;
+		/** What it was for, kept for the history. */
+		title: string;
+		decided_by: string | null;
+		created_at: number;
 	};
 };
 export type ChoreRow = Selectable<ChoresTables['chores_chores']>;
+export type RewardRow = Selectable<ChoresTables['chores_rewards']>;
 export type CompletionRow = ChoresTables['chores_completions'];
+
+const rewardsMigration: Migrations[string] = {
+	async up(db) {
+		await sql`alter table chores_chores add column points integer`.execute(db);
+		await sql`alter table chores_settings add column rewards_on integer not null default 0`.execute(
+			db,
+		);
+		await db.schema
+			.createTable('chores_collectors')
+			.addColumn('member_id', 'text', (c) => c.primaryKey())
+			.addColumn('goal_reward_id', 'text')
+			.addColumn('added_at', 'integer', (c) => c.notNull())
+			.modifyEnd(sql`strict`)
+			.execute();
+		await db.schema
+			.createTable('chores_rewards')
+			.addColumn('id', 'text', (c) => c.primaryKey())
+			.addColumn('title', 'text', (c) => c.notNull())
+			.addColumn('points', 'integer', (c) => c.notNull().check(sql`points > 0`))
+			.addColumn('member_ids', 'text')
+			.addColumn('notes', 'text')
+			.addColumn('created_by', 'text')
+			.addColumn('created_at', 'integer', (c) => c.notNull())
+			.addColumn('updated_at', 'integer', (c) => c.notNull())
+			.addColumn('archived_at', 'integer')
+			.modifyEnd(sql`strict`)
+			.execute();
+		await addVersion(db, 'chores_rewards');
+		await db.schema
+			.createTable('chores_points')
+			.addColumn('id', 'text', (c) => c.primaryKey())
+			.addColumn('member_id', 'text', (c) => c.notNull())
+			.addColumn('delta', 'integer', (c) => c.notNull())
+			.addColumn('kind', 'text', (c) =>
+				c.notNull().check(sql`kind in ('chore', 'reward', 'reversal')`),
+			)
+			.addColumn('completion_id', 'text')
+			.addColumn('reward_id', 'text')
+			.addColumn('title', 'text', (c) => c.notNull())
+			.addColumn('decided_by', 'text')
+			.addColumn('created_at', 'integer', (c) => c.notNull())
+			.modifyEnd(sql`strict`)
+			.execute();
+		// One credit and one reversal per completion.
+		await sql`create unique index chores_points_credit_idx
+			on chores_points (completion_id, kind) where completion_id is not null`.execute(db);
+		await db.schema
+			.createIndex('chores_points_member_idx')
+			.on('chores_points')
+			.columns(['member_id', 'created_at'])
+			.execute();
+	},
+};
 
 export const migrations: Migrations = {
 	'0001_init': {
@@ -148,6 +240,7 @@ export const migrations: Migrations = {
 				.execute();
 		},
 	},
+	'0004_rewards': rewardsMigration,
 };
 
 export const tables = (db: DbExecutor) => db.withTables<ChoresTables>();
@@ -168,4 +261,16 @@ export async function loadLeftTodayTimes(db: DbExecutor): Promise<string[]> {
 	if (!row) return DEFAULT_LEFT_TODAY_TIMES;
 	const parsed = LeftTodayTimesSchema.safeParse(JSON.parse(row.left_today_times));
 	return parsed.success ? parsed.data : DEFAULT_LEFT_TODAY_TIMES;
+}
+
+export const POINTS_MAX_HISTORY = 100;
+
+/** Whether the family uses points and rewards. */
+export async function rewardsOn(db: DbExecutor): Promise<boolean> {
+	const row = await tables(db)
+		.selectFrom('chores_settings')
+		.select('rewards_on')
+		.where('id', '=', SETTINGS_ROW)
+		.executeTakeFirst();
+	return row?.rewards_on === 1;
 }

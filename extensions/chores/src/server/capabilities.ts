@@ -1,4 +1,5 @@
 import { defineCapability } from '@famos/sdk';
+import { CHORES_REWARDS_APPROVE, CHORES_REWARDS_MANAGE } from '../contract/index.ts';
 
 /**
  * What chores protect. `chores.view` is also the audience of its reminders.
@@ -16,5 +17,15 @@ export const choresUse = defineCapability({
 export const choresEdit = defineCapability({
 	id: 'chores.edit',
 	label: 'chores:cap_edit',
+	level: 'edit',
+});
+export const choresRewardsManage = defineCapability({
+	id: CHORES_REWARDS_MANAGE,
+	label: 'chores:cap_rewards_manage',
+	level: 'manage',
+});
+export const choresRewardsApprove = defineCapability({
+	id: CHORES_REWARDS_APPROVE,
+	label: 'chores:cap_rewards_approve',
 	level: 'edit',
 });

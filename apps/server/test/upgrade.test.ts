@@ -38,6 +38,7 @@ const VERSION_MIGRATIONS = [
 	'lists/0002_versions',
 	'chores/0002_versions',
 	'chores/0003_settings',
+	'chores/0004_rewards',
 	'board/0002_versions',
 	'board/0003_app_author',
 	'calendar/0004_series_end',

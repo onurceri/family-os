@@ -4,6 +4,7 @@
 	import type { Chore } from '../contract/index.js';
 	import { dueLabel, groupOf } from './form.js';
 	import { useChores } from './i18n.js';
+	import PointsPill from './PointsPill.svelte';
 
 	/**
 	 * One chore as a tile: a round check (one tap marks it done), the title with when it is due
@@ -19,6 +20,7 @@
 		busy = false,
 		waiting = false,
 		selected = false,
+		showPoints = false,
 		ondone,
 		onopen,
 	}: {
@@ -31,6 +33,8 @@
 		/** The tap is kept on this device and not sent yet. */
 		waiting?: boolean;
 		selected?: boolean;
+		/** The family uses points: a chore that earns some says how many. */
+		showPoints?: boolean;
 		ondone: () => void;
 		onopen?: () => void;
 	} = $props();
@@ -125,6 +129,9 @@
 			<AwaitingMark id={chore.id} />
 		</small>
 	</button>
+	{#if showPoints && chore.points && !finished}
+		<PointsPill points={chore.points} />
+	{/if}
 	{#if !finished && who}
 		<Avatar name={who.displayName} color={who.color} photo={who.photoUrl} size={28} />
 	{/if}

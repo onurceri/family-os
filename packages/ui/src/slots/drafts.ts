@@ -102,6 +102,8 @@ export interface DraftPresenter<I = unknown> {
 	/** Short kind label, e.g. "Calendar". */
 	kind(context: PresenterContext): string;
 	icon?: Component;
+	/** The member the suggestion is about, drawn as their avatar in place of the icon. */
+	memberId?(input: I): string | undefined;
 	title(input: I, context: PresenterContext): string;
 	/**
 	 * The card's rows. `before` is what the fields a change touches hold now, keyed like the input

@@ -14,6 +14,8 @@ export const MemberIdSchema = idSchema('member');
 export const CHORES_VIEW = 'chores.view';
 export const CHORES_USE = 'chores.use';
 export const CHORES_EDIT = 'chores.edit';
+export const CHORES_REWARDS_MANAGE = 'chores.rewards.manage';
+export const CHORES_REWARDS_APPROVE = 'chores.rewards.approve';
 
 /**
  * Who does a chore next:
@@ -46,6 +48,10 @@ export const ChoreDetailsSchema = z.object({
 	),
 });
 export type ChoreDetails = z.input<typeof ChoreDetailsSchema>;
+
+/** What a chore earns once approved; empty or 0 earns nothing. */
+export const MAX_CHORE_POINTS = 1000;
+export const PointsSchema = z.number().int().min(0).max(MAX_CHORE_POINTS);
 
 export const CreateChoreSchema = ChoreDetailsSchema.extend({
 	assigneeIds: MemberListSchema.default([]).describe(
@@ -80,6 +86,8 @@ export const ChoreSchema = z.object({
 	assigneeId: z.string().nullable(),
 	/** The people in rotation order. */
 	assigneeIds: z.array(z.string()),
+	/** What the chore earns when points are in use; null or 0: nothing. */
+	points: z.number().int().nullable(),
 	/** The latest completion still standing; `id` lets its doer take it back (`chores.undoDone`). */
 	lastDone: z.object({ id: z.string(), memberId: z.string(), doneAt: z.number() }).nullable(),
 	createdAt: z.number(),
@@ -188,3 +196,122 @@ export const ChoresSettingsSchema = z.object({
 	leftTodayTimes: z.array(IsoTimeSchema).describe('When the evening count comes, in order'),
 });
 export type ChoresSettings = z.infer<typeof ChoresSettingsSchema>;
+
+// ---------------------------------------------------------------------------------------------
+// Points and rewards
+
+export const RewardIdSchema = idSchema('chores_reward');
+export const MAX_REWARD_POINTS = 10_000;
+
+export const RewardDetailsSchema = z.object({
+	title: z.string().trim().min(1).max(60).describe('The reward, e.g. "Cinema trip"'),
+	points: z.number().int().min(1).max(MAX_REWARD_POINTS).describe('What it costs, in points'),
+	memberIds: MemberListSchema.describe(
+		'Only these people may ask for it; empty means everyone who collects points',
+	),
+	notes: z.string().trim().max(500).nullable().optional(),
+});
+export type RewardDetails = z.input<typeof RewardDetailsSchema>;
+
+export const RewardSchema = z.object({
+	id: RewardIdSchema,
+	version: z.number().int(),
+	title: z.string(),
+	points: z.number().int(),
+	/** Empty: every collector. */
+	memberIds: z.array(z.string()),
+	notes: z.string().nullable(),
+});
+export type Reward = z.infer<typeof RewardSchema>;
+
+export const UpdateRewardSchema = z.object({
+	id: RewardIdSchema,
+	reward: RewardDetailsSchema.extend({ notes: z.string().trim().max(500).nullable() }),
+});
+
+export const SetRewardsOnSchema = z.object({ on: z.boolean() });
+export const SetCollectorsSchema = z.object({ memberIds: MemberListSchema });
+export const SetPointsSchema = z.object({
+	id: ChoreIdSchema,
+	points: PointsSchema.nullable(),
+	choreTitle: z.string().trim().max(120).optional(),
+});
+export const SetGoalSchema = z.object({ rewardId: RewardIdSchema.nullable() });
+
+export const CreditPointsSchema = z.object({
+	completionId: CompletionIdSchema,
+	/** Who earns them. */
+	memberId: MemberIdSchema,
+	/** What the chore earned when it was ticked, kept so a later change does not move it. */
+	points: z.number().int().min(1).max(MAX_CHORE_POINTS),
+	/** The chore as listed, shown to the one who decides and kept in the history. */
+	title: z.string().trim().min(1).max(120),
+	/** When it was ticked, shown beside the points that wait. */
+	doneAt: z.number().int().optional(),
+});
+export type CreditPointsInput = z.infer<typeof CreditPointsSchema>;
+
+export const RequestRewardSchema = z.object({
+	rewardId: RewardIdSchema,
+	memberId: MemberIdSchema,
+	/** The price when it was asked for. */
+	points: z.number().int().min(1).max(MAX_REWARD_POINTS),
+	title: z.string().trim().min(1).max(60),
+	/** What the person had when they asked, shown beside the request; the real balance decides. */
+	balance: z.number().int().optional(),
+});
+export type RequestRewardInput = z.infer<typeof RequestRewardSchema>;
+
+export const ReversePointsSchema = z.object({ completionId: CompletionIdSchema });
+
+/** Where the family keeps points: the switch, who collects, what they are saving for. */
+export const PointsSettingsSchema = z.object({
+	on: z.boolean(),
+	collectors: z.array(z.string()),
+	rewards: z.array(RewardSchema),
+	/** Everyone whose role may approve points, so the page can name them. */
+	approvers: z.array(z.string()),
+});
+export type PointsSettings = z.infer<typeof PointsSettingsSchema>;
+
+export const MemberPointsSchema = z.object({
+	memberId: z.string(),
+	points: z.number().int(),
+	goalRewardId: z.string().nullable(),
+});
+export const PointsOverviewSchema = z.object({
+	on: z.boolean(),
+	collectors: z.array(MemberPointsSchema),
+	rewards: z.array(RewardSchema),
+});
+export type PointsOverview = z.infer<typeof PointsOverviewSchema>;
+
+export const PointsHistoryEntrySchema = z.object({
+	id: z.string(),
+	kind: z.enum(['chore', 'reward', 'reversal']),
+	delta: z.number().int(),
+	title: z.string(),
+	decidedBy: z.string().nullable(),
+	at: z.number(),
+});
+export const PointsHistorySchema = z.object({
+	memberId: z.string(),
+	points: z.number().int(),
+	entries: z.array(PointsHistoryEntrySchema),
+});
+export type PointsHistory = z.infer<typeof PointsHistorySchema>;
+
+export const MAX_HISTORY_ROWS = 100;
+
+export const CreditResultSchema = z.object({
+	completionId: CompletionIdSchema,
+	/** False when nothing was credited (taken back, not a collector, or already credited by a reversal). */
+	credited: z.boolean(),
+	balance: z.number().int(),
+});
+export const RewardResultSchema = z.object({ balance: z.number().int() });
+
+export const pointsChangedPayload = z.object({ memberId: z.string() });
+
+/** The settings page. */
+export const POINTS_SETTINGS_PATH = '/settings/points';

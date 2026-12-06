@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { ConfirmButton, TodayRow } from '@famos/ui/famos';
+	import { Avatar, ConfirmButton, TodayRow } from '@famos/ui/famos';
 	import { draftByline, draftHeadline, namedInput, type PresenterContext } from '@famos/ui/slots';
 	import type { Component } from 'svelte';
 	import { type Draft, draftCalls } from './data.js';
@@ -35,6 +35,8 @@
 			),
 		),
 	);
+	// A suggestion about one person shows their avatar where other kinds show an icon.
+	const about = $derived(app.members().find((m) => m.id === presenter?.memberId?.(shown as never)));
 	const headline = $derived(
 		presenter?.title(shown, context) ??
 			draftHeadline({
@@ -116,10 +118,17 @@
 		'focus-visible:ring-ring min-h-11 rounded-lg px-4 text-sm font-bold focus-visible:ring-2 focus-visible:outline-none disabled:opacity-50';
 </script>
 
+{#snippet leading()}
+	{#if about}
+		<Avatar name={about.displayName} color={about.color} photo={about.photoUrl} size={36} />
+	{/if}
+{/snippet}
+
 {#if !gone}
 	<TodayRow
 		variant="needs"
-		{...presenter?.icon ? { icon: presenter.icon } : {}}
+		{...presenter?.icon && !about ? { icon: presenter.icon } : {}}
+		{...about ? { leading } : {}}
 		title={headline}
 		{meta}
 		{uncertain}

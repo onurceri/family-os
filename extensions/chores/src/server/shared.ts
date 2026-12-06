@@ -65,6 +65,7 @@ export async function choreViews(
 		rotation: row.rotation,
 		assigneeId: row.assignee_id,
 		assigneeIds: order.get(row.id) ?? [],
+		points: row.points,
 		lastDone: last.get(row.id) ?? null,
 		createdAt: row.created_at,
 		updatedAt: row.updated_at,

@@ -62,6 +62,7 @@ For a suggestion you may decide (your own shares, or a supervised member's waiti
 
 **Good to know**
 - No buttons for others' suggestions or ones you may not approve.
+- Points a child earned and rewards they ask for ([Chores](chores.md#points-and-rewards)) come the same way: **Give 5 points** or **Give the reward**, and **Reject**. Nobody can approve their own.
 - If someone decided first, you are told.
 - A suggested event you already have on another day says **Already on the calendar: Regional Gala · Sat 7 Nov 18:00** and adds **↪ Move it to Sat 14 Nov 09:00 instead**; that makes a change of the event with its own **✓** and **✗**. Nothing moves until **✓**.
 - **Open** goes to the app when FamilyOS has an `https` address; otherwise the address is in the message.

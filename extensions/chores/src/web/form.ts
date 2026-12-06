@@ -19,6 +19,7 @@ import {
 import {
 	type Chore,
 	ChoreDetailsSchema,
+	MAX_CHORE_POINTS,
 	type Rotation,
 	type UpdateChoreInput,
 } from '../contract/index.js';
@@ -36,6 +37,16 @@ export interface ChoreFormValue {
 	/** The people in turn order. */
 	assigneeIds: string[];
 	rotation: Rotation;
+	/** What it earns once approved, as typed; empty earns nothing. */
+	points: string;
+}
+
+/** The typed points: a whole number, or null when empty or 0. NaN when it is not a number. */
+export function pointsOf(v: Pick<ChoreFormValue, 'points'>): number | null {
+	const text = v.points.trim();
+	if (!text) return null;
+	const n = Number(text);
+	return Number.isInteger(n) && n >= 0 && n <= MAX_CHORE_POINTS ? n || null : Number.NaN;
 }
 
 export const emptyChore = (today: string): ChoreFormValue => ({
@@ -48,6 +59,7 @@ export const emptyChore = (today: string): ChoreFormValue => ({
 	until: '',
 	assigneeIds: [],
 	rotation: 'round_robin',
+	points: '',
 });
 
 export function fromChore(chore: Chore): ChoreFormValue {
@@ -58,6 +70,7 @@ export function fromChore(chore: Chore): ChoreFormValue {
 		...repeatFieldsFrom(chore.recurrence, chore.startDate),
 		assigneeIds: [...chore.assigneeIds],
 		rotation: chore.rotation,
+		points: chore.points ? String(chore.points) : '',
 	};
 }
 
@@ -116,6 +129,7 @@ export function validate(v: ChoreFormValue): FieldErrors {
 	if (!v.startDate) errors.startDate = FIELD_REASON.date;
 	if (v.repeat === 'custom') errors.recurrence = FIELD_REASON.repeat;
 	if (v.repeat === 'weekly' && v.byDay.length === 0) errors.recurrence = FIELD_REASON.repeatDays;
+	if (Number.isNaN(pointsOf(v))) errors.points = FIELD_REASON.check;
 	if (v.until && v.startDate && v.until < v.startDate) errors.until = FIELD_REASON.beforeStart;
 	const result = ChoreDetailsSchema.safeParse(toDetails(v));
 	if (!result.success) issueErrors(errors, result.error.issues);

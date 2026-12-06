@@ -13,6 +13,7 @@ Everything is listed in the app; phone notifications and [Telegram](telegram.md)
 | Task due dates | Assignee (all who see lists if none) | At due time, or the [reminder time](region.md) without one. |
 | Chores | Whose turn it is | The [reminder time](region.md) on the due day. Anyone-may-do chores remind nobody ([Chores](chores.md)). |
 | Your chores still open today | Whose turn it is, only if switched on | At the times the family sets (18:00 unless changed; up to four a day; **Daily reminder** at the foot of Chores, changed by those who manage chores): how many of yours are due today or late. Off until you switch it on. Opens Chores. |
+| Points and rewards | The person who earned or asked | Only while [points and rewards](chores.md#points-and-rewards) are on: their points were approved, or a reward they asked for was given. Opens Chores. Someone saying no arrives as **Answers to your suggestions**. |
 | Duties | Assignee (all who see records if none) | Days before, and on the due day, at the [reminder time](region.md) ([What needs doing and Papers](records.md)). |
 | New note on the board | Everyone who sees the board, except the writer | Someone puts a new note on the board ([The family board](board.md)). |
 | Backup could not be sent off | Admins | [Backups](backups.md) |

@@ -11,7 +11,9 @@
 		"capabilities": [
 			"chores.view",
 			"chores.use",
-			"chores.edit"
+			"chores.edit",
+			"chores.rewards.manage",
+			"chores.rewards.approve"
 		]
 	},
 	"exports": {

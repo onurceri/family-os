@@ -39,6 +39,25 @@ Tap its circle. The next date is set, the turn passes on, and a notice offers **
 - You tick your own turns and anyone-may-do chores. Editors tick any chore, counted for the person whose turn it was (fair turns and "least done"); anyone-may-do counts for the tapper.
 - **My chores today** on Today lists your due chores to tick in place.
 
+## Points and rewards
+
+Chores can earn points, and points buy rewards the family chooses (a film pick, tablet time, a trip). Off by default: while it is off, every screen is as before.
+
+**Set it up** (those who manage points; **Settings → Family → Points and rewards**):
+
+1. Switch **Use points and rewards** on.
+2. Pick **Who collects points**. Nobody is picked at first. Only those people earn and spend; adults who tick chores earn nothing.
+3. Add **Rewards**: a title and a price in points, for everyone who collects or only some people.
+4. Give chores points: in a chore's own form (**Points**) or in the list **Points per chore** on the settings page. Empty or 0 means the chore earns nothing. A tick keeps the points the chore had at that moment.
+
+**Earning.** A collector ticks the chore as always. It is done at once, and its points **wait for approval**. Someone who may approve says yes or no with one tap, in the person's points panel (tap their tile on Chores), in Quick add's **For you to check**, on Today, or in [Telegram](telegram.md). **Give** credits the points; **Reject** leaves them out and the history keeps the line struck through. Nobody approves their own points. When someone who may approve ticks a chore for a collector, the points count at once. Taking a tick back withdraws waiting points or takes approved points back.
+
+**Spending.** A collector opens **Get a reward** on Chores and asks for one. Its points are set aside while it waits, so the same points never buy two things, and the balance never goes below zero. Someone who may approve gives or rejects it like points. A collector can also pick a reward as their goal; a bar shows how close they are.
+
+**Seeing it.** Chores shows each collector's points, what waits and their goal; their panel lists the history by day, with who approved. A collector sees their own, read only. A [display](displays.md) shows the same as a **Points** block when it shows names and colors and may see chores; it never lets anyone change anything. Turning the feature off hides points everywhere and keeps them, with rewards and history, for when it is switched on again.
+
+Not included: pocket money, streaks, adjusting points by hand, repeating rewards and AI-suggested points.
+
 ## Reminders
 
 - At the family's [reminder time](region.md) (09:00 unless changed) on the due day, the person whose turn it is gets a notification. Anyone-may-do chores remind nobody. Turn it off per person in notification preferences.
@@ -61,3 +80,10 @@ By capability, not role name. Defaults:
 | Guest | yes | no | no |
 
 Custom roles: **Settings → Family → Roles**.
+
+Points and rewards have two more capabilities, set per role in **Settings → Family → Roles**:
+
+| Capability | What it allows | Default |
+|---|---|---|
+| **Manage points and rewards** | Switch the feature on, choose who collects, add and change rewards, set points per chore | Admin |
+| **Approve points and rewards** | Say yes or no to points and reward requests | Admin, Member |

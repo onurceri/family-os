@@ -5,7 +5,13 @@ import en from '../messages/en.json' with { type: 'json' };
 import es from '../messages/es.json' with { type: 'json' };
 import nl from '../messages/nl.json' with { type: 'json' };
 import tr from '../messages/tr.json' with { type: 'json' };
-import { choresEdit, choresUse, choresView } from './capabilities.ts';
+import {
+	choresEdit,
+	choresRewardsApprove,
+	choresRewardsManage,
+	choresUse,
+	choresView,
+} from './capabilities.ts';
 import {
 	archiveChore,
 	createChore,
@@ -19,6 +25,24 @@ import {
 } from './chores.ts';
 import { choresDigest } from './digest.ts';
 import { leftTodayJob, leftTodayKind, scheduleLeftToday } from './left-today.ts';
+import {
+	archiveReward,
+	createReward,
+	creditPoints,
+	getPoints,
+	getPointsHistory,
+	getPointsSettings,
+	pointsChanged,
+	pointsDecidedKind,
+	proposePointsJob,
+	requestReward,
+	reversePoints,
+	setCollectors,
+	setGoal,
+	setPoints,
+	setRewardsOn,
+	updateReward,
+} from './points.ts';
 import { choreDueKind, remindJob } from './reminders.ts';
 import { getSettings, setLeftTodayTimes } from './settings.ts';
 import { choresChanged } from './shared.ts';
@@ -47,12 +71,30 @@ export default defineExtension({
 		choresDigest,
 		todayByMemberAction,
 		setLeftTodayTimes,
+		setRewardsOn,
+		setCollectors,
+		createReward,
+		updateReward,
+		archiveReward,
+		setPoints,
+		setGoal,
+		creditPoints,
+		reversePoints,
+		requestReward,
 	],
-	routes: [listAllChores, getChore, getTodayByMember, getSettings],
-	events: [choresChanged],
-	capabilities: [choresView, choresUse, choresEdit],
-	notifications: [choreDueKind, leftTodayKind],
-	jobs: [remindJob, leftTodayJob],
+	routes: [
+		listAllChores,
+		getChore,
+		getTodayByMember,
+		getSettings,
+		getPoints,
+		getPointsSettings,
+		getPointsHistory,
+	],
+	events: [choresChanged, pointsChanged],
+	capabilities: [choresView, choresUse, choresEdit, choresRewardsManage, choresRewardsApprove],
+	notifications: [choreDueKind, leftTodayKind, pointsDecidedKind],
+	jobs: [remindJob, leftTodayJob, proposePointsJob],
 	async register(ctx) {
 		await scheduleLeftToday(ctx);
 	},

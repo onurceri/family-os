@@ -23,17 +23,22 @@
 		openPath,
 	} from '@famos/ui/famos';
 	import { Bell, ChevronRight, Plus } from '@lucide/svelte';
-	import type { Chore } from '../contract/index.js';
+	import type { Chore, PointsOverview } from '../contract/index.js';
 	import ChoreForm from './ChoreForm.svelte';
 	import ChoreRow from './ChoreRow.svelte';
+	import MyPoints from './MyPoints.svelte';
+	import PointsPanel from './PointsPanel.svelte';
+	import PointsSection from './PointsSection.svelte';
 	import ReminderTimes from './ReminderTimes.svelte';
 	import {
 		archiveChore,
 		createChore,
 		loadChores,
+		loadPoints,
 		markDone,
 		type Outcome,
 		setAssignees,
+		setPoints,
 		undoDone,
 		updateChore,
 	} from './data.js';
@@ -48,6 +53,7 @@
 		type Group,
 		groupOf,
 		onlyThisTurn,
+		pointsOf,
 		toDetails,
 		turnChoices,
 		validate,
@@ -73,7 +79,25 @@
 	let chores = $state<Chore[]>([]);
 	let loaded = $state(false);
 	let loadError = $state(false);
+	// Points and rewards: nothing of them shows while the family does not use them.
+	let overview = $state<PointsOverview | null>(null);
+	const pointsOn = $derived(overview?.on === true);
+	async function loadOverview() {
+		try {
+			overview = await loadPoints();
+		} catch {
+			overview = null;
+		}
+	}
+	const openedPoints = $derived(app.query().get('points'));
+	const openPoints = (memberId: string | null) =>
+		app.setQuery({ points: memberId }, { replace: memberId === null });
+	const mineCollects = $derived(
+		pointsOn && overview?.collectors.some((c) => c.memberId === (app.me()?.id ?? '')) === true,
+	);
+	const mayApprove = $derived(app.can('chores.rewards.approve'));
 	async function load() {
+		void loadOverview();
 		try {
 			chores = await loadChores();
 			loadError = false;
@@ -299,13 +323,16 @@
 				let outcome = await updateChore({ id: editing.id, ...change });
 				if (form.assigneeIds.join() !== before.join())
 					outcome = await setAssignees(editing.id, form.assigneeIds);
+				if (pointsOn && (pointsOf(form) ?? null) !== (editing.original.points || null))
+					outcome = await setPoints(editing.id, pointsOf(form));
 				report(outcome, t('saved'));
 			} else {
-				const { outcome } = await createChore({
+				const { outcome, id } = await createChore({
 					...toDetails(form),
 					assigneeIds: form.assigneeIds,
 				});
-				report(outcome, t('saved'));
+				const earns = pointsOf(form);
+				report(pointsOn && id && earns ? await setPoints(id, earns) : outcome, t('saved'));
 			}
 			closeForm();
 			await load();
@@ -428,11 +455,31 @@
 		aria-label={t('form_title')}
 		novalidate
 	>
-		<ChoreForm bind:value={form} {errors} saved={Boolean(editing?.id)} idPrefix="chore" />
+		<ChoreForm
+			bind:value={form}
+			{errors}
+			saved={Boolean(editing?.id)}
+			idPrefix="chore"
+			{pointsOn}
+		/>
 	</form>
 {/snippet}
 
 {#snippet listBody()}
+	{#if overview && pointsOn && app.me()}
+		{#if mineCollects}
+			<MyPoints
+				{overview}
+				memberId={app.me()?.id ?? ''}
+				color={app.me()?.color ?? ''}
+				onchanged={() => void loadOverview()}
+				onhistory={() => openPoints(app.me()?.id ?? null)}
+			/>
+		{/if}
+		{#if mayApprove}
+			<div class="mb-7"><PointsSection {overview} onopen={openPoints} /></div>
+		{/if}
+	{/if}
 	{#if chores.length > 0}
 		<div class="mb-5">
 			<Segmented
@@ -469,6 +516,7 @@
 									busy={chore.id in busy}
 									waiting={waitingIds.has(chore.id)}
 									selected={chore.id === selectedId}
+									showPoints={pointsOn}
 									ondone={() => tick(chore)}
 									onopen={mayEdit ? () => openEdit(chore) : undefined}
 								/>
@@ -563,6 +611,15 @@
 >
 	{@render formCard()}
 </SidePanel>
+
+{#if overview && pointsOn}
+	<PointsPanel
+		memberId={openedPoints}
+		{overview}
+		onclose={() => openPoints(null)}
+		onchanged={() => void loadOverview()}
+	/>
+{/if}
 
 {#if forPerson}
 	<ReminderTimes

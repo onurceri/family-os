@@ -980,6 +980,13 @@ describe('HTTP API', () => {
 				group: 'everyday',
 			},
 			{
+				id: 'chores.pointsDecided',
+				label: 'Puanların ve ödüllerin hakkında karar verildi',
+				defaultChannels: ['webpush', 'telegram'],
+				optIn: false,
+				group: 'everyday',
+			},
+			{
 				id: 'records.obligationDue',
 				label: 'Yaklaşan bir iş var (yenileme, bakım…)',
 				defaultChannels: ['webpush', 'telegram'],
