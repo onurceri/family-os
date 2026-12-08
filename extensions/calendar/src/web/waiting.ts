@@ -103,5 +103,6 @@ export function waitingDetail(occurrence: WaitingOccurrence): EventDetail {
 		reminder: v.reminder ?? null,
 		rrule: null,
 		tags: v.tags ?? [],
+		countdown: v.countdown,
 	};
 }

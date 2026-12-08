@@ -276,5 +276,18 @@
 	"setup_step_action": "Add event",
 	"words_end_time": "back by, back at, back around, back before, home by, home at, until, till, ends at, ends by, end at, finishes at, finish at, finished by, over by, done by, returns at, returning at",
 	"load_failed": "Could not load this list.",
-	"load_retry": "Try again"
+	"load_retry": "Try again",
+	"field_countdown": "Count down to it",
+	"field_countdown_hint": "Shows the days left on Today and on family displays until it starts.",
+	"countdown_title": "Counting down",
+	"countdown_hint": "The days left to the events you marked “Count down to it”.",
+	"countdown_today": "Today",
+	"countdown_tomorrow": "Tomorrow",
+	"countdown_today_at": "Today · {{time}}",
+	"countdown_unit_one": "day",
+	"countdown_unit_other": "days",
+	"countdown_more_one": "and {{count}} more",
+	"countdown_more_other": "and {{count}} more",
+	"countdown_on": "On",
+	"countdown_off": "Off"
 }

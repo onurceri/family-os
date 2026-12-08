@@ -1,4 +1,4 @@
-import { idSchema, MEMBER_COLORS, wholeRecord } from '@famos/sdk';
+import { hideFromAi, idSchema, MEMBER_COLORS, wholeRecord } from '@famos/sdk';
 import { IsoDateSchema, IsoTimeSchema, RecurrenceSchema } from '@famos/time';
 import { z } from 'zod';
 
@@ -99,6 +99,15 @@ export const EventInputSchema = z
 			.describe(
 				"Short labels. Reuse one of the family's existing tags when it fits instead of inventing a new one; at most 2.",
 			),
+		// Only a person marks an event; the model is not shown the field.
+		countdown: hideFromAi(
+			z
+				.boolean()
+				.default(false)
+				.describe(
+					'True to show the days left on Today and on family displays until the event starts',
+				),
+		),
 	})
 	.superRefine((v, ctx) => {
 		if (v.reminder !== null && v.reminder !== undefined) {
@@ -125,7 +134,11 @@ export type EventInput = z.input<typeof EventInputSchema>;
  * The whole event as the form saves it: every field, null for one left empty (a null reminder
  * is no reminder).
  */
-export const EventReplaceSchema = wholeRecord(EventInputSchema);
+export const EventReplaceSchema = wholeRecord(EventInputSchema).safeExtend({
+	// Left out by a program written before the countdown existed: not marked, as for a new event.
+	// Typed as the boolean a form always sends; the schema keeps its default for older callers.
+	countdown: EventInputSchema.shape.countdown as unknown as z.ZodBoolean,
+});
 export type EventReplace = z.input<typeof EventReplaceSchema>;
 
 /** The event a whole replacement describes, with its empty fields left out. */
@@ -168,6 +181,8 @@ export const EventDetailSchema = z.object({
 	/** The stored RRULE of a repeating event (also when `recurrence` can say it); null for a one-off. */
 	rrule: z.string().nullable(),
 	tags: z.array(z.string()),
+	/** Whether the days left show on Today and on family displays until it starts. */
+	countdown: z.boolean(),
 	/** A date moved out of a repeating event: the series it belongs to and the date it replaced. */
 	seriesId: z.string().optional(),
 	/** With `seriesId`: the replaced occurrence's key, as in `Occurrence.key` of the series. */
@@ -223,6 +238,38 @@ export type Occurrence = z.infer<typeof OccurrenceSchema>;
 export const RangeQuerySchema = z
 	.object({ from: IsoDateSchema, to: IsoDateSchema })
 	.refine((r) => r.from <= r.to, { message: '`from` must not be after `to`' });
+
+/** How many marked events one read may name. */
+export const MAX_COUNTDOWNS = 10;
+
+export const CountdownQuerySchema = z.object({
+	limit: z.coerce.number().int().min(1).max(MAX_COUNTDOWNS).default(3),
+});
+
+/** A marked event that has not started: its next date, and the days left to it. */
+export const CountdownItemSchema = z.object({
+	id: z.string(),
+	title: z.string(),
+	allDay: z.boolean(),
+	/** The day it starts, in the family time zone. */
+	date: z.string(),
+	/** Timed events: the start (epoch ms); null for an all-day event. */
+	startsAt: z.number().nullable(),
+	/** Calendar days from today to `date`; 0 when it starts today. */
+	daysLeft: z.number().int(),
+	/** Which date of a repeating event this is (`Occurrence.key`). */
+	occurrenceKey: z.string(),
+});
+export type CountdownItem = z.infer<typeof CountdownItemSchema>;
+
+export const CountdownsSchema = z.object({
+	/** Nearest first, at most `limit`. */
+	items: z.array(CountdownItemSchema),
+	/** How many marked events have not started, whatever `limit` was. */
+	total: z.number().int(),
+});
+
+export type Countdowns = z.infer<typeof CountdownsSchema>;
 
 export const eventChangedPayload = z.object({
 	eventId: z.string(),

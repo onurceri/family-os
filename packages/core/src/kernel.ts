@@ -26,7 +26,13 @@ import type {
 	SecretBox,
 	TelegramLinkAdmin,
 } from '@famos/sdk';
-import { FamosError, QUESTION_TOPIC_IDS, type QuestionTopic, tablePrefixOf } from '@famos/sdk';
+import {
+	FamosError,
+	isHiddenFromAi,
+	QUESTION_TOPIC_IDS,
+	type QuestionTopic,
+	tablePrefixOf,
+} from '@famos/sdk';
 import type { KyselyPlugin } from 'kysely';
 import { z } from 'zod';
 import { type Access, createAccess } from './access.ts';
@@ -502,16 +508,27 @@ export function createKernel(options: KernelOptions): Kernel {
 		}),
 	});
 
+	/** The input schema as the model is shown it: fields marked with `hideFromAi` left out. */
+	const aiInputSchema = (a: AnyActionDefinition): Record<string, unknown> => {
+		const json = z.toJSONSchema(a.input, { io: 'input', unrepresentable: 'any' }) as {
+			properties?: Record<string, unknown>;
+			required?: string[];
+		};
+		if (!(a.input instanceof z.ZodObject)) return json;
+		for (const [key, field] of Object.entries(a.input.shape)) {
+			if (!isHiddenFromAi(field as z.ZodType)) continue;
+			delete json.properties?.[key];
+			if (json.required) json.required = json.required.filter((name) => name !== key);
+		}
+		return json;
+	};
 	const aiInfo = (a: AnyActionDefinition) => ({
 		id: a.id,
 		title: a.title,
 		...(a.draftTitle && { draftTitle: a.draftTitle }),
 		description: a.ai?.description ?? '',
 		...(a.ai?.guidance && { guidance: a.ai.guidance }),
-		inputSchema: z.toJSONSchema(a.input, { io: 'input', unrepresentable: 'any' }) as Record<
-			string,
-			unknown
-		>,
+		inputSchema: aiInputSchema(a),
 	});
 	const aiActions = [...registry.actions.values()].filter((a) => a.ai);
 	const aiDraftActions = aiActions.filter((a) => !a.readOnly).map((a) => [a, aiInfo(a)] as const);

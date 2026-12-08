@@ -60,6 +60,8 @@ export type CalendarTables = {
 		reminder_set: number;
 		/** JSON array of tag names (at most 5); null = none. */
 		tags: string | null;
+		/** 1 = the days left show on Today and on family displays until it starts. */
+		countdown: Generated<number>;
 		/**
 		 * A date moved out of a repeating event with "Only this one": the series' id. Null for every
 		 * other event, and for dates moved before the link existed.
@@ -371,6 +373,15 @@ export const migrations: Migrations = {
 				await sql.raw(`alter table calendar_subscriptions add column ${column}`).execute(db);
 		},
 	},
+	// Marks the events whose days left show on Today and on family displays.
+	'0006_countdown': {
+		async up(db) {
+			await db.schema
+				.alterTable('calendar_events')
+				.addColumn('countdown', 'integer', (c) => c.notNull().defaultTo(0))
+				.execute();
+		},
+	},
 };
 
 /** Rules with more repeats than this are treated as having no known end. */
@@ -518,6 +529,7 @@ export function toRow(input: EventInput, timeZone: string) {
 			}),
 			member_ids: JSON.stringify(v.memberIds),
 			tags: tags.length ? JSON.stringify(tags) : null,
+			countdown: v.countdown ? 1 : 0,
 			...reminder,
 		};
 	}
@@ -551,6 +563,7 @@ export function toRow(input: EventInput, timeZone: string) {
 		}),
 		member_ids: JSON.stringify(v.memberIds),
 		tags: tags.length ? JSON.stringify(tags) : null,
+		countdown: v.countdown ? 1 : 0,
 		...reminder,
 	};
 }
@@ -658,6 +671,7 @@ export function toDetail(row: EventRow): EventDetail {
 		reminder: effectiveReminder(row),
 		rrule: row.rrule,
 		tags: tagsOf(row.tags),
+		countdown: row.countdown === 1,
 		...link(row),
 	};
 }
@@ -866,6 +880,8 @@ export function externalAsEvent(
 		exdates: row.exdates,
 		member_ids: sub.member_ids,
 		tags: row.tags,
+		// A subscribed calendar is read-only: nothing counts down.
+		countdown: 0,
 		series_id: null,
 		recurrence_key: null,
 		// Unset: the default lead time applies.

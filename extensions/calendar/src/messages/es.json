@@ -290,5 +290,20 @@
 	"setup_step_action": "Añadir evento",
 	"words_end_time": "de vuelta para las, de vuelta a las, de vuelta sobre las, de vuelta antes de, en casa para las, en casa a las, hasta, hasta, termina a las, termina para las, acaba a las, finaliza a las, termina a las, acabado para las, listo para las, hecho para las, vuelve a las, vuelvo a las",
 	"load_failed": "No se pudo cargar esta lista.",
-	"load_retry": "Reintentar"
+	"load_retry": "Reintentar",
+	"field_countdown": "Cuenta atrás",
+	"field_countdown_hint": "Muestra los días que faltan en Hoy y en las pantallas familiares hasta que empiece.",
+	"countdown_title": "Cuenta atrás",
+	"countdown_hint": "Los días que faltan para los eventos marcados con «Cuenta atrás».",
+	"countdown_today": "Hoy",
+	"countdown_tomorrow": "Mañana",
+	"countdown_today_at": "Hoy · {{time}}",
+	"countdown_unit_one": "día",
+	"countdown_unit_many": "días",
+	"countdown_unit_other": "días",
+	"countdown_more_one": "y {{count}} más",
+	"countdown_more_many": "y {{count}} más",
+	"countdown_more_other": "y {{count}} más",
+	"countdown_on": "Sí",
+	"countdown_off": "No"
 }

@@ -42,7 +42,7 @@ What appears depends on **What it may show**. Each tick is a permission to look;
 
 | Permission | What the screen shows |
 |---|---|
-| **See the calendar** | The next thing with its countdown, and the day (a column, lane or row per person). Without it, no day. |
+| **See the calendar** | The next thing with its countdown, and the day (a column, lane or row per person). Events marked **Count down to it** show their days left under **Counting down**: up to three, nearest first, and "+N" for the rest. Without it, no day. |
 | **See the chores and whose turn it is** | Today's chores as rings (in Lanes, a ring at the start of each lane). With [points and rewards](chores.md#points-and-rewards) on and **Show names and colors** on, also each collector's points and what they save for (read only). |
 | **See tasks and shopping lists** | Shopping as a number with the first few things named, tasks due today in the day, open tasks in the bottom band. |
 | **See the recipes and the meal plan** | Today's meals in the day and under **Kitchen**. |

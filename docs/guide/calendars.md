@@ -67,6 +67,10 @@ Up to 5 per event (school, health, car): **Tags** in the event form, Enter or co
 - On the calendar tap tags to filter; **All** resets. Remembered per device.
 - Editors rename, recolor or delete under **Calendars & tags → Tags**. This changes every event with the tag; renaming to an existing name merges.
 
+## Counting down to an event
+
+Tick **Count down to it** in the event form (a trip, a birthday, a holiday; for a date that is not an event, such as New Year's, add it as an all-day event). Until it starts, the days left appear under **Counting down** on Today and on [family displays](displays.md): up to three, nearest first, with how many more there are. A repeating event counts to its next date. It disappears once it has started (an all-day event after its first day).
+
 ## Reminders
 
 Each event has a **Reminder**: 30 minutes before for a timed event, or the family's [reminder time](region.md) on the day for an all-day event (09:00 unless changed).

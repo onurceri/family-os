@@ -276,5 +276,18 @@
 	"setup_step_action": "Termin hinzufügen",
 	"words_end_time": "zurück bis, zurück um, zurück gegen, zurück vor, zuhause bis, zuhause um, zu Hause bis, zu Hause um, bis, endet um, endet bis, Ende um, fertig um, fertig bis, vorbei bis, kehrt zurück um, kommt zurück um",
 	"load_failed": "Diese Liste konnte nicht geladen werden.",
-	"load_retry": "Erneut versuchen"
+	"load_retry": "Erneut versuchen",
+	"field_countdown": "Herunterzählen",
+	"field_countdown_hint": "Zeigt die verbleibenden Tage auf Heute und auf Familienbildschirmen an, bis es beginnt.",
+	"countdown_title": "Countdown",
+	"countdown_hint": "Die verbleibenden Tage bis zu den Terminen, die du mit „Herunterzählen“ markiert hast.",
+	"countdown_today": "Heute",
+	"countdown_tomorrow": "Morgen",
+	"countdown_today_at": "Heute · {{time}}",
+	"countdown_unit_one": "Tag",
+	"countdown_unit_other": "Tage",
+	"countdown_more_one": "und {{count}} weitere",
+	"countdown_more_other": "und {{count}} weitere",
+	"countdown_on": "An",
+	"countdown_off": "Aus"
 }

@@ -2,12 +2,15 @@ import { defineRoute, FamosError } from '@famos/sdk';
 import { daysBetween } from '@famos/time';
 import { z } from 'zod';
 import {
+	CountdownQuerySchema,
+	CountdownsSchema,
 	EventDetailSchema,
 	EventIdSchema,
 	OccurrenceSchema,
 	RangeQuerySchema,
 } from '../contract/index.ts';
 import { calendarView } from './capabilities.ts';
+import { upcomingCountdowns } from './countdown.ts';
 import { MAX_RANGE_DAYS } from './find-events.ts';
 import { api } from './public.ts';
 import { events, occurrencesBetween, sortOccurrences, toDetail } from './store.ts';
@@ -54,5 +57,25 @@ export const getEvent = defineRoute({
 			.executeTakeFirst();
 		if (!row) throw new FamosError('not_found', 'Event not found');
 		return toDetail(row);
+	},
+});
+
+export const listCountdowns = defineRoute({
+	method: 'get',
+	path: '/countdowns',
+	operationId: 'calendar.listCountdowns',
+	summary: 'The events marked "count down to it" that have not started, nearest first',
+	requires: calendarView.id,
+	query: CountdownQuerySchema,
+	response: CountdownsSchema,
+	async handle(ctx, { query }) {
+		const { timeZone } = await ctx.family.settings();
+		const rows = await events(ctx.db)
+			.selectFrom('calendar_events')
+			.selectAll()
+			.where('deleted_at', 'is', null)
+			.where('countdown', '=', 1)
+			.execute();
+		return upcomingCountdowns(rows, ctx.clock.now(), timeZone, query.limit);
 	},
 });

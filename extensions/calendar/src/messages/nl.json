@@ -276,5 +276,18 @@
 	"setup_step_action": "Afspraak toevoegen",
 	"words_end_time": "terug om, terug rond, terug voor, terug tegen, thuis om, thuis rond, thuis voor, tot, totdat, eindigt om, afgelopen om, klaar om, klaar rond, uit om, is terug om, komt terug om",
 	"load_failed": "Kon deze lijst niet laden.",
-	"load_retry": "Opnieuw proberen"
+	"load_retry": "Opnieuw proberen",
+	"field_countdown": "Aftellen",
+	"field_countdown_hint": "Toont het aantal resterende dagen op Vandaag en op gezinsschermen tot het begint.",
+	"countdown_title": "Aftellen",
+	"countdown_hint": "De resterende dagen tot de afspraken die je met “Aftellen” hebt gemarkeerd.",
+	"countdown_today": "Vandaag",
+	"countdown_tomorrow": "Morgen",
+	"countdown_today_at": "Vandaag · {{time}}",
+	"countdown_unit_one": "dag",
+	"countdown_unit_other": "dagen",
+	"countdown_more_one": "en nog {{count}}",
+	"countdown_more_other": "en nog {{count}}",
+	"countdown_on": "Aan",
+	"countdown_off": "Uit"
 }
