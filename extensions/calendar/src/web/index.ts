@@ -75,6 +75,26 @@ export default defineWebExtension({
 	],
 	slots: [
 		{
+			// The days left to the events marked "Count down to it", beside Shopping on Today.
+			slot: 'dashboard.card',
+			id: 'calendar.countdown',
+			band: 'notes',
+			labelKey: 'calendar:countdown_title',
+			hintKey: 'calendar:countdown_hint',
+			order: 31,
+			glance: true,
+			requires: 'calendar.view',
+			component: () => import('./CountdownCard.svelte'),
+		},
+		{
+			slot: 'display.widget',
+			id: 'calendar.countdown',
+			labelKey: 'calendar:countdown_title',
+			order: 18,
+			requires: 'calendar.view',
+			component: () => import('./DisplayCountdown.svelte'),
+		},
+		{
 			// This week on a screen of its own, between Today's turns on a family display.
 			slot: 'display.page',
 			id: 'calendar.week',

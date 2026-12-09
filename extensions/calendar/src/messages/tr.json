@@ -276,5 +276,18 @@
 	"words_everyone": "herkes, herkese, herkesin, hepimiz, hepimize, bütün aile, tüm aile, ailece, bütün aileye, tüm aileye, bütün hane, tüm hane",
 	"words_end_time": "dönüş, dönüş saati, bitiş, bitiş saati, bitişi",
 	"load_failed": "Bu liste yüklenemedi.",
-	"load_retry": "Tekrar dene"
+	"load_retry": "Tekrar dene",
+	"field_countdown": "Geri sayım yap",
+	"field_countdown_hint": "Başlayana kadar kalan günleri Bugün sayfasında ve aile ekranlarında gösterir.",
+	"countdown_title": "Geri sayım",
+	"countdown_hint": "“Geri sayım yap” dediğiniz etkinliklere kalan günler.",
+	"countdown_today": "Bugün",
+	"countdown_tomorrow": "Yarın",
+	"countdown_today_at": "Bugün · {{time}}",
+	"countdown_unit_one": "gün",
+	"countdown_unit_other": "gün",
+	"countdown_more_one": "ve {{count}} tane daha",
+	"countdown_more_other": "ve {{count}} tane daha",
+	"countdown_on": "Açık",
+	"countdown_off": "Kapalı"
 }

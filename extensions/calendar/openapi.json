@@ -416,6 +416,327 @@
 				}
 			}
 		},
+		"/api/v1/calendar/countdowns": {
+			"get": {
+				"operationId": "calendar.listCountdowns",
+				"summary": "The events marked \"count down to it\" that have not started, nearest first",
+				"tags": [
+					"calendar"
+				],
+				"security": [
+					{
+						"session": []
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "integer",
+							"minimum": 1,
+							"maximum": 10,
+							"default": 3
+						},
+						"required": false,
+						"name": "limit",
+						"in": "query"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "The events marked \"count down to it\" that have not started, nearest first",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"items": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"id": {
+														"type": "string"
+													},
+													"title": {
+														"type": "string"
+													},
+													"allDay": {
+														"type": "boolean"
+													},
+													"date": {
+														"type": "string"
+													},
+													"startsAt": {
+														"type": [
+															"number",
+															"null"
+														]
+													},
+													"daysLeft": {
+														"type": "integer"
+													},
+													"occurrenceKey": {
+														"type": "string"
+													}
+												},
+												"required": [
+													"id",
+													"title",
+													"allDay",
+													"date",
+													"startsAt",
+													"daysLeft",
+													"occurrenceKey"
+												]
+											}
+										},
+										"total": {
+											"type": "integer"
+										}
+									},
+									"required": [
+										"items",
+										"total"
+									]
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"error": {
+											"type": "object",
+											"properties": {
+												"code": {
+													"type": "string"
+												},
+												"message": {
+													"type": "string"
+												},
+												"details": {}
+											},
+											"required": [
+												"code",
+												"message"
+											]
+										}
+									},
+									"required": [
+										"error"
+									]
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Not signed in",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"error": {
+											"type": "object",
+											"properties": {
+												"code": {
+													"type": "string"
+												},
+												"message": {
+													"type": "string"
+												},
+												"details": {}
+											},
+											"required": [
+												"code",
+												"message"
+											]
+										}
+									},
+									"required": [
+										"error"
+									]
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Not allowed",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"error": {
+											"type": "object",
+											"properties": {
+												"code": {
+													"type": "string"
+												},
+												"message": {
+													"type": "string"
+												},
+												"details": {},
+												"reason": {
+													"type": "string",
+													"enum": [
+														"capability",
+														"approval",
+														"display",
+														"sign_in",
+														"ai",
+														"critical",
+														"area"
+													]
+												},
+												"capability": {
+													"type": "string"
+												}
+											},
+											"required": [
+												"code",
+												"message"
+											]
+										}
+									},
+									"required": [
+										"error"
+									]
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"error": {
+											"type": "object",
+											"properties": {
+												"code": {
+													"type": "string"
+												},
+												"message": {
+													"type": "string"
+												},
+												"details": {}
+											},
+											"required": [
+												"code",
+												"message"
+											]
+										}
+									},
+									"required": [
+										"error"
+									]
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "Conflict",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"error": {
+											"type": "object",
+											"properties": {
+												"code": {
+													"type": "string"
+												},
+												"message": {
+													"type": "string"
+												},
+												"details": {}
+											},
+											"required": [
+												"code",
+												"message"
+											]
+										}
+									},
+									"required": [
+										"error"
+									]
+								}
+							}
+						}
+					},
+					"422": {
+						"description": "The Idempotency-Key was used for a different action",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"error": {
+											"type": "object",
+											"properties": {
+												"code": {
+													"type": "string"
+												},
+												"message": {
+													"type": "string"
+												},
+												"details": {}
+											},
+											"required": [
+												"code",
+												"message"
+											]
+										}
+									},
+									"required": [
+										"error"
+									]
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Limit reached",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"error": {
+											"type": "object",
+											"properties": {
+												"code": {
+													"type": "string"
+												},
+												"message": {
+													"type": "string"
+												},
+												"details": {}
+											},
+											"required": [
+												"code",
+												"message"
+											]
+										}
+									},
+									"required": [
+										"error"
+									]
+								}
+							}
+						}
+					}
+				}
+			}
+		},
 		"/api/v1/calendar/events/{eventId}": {
 			"get": {
 				"operationId": "calendar.getEvent",
@@ -610,6 +931,9 @@
 												"type": "string"
 											}
 										},
+										"countdown": {
+											"type": "boolean"
+										},
 										"seriesId": {
 											"type": "string"
 										},
@@ -632,7 +956,8 @@
 										"recurrence",
 										"reminder",
 										"rrule",
-										"tags"
+										"tags",
+										"countdown"
 									]
 								}
 							}
@@ -3836,6 +4161,11 @@
 										},
 										"maxItems": 5,
 										"description": "Short labels. Reuse one of the family's existing tags when it fits instead of inventing a new one; at most 2."
+									},
+									"countdown": {
+										"type": "boolean",
+										"default": false,
+										"description": "True to show the days left on Today and on family displays until the event starts"
 									}
 								},
 								"required": [
@@ -4028,6 +4358,9 @@
 																"type": "string"
 															}
 														},
+														"countdown": {
+															"type": "boolean"
+														},
 														"seriesId": {
 															"type": "string"
 														},
@@ -4050,7 +4383,8 @@
 														"recurrence",
 														"reminder",
 														"rrule",
-														"tags"
+														"tags",
+														"countdown"
 													]
 												}
 											},
@@ -4531,6 +4865,11 @@
 												},
 												"maxItems": 5,
 												"description": "Short labels. Reuse one of the family's existing tags when it fits instead of inventing a new one; at most 2."
+											},
+											"countdown": {
+												"type": "boolean",
+												"default": false,
+												"description": "True to show the days left on Today and on family displays until the event starts"
 											}
 										},
 										"required": [
@@ -4755,6 +5094,9 @@
 																"type": "string"
 															}
 														},
+														"countdown": {
+															"type": "boolean"
+														},
 														"seriesId": {
 															"type": "string"
 														},
@@ -4777,7 +5119,8 @@
 														"recurrence",
 														"reminder",
 														"rrule",
-														"tags"
+														"tags",
+														"countdown"
 													]
 												}
 											},
@@ -5348,6 +5691,9 @@
 																		"type": "string"
 																	}
 																},
+																"countdown": {
+																	"type": "boolean"
+																},
 																"seriesId": {
 																	"type": "string"
 																},
@@ -5370,7 +5716,8 @@
 																"recurrence",
 																"reminder",
 																"rrule",
-																"tags"
+																"tags",
+																"countdown"
 															]
 														},
 														"before": {
@@ -6251,6 +6598,9 @@
 																"type": "string"
 															}
 														},
+														"countdown": {
+															"type": "boolean"
+														},
 														"seriesId": {
 															"type": "string"
 														},
@@ -6273,7 +6623,8 @@
 														"recurrence",
 														"reminder",
 														"rrule",
-														"tags"
+														"tags",
+														"countdown"
 													]
 												}
 											},

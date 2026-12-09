@@ -45,6 +45,8 @@ export interface EventFormValue {
 	/** Minutes before the start as a string, or `none`. */
 	reminder: string;
 	tags: string[];
+	/** Show the days left on Today and on family displays until it starts. */
+	countdown: boolean;
 }
 
 /** The reminder presets offered for timed or all-day events. */
@@ -87,6 +89,7 @@ export function emptyForm(date: string, now: Temporal.ZonedDateTime): EventFormV
 		until: '',
 		reminder: String(defaultReminder(false)),
 		tags: [],
+		countdown: false,
 	};
 }
 
@@ -109,6 +112,7 @@ export function formFrom(source: EventInput | EventDetail): EventFormValue {
 				? 'none'
 				: String(source.reminder ?? defaultReminder(source.allDay ?? false)),
 		tags: [...(source.tags ?? [])],
+		countdown: source.countdown ?? false,
 	};
 }
 
@@ -122,6 +126,7 @@ export function inputFrom(v: EventFormValue): EventInput {
 		date: v.date,
 		memberIds: v.memberIds,
 		reminder: v.reminder === 'none' ? null : Number(v.reminder),
+		countdown: v.countdown,
 	};
 	if (v.allDay) {
 		const endDate = text(v.endDate);
@@ -156,6 +161,7 @@ export function replaceFrom(v: EventFormValue): EventReplace {
 		recurrence: input.recurrence ?? null,
 		reminder: input.reminder ?? null,
 		tags: input.tags ?? [],
+		countdown: v.countdown,
 	};
 }
 

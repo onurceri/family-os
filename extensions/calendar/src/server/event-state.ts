@@ -43,6 +43,7 @@ export function eventAsItIs(row: EventRow, occurrence: string | undefined) {
 		location: was.location ?? undefined,
 		notes: was.notes ?? undefined,
 		tags: was.tags,
+		countdown: was.countdown,
 		recurrence: was.recurrence ?? undefined,
 		reminder: row.reminder_set ? row.reminder_minutes : undefined,
 	};
@@ -72,6 +73,7 @@ export function eventFieldsChanged(row: EventRow, next: ReturnType<typeof toRow>
 	if ((row.location ?? null) !== next.location) keys.push('location');
 	if ((row.notes ?? null) !== next.notes) keys.push('notes');
 	if ((row.tags ?? null) !== next.tags) keys.push('tags');
+	if (row.countdown !== next.countdown) keys.push('countdown');
 	if ((row.rrule ?? null) !== next.rrule) keys.push('recurrence');
 	// The reminder in effect: an event nobody chose one for has the default, which the form shows.
 	if (effectiveReminder(row) !== effectiveReminder({ ...row, ...next })) keys.push('reminder');

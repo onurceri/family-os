@@ -17,7 +17,7 @@ import { changeEvent, putOccurrenceBack } from './change-event.ts';
 import { aiContextEvents } from './context.ts';
 import { calendarDigest } from './digest.ts';
 import { createEvent, deleteEvent, restoreEvent, updateEvent } from './event-actions.ts';
-import { getEvent, listOccurrences } from './event-routes.ts';
+import { getEvent, listCountdowns, listOccurrences } from './event-routes.ts';
 import {
 	carryStoppedFeeds,
 	createFeed,
@@ -87,6 +87,7 @@ export default defineExtension({
 	],
 	routes: [
 		listOccurrences,
+		listCountdowns,
 		getEvent,
 		listTags,
 		listFeeds,

@@ -21,6 +21,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/calendar/countdowns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The events marked "count down to it" that have not started, nearest first */
+        get: operations["calendar.listCountdowns"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/calendar/events/{eventId}": {
         parameters: {
             query?: never;
@@ -583,6 +600,147 @@ export interface operations {
             };
         };
     };
+    "calendar.listCountdowns": {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The events marked "count down to it" that have not started, nearest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            id: string;
+                            title: string;
+                            allDay: boolean;
+                            date: string;
+                            startsAt: number | null;
+                            daysLeft: number;
+                            occurrenceKey: string;
+                        }[];
+                        total: number;
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                            /** @enum {string} */
+                            reason?: "capability" | "approval" | "display" | "sign_in" | "ai" | "critical" | "area";
+                            capability?: string;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The Idempotency-Key was used for a different action */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Limit reached */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
     "calendar.getEvent": {
         parameters: {
             query?: never;
@@ -635,6 +793,7 @@ export interface operations {
                         reminder: number | null;
                         rrule: string | null;
                         tags: string[];
+                        countdown: boolean;
                         seriesId?: string;
                         recurrenceKey?: string;
                     };
@@ -1966,6 +2125,11 @@ export interface operations {
                     reminder?: number | null;
                     /** @description Short labels. Reuse one of the family's existing tags when it fits instead of inventing a new one; at most 2. */
                     tags?: string[];
+                    /**
+                     * @description True to show the days left on Today and on family displays until the event starts
+                     * @default false
+                     */
+                    countdown?: boolean;
                 };
             };
         };
@@ -2014,6 +2178,7 @@ export interface operations {
                             reminder: number | null;
                             rrule: string | null;
                             tags: string[];
+                            countdown: boolean;
                             seriesId?: string;
                             recurrenceKey?: string;
                         };
@@ -2190,6 +2355,11 @@ export interface operations {
                         reminder: number | null;
                         /** @description Short labels. Reuse one of the family's existing tags when it fits instead of inventing a new one; at most 2. */
                         tags: string[] | null;
+                        /**
+                         * @description True to show the days left on Today and on family displays until the event starts
+                         * @default false
+                         */
+                        countdown?: boolean;
                     };
                     /** @description Repeating events, with `scope`: the `occurrence` key from calendar.findEvents, or the date (YYYY-MM-DD), of the date the form was opened on */
                     occurrence?: string;
@@ -2248,6 +2418,7 @@ export interface operations {
                             reminder: number | null;
                             rrule: string | null;
                             tags: string[];
+                            countdown: boolean;
                             seriesId?: string;
                             recurrenceKey?: string;
                         };
@@ -2452,6 +2623,7 @@ export interface operations {
                                 reminder: number | null;
                                 rrule: string | null;
                                 tags: string[];
+                                countdown: boolean;
                                 seriesId?: string;
                                 recurrenceKey?: string;
                             };
@@ -2797,6 +2969,7 @@ export interface operations {
                             reminder: number | null;
                             rrule: string | null;
                             tags: string[];
+                            countdown: boolean;
                             seriesId?: string;
                             recurrenceKey?: string;
                         };

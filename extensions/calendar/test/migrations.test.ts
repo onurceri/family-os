@@ -168,9 +168,7 @@ it('upgrades a 0.7.0 database: repeating events gain their end without being rew
 it('upgrades a 0.8 database: subscriptions keep reminding as before', async () => {
 	const handle = openDatabase({ path: ':memory:' });
 	const { db } = handle;
-	const released = Object.fromEntries(
-		Object.entries(migrations).filter(([n]) => n !== '0005_subscription_reminder_time'),
-	);
+	const released = Object.fromEntries(Object.entries(migrations).filter(([n]) => n < '0005'));
 	await runMigrations(db, [{ scope: 'calendar', migrations: released }]);
 	await sql`insert into calendar_subscriptions
 		(id, name, sealed_url, url_host, color, member_ids, reminders, allow_local, created_at, updated_at)
@@ -183,5 +181,22 @@ it('upgrades a 0.8 database: subscriptions keep reminding as before', async () =
 	expect(rows).toEqual([
 		{ reminders: 1, reminder_days: null, reminder_time: null, reminder_minutes: null },
 	]);
+	await handle.close();
+});
+
+it('upgrades a 0.18 database: events written before the countdown are not marked', async () => {
+	const handle = openDatabase({ path: ':memory:' });
+	const { db } = handle;
+	const released = Object.fromEntries(Object.entries(migrations).filter(([n]) => n < '0006'));
+	await runMigrations(db, [{ scope: 'calendar', migrations: released }]);
+	await sql`insert into calendar_events
+		(id, title, all_day, start_date, end_date, time_zone, member_ids, created_at, updated_at)
+		values ('cal_event_c', 'Old', 1, '2026-10-21', '2026-10-21', 'UTC', '[]', 5, 5)`.execute(db);
+
+	await runMigrations(db, [{ scope: 'calendar', migrations }]);
+
+	const row = (await sql<EventRow>`select * from calendar_events`.execute(db)).rows[0] as EventRow;
+	expect(row.countdown).toBe(0);
+	expect(toDetail(row).countdown).toBe(false);
 	await handle.close();
 });

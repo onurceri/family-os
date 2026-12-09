@@ -1,6 +1,7 @@
 import { unwrap } from '@famos/api-client';
 import { sharedRead } from '@famos/ui/famos';
 import type {
+	Countdowns,
 	EventDetail,
 	EventInput,
 	EventReplace,
@@ -16,6 +17,13 @@ import { api } from './api.js';
 export function loadRange(from: string, to: string): Promise<Occurrence[]> {
 	return sharedRead(`/api/v1/calendar/occurrences?from=${from}&to=${to}`, async () =>
 		unwrap(await api.GET('/api/v1/calendar/occurrences', { params: { query: { from, to } } })),
+	);
+}
+
+/** The marked events that have not started (shared by Today's card and a display's widget). */
+export function loadCountdowns(): Promise<Countdowns> {
+	return sharedRead('/api/v1/calendar/countdowns', async () =>
+		unwrap(await api.GET('/api/v1/calendar/countdowns', { params: { query: { limit: 4 } } })),
 	);
 }
 

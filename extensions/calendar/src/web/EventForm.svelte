@@ -211,6 +211,14 @@
 			/>
 		</fieldset>
 
+		<div class="grid gap-0.5">
+			<label class="flex min-h-11 items-center gap-3 font-semibold">
+				<input type="checkbox" bind:checked={value.countdown} class="accent-ink size-5" />
+				{t('field_countdown')}{@render check('countdown')}
+			</label>
+			<p class="text-ink-soft ps-8 text-[0.8125rem] leading-snug">{t('field_countdown_hint')}</p>
+		</div>
+
 		<div class="grid gap-5 @2xl:grid-cols-2 @2xl:gap-x-3">
 			<div class="grid gap-1.5">
 				<Label for={id('reminder')}>{t('field_reminder')}{@render check('reminder')}</Label>

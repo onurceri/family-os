@@ -836,6 +836,11 @@
 						},
 						"maxItems": 5,
 						"description": "Short labels, at most 5; the family’s existing ones are reused by name"
+					},
+					"countdown": {
+						"type": "boolean",
+						"default": false,
+						"description": "True to show the days left on Today and on family displays until the event starts"
 					}
 				},
 				"required": [
@@ -1212,6 +1217,11 @@
 								},
 								"maxItems": 5,
 								"description": "Short labels, at most 5; the family’s existing ones are reused by name"
+							},
+							"countdown": {
+								"type": "boolean",
+								"default": false,
+								"description": "True to show the days left on Today and on family displays until the event starts"
 							}
 						},
 						"required": [

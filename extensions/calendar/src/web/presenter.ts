@@ -55,6 +55,8 @@ export const createEventPresenter: DraftPresenter<EventInput> = {
 		}
 		if (input.tags?.length)
 			fields.push({ label: t('tags'), value: input.tags.join(', '), path: 'tags' });
+		if (input.countdown)
+			fields.push({ label: t('field_countdown'), value: t('countdown_on'), path: 'countdown' });
 		if (input.notes) fields.push({ label: t('notes'), value: input.notes, path: 'notes' });
 		return fields;
 	},

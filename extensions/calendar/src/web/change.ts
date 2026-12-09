@@ -201,6 +201,14 @@ export function updateEventFields(
 			path: 'recurrence',
 		});
 	}
+	if ('countdown' in before) {
+		const word = (on: unknown) => t(on === true ? 'countdown_on' : 'countdown_off');
+		fields.push({
+			label: t('field_countdown'),
+			...changed(word(before.countdown), word(event.countdown)),
+			path: 'countdown',
+		});
+	}
 	// A reminder left at its default is not saved as a choice: only a chosen one is listed.
 	if ('reminder' in before && event.reminder !== undefined) {
 		const allDay = event.allDay ?? false;
