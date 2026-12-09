@@ -173,21 +173,22 @@ export async function scheduleReminder(
 	});
 }
 
-/** The body texts, by whether the event is timed, which day it is on and whether it has a place. */
+/** The body texts, by whether the event is timed, whether it is on a later day and whether it has a place. */
 const BODY_KEYS = {
 	timed: {
 		today: ['calendar:reminder_timed', 'calendar:reminder_timed_where'],
-		tomorrow: ['calendar:reminder_timed_tomorrow', 'calendar:reminder_timed_tomorrow_where'],
 		later: ['calendar:reminder_timed_on', 'calendar:reminder_timed_on_where'],
 	},
 	allDay: {
 		today: ['calendar:reminder_all_day', 'calendar:reminder_all_day_where'],
-		tomorrow: ['calendar:reminder_all_day_tomorrow', 'calendar:reminder_all_day_tomorrow_where'],
 		later: ['calendar:reminder_all_day_on', 'calendar:reminder_all_day_on_where'],
 	},
 } as const;
 
-/** The reminder text. One sent before the event's day says which day: tomorrow, or the date. */
+/**
+ * The reminder text. One sent before the event's day says the date: quiet hours may hold it until
+ * that day, and "tomorrow" would then be wrong, while a date stays true however late it arrives.
+ */
 function message(
 	row: EventRow,
 	key: string,
@@ -200,7 +201,7 @@ function message(
 	const time = row.all_day ? null : { at: Number(key), timeZone };
 	const day = row.all_day ? key : todayIn(timeZone, Number(key));
 	const today = todayIn(timeZone, now);
-	const when = day <= today ? 'today' : day === addDays(today, 1) ? 'tomorrow' : 'later';
+	const when = day <= today ? 'today' : 'later';
 	const params = {
 		...(time && { time }),
 		...(when === 'later' && { date: { date: day } }),
