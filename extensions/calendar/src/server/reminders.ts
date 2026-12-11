@@ -173,24 +173,44 @@ export async function scheduleReminder(
 	});
 }
 
+/** The body texts, by whether the event is timed, whether it is on a later day and whether it has a place. */
+const BODY_KEYS = {
+	timed: {
+		today: ['calendar:reminder_timed', 'calendar:reminder_timed_where'],
+		later: ['calendar:reminder_timed_on', 'calendar:reminder_timed_on_where'],
+	},
+	allDay: {
+		today: ['calendar:reminder_all_day', 'calendar:reminder_all_day_where'],
+		later: ['calendar:reminder_all_day_on', 'calendar:reminder_all_day_on_where'],
+	},
+} as const;
+
+/**
+ * The reminder text. One sent before the event's day says the date: quiet hours may hold it until
+ * that day, and "tomorrow" would then be wrong, while a date stays true however late it arrives.
+ */
 function message(
 	row: EventRow,
 	key: string,
 	timeZone: string,
 	source: { kind: string; id: string },
+	now: number,
 ): NotifyRequest {
 	const members = JSON.parse(row.member_ids) as string[];
 	const where = row.location ? { location: row.location } : null;
 	const time = row.all_day ? null : { at: Number(key), timeZone };
-	const body = time
-		? {
-				key: where ? 'calendar:reminder_timed_where' : 'calendar:reminder_timed',
-				params: { time, ...where },
-			}
-		: {
-				key: where ? 'calendar:reminder_all_day_where' : 'calendar:reminder_all_day',
-				...(where && { params: where }),
-			};
+	const day = row.all_day ? key : todayIn(timeZone, Number(key));
+	const today = todayIn(timeZone, now);
+	const when = day <= today ? 'today' : 'later';
+	const params = {
+		...(time && { time }),
+		...(when === 'later' && { date: { date: day } }),
+		...where,
+	};
+	const body = {
+		key: BODY_KEYS[time ? 'timed' : 'allDay'][when][where ? 1 : 0],
+		...(Object.keys(params).length > 0 && { params }),
+	};
 	return {
 		kind: reminderKind.id,
 		to: members.length > 0 ? { members } : { capability: 'calendar.view' },
@@ -259,7 +279,7 @@ export const remindJob = defineJob({
 		}
 		// The job may have waited a long time (server down): do not remind about the past.
 		const over = row.all_day ? dayBounds(key, row.time_zone).end : Number(key) + REMINDER_LATE_MS;
-		if (now <= over) await ctx.notify(message(row, key, row.time_zone, source));
+		if (now <= over) await ctx.notify(message(row, key, row.time_zone, source, now));
 		if (row.rrule) {
 			await scheduleReminder(
 				(job, payload, options) => ctx.enqueue(job, payload, options),

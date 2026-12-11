@@ -16,7 +16,11 @@ let admin: { actor: Actor; member: { id: string } };
 
 beforeEach(async () => {
 	channel = createFakeChannel('web');
-	k = await createTestKernel({ extensions: [calendar], channels: [channel] });
+	k = await createTestKernel({
+		extensions: [calendar],
+		channels: [channel],
+		translate: (locale, key, params) => `${locale}|${key}|${JSON.stringify(params ?? {})}`,
+	});
 	await k.runner.invoke('core.updateFamilySettings', { timeZone: TZ }, systemActor('test'));
 	k.clock.set(epochOf('2026-10-07', '09:00', TZ));
 	admin = await k.member('admin');
@@ -443,6 +447,21 @@ describe('subscription reminders', () => {
 		k.clock.set(epochOf('2026-10-29', '09:30', TZ));
 		await k.worker.drain();
 		expect(channel.sent).toHaveLength(1);
+	});
+
+	it('say the date when reminding two days before', async () => {
+		k.http.serve('https://h.example/tr.ics', { text: holiday });
+		await add('https://h.example/tr.ics', {
+			reminders: true,
+			reminderDays: 2,
+			reminderTime: '19:00',
+		});
+		k.clock.set(epochOf('2026-10-27', '19:00', TZ));
+		await k.worker.drain();
+		expect(channel.sent).toHaveLength(1);
+		expect(channel.sent[0]?.message.body).toBe(
+			'en|calendar:reminder_all_day_on|{"date":"Oct 29, 2026"}',
+		);
 	});
 
 	it('plan again when the timing changes, and drop what was planned before', async () => {
