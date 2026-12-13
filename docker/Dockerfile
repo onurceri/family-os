@@ -10,6 +10,8 @@ WORKDIR /repo
 # Install dependencies first for better layer caching.
 COPY pnpm-lock.yaml pnpm-workspace.yaml package.json .npmrc ./
 # The pnpm version is the one package.json's packageManager names, the single place to change it.
+# Node.js 25 and later no longer ship corepack, so it comes from npm, pinned like any dependency.
+RUN npm install --global corepack@0.37.0
 RUN corepack enable
 COPY apps/server/package.json apps/server/
 COPY apps/web/package.json apps/web/
