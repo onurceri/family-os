@@ -26,7 +26,7 @@ Versions are pinned exactly (`save-exact` + lockfile) and updated deliberately t
 
 | Concern | Choice | Baseline version |
 |---|---|---|
-| Runtime | Node.js LTS; Docker base `node:24-bookworm-slim` (Debian, not Alpine); Node 26 once it is LTS | Node 24.x (`engines: >=24.12 <27`) |
+| Runtime | Node.js LTS; Docker base `node:26-bookworm-slim` (Debian, not Alpine) | Node 26.x (`engines: >=26.15 <27`) |
 | Language | TypeScript 6 with `erasableSyntaxOnly` (TS 7.0 has no compiler API yet, which Svelte tooling, dependency-cruiser and others need) | typescript 6.0.3 |
 | Monorepo | pnpm workspaces + Turborepo (pnpm pinned via `packageManager`) | pnpm 12.9.x, turbo 2.11.x |
 | Backend | Hono on `@hono/node-server` 2.x (built-in WebSocket via `ws`), `@hono/zod-openapi` | hono 4.13.x, node-server 2.1.x, zod-openapi 1.6.x, zod 4.6.x |
@@ -948,7 +948,7 @@ How programs outside the family (Home Assistant first) read and change data: a t
 
 ## 16. Deployment
 
-- One multi-stage Docker image (amd64 + arm64) on `node:24-bookworm-slim` (Debian, not Alpine, to avoid musl edge cases with native modules on a Raspberry Pi). The Hono server serves the built SPA on a single port, so installation is one `docker compose up`. There is no server-side rendering; a client-rendered SPA suits PWA and display use.
+- One multi-stage Docker image (amd64 + arm64) on `node:26-bookworm-slim` (Debian, not Alpine, to avoid musl edge cases with native modules on a Raspberry Pi). The Hono server serves the built SPA on a single port, so installation is one `docker compose up`. There is no server-side rendering; a client-rendered SPA suits PWA and display use.
 - `FAMOS_ROLES=api,worker` (default both; only `api` and `worker`, at least one, or the server refuses to start) lets heavy installations run a separate worker container from the same image. SQLite's single writer still keeps everything on one host.
 - Local AI (Ollama) runs in the optional compose profile `ollama` or on another machine, reached by URL.
 - The image ships the extension packages in `/app/extensions` (built with `@famos/pack`, gathered by `scripts/collect-extensions.mjs`) beside the server bundle in `/app/server`.
