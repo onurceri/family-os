@@ -134,7 +134,7 @@ Run by hand, not in CI: `pnpm --filter @famos/ext-inbox eval` after a Quick add 
 
 ## Commands
 
-pnpm is pinned via `packageManager` (pnpm 12). If your global pnpm differs, use `corepack enable` or `npx pnpm@12.9.1 …`.
+pnpm is pinned via `packageManager` (pnpm 12). If your global pnpm differs, use `npm install --global corepack && corepack enable` (Node.js 26 no longer ships corepack) or `npx pnpm@12.9.1 …`.
 
 ```bash
 pnpm install

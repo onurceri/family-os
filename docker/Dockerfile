@@ -1,15 +1,17 @@
 # syntax=docker/dockerfile:1.7
 # FamilyOS: one image for amd64 and arm64. Debian slim, not Alpine (native modules on Pi).
-ARG NODE_VERSION=24
+ARG NODE_VERSION=26.15.0
 
 # The build stage only makes architecture-independent output (the web app, the bundled server and
 # the packs; native better-sqlite3 stays external), so it runs once on the builder's own platform
 # instead of under emulation for each target. Only the runtime stage is built per architecture.
-FROM --platform=$BUILDPLATFORM node:${NODE_VERSION}-bookworm-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530 AS build
+FROM --platform=$BUILDPLATFORM node:${NODE_VERSION}-bookworm-slim@sha256:4a5807762790d6e489c993634938788d597859e636be4c5219f4f3690119ba2f AS build
 WORKDIR /repo
 # Install dependencies first for better layer caching.
 COPY pnpm-lock.yaml pnpm-workspace.yaml package.json .npmrc ./
 # The pnpm version is the one package.json's packageManager names, the single place to change it.
+# Node.js 25 and later no longer ship corepack, so it comes from npm, pinned like any dependency.
+RUN npm install --global corepack@0.37.0
 RUN corepack enable
 COPY apps/server/package.json apps/server/
 COPY apps/web/package.json apps/web/
@@ -46,7 +48,7 @@ RUN pnpm --filter @famos/web build && pnpm --filter @famos/server build \
 # The bundle keeps native better-sqlite3 external: its exact locked version and hash, as an npm lockfile.
 RUN node scripts/runtime-lock.mjs /repo/runtime
 
-FROM node:${NODE_VERSION}-bookworm-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530 AS runtime
+FROM node:${NODE_VERSION}-bookworm-slim@sha256:4a5807762790d6e489c993634938788d597859e636be4c5219f4f3690119ba2f AS runtime
 # The Node base image can lag behind Debian's security fixes, so the runtime takes them at build time.
 RUN apt-get update && apt-get -y upgrade && rm -rf /var/lib/apt/lists/*
 ENV NODE_ENV=production \

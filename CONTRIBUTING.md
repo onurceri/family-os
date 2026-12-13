@@ -13,8 +13,8 @@ it keeps working, it keeps the family's data safe, and it stays small enough to 
 
 ## Set up
 
-Requirements: Node.js 24.12 or later (below 27, see `engines` in `package.json`) and pnpm 12. The pnpm version is pinned in `package.json`;
-run `corepack enable`, or use `npx pnpm@12.9.1` in place of `pnpm`.
+Requirements: Node.js 26.15 or later (below 27, see `engines` in `package.json`) and pnpm 12. The pnpm version is pinned in `package.json`;
+run `npm install --global corepack && corepack enable` (Node.js 26 no longer ships corepack), or use `npx pnpm@12.9.1` in place of `pnpm`.
 
 ```bash
 pnpm install
