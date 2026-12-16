@@ -64,6 +64,18 @@ export const homeassistantControl = defineCapability({
 	defaults: { admin: true, member: false, supervised: false, guest: false },
 });
 
+/**
+ * Setting the thermostats the family allowed: their mode, target and preset, within the range the
+ * family set for each. Admins and members at first; children only when a family gives it in
+ * Roles. Displays and the AI never hold it.
+ */
+export const homeassistantClimate = defineCapability({
+	id: 'homeassistant.climate',
+	label: 'homeassistant:cap_climate',
+	level: 'use',
+	defaults: { admin: true, member: true, supervised: false, guest: false },
+});
+
 /** Something was switched: Today and the settings page read the values again. */
 export const valuesChanged = defineEvent('homeassistant.values.changed', valuesChangedPayload, {
 	audience: 'homeassistant.view',
@@ -76,9 +88,12 @@ export const switchesChanged = defineEvent(
 	{ audience: 'homeassistant.view' },
 );
 
-/** A switch could not be done; sent only to the person who asked for it. */
+/**
+ * A switch could not be done; sent only to the person who asked for it, who may have asked
+ * through either permission (switching, or setting a thermostat).
+ */
 export const switchFailed = defineEvent('homeassistant.switch.failed', switchFailedPayload, {
-	audience: 'homeassistant.control',
+	audience: 'homeassistant.view',
 });
 
 /** A person was linked or unlinked, or changed what they show (pages and Today reload). */

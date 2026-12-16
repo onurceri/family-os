@@ -1117,6 +1117,28 @@
 													},
 													"confirm": {
 														"type": "boolean"
+													},
+													"range": {
+														"type": [
+															"object",
+															"null"
+														],
+														"properties": {
+															"low": {
+																"type": "number",
+																"minimum": -50,
+																"maximum": 100
+															},
+															"high": {
+																"type": "number",
+																"minimum": -50,
+																"maximum": 100
+															}
+														},
+														"required": [
+															"low",
+															"high"
+														]
 													}
 												},
 												"required": [
@@ -1865,6 +1887,40 @@
 																					"null"
 																				],
 																				"maxLength": 10
+																			},
+																			"min": {
+																				"type": [
+																					"number",
+																					"null"
+																				]
+																			},
+																			"max": {
+																				"type": [
+																					"number",
+																					"null"
+																				]
+																			},
+																			"step": {
+																				"type": [
+																					"number",
+																					"null"
+																				]
+																			},
+																			"modes": {
+																				"type": "array",
+																				"items": {
+																					"type": "string",
+																					"maxLength": 40
+																				},
+																				"maxItems": 20
+																			},
+																			"presets": {
+																				"type": "array",
+																				"items": {
+																					"type": "string",
+																					"maxLength": 40
+																				},
+																				"maxItems": 20
 																			}
 																		},
 																		"required": [
@@ -1915,6 +1971,28 @@
 													},
 													"confirm": {
 														"type": "boolean"
+													},
+													"range": {
+														"type": [
+															"object",
+															"null"
+														],
+														"properties": {
+															"low": {
+																"type": "number",
+																"minimum": -50,
+																"maximum": 100
+															},
+															"high": {
+																"type": "number",
+																"minimum": -50,
+																"maximum": 100
+															}
+														},
+														"required": [
+															"low",
+															"high"
+														]
 													}
 												},
 												"required": [
@@ -2672,6 +2750,40 @@
 																					"null"
 																				],
 																				"maxLength": 10
+																			},
+																			"min": {
+																				"type": [
+																					"number",
+																					"null"
+																				]
+																			},
+																			"max": {
+																				"type": [
+																					"number",
+																					"null"
+																				]
+																			},
+																			"step": {
+																				"type": [
+																					"number",
+																					"null"
+																				]
+																			},
+																			"modes": {
+																				"type": "array",
+																				"items": {
+																					"type": "string",
+																					"maxLength": 40
+																				},
+																				"maxItems": 20
+																			},
+																			"presets": {
+																				"type": "array",
+																				"items": {
+																					"type": "string",
+																					"maxLength": 40
+																				},
+																				"maxItems": 20
 																			}
 																		},
 																		"required": [
@@ -4652,7 +4764,9 @@
 															"set_mode",
 															"set_cover_position",
 															"set_valve_position",
-															"volume_set"
+															"volume_set",
+															"set_hvac_mode",
+															"set_temperature"
 														]
 													},
 													"level": {
@@ -5782,6 +5896,28 @@
 														},
 														"confirm": {
 															"type": "boolean"
+														},
+														"range": {
+															"type": [
+																"object",
+																"null"
+															],
+															"properties": {
+																"low": {
+																	"type": "number",
+																	"minimum": -50,
+																	"maximum": 100
+																},
+																"high": {
+																	"type": "number",
+																	"minimum": -50,
+																	"maximum": 100
+																}
+															},
+															"required": [
+																"low",
+																"high"
+															]
 														}
 													},
 													"required": [
@@ -6152,6 +6288,28 @@
 														},
 														"confirm": {
 															"type": "boolean"
+														},
+														"range": {
+															"type": [
+																"object",
+																"null"
+															],
+															"properties": {
+																"low": {
+																	"type": "number",
+																	"minimum": -50,
+																	"maximum": 100
+																},
+																"high": {
+																	"type": "number",
+																	"minimum": -50,
+																	"maximum": 100
+																}
+															},
+															"required": [
+																"low",
+																"high"
+															]
 														}
 													},
 													"required": [
@@ -6867,6 +7025,28 @@
 																	},
 																	"confirm": {
 																		"type": "boolean"
+																	},
+																	"range": {
+																		"type": [
+																			"object",
+																			"null"
+																		],
+																		"properties": {
+																			"low": {
+																				"type": "number",
+																				"minimum": -50,
+																				"maximum": 100
+																			},
+																			"high": {
+																				"type": "number",
+																				"minimum": -50,
+																				"maximum": 100
+																			}
+																		},
+																		"required": [
+																			"low",
+																			"high"
+																		]
 																	}
 																},
 																"required": [
@@ -7191,6 +7371,28 @@
 									},
 									"confirm": {
 										"type": "boolean"
+									},
+									"range": {
+										"type": [
+											"object",
+											"null"
+										],
+										"properties": {
+											"low": {
+												"type": "number",
+												"minimum": -50,
+												"maximum": 100
+											},
+											"high": {
+												"type": "number",
+												"minimum": -50,
+												"maximum": 100
+											}
+										},
+										"required": [
+											"low",
+											"high"
+										]
 									}
 								},
 								"required": [
@@ -7245,6 +7447,28 @@
 														},
 														"confirm": {
 															"type": "boolean"
+														},
+														"range": {
+															"type": [
+																"object",
+																"null"
+															],
+															"properties": {
+																"low": {
+																	"type": "number",
+																	"minimum": -50,
+																	"maximum": 100
+																},
+																"high": {
+																	"type": "number",
+																	"minimum": -50,
+																	"maximum": 100
+																}
+															},
+															"required": [
+																"low",
+																"high"
+															]
 														}
 													},
 													"required": [
@@ -7583,7 +7807,9 @@
 											"set_mode",
 											"set_cover_position",
 											"set_valve_position",
-											"volume_set"
+											"volume_set",
+											"set_hvac_mode",
+											"set_temperature"
 										]
 									},
 									"value": {
@@ -7607,6 +7833,368 @@
 								"required": [
 									"id",
 									"operation"
+								]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "Applied, or stored as a draft for approval",
+						"content": {
+							"application/json": {
+								"schema": {
+									"oneOf": [
+										{
+											"type": "object",
+											"properties": {
+												"status": {
+													"type": "string",
+													"enum": [
+														"applied"
+													]
+												},
+												"output": {
+													"type": "object",
+													"properties": {
+														"ok": {
+															"type": "boolean",
+															"enum": [
+																true
+															]
+														}
+													},
+													"required": [
+														"ok"
+													]
+												}
+											},
+											"required": [
+												"status",
+												"output"
+											]
+										},
+										{
+											"type": "object",
+											"properties": {
+												"status": {
+													"type": "string",
+													"enum": [
+														"drafted"
+													]
+												},
+												"draftId": {
+													"type": "string"
+												}
+											},
+											"required": [
+												"status",
+												"draftId"
+											]
+										}
+									]
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"error": {
+											"type": "object",
+											"properties": {
+												"code": {
+													"type": "string"
+												},
+												"message": {
+													"type": "string"
+												},
+												"details": {}
+											},
+											"required": [
+												"code",
+												"message"
+											]
+										}
+									},
+									"required": [
+										"error"
+									]
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Not signed in",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"error": {
+											"type": "object",
+											"properties": {
+												"code": {
+													"type": "string"
+												},
+												"message": {
+													"type": "string"
+												},
+												"details": {}
+											},
+											"required": [
+												"code",
+												"message"
+											]
+										}
+									},
+									"required": [
+										"error"
+									]
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Not allowed",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"error": {
+											"type": "object",
+											"properties": {
+												"code": {
+													"type": "string"
+												},
+												"message": {
+													"type": "string"
+												},
+												"details": {},
+												"reason": {
+													"type": "string",
+													"enum": [
+														"capability",
+														"approval",
+														"display",
+														"sign_in",
+														"ai",
+														"critical",
+														"area"
+													]
+												},
+												"capability": {
+													"type": "string"
+												}
+											},
+											"required": [
+												"code",
+												"message"
+											]
+										}
+									},
+									"required": [
+										"error"
+									]
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"error": {
+											"type": "object",
+											"properties": {
+												"code": {
+													"type": "string"
+												},
+												"message": {
+													"type": "string"
+												},
+												"details": {}
+											},
+											"required": [
+												"code",
+												"message"
+											]
+										}
+									},
+									"required": [
+										"error"
+									]
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "Conflict",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"error": {
+											"type": "object",
+											"properties": {
+												"code": {
+													"type": "string"
+												},
+												"message": {
+													"type": "string"
+												},
+												"details": {}
+											},
+											"required": [
+												"code",
+												"message"
+											]
+										}
+									},
+									"required": [
+										"error"
+									]
+								}
+							}
+						}
+					},
+					"422": {
+						"description": "The Idempotency-Key was used for a different action",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"error": {
+											"type": "object",
+											"properties": {
+												"code": {
+													"type": "string"
+												},
+												"message": {
+													"type": "string"
+												},
+												"details": {}
+											},
+											"required": [
+												"code",
+												"message"
+											]
+										}
+									},
+									"required": [
+										"error"
+									]
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Limit reached",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"error": {
+											"type": "object",
+											"properties": {
+												"code": {
+													"type": "string"
+												},
+												"message": {
+													"type": "string"
+												},
+												"details": {}
+											},
+											"required": [
+												"code",
+												"message"
+											]
+										}
+									},
+									"required": [
+										"error"
+									]
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/v1/actions/homeassistant.setClimate": {
+			"post": {
+				"operationId": "homeassistant.setClimate",
+				"summary": "Set a thermostat through Home Assistant",
+				"tags": [
+					"actions",
+					"homeassistant"
+				],
+				"security": [
+					{
+						"session": []
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "string",
+							"pattern": "^[A-Za-z0-9_-]{1,100}$",
+							"description": "Makes the call safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same action returns the first result without running it again (response header `Idempotent-Replayed: true`); for another action it is refused with 422. Keys are kept 7 days."
+						},
+						"required": false,
+						"description": "Makes the call safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same action returns the first result without running it again (response header `Idempotent-Replayed: true`); for another action it is refused with 422. Keys are kept 7 days.",
+						"name": "idempotency-key",
+						"in": "header"
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"id": {
+										"type": "string",
+										"minLength": 1,
+										"maxLength": 100
+									},
+									"operation": {
+										"type": "string",
+										"enum": [
+											"set_hvac_mode",
+											"set_temperature",
+											"set_preset_mode"
+										]
+									},
+									"value": {
+										"anyOf": [
+											{
+												"type": "number"
+											},
+											{
+												"type": "string",
+												"minLength": 1,
+												"maxLength": 100
+											}
+										]
+									}
+								},
+								"required": [
+									"id",
+									"operation",
+									"value"
 								]
 							}
 						}

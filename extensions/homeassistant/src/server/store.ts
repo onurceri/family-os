@@ -33,6 +33,9 @@ export type HomeAssistantTables = {
 		control: number;
 		/** 1: ask before switching it. On until someone turns it off. */
 		confirm: number;
+		/** A thermostat's lowest and highest target allowed from FamilyOS; both null for none. */
+		range_low: number | null;
+		range_high: number | null;
 		created_at: number;
 		updated_at: number;
 	};
@@ -188,6 +191,12 @@ export const migrations: Migrations = {
 	'0008_switch_chosen': {
 		async up(db) {
 			await db.schema.alterTable('homeassistant_switches').addColumn('chosen', 'text').execute();
+		},
+	},
+	'0009_climate_range': {
+		async up(db) {
+			await db.schema.alterTable('homeassistant_items').addColumn('range_low', 'real').execute();
+			await db.schema.alterTable('homeassistant_items').addColumn('range_high', 'real').execute();
 		},
 	},
 };

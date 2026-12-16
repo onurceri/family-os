@@ -48,6 +48,7 @@
 		describeSwitch(entry, {
 			t: (key, params) => t(key, params),
 			percent: (value) => t('value_percent', { value: numberWords(value, app.formatLocale()) }),
+			degrees: (value) => `${numberWords(value, app.formatLocale())}°`,
 			option: (word) => optionWords(word, (key) => t(key)),
 			member: memberName,
 			time: (at) => timeWords(at, Date.now(), app.dateLocale(), app.hourCycle(), app.timeZone()),

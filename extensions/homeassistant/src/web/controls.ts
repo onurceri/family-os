@@ -31,6 +31,8 @@ const VALUE_OPERATIONS = [
 	'set_cover_position',
 	'set_valve_position',
 	'volume_set',
+	'set_hvac_mode',
+	'set_temperature',
 ] as const satisfies readonly Operation[];
 export type ValueOperation = (typeof VALUE_OPERATIONS)[number];
 export type PlainOperation = Exclude<Operation, ValueOperation>;
@@ -292,6 +294,9 @@ export function controlsFor(entityId: string, value: Value): Control[] {
 		case 'scene':
 		case 'script':
 			return [{ kind: 'button', operation: 'turn_on', label: 'op_run' }];
+		// A thermostat is set in its own sheet, never from the row.
+		case 'climate':
+			return [];
 	}
 }
 

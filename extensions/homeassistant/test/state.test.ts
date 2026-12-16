@@ -245,7 +245,19 @@ describe('toValue', () => {
 			domain: 'climate',
 			state: 'heat',
 			temperature: 21.5,
-			climate: { target: 23, low: null, high: null, action: 'heating', preset: 'eco', unit: '°C' },
+			climate: {
+				target: 23,
+				low: null,
+				high: null,
+				action: 'heating',
+				preset: 'eco',
+				unit: '°C',
+				min: null,
+				max: null,
+				step: null,
+				modes: ['heat', 'off'],
+				presets: [],
+			},
 		});
 	});
 

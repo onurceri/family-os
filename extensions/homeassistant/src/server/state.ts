@@ -114,6 +114,11 @@ function climateOf(domain: string, attributes: Record<string, unknown>): Climate
 		action: text(attributes.hvac_action, MAX_OPTION_LENGTH),
 		preset: text(attributes.preset_mode, MAX_OPTION_LENGTH),
 		unit: text(attributes.temperature_unit, 10),
+		min: finite(attributes.min_temp),
+		max: finite(attributes.max_temp),
+		step: finite(attributes.target_temp_step),
+		modes: words(attributes.hvac_modes) ?? [],
+		presets: words(attributes.preset_modes) ?? [],
 	};
 }
 

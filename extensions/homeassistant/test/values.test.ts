@@ -75,6 +75,7 @@ describe('values', () => {
 				changedAt: Date.parse('2026-10-17T08:30:00+00:00'),
 				control: false,
 				confirm: false,
+				range: null,
 			},
 			{
 				id: expect.stringMatching(/^ha_item_/),
@@ -85,6 +86,7 @@ describe('values', () => {
 				changedAt: Date.parse('2026-10-17T08:30:00+00:00'),
 				control: false,
 				confirm: false,
+				range: null,
 			},
 		]);
 		const shown = JSON.stringify(result);

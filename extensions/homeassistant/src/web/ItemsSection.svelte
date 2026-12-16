@@ -19,6 +19,7 @@
 	import {
 		type Entities,
 		EntityIdSchema,
+		isClimate,
 		type Item,
 		LabelSchema,
 		MAX_ITEMS,
@@ -40,6 +41,8 @@
 	import { sayValue } from './say.js';
 	import SwitchHistoryList from './SwitchHistoryList.svelte';
 	import { createSwitcher } from './switching.svelte.js';
+	import { parseRange, rangeFields } from './thermostat.js';
+	import { numberWords } from './words.js';
 
 	/**
 	 * Settings, Home Assistant, "What to show": the things the family shows on Today and on family
@@ -188,6 +191,8 @@
 	let editLabel = $state('');
 	let editControl = $state(false);
 	let editConfirm = $state(false);
+	let editLow = $state('');
+	let editHigh = $state('');
 	let editForm = $state<HTMLFormElement>();
 	const editError = $derived(
 		LabelSchema.safeParse(editLabel).success ? undefined : 'homeassistant:show_label_error',
@@ -195,11 +200,26 @@
 	const index = $derived(editing ? items.findIndex((i) => i.id === editing?.id) : -1);
 	/** Only what FamilyOS can switch offers the choice. */
 	const switchable = $derived(editing ? operationsOf(editing.entityId).length > 0 : false);
+	const thermostat = $derived(editing ? isClimate(editing.entityId) : false);
+	const shownRange = (item: Item) =>
+		rangeFields(item.range, (n) => numberWords(n, app.formatLocale()));
+	const editRange = $derived(thermostat ? parseRange(editLow, editHigh) : null);
+	const rangeError = $derived(
+		editRange === 'invalid' ? ('homeassistant:range_error' as const) : undefined,
+	);
+	const rangeChanged = $derived.by(() => {
+		if (!editing || !thermostat || editRange === 'invalid') return false;
+		const before = editing.range ?? null;
+		return before === null || editRange === null
+			? before !== editRange
+			: before.low !== editRange.low || before.high !== editRange.high;
+	});
 	const editDirty = $derived(
 		editing !== null &&
 			(editLabel !== editing.label ||
 				editControl !== editing.control ||
-				editConfirm !== editing.confirm),
+				editConfirm !== editing.confirm ||
+				(thermostat && shownRange(editing).join() !== [editLow, editHigh].join())),
 	);
 
 	function open(item: Item) {
@@ -207,6 +227,7 @@
 		editLabel = item.label;
 		editControl = item.control;
 		editConfirm = item.confirm;
+		[editLow, editHigh] = shownRange(item);
 		failed = null;
 		showErrors = false;
 	}
@@ -214,14 +235,19 @@
 	async function submitEdit(event: SubmitEvent) {
 		event.preventDefault();
 		showErrors = true;
-		if (!editing || editError) return;
+		if (!editing || editError || rangeError) return;
 		busy = true;
 		failed = null;
 		try {
 			if (editLabel.trim() !== editing.label)
 				await renameItem({ id: editing.id, label: editLabel.trim() });
-			if (editControl !== editing.control || editConfirm !== editing.confirm)
-				await setItemControl({ id: editing.id, control: editControl, confirm: editConfirm });
+			if (editControl !== editing.control || editConfirm !== editing.confirm || rangeChanged)
+				await setItemControl({
+					id: editing.id,
+					control: editControl,
+					confirm: editConfirm,
+					...(rangeChanged && editRange !== 'invalid' ? { range: editRange } : {}),
+				});
 			app.toast(t('show_saved'));
 			editing = null;
 			await load();
@@ -271,7 +297,7 @@
 		<Card rows>
 			{#each items as item (item.id)}
 				{@const shown = live(item.id)}
-				{#if maySwitch && item.control && shown}
+				{#if maySwitch && item.control && shown && !isClimate(item.entityId)}
 					<!-- The text opens the item; only the switch or the buttons act. -->
 					<div class="flex items-center gap-2 pe-3">
 						<div class="min-w-0 flex-1">
@@ -440,7 +466,11 @@
 			{#if switchable}
 				<div class="grid gap-1.5">
 					<Card rows>
-						<SwitchRow id="ha-edit-control" label={t('control_label')} bind:checked={editControl} />
+						<SwitchRow
+							id="ha-edit-control"
+							label={thermostat ? t('control_label_climate') : t('control_label')}
+							bind:checked={editControl}
+						/>
 						{#if editControl}
 							<SwitchRow
 								id="ha-edit-confirm"
@@ -451,9 +481,40 @@
 						{/if}
 					</Card>
 					<p class="text-ink-soft text-[0.8125rem]">
-						{t('control_hint', { capability: t('cap_control') })}
+						{thermostat
+							? t('control_hint_climate', { capability: t('cap_climate') })
+							: t('control_hint', { capability: t('cap_control') })}
 					</p>
 				</div>
+			{/if}
+			{#if thermostat && editControl}
+				<fieldset class="grid gap-2" data-testid="ha-edit-range">
+					<legend class="mb-2 text-[0.875rem] font-semibold">{t('range_label')}</legend>
+					<div class="grid grid-cols-2 gap-3">
+						<div class="grid gap-1.5">
+							<Label for="ha-edit-low">{t('range_from')}</Label>
+							<Input
+								id="ha-edit-low"
+								bind:value={editLow}
+								inputmode="decimal"
+								autocomplete="off"
+								{...fieldAria(showErrors ? rangeError : undefined, 'ha-edit-low')}
+							/>
+						</div>
+						<div class="grid gap-1.5">
+							<Label for="ha-edit-high">{t('range_to')}</Label>
+							<Input
+								id="ha-edit-high"
+								bind:value={editHigh}
+								inputmode="decimal"
+								autocomplete="off"
+								{...fieldAria(showErrors ? rangeError : undefined, 'ha-edit-high')}
+							/>
+						</div>
+					</div>
+					<FieldError for="ha-edit-low" error={showErrors ? rangeError : undefined} />
+					<p class="text-ink-soft text-[0.8125rem]">{t('range_hint')}</p>
+				</fieldset>
 			{/if}
 			{#if switchable}
 				{#key editing.id}

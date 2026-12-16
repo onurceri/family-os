@@ -24,8 +24,13 @@ export type HistoryKey =
 	| 'history_run';
 
 /** What a switch set to, by kind: a percentage or one of a list of words. */
-const SETS_NUMBER = new Set(['set_cover_position', 'set_valve_position', 'set_humidity']);
-const SETS_WORD = new Set(['set_mode', 'set_preset_mode']);
+const SETS_NUMBER = new Set([
+	'set_cover_position',
+	'set_valve_position',
+	'set_humidity',
+	'set_temperature',
+]);
+const SETS_WORD = new Set(['set_mode', 'set_preset_mode', 'set_hvac_mode']);
 
 /**
  * Scenes and scripts are run, not turned on; a light switched on with a brightness is set to it.
@@ -46,11 +51,13 @@ export function historyKey(
 
 export interface HistoryDeps {
 	t(
-		key: HistoryKey | 'history_failed' | 'history_someone',
+		key: HistoryKey | 'history_failed' | 'history_failed_set' | 'history_someone',
 		params?: Record<string, string>,
 	): string;
 	/** A whole percentage in words ("60 %"). */
 	percent(value: number): string;
+	/** A temperature in words ("21.5°"). */
+	degrees(value: number): string;
 	/** A mode or a preset in words. */
 	option(word: string): string;
 	/** The member's name, or null when they are gone or may not be named. */
@@ -71,7 +78,13 @@ export function describeSwitch(
 	const when = deps.time(entry.at);
 	if (!entry.ok)
 		return {
-			title: deps.t('history_failed', { name: entry.label }),
+			// A thermostat is set, not switched, and says so when it could not be.
+			title: deps.t(
+				controlDomain(entry.entityId) === 'climate' ? 'history_failed_set' : 'history_failed',
+				{
+					name: entry.label,
+				},
+			),
 			meta: who ? `${who} · ${when}` : when,
 		};
 	const chosen = entry.chosen ?? null;
@@ -80,7 +93,9 @@ export function describeSwitch(
 		chosen === null
 			? ''
 			: number !== null && Number.isFinite(number)
-				? deps.percent(number)
+				? entry.operation === 'set_temperature'
+					? deps.degrees(number)
+					: deps.percent(number)
 				: deps.option(chosen);
 	return {
 		title: deps.t(historyKey(entry.entityId, entry.operation, chosen), {

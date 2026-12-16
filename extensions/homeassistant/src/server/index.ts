@@ -8,6 +8,7 @@ import tr from '../messages/tr.json' with { type: 'json' };
 import {
 	connectionChanged,
 	homeassistantAlarmStatus,
+	homeassistantClimate,
 	homeassistantControl,
 	homeassistantManage,
 	homeassistantPresence,
@@ -44,7 +45,7 @@ import {
 	unlinkPerson,
 } from './people.ts';
 import { migrations } from './store.ts';
-import { switchItem, switchJob } from './switch.ts';
+import { setClimate, switchItem, switchJob } from './switch.ts';
 import { getEntities, getPersons, getValues } from './values.ts';
 
 /**
@@ -68,6 +69,7 @@ export default defineExtension({
 		moveItem,
 		setItemControl,
 		switchItem,
+		setClimate,
 		linkPerson,
 		unlinkPerson,
 		setMySharing,
@@ -103,6 +105,7 @@ export default defineExtension({
 		homeassistantPresence,
 		homeassistantAlarmStatus,
 		homeassistantControl,
+		homeassistantClimate,
 		homeassistantManage,
 	],
 });

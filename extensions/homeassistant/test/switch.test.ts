@@ -71,6 +71,7 @@ describe('what may be switched', () => {
 		expect(Object.keys(CONTROLS).sort()).toEqual(
 			[
 				'button',
+				'climate',
 				'cover',
 				'fan',
 				'humidifier',
@@ -117,7 +118,12 @@ describe('what may be switched', () => {
 			'set_humidity',
 			'set_mode',
 		]);
-		for (const id of ['sensor.x', 'climate.living', 'alarm_control_panel.home', 'constructor.x'])
+		expect(operationsOf('climate.living')).toEqual([
+			'set_hvac_mode',
+			'set_temperature',
+			'set_preset_mode',
+		]);
+		for (const id of ['sensor.x', 'alarm_control_panel.home', 'constructor.x'])
 			expect(operationsOf(id)).toEqual([]);
 	});
 
@@ -150,8 +156,8 @@ describe('setItemControl', () => {
 
 	it('refuses switching for a thing FamilyOS cannot switch', async () => {
 		const sensor = await add('sensor.outside_temperature');
-		const climate = await add('climate.hvac');
-		for (const item of [sensor, climate])
+		const alarm = await add('alarm_control_panel.home');
+		for (const item of [sensor, alarm])
 			await expect(allow(item.id)).rejects.toMatchObject({ code: 'bad_request' });
 		// Asking first can still be chosen; it changes nothing while switching is off.
 		expect(await allow(sensor.id, false, false)).toMatchObject({ output: { control: false } });

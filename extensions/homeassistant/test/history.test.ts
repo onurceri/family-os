@@ -183,12 +183,29 @@ describe('saying a switch', () => {
 		t: (key, params) =>
 			(catalog[key] as string).replace(/{{(\w+)}}/g, (_, n: string) => params?.[n] ?? ''),
 		percent: (n) => `${n} %`,
+		degrees: (n) => `${n}°`,
 		option: (word) => word,
 		member: (id) => (id === 'member_tom' ? 'Tom' : id === 'member_mara' ? 'Mara' : null),
 		time: (at) => `at ${at}`,
 	});
 	const say = (e: SwitchEntry, catalog: Record<string, string> = en) =>
 		describeSwitch(e, deps(catalog));
+
+	it('says what a thermostat was set to', () => {
+		const hall = { entityId: 'climate.hall' as const, label: 'Hall' };
+		expect(say(entry({ ...hall, operation: 'set_temperature', chosen: '21.5' })).title).toBe(
+			'Tom set Hall to 21.5°',
+		);
+		expect(say(entry({ ...hall, operation: 'set_hvac_mode', chosen: 'heat' })).title).toBe(
+			'Tom set Hall to heat',
+		);
+		expect(say(entry({ ...hall, operation: 'set_temperature', ok: false })).title).toBe(
+			'Could not set Hall',
+		);
+		expect(say(entry({ ...hall, operation: 'set_temperature', ok: false }), tr).title).toBe(
+			'Hall ayarlanamadı',
+		);
+	});
 
 	it('reads like a sentence', () => {
 		expect(say(entry({})).title).toBe('Tom turned on Living room light');
