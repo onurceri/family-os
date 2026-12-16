@@ -1,4 +1,5 @@
 import {
+	type Climate,
 	ENTITY_ID_PATTERN,
 	type Levels,
 	MAX_OPTION_LENGTH,
@@ -31,6 +32,8 @@ export interface PickedState {
 	percentageStep: number | null;
 	/** What it can be set to beyond on and off, when it offers any. */
 	levels: Levels | null;
+	/** A thermostat's target, action and preset; null for anything else. */
+	climate: Climate | null;
 	/** When the state last changed, in epoch milliseconds. */
 	changedAt: number | null;
 }
@@ -101,6 +104,19 @@ function levelsOf(domain: string, attributes: Record<string, unknown>): Levels |
 	return Object.keys(levels).length > 0 ? levels : null;
 }
 
+/** A thermostat's target, what it is doing and its preset, or null when it is not a thermostat. */
+function climateOf(domain: string, attributes: Record<string, unknown>): Climate | null {
+	if (domain !== 'climate') return null;
+	return {
+		target: finite(attributes.temperature),
+		low: finite(attributes.target_temp_low),
+		high: finite(attributes.target_temp_high),
+		action: text(attributes.hvac_action, MAX_OPTION_LENGTH),
+		preset: text(attributes.preset_mode, MAX_OPTION_LENGTH),
+		unit: text(attributes.temperature_unit, 10),
+	};
+}
+
 /** The picked fields of one parsed entity object, or null when it is not a readable entity. */
 export function pickState(body: unknown): PickedState | null {
 	if (typeof body !== 'object' || body === null || Array.isArray(body)) return null;
@@ -118,6 +134,7 @@ export function pickState(body: unknown): PickedState | null {
 			: {};
 	const changed = typeof raw.last_changed === 'string' ? Date.parse(raw.last_changed) : Number.NaN;
 	const temperature = attributes.current_temperature;
+	const domain = raw.entity_id.slice(0, raw.entity_id.indexOf('.'));
 	return {
 		entityId: raw.entity_id,
 		state: raw.state.slice(0, MAX_TEXT),
@@ -127,7 +144,8 @@ export function pickState(body: unknown): PickedState | null {
 		temperature: finite(temperature),
 		percentage: finite(attributes.percentage),
 		percentageStep: finite(attributes.percentage_step),
-		levels: levelsOf(raw.entity_id.slice(0, raw.entity_id.indexOf('.')), attributes),
+		levels: levelsOf(domain, attributes),
+		climate: climateOf(domain, attributes),
 		changedAt: Number.isFinite(changed) ? changed : null,
 	};
 }
@@ -174,6 +192,7 @@ export function toValue(state: PickedState): Value {
 			state: word,
 			temperature: state.temperature,
 			...(state.levels ? { levels: state.levels } : {}),
+			...(state.climate ? { climate: state.climate } : {}),
 		};
 	// A binary sensor, a light, a switch, a fan: anything that is on or off.
 	if (word === 'on' || word === 'off') {

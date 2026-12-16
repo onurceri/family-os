@@ -294,5 +294,21 @@
 	"option_comfort": "Confort",
 	"option_low": "Bajo",
 	"option_medium": "Medio",
-	"option_high": "Alto"
+	"option_high": "Alto",
+	"value_disarmed": "Desarmada",
+	"value_armed_home": "Armada (en casa)",
+	"value_armed_away": "Armada (ausente)",
+	"value_armed_night": "Armada (noche)",
+	"value_armed_vacation": "Armada (vacaciones)",
+	"value_armed_custom_bypass": "Armada (personalizada)",
+	"value_arming": "Armando",
+	"value_disarming": "Desarmando",
+	"value_pending": "A punto de sonar",
+	"value_triggered": "Sonando",
+	"value_fan_running": "Ventilador en marcha",
+	"value_preheating": "Precalentando",
+	"value_defrosting": "Descongelando",
+	"value_climate_target": "{{current}} → {{target}}",
+	"value_climate_range": "{{low}}–{{high}}",
+	"cap_alarm_status": "Ver si la alarma está activada"
 }

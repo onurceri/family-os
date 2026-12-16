@@ -294,5 +294,21 @@
 	"option_comfort": "Comfort",
 	"option_low": "Low",
 	"option_medium": "Medium",
-	"option_high": "High"
+	"option_high": "High",
+	"value_disarmed": "Disarmed",
+	"value_armed_home": "Armed, at home",
+	"value_armed_away": "Armed, away",
+	"value_armed_night": "Armed, night",
+	"value_armed_vacation": "Armed, holiday",
+	"value_armed_custom_bypass": "Armed, custom",
+	"value_arming": "Arming",
+	"value_disarming": "Disarming",
+	"value_pending": "About to sound",
+	"value_triggered": "Sounding",
+	"value_fan_running": "Fan running",
+	"value_preheating": "Warming up",
+	"value_defrosting": "Defrosting",
+	"value_climate_target": "{{current}} → {{target}}",
+	"value_climate_range": "{{low}}–{{high}}",
+	"cap_alarm_status": "See whether the alarm is on"
 }

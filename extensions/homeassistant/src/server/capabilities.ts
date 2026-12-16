@@ -23,6 +23,16 @@ export const homeassistantPresence = defineCapability({
 	label: 'homeassistant:cap_presence',
 	level: 'view',
 });
+/**
+ * Whether the alarm is on. An alarm's state tells whether the home is empty, so guests do not see
+ * it at first, and a family display shows it only when an admin ticks it for that screen.
+ */
+export const homeassistantAlarmStatus = defineCapability({
+	id: 'homeassistant.alarmStatus',
+	label: 'homeassistant:cap_alarm_status',
+	level: 'view',
+	defaults: { admin: true, member: true, supervised: true, guest: false },
+});
 /** Connecting, changing and disconnecting: the token is a credential of the whole home. */
 export const homeassistantManage = defineCapability({
 	id: 'homeassistant.manage',

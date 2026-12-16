@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Value } from '../src/contract/index.ts';
+import type { Climate, Value } from '../src/contract/index.ts';
 import en from '../src/messages/en.json' with { type: 'json' };
 import tr from '../src/messages/tr.json' with { type: 'json' };
 import { describeValue, numberWords, timeWords, type WordDeps } from '../src/web/words.ts';
@@ -109,7 +109,14 @@ describe('describeValue', () => {
 
 	it('says a lock, a cover and a thermostat', () => {
 		const state = (
-			domain: 'lock' | 'cover' | 'climate' | 'valve' | 'vacuum' | 'media_player',
+			domain:
+				| 'lock'
+				| 'cover'
+				| 'climate'
+				| 'valve'
+				| 'vacuum'
+				| 'media_player'
+				| 'alarm_control_panel',
 			word: string,
 			temperature: number | null = null,
 		) => describeValue({ kind: 'state', domain, state: word, temperature }, deps());
@@ -132,6 +139,74 @@ describe('describeValue', () => {
 		expect(state('media_player', 'buffering').text).toBe('Loading');
 		expect(state('media_player', 'standby').text).toBe('Standby');
 		expect(state('media_player', 'something_new').text).toBe('something_new');
+	});
+
+	it('says an alarm, in the attention colour while it sounds or is about to', () => {
+		const alarm = (word: string) =>
+			describeValue(
+				{ kind: 'state', domain: 'alarm_control_panel', state: word, temperature: null },
+				deps(),
+			);
+		expect(alarm('disarmed')).toEqual({ text: 'Disarmed', tone: 'ink' });
+		expect(alarm('armed_away')).toEqual({ text: 'Armed, away', tone: 'ink' });
+		expect(alarm('armed_night').text).toBe('Armed, night');
+		expect(alarm('arming').text).toBe('Arming');
+		expect(alarm('pending')).toEqual({ text: 'About to sound', tone: 'attention' });
+		expect(alarm('triggered')).toEqual({ text: 'Sounding', tone: 'attention' });
+		expect(alarm('something_new')).toEqual({ text: 'something_new', tone: 'ink' });
+	});
+
+	it('says what a thermostat does, the room and its target, and a short preset', () => {
+		const climate = (word: string, temperature: number | null, extra: Partial<Climate> = {}) =>
+			describeValue(
+				{
+					kind: 'state',
+					domain: 'climate',
+					state: word,
+					temperature,
+					climate: {
+						target: null,
+						low: null,
+						high: null,
+						action: null,
+						preset: null,
+						unit: null,
+						...extra,
+					},
+				},
+				deps(),
+			).text;
+		expect(climate('heat', 21.5, { target: 22, action: 'heating' })).toBe('Heating · 21.5° → 22°');
+		expect(climate('heat', 22, { target: 22, action: 'idle' })).toBe('Idle · 22°');
+		expect(climate('cool', 26, { target: 24 })).toBe('Cooling · 26° → 24°');
+		expect(climate('heat', null, { target: 22 })).toBe('Heating · 22°');
+		expect(climate('heat_cool', 21, { low: 20, high: 24 })).toBe(
+			'Heating and cooling · 21° · 20–24°',
+		);
+		expect(climate('heat', 19, { target: 19, action: 'heating', preset: 'eco' })).toBe(
+			'Heating · 19° · Eco',
+		);
+		expect(climate('heat', 19, { target: 19, preset: 'none' })).toBe('Heating · 19°');
+		expect(climate('off', 18.5, { target: 21, action: 'off' })).toBe('Off · 18.5°');
+		expect(
+			describeValue(
+				{
+					kind: 'state',
+					domain: 'climate',
+					state: 'heat',
+					temperature: 21,
+					climate: {
+						target: 22,
+						low: null,
+						high: null,
+						action: 'heating',
+						preset: null,
+						unit: null,
+					},
+				},
+				deps(tr),
+			).text,
+		).toBe('Isıtıyor · 21° → 22°');
 	});
 
 	it('asks for a look at an alert, and at nothing else', () => {

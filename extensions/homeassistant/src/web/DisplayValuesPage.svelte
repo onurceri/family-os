@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { SlotProps } from '@famos/ui/slots';
 	import type { Values } from '../contract/index.js';
+	import { withoutAlarms } from './alarm.js';
 	import { loadValues } from './data.js';
 	import { useHomeAssistant } from './i18n.js';
 	import { sayValue, TONE_CLASS } from './say.js';
@@ -22,7 +23,7 @@
 			// Keep what is on screen; the next time round tries again.
 		}
 	}
-	const items = $derived(values?.status === 'ok' ? values.items : []);
+	const items = $derived(values?.status === 'ok' ? withoutAlarms(values.items) : []);
 
 	$effect(() => {
 		if (!shown) return;

@@ -11,6 +11,7 @@
 		"capabilities": [
 			"homeassistant.view",
 			"homeassistant.presence",
+			"homeassistant.alarmStatus",
 			"homeassistant.control",
 			"homeassistant.manage"
 		],

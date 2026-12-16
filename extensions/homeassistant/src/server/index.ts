@@ -7,6 +7,7 @@ import nl from '../messages/nl.json' with { type: 'json' };
 import tr from '../messages/tr.json' with { type: 'json' };
 import {
 	connectionChanged,
+	homeassistantAlarmStatus,
 	homeassistantControl,
 	homeassistantManage,
 	homeassistantPresence,
@@ -100,6 +101,7 @@ export default defineExtension({
 	capabilities: [
 		homeassistantView,
 		homeassistantPresence,
+		homeassistantAlarmStatus,
 		homeassistantControl,
 		homeassistantManage,
 	],

@@ -8,6 +8,7 @@ import {
 	type Entities,
 	EntitiesQuerySchema,
 	EntitiesSchema,
+	isAlarm,
 	type Persons,
 	PersonsSchema,
 	type PresenceList,
@@ -15,7 +16,11 @@ import {
 	type Values,
 	ValuesSchema,
 } from '../contract/index.ts';
-import { homeassistantManage, homeassistantView } from './capabilities.ts';
+import {
+	homeassistantAlarmStatus,
+	homeassistantManage,
+	homeassistantView,
+} from './capabilities.ts';
 import { load } from './connection.ts';
 import { loadItems, mayControl } from './items.ts';
 import { ENTITY_MAX_BYTES, ENTITY_TIMEOUT_MS, LIST_MAX_BYTES, LIST_TIMEOUT_MS } from './limits.ts';
@@ -224,10 +229,15 @@ export const getValues = defineRoute({
 	summary: 'What the family shows from Home Assistant, read live (cached for a minute)',
 	requires: homeassistantView.id,
 	response: ValuesSchema,
-	async handle(ctx) {
+	async handle(ctx, { actor }) {
 		const memory = memoryOf(ctx);
 		const connection = await credentials(ctx);
 		if (!connection) return { items: [], status: 'not_connected' as const };
+		const alarms = ctx.access.can(actor, homeassistantAlarmStatus.id);
+		const forReader = (values: Values): Values =>
+			alarms
+				? values
+				: { ...values, items: values.items.filter((item) => !isAlarm(item.entityId)) };
 		const rows = await loadItems(ctx.db);
 		const key = JSON.stringify([
 			connection.stamp,
@@ -236,12 +246,13 @@ export const getValues = defineRoute({
 		const now = ctx.clock.now();
 		const hit = memory.values;
 		const keep = now < memory.settlingUntil ? SETTLING_CACHE_MS : CACHE_MS;
-		if (hit && hit.key === key && now - hit.at >= 0 && now - hit.at < keep) return hit.value;
+		if (hit && hit.key === key && now - hit.at >= 0 && now - hit.at < keep)
+			return forReader(hit.value);
 		// A round that began before a switch is not joined, nor kept: it may hold the old state.
 		const generation = memory.switches;
 		const value = await once(memory, `values:${generation}:${key}`, () => readValues(ctx));
 		if (memory.switches === generation) memory.values = { key, at: ctx.clock.now(), value };
-		return value;
+		return forReader(value);
 	},
 });
 

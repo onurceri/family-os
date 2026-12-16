@@ -2,6 +2,7 @@
 	import { DisplayRow, DisplaySection } from '@famos/ui/famos';
 	import { House } from '@lucide/svelte';
 	import type { Values } from '../contract/index.js';
+	import { withoutAlarms } from './alarm.js';
 	import { loadValues } from './data.js';
 	import { useHomeAssistant } from './i18n.js';
 	import { sayValue, TONE_CLASS } from './say.js';
@@ -22,7 +23,7 @@
 			// Keep what is on screen; the next refresh tries again.
 		}
 	}
-	const shown = $derived(values?.status === 'ok' ? values.items : []);
+	const shown = $derived(values?.status === 'ok' ? withoutAlarms(values.items) : []);
 	/** Every item the family chose, unless the display has room for fewer. */
 	const max = $derived(Math.max(1, rows ?? shown.length));
 
