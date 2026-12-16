@@ -1686,7 +1686,8 @@
 																			"climate",
 																			"valve",
 																			"vacuum",
-																			"media_player"
+																			"media_player",
+																			"alarm_control_panel"
 																		]
 																	},
 																	"state": {
@@ -1822,6 +1823,58 @@
 																				]
 																			}
 																		}
+																	},
+																	"climate": {
+																		"type": "object",
+																		"properties": {
+																			"target": {
+																				"type": [
+																					"number",
+																					"null"
+																				]
+																			},
+																			"low": {
+																				"type": [
+																					"number",
+																					"null"
+																				]
+																			},
+																			"high": {
+																				"type": [
+																					"number",
+																					"null"
+																				]
+																			},
+																			"action": {
+																				"type": [
+																					"string",
+																					"null"
+																				],
+																				"maxLength": 40
+																			},
+																			"preset": {
+																				"type": [
+																					"string",
+																					"null"
+																				],
+																				"maxLength": 40
+																			},
+																			"unit": {
+																				"type": [
+																					"string",
+																					"null"
+																				],
+																				"maxLength": 10
+																			}
+																		},
+																		"required": [
+																			"target",
+																			"low",
+																			"high",
+																			"action",
+																			"preset",
+																			"unit"
+																		]
 																	}
 																},
 																"required": [
@@ -2440,7 +2493,8 @@
 																			"climate",
 																			"valve",
 																			"vacuum",
-																			"media_player"
+																			"media_player",
+																			"alarm_control_panel"
 																		]
 																	},
 																	"state": {
@@ -2576,6 +2630,58 @@
 																				]
 																			}
 																		}
+																	},
+																	"climate": {
+																		"type": "object",
+																		"properties": {
+																			"target": {
+																				"type": [
+																					"number",
+																					"null"
+																				]
+																			},
+																			"low": {
+																				"type": [
+																					"number",
+																					"null"
+																				]
+																			},
+																			"high": {
+																				"type": [
+																					"number",
+																					"null"
+																				]
+																			},
+																			"action": {
+																				"type": [
+																					"string",
+																					"null"
+																				],
+																				"maxLength": 40
+																			},
+																			"preset": {
+																				"type": [
+																					"string",
+																					"null"
+																				],
+																				"maxLength": 40
+																			},
+																			"unit": {
+																				"type": [
+																					"string",
+																					"null"
+																				],
+																				"maxLength": 10
+																			}
+																		},
+																		"required": [
+																			"target",
+																			"low",
+																			"high",
+																			"action",
+																			"preset",
+																			"unit"
+																		]
 																	}
 																},
 																"required": [

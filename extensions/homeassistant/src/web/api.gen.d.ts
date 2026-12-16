@@ -1075,7 +1075,7 @@ export interface operations {
                                 /** @enum {string} */
                                 kind: "state";
                                 /** @enum {string} */
-                                domain: "lock" | "cover" | "climate" | "valve" | "vacuum" | "media_player";
+                                domain: "lock" | "cover" | "climate" | "valve" | "vacuum" | "media_player" | "alarm_control_panel";
                                 state: string;
                                 temperature: number | null;
                                 levels?: {
@@ -1101,6 +1101,14 @@ export interface operations {
                                         options: string[];
                                         current: string | null;
                                     };
+                                };
+                                climate?: {
+                                    target: number | null;
+                                    low: number | null;
+                                    high: number | null;
+                                    action: string | null;
+                                    preset: string | null;
+                                    unit: string | null;
                                 };
                             } | {
                                 /** @enum {string} */
@@ -1300,7 +1308,7 @@ export interface operations {
                                 /** @enum {string} */
                                 kind: "state";
                                 /** @enum {string} */
-                                domain: "lock" | "cover" | "climate" | "valve" | "vacuum" | "media_player";
+                                domain: "lock" | "cover" | "climate" | "valve" | "vacuum" | "media_player" | "alarm_control_panel";
                                 state: string;
                                 temperature: number | null;
                                 levels?: {
@@ -1326,6 +1334,14 @@ export interface operations {
                                         options: string[];
                                         current: string | null;
                                     };
+                                };
+                                climate?: {
+                                    target: number | null;
+                                    low: number | null;
+                                    high: number | null;
+                                    action: string | null;
+                                    preset: string | null;
+                                    unit: string | null;
                                 };
                             } | {
                                 /** @enum {string} */

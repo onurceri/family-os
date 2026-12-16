@@ -75,7 +75,7 @@ When the page says **Connected**, use **What to show**:
 
 **Good to know**
 - Up to 12 things. Tap a row to rename, reorder or remove. Disconnecting keeps the list.
-- Sensors, doors, windows, lights, switches, locks, covers, thermostats, scenes and anything with a state. Lights and locks show state only; [switching](#switch-things-from-familyos) needs its own permission.
+- Sensors, doors, windows, lights, switches, locks, covers, thermostats, alarm panels, scenes and anything with a state. Lights and locks show state only; [switching](#switch-things-from-familyos) needs its own permission.
 - **People, phones and places** are not offered: see [Who is home](#who-is-home).
 - Everyone who may see Home Assistant values sees them on Today, in a section hideable in **What Today shows**.
 - A family display shows them when allowed in **Settings → Family → Devices and displays**. Add the page **Around the house** under **Pages** in the screen's panel ([Family displays](displays.md#pages)) for a whole screen: two columns on a large one, with a count of those that do not fit.
@@ -87,11 +87,18 @@ When the page says **Connected**, use **What to show**:
 | Doors, windows, covers | **Open** / **Closed** |
 | Locks | **Locked** / **Unlocked** |
 | Dimmable lights | **On · 60 %** |
+| Thermostats | **Heating · 20.5° → 22°** (doing now · room → target), **Idle · 21° · 19–24°** (heat and cool), **Off · 18°**; a preset such as **Eco** is added |
+| Alarm panels | **Disarmed**, **Armed, away**, **Armed, night** …, **Arming**, **About to sound**, **Sounding** |
 | Anything unknown | **Not available** |
 
 Other things (motion, fans, vacuums, media players, scenes) read as you would expect, for example **Detected** / **Clear**, **Speed 2**, **Docked**, **Playing**, **Last run 22:10**.
 
 Anything else is worded as Home Assistant words it.
+
+**Alarm panels**
+- An alarm that is **Sounding** or **About to sound** moves to the top of the list on Today, in the attention colour.
+- Its state says whether the home is empty, so it needs the role permission **See whether the alarm is on**: every role but Guest at first (**Settings → Family → Roles**). Without it the alarm is left out.
+- A family display shows it only when **See whether the alarm is on** is ticked in the screen's panel (**Settings → Family → Devices and displays**; off for a new screen). It then shows as a small badge under the clock (**Alarm · Armed, away**), red while it sounds, and not in the list.
 
 ### Switch things from FamilyOS
 
@@ -158,7 +165,7 @@ Texts go only to your Home Assistant, then through its push service to the phone
 
 - The assistant cannot know who is home or switch anything.
 - No map, only a place's name.
-- Thermostats and alarm panels can be shown, not switched (no temperature setting, arming, disarming).
+- Thermostats and alarm panels can be shown, not switched yet (no temperature setting, arming, disarming).
 - Fans have no oscillation or direction, only speeds and presets.
 - Lights have no colour or colour temperature, only brightness.
 - Media players have no source or track, and covers no tilt.

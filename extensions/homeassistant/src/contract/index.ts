@@ -433,7 +433,18 @@ export const STATE_DOMAINS = [
 	'valve',
 	'vacuum',
 	'media_player',
+	'alarm_control_panel',
 ] as const;
+
+/** Alarm panels: their state is shown only to those who hold `homeassistant.alarmStatus`. */
+export const ALARM_DOMAIN = 'alarm_control_panel';
+export const isAlarm = (entityId: string) => entityId.startsWith(`${ALARM_DOMAIN}.`);
+
+/**
+ * The alarm states that need someone now: it sounds, or it is about to (an entry delay). Today
+ * puts these first and in the attention colour.
+ */
+export const ALARM_URGENT_STATES: readonly string[] = ['triggered', 'pending'];
 
 /** The most options (modes, presets) kept of an entity, and the longest word of one. */
 export const MAX_OPTIONS = 20;
@@ -444,6 +455,22 @@ const OptionsSchema = z.object({
 	current: z.string().max(MAX_OPTION_LENGTH).nullable(),
 });
 const PercentSchema = z.object({ percent: z.number().int().min(0).max(100).nullable() });
+
+/**
+ * What a thermostat reads besides its mode, from its attributes: what it aims at (one target, or
+ * a range in a heat-and-cool mode), what it is doing now (Home Assistant's `hvac_action`) and its
+ * preset. Each is null when the thermostat does not say.
+ */
+export const ClimateSchema = z.object({
+	target: z.number().nullable(),
+	low: z.number().nullable(),
+	high: z.number().nullable(),
+	action: z.string().max(MAX_OPTION_LENGTH).nullable(),
+	preset: z.string().max(MAX_OPTION_LENGTH).nullable(),
+	/** `°C` or `°F`, as Home Assistant says it (2026.11 and newer); null before. */
+	unit: z.string().max(10).nullable(),
+});
+export type Climate = z.infer<typeof ClimateSchema>;
 
 /**
  * What a thing can be set to beyond on and off, from what it reports now: only the groups it
@@ -486,7 +513,7 @@ export const ValueSchema = z.discriminatedUnion('kind', [
 		/** What a light, a fan or a humidifier can be set to besides on and off. */
 		levels: LevelsSchema.optional(),
 	}),
-	/** A lock, a cover, a valve, a vacuum, a media player or a thermostat: Home Assistant's state word, and a temperature if it has one. */
+	/** A lock, a cover, a valve, a vacuum, a media player, a thermostat or an alarm panel: Home Assistant's state word, and a temperature if it has one. */
 	z.object({
 		kind: z.literal('state'),
 		domain: z.enum(STATE_DOMAINS),
@@ -494,6 +521,8 @@ export const ValueSchema = z.discriminatedUnion('kind', [
 		temperature: z.number().nullable(),
 		/** A cover's or valve's position, a media player's volume. */
 		levels: LevelsSchema.optional(),
+		/** A thermostat's target, what it is doing and its preset. */
+		climate: ClimateSchema.optional(),
 	}),
 	z.object({ kind: z.literal('text'), text: z.string() }),
 ]);

@@ -127,6 +127,37 @@ describe('values', () => {
 		expect((await values(display(true))).items).toHaveLength(1);
 	});
 
+	it('shows an alarm only to those who may see whether it is on', async () => {
+		serveEntity(DOOR);
+		serveEntity(entity('alarm_control_panel.home', 'armed_away', { code_format: 'number' }));
+		await connect();
+		await add('binary_sensor.front_door', 'Door');
+		await add('alarm_control_panel.home', 'Alarm');
+		const guest = (await k.member('guest')).actor;
+		const supervised = (await k.member('supervised')).actor;
+		const display = (alarm: boolean): Actor => ({
+			kind: 'display',
+			deviceId: 'dev',
+			capabilities: ['homeassistant.view', ...(alarm ? ['homeassistant.alarmStatus'] : [])],
+			showNames: false,
+		});
+		const labels = async (actor: Actor) => (await values(actor)).items.map((i) => i.label);
+		expect(await labels(admin)).toEqual(['Door', 'Alarm']);
+		expect(await labels(supervised)).toEqual(['Door', 'Alarm']);
+		expect(await labels(guest)).toEqual(['Door']);
+		expect(await labels(display(false))).toEqual(['Door']);
+		expect(await labels(display(true))).toEqual(['Door', 'Alarm']);
+		// The minute's answer is kept for everyone, but each reader still gets only their part.
+		expect(stateRequests()).toHaveLength(2);
+		const alarm = (await values(admin)).items[1];
+		expect(alarm?.value).toEqual({
+			kind: 'state',
+			domain: 'alarm_control_panel',
+			state: 'armed_away',
+			temperature: null,
+		});
+	});
+
 	it('asks once a minute, however many ask', async () => {
 		serveEntity(DOOR);
 		await connect();

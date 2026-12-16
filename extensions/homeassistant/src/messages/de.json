@@ -294,5 +294,21 @@
 	"option_comfort": "Komfort",
 	"option_low": "Niedrig",
 	"option_medium": "Mittel",
-	"option_high": "Hoch"
+	"option_high": "Hoch",
+	"value_disarmed": "Unscharf",
+	"value_armed_home": "Scharf (zu Hause)",
+	"value_armed_away": "Scharf (abwesend)",
+	"value_armed_night": "Scharf (Nacht)",
+	"value_armed_vacation": "Scharf (Urlaub)",
+	"value_armed_custom_bypass": "Scharf (benutzerdefiniert)",
+	"value_arming": "Wird scharf geschaltet",
+	"value_disarming": "Wird unscharf geschaltet",
+	"value_pending": "Alarm gleich",
+	"value_triggered": "Alarm ausgelöst",
+	"value_fan_running": "Lüfter läuft",
+	"value_preheating": "Vorheizen",
+	"value_defrosting": "Abtauen",
+	"value_climate_target": "{{current}} → {{target}}",
+	"value_climate_range": "{{low}}–{{high}}",
+	"cap_alarm_status": "Sehen, ob die Alarmanlage scharf ist"
 }

@@ -64,6 +64,14 @@ export default defineWebExtension({
 			component: () => import('./DisplayValues.svelte'),
 		},
 		{
+			// In the clock row of a family display, only where an admin ticked it for that screen.
+			slot: 'display.status',
+			id: 'homeassistant.alarm',
+			order: 20,
+			requires: 'homeassistant.alarmStatus',
+			component: () => import('./DisplayAlarm.svelte'),
+		},
+		{
 			// A page of its own on a family display, between Today's turns.
 			slot: 'display.page',
 			id: 'homeassistant.values',

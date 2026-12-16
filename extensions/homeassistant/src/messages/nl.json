@@ -294,5 +294,21 @@
 	"option_comfort": "Comfort",
 	"option_low": "Laag",
 	"option_medium": "Gemiddeld",
-	"option_high": "Hoog"
+	"option_high": "Hoog",
+	"value_disarmed": "Uitgeschakeld",
+	"value_armed_home": "Ingeschakeld (thuis)",
+	"value_armed_away": "Ingeschakeld (afwezig)",
+	"value_armed_night": "Ingeschakeld (nacht)",
+	"value_armed_vacation": "Ingeschakeld (vakantie)",
+	"value_armed_custom_bypass": "Ingeschakeld (aangepast)",
+	"value_arming": "Wordt ingeschakeld",
+	"value_disarming": "Wordt uitgeschakeld",
+	"value_pending": "Gaat zo af",
+	"value_triggered": "Gaat af",
+	"value_fan_running": "Ventilator draait",
+	"value_preheating": "Voorverwarmen",
+	"value_defrosting": "Ontdooien",
+	"value_climate_target": "{{current}} → {{target}}",
+	"value_climate_range": "{{low}}–{{high}}",
+	"cap_alarm_status": "Zien of het alarm aan staat"
 }

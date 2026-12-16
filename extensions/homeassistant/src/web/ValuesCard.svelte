@@ -6,6 +6,7 @@
 	import { detailsFor } from './controls.js';
 	import { loadValues } from './data.js';
 	import { useHomeAssistant } from './i18n.js';
+	import { urgentFirst } from './alarm.js';
 	import { sayValue, TONE_CLASS } from './say.js';
 	import { createSwitcher } from './switching.svelte.js';
 	import ThingSheet from './ThingSheet.svelte';
@@ -33,7 +34,7 @@
 		}
 		return values;
 	}
-	const shown = $derived(values?.status === 'ok' ? values.items : []);
+	const shown = $derived(values?.status === 'ok' ? urgentFirst(values.items) : []);
 	/** The row whose sheet is open, read live so the sheet follows the value. */
 	let openId = $state<string | null>(null);
 	const opened = $derived(shown.find((item) => item.id === openId) ?? null);

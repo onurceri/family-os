@@ -294,5 +294,21 @@
 	"option_comfort": "Konfor",
 	"option_low": "Düşük",
 	"option_medium": "Orta",
-	"option_high": "Yüksek"
+	"option_high": "Yüksek",
+	"value_disarmed": "Devre dışı",
+	"value_armed_home": "Kurulu (evde)",
+	"value_armed_away": "Kurulu (dışarıda)",
+	"value_armed_night": "Kurulu (gece)",
+	"value_armed_vacation": "Kurulu (tatil)",
+	"value_armed_custom_bypass": "Kurulu (özel)",
+	"value_arming": "Kuruluyor",
+	"value_disarming": "Devre dışı bırakılıyor",
+	"value_pending": "Çalmak üzere",
+	"value_triggered": "Çalıyor",
+	"value_fan_running": "Fan çalışıyor",
+	"value_preheating": "Ön ısıtma",
+	"value_defrosting": "Buz çözüyor",
+	"value_climate_target": "{{current}} → {{target}}",
+	"value_climate_range": "{{low}}–{{high}}",
+	"cap_alarm_status": "Alarmın kurulu olup olmadığını görmek"
 }

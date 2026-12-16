@@ -1,4 +1,4 @@
-import { fanSpeeds, type Value } from '../contract/index.js';
+import { ALARM_URGENT_STATES, type Climate, fanSpeeds, type Value } from '../contract/index.js';
 
 /**
  * A value of Home Assistant in words. Pure: the translator and the formatters come in, so the
@@ -48,6 +48,21 @@ export type ValueWord =
 	| 'value_on'
 	| 'value_off'
 	| 'value_percent'
+	| 'value_disarmed'
+	| 'value_armed_home'
+	| 'value_armed_away'
+	| 'value_armed_night'
+	| 'value_armed_vacation'
+	| 'value_armed_custom_bypass'
+	| 'value_arming'
+	| 'value_disarming'
+	| 'value_pending'
+	| 'value_triggered'
+	| 'value_fan_running'
+	| 'value_preheating'
+	| 'value_defrosting'
+	| 'value_climate_target'
+	| 'value_climate_range'
 	| OptionWord;
 
 /** The words of the modes and presets Home Assistant names most often; any other is shown as it is. */
@@ -113,7 +128,7 @@ const BINARY: Record<string, { on: ValueWord; off: ValueWord; alertWhenOn?: bool
 	connectivity: { on: 'value_connected', off: 'value_disconnected' },
 };
 
-/** State words of locks, covers, valves, vacuums, media players and thermostats; any other state is said as Home Assistant says it. */
+/** State words of locks, covers, valves, vacuums, media players, thermostats and alarm panels; any other state is said as Home Assistant says it. */
 const STATE_WORDS: Record<string, Record<string, ValueWord>> = {
 	lock: {
 		locked: 'value_locked',
@@ -163,7 +178,72 @@ const STATE_WORDS: Record<string, Record<string, ValueWord>> = {
 		dry: 'value_dry_mode',
 		fan_only: 'value_fan_only',
 	},
+	alarm_control_panel: {
+		disarmed: 'value_disarmed',
+		armed_home: 'value_armed_home',
+		armed_away: 'value_armed_away',
+		armed_night: 'value_armed_night',
+		armed_vacation: 'value_armed_vacation',
+		armed_custom_bypass: 'value_armed_custom_bypass',
+		arming: 'value_arming',
+		disarming: 'value_disarming',
+		pending: 'value_pending',
+		triggered: 'value_triggered',
+	},
 };
+
+/** What a thermostat is doing now (Home Assistant's `hvac_action`), said before its mode. */
+const CLIMATE_ACTIONS: Record<string, ValueWord> = {
+	heating: 'value_heat',
+	cooling: 'value_cool',
+	drying: 'value_dry_mode',
+	idle: 'value_idle',
+	fan: 'value_fan_running',
+	preheating: 'value_preheating',
+	defrosting: 'value_defrosting',
+};
+
+/** A preset is added to a thermostat's line only when it says something besides the mode. */
+const QUIET_PRESETS = new Set(['none', 'home']);
+
+/**
+ * A thermostat's line: what it does now (or its mode), the room's temperature and what it aims
+ * at ("Heating · 21.5° → 22°", once when they are the same), and a short preset ("Eco"). Off says only the room's temperature.
+ */
+function climateWords(
+	state: string,
+	current: number | null,
+	climate: Climate | undefined,
+	deps: WordDeps,
+): string {
+	const degrees = (n: number) => `${deps.number(n)}°`;
+	const mode = STATE_WORDS.climate?.[state];
+	const doing = state !== 'off' && climate?.action ? CLIMATE_ACTIONS[climate.action] : undefined;
+	const parts = [doing ? deps.t(doing) : mode ? deps.t(mode) : state];
+	const now = current === null ? null : degrees(current);
+	if (state === 'off' || !climate) {
+		if (now) parts.push(now);
+		return parts.join(' · ');
+	}
+	if (climate.target !== null) {
+		const target = degrees(climate.target);
+		// A room already at its target says it once.
+		parts.push(
+			now && now !== target ? deps.t('value_climate_target', { current: now, target }) : target,
+		);
+	} else if (climate.low !== null && climate.high !== null) {
+		if (now) parts.push(now);
+		parts.push(
+			deps.t('value_climate_range', { low: deps.number(climate.low), high: degrees(climate.high) }),
+		);
+	} else if (now) parts.push(now);
+	const preset = climate.preset;
+	if (preset && !QUIET_PRESETS.has(preset.toLowerCase())) {
+		const said = optionWords(preset, (key) => deps.t(key));
+		if (said.length <= MODE_FITS) parts.push(said);
+	}
+	return parts.join(' · ');
+}
 
 /** A mode is added to a humidifier's line only when it is short enough to fit beside the rest. */
 const MODE_FITS = 8;
@@ -214,6 +294,11 @@ export function describeValue(value: Value, deps: WordDeps): ValueText {
 			return { text: parts.join(' · '), tone: alert ? 'attention' : 'ink' };
 		}
 		case 'state': {
+			if (value.domain === 'climate')
+				return {
+					text: climateWords(value.state, value.temperature, value.climate, deps),
+					tone: 'ink',
+				};
 			const key = STATE_WORDS[value.domain]?.[value.state];
 			const word = key ? deps.t(key) : value.state;
 			const parts = [word];
@@ -224,7 +309,13 @@ export function describeValue(value: Value, deps: WordDeps): ValueText {
 			return {
 				text: parts.join(' · '),
 				// A jammed lock or cover, or a vacuum that stopped on an error, needs someone to look.
-				tone: value.state === 'jammed' || value.state === 'error' ? 'attention' : 'ink',
+				// An alarm that sounds, or is about to, too.
+				tone:
+					value.state === 'jammed' ||
+					value.state === 'error' ||
+					(value.domain === 'alarm_control_panel' && ALARM_URGENT_STATES.includes(value.state))
+						? 'attention'
+						: 'ink',
 			};
 		}
 		case 'text':

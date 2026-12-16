@@ -33,6 +33,7 @@ describe('parseState', () => {
 			percentage: null,
 			percentageStep: null,
 			levels: null,
+			climate: null,
 			changedAt: Date.parse('2026-10-17T08:30:00+00:00'),
 		});
 	});
@@ -229,14 +230,49 @@ describe('toValue', () => {
 		expect(value('media_player.tv', 'unavailable')).toEqual({ kind: 'unavailable' });
 	});
 
-	it('reads a thermostat by its state and current temperature, and nothing else of it', () => {
+	it('reads a thermostat: its mode, the room, its target, what it does, its preset and unit', () => {
 		const read = value('climate.hall', 'heat', {
 			current_temperature: 21.5,
 			temperature: 23,
 			hvac_modes: ['heat', 'off'],
+			hvac_action: 'heating',
+			preset_mode: 'eco',
+			temperature_unit: '°C',
 			friendly_name: 'Hall',
 		});
-		expect(read).toEqual({ kind: 'state', domain: 'climate', state: 'heat', temperature: 21.5 });
+		expect(read).toEqual({
+			kind: 'state',
+			domain: 'climate',
+			state: 'heat',
+			temperature: 21.5,
+			climate: { target: 23, low: null, high: null, action: 'heating', preset: 'eco', unit: '°C' },
+		});
+	});
+
+	it('reads the range of a thermostat that heats and cools, and nothing it does not say', () => {
+		const read = value('climate.hall', 'heat_cool', {
+			current_temperature: 21,
+			target_temp_low: 20,
+			target_temp_high: 24,
+		});
+		expect(read).toMatchObject({
+			climate: { target: null, low: 20, high: 24, action: null, preset: null, unit: null },
+		});
+	});
+
+	it('reads an alarm panel by its state, and nothing else of it', () => {
+		const read = value('alarm_control_panel.home', 'armed_away', {
+			code_format: 'number',
+			changed_by: 'Keypad 1',
+			code_arm_required: true,
+			friendly_name: 'Home alarm',
+		});
+		expect(read).toEqual({
+			kind: 'state',
+			domain: 'alarm_control_panel',
+			state: 'armed_away',
+			temperature: null,
+		});
 	});
 
 	it('says any other state as Home Assistant says it', () => {
