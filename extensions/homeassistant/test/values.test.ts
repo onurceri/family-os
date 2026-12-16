@@ -157,6 +157,7 @@ describe('values', () => {
 			domain: 'alarm_control_panel',
 			state: 'armed_away',
 			temperature: null,
+			alarm: { codeFormat: 'number', codeToArm: true, modes: [] },
 		});
 	});
 

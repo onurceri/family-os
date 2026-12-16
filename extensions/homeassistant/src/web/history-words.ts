@@ -1,4 +1,11 @@
-import { controlDomain, type Operation, type SwitchEntry } from '../contract/index.js';
+import {
+	type AlarmMode,
+	alarmModeOf,
+	controlDomain,
+	isAlarmOperation,
+	type Operation,
+	type SwitchEntry,
+} from '../contract/index.js';
 
 /** The catalog key that says a switch that went through ("{{who}} turned on {{name}}"). */
 export type HistoryKey =
@@ -21,7 +28,15 @@ export type HistoryKey =
 	| 'history_set_percentage'
 	| 'history_set_value'
 	| 'history_set_volume'
-	| 'history_run';
+	| 'history_run'
+	| 'history_alarm_disarm'
+	| 'history_alarm_arm';
+
+type FailedKey =
+	| 'history_failed'
+	| 'history_failed_set'
+	| 'history_failed_disarm'
+	| 'history_failed_arm';
 
 /** What a switch set to, by kind: a percentage or one of a list of words. */
 const SETS_NUMBER = new Set([
@@ -43,6 +58,8 @@ export function historyKey(
 ): HistoryKey {
 	const domain = controlDomain(entityId);
 	if ((domain === 'scene' || domain === 'script') && operation === 'turn_on') return 'history_run';
+	if (isAlarmOperation(operation))
+		return operation === 'alarm_disarm' ? 'history_alarm_disarm' : 'history_alarm_arm';
 	if (operation === 'volume_set') return 'history_set_volume';
 	if (SETS_NUMBER.has(operation) || SETS_WORD.has(operation)) return 'history_set_value';
 	if (operation === 'turn_on' && chosen != null) return 'history_set_value';
@@ -51,7 +68,7 @@ export function historyKey(
 
 export interface HistoryDeps {
 	t(
-		key: HistoryKey | 'history_failed' | 'history_failed_set' | 'history_someone',
+		key: HistoryKey | FailedKey | 'history_someone' | `alarm_mode_${AlarmMode}`,
 		params?: Record<string, string>,
 	): string;
 	/** A whole percentage in words ("60 %"). */
@@ -78,15 +95,21 @@ export function describeSwitch(
 	const when = deps.time(entry.at);
 	if (!entry.ok)
 		return {
-			// A thermostat is set, not switched, and says so when it could not be.
-			title: deps.t(
-				controlDomain(entry.entityId) === 'climate' ? 'history_failed_set' : 'history_failed',
-				{
-					name: entry.label,
-				},
-			),
+			// A thermostat is set and an alarm armed, not switched: each says so when it could not be.
+			title: deps.t(failedKey(entry), { name: entry.label }),
 			meta: who ? `${who} · ${when}` : when,
 		};
+	if (isAlarmOperation(entry.operation)) {
+		const mode = alarmModeOf(entry.operation);
+		return {
+			title: deps.t(historyKey(entry.entityId, entry.operation), {
+				who: who ?? deps.t('history_someone'),
+				name: entry.label,
+				value: mode ? deps.t(`alarm_mode_${mode}`) : '',
+			}),
+			meta: when,
+		};
+	}
 	const chosen = entry.chosen ?? null;
 	const number = chosen !== null && !SETS_WORD.has(entry.operation) ? Number(chosen) : null;
 	const value =
@@ -106,4 +129,10 @@ export function describeSwitch(
 		}),
 		meta: when,
 	};
+}
+
+function failedKey(entry: SwitchEntry): FailedKey {
+	if (entry.operation === 'alarm_disarm') return 'history_failed_disarm';
+	if (isAlarmOperation(entry.operation)) return 'history_failed_arm';
+	return controlDomain(entry.entityId) === 'climate' ? 'history_failed_set' : 'history_failed';
 }

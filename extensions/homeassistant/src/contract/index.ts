@@ -117,6 +117,15 @@ export const CONTROLS = {
 	script: ['turn_on'],
 	// A thermostat is set, never switched: its own action, behind its own permission.
 	climate: ['set_hvac_mode', 'set_temperature', 'set_preset_mode'],
+	// An alarm is armed and disarmed with its code, never switched: its own action and permission.
+	alarm_control_panel: [
+		'alarm_disarm',
+		'alarm_arm_home',
+		'alarm_arm_away',
+		'alarm_arm_night',
+		'alarm_arm_vacation',
+		'alarm_arm_custom_bypass',
+	],
 } as const;
 export type ControlDomain = keyof typeof CONTROLS;
 export type Operation = (typeof CONTROLS)[ControlDomain][number];
@@ -146,6 +155,12 @@ export const OPERATIONS = [
 	'volume_set',
 	'set_hvac_mode',
 	'set_temperature',
+	'alarm_disarm',
+	'alarm_arm_home',
+	'alarm_arm_away',
+	'alarm_arm_night',
+	'alarm_arm_vacation',
+	'alarm_arm_custom_bypass',
 ] as const satisfies readonly Operation[];
 export const OperationSchema = z.enum(OPERATIONS);
 
@@ -432,6 +447,49 @@ export const SetClimateInputSchema = z.object({
 	value: z.union([z.number(), z.string().min(1).max(100)]),
 });
 
+/** The longest code FamilyOS passes on to an alarm panel. */
+export const MAX_ALARM_CODE = 64;
+/** Wrong codes in a row before FamilyOS stops asking the alarm for a while, and for how long. */
+export const ALARM_TRIES = 5;
+export const ALARM_WAIT_MS = 5 * 60 * 1000;
+
+/** Arming in one of its modes, or disarming. */
+export const ALARM_OPERATIONS = [
+	'alarm_disarm',
+	'alarm_arm_home',
+	'alarm_arm_away',
+	'alarm_arm_night',
+	'alarm_arm_vacation',
+	'alarm_arm_custom_bypass',
+] as const;
+export type AlarmOperation = (typeof ALARM_OPERATIONS)[number];
+export const isAlarmOperation = (operation: string): operation is AlarmOperation =>
+	(ALARM_OPERATIONS as readonly string[]).includes(operation);
+
+/** The mode an arming operation sets, or null for disarming. */
+export const alarmModeOf = (operation: AlarmOperation): AlarmMode | null =>
+	operation === 'alarm_disarm' ? null : (operation.slice('alarm_arm_'.length) as AlarmMode);
+
+/**
+ * Arming or disarming an alarm. The code is typed each time: it is passed to Home Assistant once
+ * and never kept, logged or shown (left out when the alarm asks for none).
+ */
+export const SetAlarmInputSchema = z.object({
+	id: ItemIdSchema,
+	operation: z.enum(ALARM_OPERATIONS),
+	code: z.string().min(1).max(MAX_ALARM_CODE).optional(),
+});
+
+/**
+ * How many codes may still be tried on an alarm before FamilyOS waits, and until when it waits
+ * (null when it does not).
+ */
+export const AlarmTriesSchema = z.object({
+	left: z.number().int().min(0).max(ALARM_TRIES),
+	waitUntil: z.number().int().nullable(),
+});
+export type AlarmTries = z.infer<typeof AlarmTriesSchema>;
+
 export const SwitchInputSchema = z.object({
 	id: ItemIdSchema,
 	operation: OperationSchema,
@@ -481,7 +539,11 @@ export type SwitchHistory = z.infer<typeof SwitchHistorySchema>;
 export const switchesChangedPayload = z.object({});
 
 /** A switch could not be done; only the person who asked for it hears of it. */
-export const switchFailedPayload = z.object({ id: ItemIdSchema });
+export const switchFailedPayload = z.object({
+	id: ItemIdSchema,
+	/** `wrong_code`: an alarm did not take the code; `waiting`: too many wrong codes in a row. */
+	reason: z.enum(['wrong_code', 'waiting']).optional(),
+});
 /** Something was switched: the values are worth reading again. */
 export const valuesChangedPayload = z.object({ id: ItemIdSchema });
 
@@ -538,6 +600,34 @@ export const ClimateSchema = z.object({
 });
 export type Climate = z.infer<typeof ClimateSchema>;
 
+/** The ways an alarm can be armed, as Home Assistant's services name them after `alarm_arm_`. */
+export const ALARM_MODES = ['home', 'away', 'night', 'vacation', 'custom_bypass'] as const;
+export const AlarmModeSchema = z.enum(ALARM_MODES);
+export type AlarmMode = z.infer<typeof AlarmModeSchema>;
+
+/**
+ * Home Assistant's `supported_features` bits of an alarm panel, by the mode each one allows
+ * (triggering it, 8, is never offered from FamilyOS).
+ */
+export const ALARM_MODE_FEATURES: Readonly<Record<AlarmMode, number>> = {
+	home: 1,
+	away: 2,
+	night: 4,
+	custom_bypass: 16,
+	vacation: 32,
+};
+
+/**
+ * What an alarm panel asks for: its code's form (digits, any text, or none) and whether arming
+ * needs it too (disarming always does when it has a code), and how it can be armed.
+ */
+export const AlarmSchema = z.object({
+	codeFormat: z.enum(['number', 'text']).nullable(),
+	codeToArm: z.boolean(),
+	modes: z.array(AlarmModeSchema),
+});
+export type Alarm = z.infer<typeof AlarmSchema>;
+
 /**
  * What a thing can be set to beyond on and off, from what it reports now: only the groups it
  * offers are present. A percentage is null while it is not known (a light that is off).
@@ -589,6 +679,8 @@ export const ValueSchema = z.discriminatedUnion('kind', [
 		levels: LevelsSchema.optional(),
 		/** A thermostat's target, what it is doing and its preset. */
 		climate: ClimateSchema.optional(),
+		/** What an alarm panel asks for and how it can be armed. */
+		alarm: AlarmSchema.optional(),
 	}),
 	z.object({ kind: z.literal('text'), text: z.string() }),
 ]);

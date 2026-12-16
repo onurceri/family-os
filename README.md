@@ -116,7 +116,7 @@ as its browser is Chrome 106 or newer.
   - [x] Sensors, who is home and switching what you allow
   - [x] The app for Home Assistant OS
   - [x] The integration, in the Marketplace catalog, with actions from automations and Assist
-  - [ ] Thermostat temperature and alarm panels from FamilyOS
+  - [x] Thermostat temperature and alarm panels from FamilyOS
 - [ ] Extensions from other authors, with your explicit consent
 - [ ] 1.0: a stable data format and API, with a backward-compatibility promise
 

@@ -19,6 +19,9 @@
 	import {
 		type Entities,
 		EntityIdSchema,
+		ALARM_TRIES,
+		ALARM_WAIT_MS,
+		isAlarm,
 		isClimate,
 		type Item,
 		LabelSchema,
@@ -201,6 +204,7 @@
 	/** Only what FamilyOS can switch offers the choice. */
 	const switchable = $derived(editing ? operationsOf(editing.entityId).length > 0 : false);
 	const thermostat = $derived(editing ? isClimate(editing.entityId) : false);
+	const alarm = $derived(editing ? isAlarm(editing.entityId) : false);
 	const shownRange = (item: Item) =>
 		rangeFields(item.range, (n) => numberWords(n, app.formatLocale()));
 	const editRange = $derived(thermostat ? parseRange(editLow, editHigh) : null);
@@ -297,7 +301,7 @@
 		<Card rows>
 			{#each items as item (item.id)}
 				{@const shown = live(item.id)}
-				{#if maySwitch && item.control && shown && !isClimate(item.entityId)}
+				{#if maySwitch && item.control && shown && !isClimate(item.entityId) && !isAlarm(item.entityId)}
 					<!-- The text opens the item; only the switch or the buttons act. -->
 					<div class="flex items-center gap-2 pe-3">
 						<div class="min-w-0 flex-1">
@@ -468,10 +472,15 @@
 					<Card rows>
 						<SwitchRow
 							id="ha-edit-control"
-							label={thermostat ? t('control_label_climate') : t('control_label')}
+							label={thermostat
+								? t('control_label_climate')
+								: alarm
+									? t('control_label_alarm')
+									: t('control_label')}
 							bind:checked={editControl}
 						/>
-						{#if editControl}
+						<!-- An alarm asks for its code every time: that is its question. -->
+						{#if editControl && !alarm}
 							<SwitchRow
 								id="ha-edit-confirm"
 								label={t('confirm_label')}
@@ -483,7 +492,13 @@
 					<p class="text-ink-soft text-[0.8125rem]">
 						{thermostat
 							? t('control_hint_climate', { capability: t('cap_climate') })
-							: t('control_hint', { capability: t('cap_control') })}
+							: alarm
+								? t('control_hint_alarm', {
+										capability: t('cap_alarm'),
+										tries: String(ALARM_TRIES),
+										minutes: String(ALARM_WAIT_MS / 60_000),
+									})
+								: t('control_hint', { capability: t('cap_control') })}
 					</p>
 				</div>
 			{/if}

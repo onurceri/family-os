@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { TodayRow, TodaySection } from '@famos/ui/famos';
 	import type { SlotProps } from '@famos/ui/slots';
-	import { isClimate, type Values } from '../contract/index.js';
+	import { isAlarm, isClimate, type Values } from '../contract/index.js';
+	import AlarmSheet from './AlarmSheet.svelte';
 	import Controls from './Controls.svelte';
 	import { detailsFor } from './controls.js';
 	import { loadValues } from './data.js';
@@ -23,9 +24,14 @@
 	const allowed = $derived(app.can('homeassistant.view'));
 	const maySwitch = $derived(app.access('homeassistant.switch') !== 'no');
 	const maySetClimate = $derived(app.access('homeassistant.setClimate') !== 'no');
-	/** Whether this reader may change this row: a thermostat and the rest have their own permission. */
+	const mayArm = $derived(app.access('homeassistant.setAlarm') !== 'no');
+	/** Whether this reader may change this row: a thermostat, an alarm and the rest each have their own permission. */
 	const mayChange = (item: Values['items'][number]) =>
-		item.control && (isClimate(item.entityId) ? maySetClimate : maySwitch);
+		item.control &&
+		(isClimate(item.entityId) ? maySetClimate : isAlarm(item.entityId) ? mayArm : maySwitch);
+	/** A thermostat and an alarm open a sheet from the whole row. */
+	const opensSheet = (item: Values['items'][number]) =>
+		(isClimate(item.entityId) || isAlarm(item.entityId)) && mayChange(item);
 
 	let values = $state<Values | null>(null);
 	let loaded = $state(false);
@@ -43,7 +49,13 @@
 	/** The row whose sheet is open, read live so the sheet follows the value. */
 	let openId = $state<string | null>(null);
 	const opened = $derived(shown.find((item) => item.id === openId) ?? null);
-	const switcher = createSwitcher({ app, t, reload: load, shown: () => shown });
+	const switcher = createSwitcher({
+		app,
+		t,
+		reload: load,
+		shown: () => shown,
+		quiet: (id) => openId === id && opened !== null && isAlarm(opened.entityId),
+	});
 
 	// Reports only once loaded: the page keeps the last report while a card moves between columns.
 	$effect(() => {
@@ -72,13 +84,16 @@
 				{@const busy = switcher.busy(item.id)}
 				{@const more =
 					maySwitch && item.control && detailsFor(item.entityId, item.value).length > 0}
-				{@const controlled = maySwitch && item.control && !isClimate(item.entityId)}
-				{#if isClimate(item.entityId) && mayChange(item)}
-					<!-- A thermostat reads like the rows beside it; the whole row opens its sheet. -->
+				{@const controlled =
+					maySwitch && item.control && !isClimate(item.entityId) && !isAlarm(item.entityId)}
+				{#if opensSheet(item)}
+					<!-- A thermostat or an alarm reads like the rows beside it; the whole row opens its sheet. -->
 					<button
 						type="button"
 						class="focus-visible:ring-info block w-full cursor-pointer rounded-[var(--r-item)] text-start focus-visible:ring-2 focus-visible:outline-none"
-						data-testid="homeassistant-thermostat-row"
+						data-testid={isAlarm(item.entityId)
+							? 'homeassistant-alarm-row'
+							: 'homeassistant-thermostat-row'}
 						onclick={() => (openId = item.id)}
 					>
 						<TodayRow title={item.label}>
@@ -137,7 +152,9 @@
 	</TodaySection>
 {/if}
 
-{#if opened && isClimate(opened.entityId)}
+{#if opened && isAlarm(opened.entityId)}
+	<AlarmSheet item={opened} open onclose={() => (openId = null)} />
+{:else if opened && isClimate(opened.entityId)}
 	<ThermostatSheet
 		item={opened}
 		open

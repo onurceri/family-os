@@ -1,11 +1,12 @@
 import { defineRoute, type JobContext } from '@famos/sdk';
 import {
+	ALARM_DOMAIN,
 	MAX_HISTORY,
 	type SwitchEntry,
 	SwitchHistoryQuerySchema,
 	SwitchHistorySchema,
 } from '../contract/index.ts';
-import { homeassistantView } from './capabilities.ts';
+import { homeassistantAlarmStatus, homeassistantView } from './capabilities.ts';
 import { tables } from './store.ts';
 
 /**
@@ -67,6 +68,9 @@ export const getSwitchHistory = defineRoute({
 	async handle(ctx, { actor, query }) {
 		let select = tables(ctx.db).selectFrom('homeassistant_switches').selectAll();
 		if (query.itemId) select = select.where('item_id', '=', query.itemId);
+		// Arming and disarming tell whether the home is empty: only for those who see the alarm.
+		if (!ctx.access.can(actor, homeassistantAlarmStatus.id))
+			select = select.where('entity_id', 'not like', `${ALARM_DOMAIN}.%`);
 		const rows = await select
 			.orderBy('at', 'desc')
 			.orderBy('id', 'desc')

@@ -13,6 +13,8 @@ import {
 	chosenOf,
 	EntityIdSchema,
 	ItemIdSchema,
+	isAlarm,
+	isAlarmOperation,
 	isClimate,
 	LabelSchema,
 	needsAttributes,
@@ -26,6 +28,7 @@ import {
 	serviceFor,
 	withinRange,
 } from '../contract/index.ts';
+import { noteRightCode, noteWrongCode, triesOf } from './alarm-tries.ts';
 import {
 	homeassistantClimate,
 	homeassistantControl,
@@ -63,18 +66,30 @@ const SwitchPayload = z.object({
 	/** The item's name when it was asked for; the item may be gone by the time the job runs. */
 	label: LabelSchema.optional(),
 	entityId: EntityIdSchema.optional(),
+	/** An alarm's code, sealed by the action; opened only to be sent. */
+	sealedCode: z.string().max(4096).optional(),
+	/** When it was asked for: an alarm is not armed or disarmed long after. */
+	askedAt: z.number().int().optional(),
 });
+
+/** An alarm order older than this when the job runs is not sent: nobody waits that long for it. */
+const ALARM_FRESH_MS = 60_000;
 
 type ItemRow = Awaited<ReturnType<typeof findItem>>;
 
-/** Asks the job to call the service: after the commit, once for taps on the same thing close together. */
-async function enqueueSwitch(
+/**
+ * Asks the job to call the service: after the commit, once for taps on the same thing close
+ * together. Each alarm order is its own job: two codes typed one after the other are two tries.
+ */
+export async function enqueueSwitch(
 	uow: UnitOfWork,
 	row: ItemRow,
-	input: { operation: Operation; value?: number | string; level?: number },
+	input: { operation: Operation; value?: number | string; level?: number; sealedCode?: string },
 ) {
 	const memberId = selfOf(uow.actor);
-	const bucket = Math.floor(uow.clock.now() / DOUBLE_TAP_MS);
+	const now = uow.clock.now();
+	const bucket = Math.floor(now / DOUBLE_TAP_MS);
+	const alarm = isAlarm(row.entity_id);
 	await uow.enqueue(
 		'homeassistant.switch',
 		{
@@ -85,10 +100,13 @@ async function enqueueSwitch(
 			memberId,
 			label: row.label,
 			entityId: row.entity_id,
+			...(alarm ? { sealedCode: input.sealedCode, askedAt: now } : {}),
 		},
-		{
-			dedupeKey: `homeassistant.switch:${row.id}:${input.operation}:${input.value ?? ''}:${bucket}`,
-		},
+		alarm
+			? {}
+			: {
+					dedupeKey: `homeassistant.switch:${row.id}:${input.operation}:${input.value ?? ''}:${bucket}`,
+				},
 	);
 }
 
@@ -108,6 +126,8 @@ export const switchItem = defineAction({
 		// A thermostat has its own permission and its own action.
 		if (isClimate(row.entity_id))
 			throw new FamosError('bad_request', 'A thermostat is set with homeassistant.setClimate');
+		if (isAlarm(row.entity_id))
+			throw new FamosError('bad_request', 'An alarm is armed with homeassistant.setAlarm');
 		if (!serviceFor(row.entity_id, input.operation))
 			throw new FamosError('bad_request', 'That cannot be done to this item');
 		if (!serviceBody(row.entity_id, input.operation, input.value))
@@ -162,7 +182,11 @@ export const switchJob = defineJob({
 	timeoutMs: 2 * CALL_TIMEOUT_MS,
 	// One more try when Home Assistant did not answer; never more, a switch is wanted now.
 	maxAttempts: 2,
-	async handle(ctx, { id, operation, value, level, memberId, label, entityId }, run) {
+	async handle(
+		ctx,
+		{ id, operation, value, level, memberId, label, entityId, sealedCode, askedAt },
+		run,
+	) {
 		const row = await findRow(ctx, id);
 		const record = async (ok: boolean) => {
 			const entity = row?.entity_id ?? entityId;
@@ -181,10 +205,38 @@ export const switchJob = defineJob({
 			});
 			await ctx.events.emit(switchesChanged, {});
 		};
-		const failed = async () => {
+		const failed = async (reason?: 'wrong_code' | 'waiting') => {
 			await record(false);
-			if (memberId) await ctx.events.emitTo(memberId, switchFailed, { id });
+			if (memberId)
+				await ctx.events.emitTo(memberId, switchFailed, { id, ...(reason ? { reason } : {}) });
 		};
+		// An alarm: only fresh, only while FamilyOS is not waiting after wrong codes, and its code
+		// opened only now. A code that cannot be opened is not sent as no code.
+		const alarm = isAlarmOperation(operation);
+		let alarmCode: string | null = null;
+		if (alarm) {
+			const now = ctx.clock.now();
+			if (
+				!row ||
+				!isAlarm(row.entity_id) ||
+				askedAt === undefined ||
+				now - askedAt > ALARM_FRESH_MS
+			) {
+				ctx.logger.info({ status: 'not_sent' }, 'home assistant switch');
+				return failed();
+			}
+			if ((await triesOf(ctx.db, row.id, now)).waitUntil !== null) {
+				ctx.logger.info({ status: 'waiting' }, 'home assistant switch');
+				return failed('waiting');
+			}
+			if (sealedCode !== undefined) {
+				alarmCode = ctx.secrets.open(sealedCode);
+				if (alarmCode === null) {
+					ctx.logger.info({ status: 'not_sent' }, 'home assistant switch');
+					return failed();
+				}
+			}
+		}
 		// Removed, or no longer allowed, since it was asked for: nothing is sent.
 		const service = row && mayControl(row) ? serviceFor(row.entity_id, operation) : null;
 		const connection = await load(ctx.db);
@@ -229,7 +281,7 @@ export const switchJob = defineJob({
 		try {
 			await ctx.http.post({
 				url: `${connection.base_url}/api/services/${service.domain}/${service.service}`,
-				json: body,
+				json: alarmCode === null ? body : { ...body, code: alarmCode },
 				allowLocal: true,
 				headers: { authorization: `Bearer ${token}`, accept: 'application/json' },
 				timeoutMs: CALL_TIMEOUT_MS,
@@ -243,12 +295,18 @@ export const switchJob = defineJob({
 				await recordTokenRefused(ctx, connection.updated_at);
 				return failed();
 			}
+			// Home Assistant refuses a wrong alarm code as a bad request.
+			if (alarm && sealedCode !== undefined && code === 'http_400') {
+				const left = await noteWrongCode(ctx.db, id, ctx.clock.now());
+				return failed(left.waitUntil === null ? 'wrong_code' : 'waiting');
+			}
 			// No answer: the queue tries once more, then it is given up like any other failure.
 			const transient = code === 'timeout' || code === 'unreachable' || /^http_5\d\d$/.test(code);
 			if (transient && run.attempt < run.maxAttempts) throw error;
 			return failed();
 		}
 		ctx.logger.info({ status: 'ok' }, 'home assistant switch');
+		if (alarm && sealedCode !== undefined) await noteRightCode(ctx.db, id);
 		await record(true);
 		forgetValues(ctx);
 		await ctx.events.emit(valuesChanged, { id });

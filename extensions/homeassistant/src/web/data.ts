@@ -1,5 +1,7 @@
 import { unwrap } from '@famos/api-client';
 import type {
+	AlarmOperation,
+	AlarmTries,
 	Connection,
 	Entities,
 	Item,
@@ -140,3 +142,15 @@ export async function setNotifyTarget(input: {
 export async function testNotify(memberId: string): Promise<void> {
 	unwrap(await api.POST('/api/v1/actions/homeassistant.testNotify', { body: { memberId } }));
 }
+
+/** Arms or disarms an alarm; the code goes to the server once and is not kept here. */
+export async function setAlarm(
+	id: string,
+	request: { operation: AlarmOperation; code?: string },
+): Promise<void> {
+	unwrap(await api.POST('/api/v1/actions/homeassistant.setAlarm', { body: { id, ...request } }));
+}
+
+/** How many codes may still be tried on an alarm, and until when FamilyOS waits. */
+export const loadAlarmTries = async (id: string): Promise<AlarmTries> =>
+	unwrap(await api.GET('/api/v1/homeassistant/alarm-tries', { params: { query: { id } } }));
