@@ -132,6 +132,26 @@ A thing with more than on and off has a sheet: tap its name on Today. The row sh
 
 Choosing is sent when you let go of a slider or tap a tile; the row says **Switching…** until the thing answers. With **Ask before switching**, the sheet has **Cancel** and **Set**, and nothing changes until **Set**. FamilyOS sends only values Home Assistant says the thing accepts; anything else is refused. **Switched lately** says, for example, "Tom set Kitchen light to 60 %".
 
+### Thermostats
+
+A thermostat is set, not switched, and has its own permission.
+
+1. In **Settings → Family → Home Assistant**, under **What to show**, tap the thermostat.
+2. Turn on **Can be set from FamilyOS** (off at first). Optionally turn on **Ask before switching**.
+3. Optionally fill in **Allowed temperatures** (**From**, **To**; for example 18 and 24): nobody can set it outside this range from FamilyOS. Empty: the thermostat's own limits.
+4. Press **Save**.
+
+On Today the row reads as before (**Heating · 20.5° → 22° ›**); tap it for its sheet:
+
+- **Mode**: the modes the thermostat has (**Off**, **Heat**, **Cool**, **Auto** …).
+- **Target temperature**: **−** and **+**, one step a tap (the thermostat's own step, else 0.5°), sent a moment after the last tap. The buttons stop at the thermostat's limits and at the family's range. In a mode that keeps a range (heat and cool), the range is shown and changed in Home Assistant.
+- **Preset**: the presets it has (**Eco**, **Away** …).
+
+**Good to know**
+- Needs the role permission **Set thermostats through Home Assistant**: admins and members at first, not children or guests; give it under **Settings → Family → Roles**. A child who has it stays within the family's range too.
+- Family displays, the assistant, connected AI apps ([MCP](mcp.md)) and connected apps never set a thermostat.
+- **Switched lately** says, for example, "Tom set Living room to 22°".
+
 ### Who is home
 
 Today can show beside each name **Home**, **Away** or **At School**, from Home Assistant (its app or router). Only what each person chooses to share; nobody, admins included, can choose for another.
@@ -165,7 +185,8 @@ Texts go only to your Home Assistant, then through its push service to the phone
 
 - The assistant cannot know who is home or switch anything.
 - No map, only a place's name.
-- Thermostats and alarm panels can be shown, not switched yet (no temperature setting, arming, disarming).
+- Alarm panels can be shown, not armed or disarmed yet.
+- A thermostat's heat-and-cool range is shown, not set.
 - Fans have no oscillation or direction, only speeds and presets.
 - Lights have no colour or colour temperature, only brightness.
 - Media players have no source or track, and covers no tilt.

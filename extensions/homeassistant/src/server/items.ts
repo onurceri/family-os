@@ -2,9 +2,11 @@ import { defineAction, defineRoute, FamosError, type UnitOfWork } from '@famos/s
 import { z } from 'zod';
 import {
 	AddItemInputSchema,
+	type AllowedRange,
 	type Item,
 	ItemListSchema,
 	ItemSchema,
+	isClimate,
 	MAX_ITEMS,
 	MoveItemInputSchema,
 	operationsOf,
@@ -27,6 +29,12 @@ type Row = HomeAssistantTables['homeassistant_items'];
 export const mayControl = (row: Row): boolean =>
 	row.control === 1 && operationsOf(row.entity_id).length > 0;
 
+/** A thermostat's allowed temperatures, or null: for anything else, or when the family set none. */
+export const rangeOf = (row: Row): AllowedRange | null =>
+	isClimate(row.entity_id) && row.range_low !== null && row.range_high !== null
+		? { low: row.range_low, high: row.range_high }
+		: null;
+
 export const toItem = (row: Row): Item => ({
 	id: row.id,
 	entityId: row.entity_id as Item['entityId'],
@@ -34,6 +42,7 @@ export const toItem = (row: Row): Item => ({
 	position: row.position,
 	control: mayControl(row),
 	confirm: row.confirm === 1,
+	range: rangeOf(row),
 });
 
 export const loadItems = (db: UnitOfWork['db']) =>
@@ -85,6 +94,8 @@ export const addItem = defineAction({
 			// Shown only: switching it is a choice of its own, and so is asking first.
 			control: 0,
 			confirm: 0,
+			range_low: null,
+			range_high: null,
 			created_at: now,
 			updated_at: now,
 		};
@@ -127,15 +138,27 @@ export const setItemControl = defineAction({
 		const row = await findItem(uow, input.id);
 		if (input.control && operationsOf(row.entity_id).length === 0)
 			throw new FamosError('bad_request', 'FamilyOS cannot switch this kind of thing');
+		if (input.range && !isClimate(row.entity_id))
+			throw new FamosError('bad_request', 'Only a thermostat has allowed temperatures');
+		// Absent keeps the range; null clears it.
+		const range = input.range === undefined ? rangeOf(row) : input.range;
 		const updated = {
 			...row,
 			control: input.control ? 1 : 0,
 			confirm: input.confirm ? 1 : 0,
+			range_low: range?.low ?? null,
+			range_high: range?.high ?? null,
 			updated_at: uow.clock.now(),
 		};
 		await tables(uow.db)
 			.updateTable('homeassistant_items')
-			.set({ control: updated.control, confirm: updated.confirm, updated_at: updated.updated_at })
+			.set({
+				control: updated.control,
+				confirm: updated.confirm,
+				range_low: updated.range_low,
+				range_high: updated.range_high,
+				updated_at: updated.updated_at,
+			})
 			.where('id', '=', row.id)
 			.execute();
 		uow.emit(itemsChanged, {});

@@ -328,6 +328,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/actions/homeassistant.setClimate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Set a thermostat through Home Assistant */
+        post: operations["homeassistant.setClimate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/actions/homeassistant.linkPerson": {
         parameters: {
             query?: never;
@@ -887,6 +904,10 @@ export interface operations {
                             position: number;
                             control: boolean;
                             confirm: boolean;
+                            range?: {
+                                low: number;
+                                high: number;
+                            } | null;
                         }[];
                     };
                 };
@@ -1109,6 +1130,11 @@ export interface operations {
                                     action: string | null;
                                     preset: string | null;
                                     unit: string | null;
+                                    min?: number | null;
+                                    max?: number | null;
+                                    step?: number | null;
+                                    modes?: string[];
+                                    presets?: string[];
                                 };
                             } | {
                                 /** @enum {string} */
@@ -1118,6 +1144,10 @@ export interface operations {
                             changedAt: number | null;
                             control: boolean;
                             confirm: boolean;
+                            range?: {
+                                low: number;
+                                high: number;
+                            } | null;
                         }[];
                         /** @enum {string} */
                         status: "ok" | "not_connected" | "unavailable";
@@ -1342,6 +1372,11 @@ export interface operations {
                                     action: string | null;
                                     preset: string | null;
                                     unit: string | null;
+                                    min?: number | null;
+                                    max?: number | null;
+                                    step?: number | null;
+                                    modes?: string[];
+                                    presets?: string[];
                                 };
                             } | {
                                 /** @enum {string} */
@@ -2187,7 +2222,7 @@ export interface operations {
                             entityId: string;
                             label: string;
                             /** @enum {string} */
-                            operation: "turn_on" | "turn_off" | "open_cover" | "close_cover" | "stop_cover" | "lock" | "unlock" | "open_valve" | "close_valve" | "stop_valve" | "start" | "pause" | "return_to_base" | "media_play" | "media_pause" | "press" | "set_percentage" | "set_preset_mode" | "set_humidity" | "set_mode" | "set_cover_position" | "set_valve_position" | "volume_set";
+                            operation: "turn_on" | "turn_off" | "open_cover" | "close_cover" | "stop_cover" | "lock" | "unlock" | "open_valve" | "close_valve" | "stop_valve" | "start" | "pause" | "return_to_base" | "media_play" | "media_pause" | "press" | "set_percentage" | "set_preset_mode" | "set_humidity" | "set_mode" | "set_cover_position" | "set_valve_position" | "volume_set" | "set_hvac_mode" | "set_temperature";
                             level?: number | null;
                             chosen?: string | null;
                             memberId: string | null;
@@ -2649,6 +2684,10 @@ export interface operations {
                             position: number;
                             control: boolean;
                             confirm: boolean;
+                            range?: {
+                                low: number;
+                                high: number;
+                            } | null;
                         };
                     } | {
                         /** @enum {string} */
@@ -2802,6 +2841,10 @@ export interface operations {
                             position: number;
                             control: boolean;
                             confirm: boolean;
+                            range?: {
+                                low: number;
+                                high: number;
+                            } | null;
                         };
                     } | {
                         /** @enum {string} */
@@ -3104,6 +3147,10 @@ export interface operations {
                                 position: number;
                                 control: boolean;
                                 confirm: boolean;
+                                range?: {
+                                    low: number;
+                                    high: number;
+                                } | null;
                             }[];
                         };
                     } | {
@@ -3239,6 +3286,10 @@ export interface operations {
                     id: string;
                     control: boolean;
                     confirm: boolean;
+                    range?: {
+                        low: number;
+                        high: number;
+                    } | null;
                 };
             };
         };
@@ -3259,6 +3310,10 @@ export interface operations {
                             position: number;
                             control: boolean;
                             confirm: boolean;
+                            range?: {
+                                low: number;
+                                high: number;
+                            } | null;
                         };
                     } | {
                         /** @enum {string} */
@@ -3392,9 +3447,160 @@ export interface operations {
                 "application/json": {
                     id: string;
                     /** @enum {string} */
-                    operation: "turn_on" | "turn_off" | "open_cover" | "close_cover" | "stop_cover" | "lock" | "unlock" | "open_valve" | "close_valve" | "stop_valve" | "start" | "pause" | "return_to_base" | "media_play" | "media_pause" | "press" | "set_percentage" | "set_preset_mode" | "set_humidity" | "set_mode" | "set_cover_position" | "set_valve_position" | "volume_set";
+                    operation: "turn_on" | "turn_off" | "open_cover" | "close_cover" | "stop_cover" | "lock" | "unlock" | "open_valve" | "close_valve" | "stop_valve" | "start" | "pause" | "return_to_base" | "media_play" | "media_pause" | "press" | "set_percentage" | "set_preset_mode" | "set_humidity" | "set_mode" | "set_cover_position" | "set_valve_position" | "volume_set" | "set_hvac_mode" | "set_temperature";
                     value?: number | string;
                     level?: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Applied, or stored as a draft for approval */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "applied";
+                        output: {
+                            /** @enum {boolean} */
+                            ok: true;
+                        };
+                    } | {
+                        /** @enum {string} */
+                        status: "drafted";
+                        draftId: string;
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                            /** @enum {string} */
+                            reason?: "capability" | "approval" | "display" | "sign_in" | "ai" | "critical" | "area";
+                            capability?: string;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The Idempotency-Key was used for a different action */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Limit reached */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "homeassistant.setClimate": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Makes the call safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same action returns the first result without running it again (response header `Idempotent-Replayed: true`); for another action it is refused with 422. Keys are kept 7 days. */
+                "idempotency-key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    id: string;
+                    /** @enum {string} */
+                    operation: "set_hvac_mode" | "set_temperature" | "set_preset_mode";
+                    value: number | string;
                 };
             };
         };

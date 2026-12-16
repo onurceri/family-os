@@ -22,7 +22,7 @@ import {
 	homeassistantView,
 } from './capabilities.ts';
 import { load } from './connection.ts';
-import { loadItems, mayControl } from './items.ts';
+import { loadItems, mayControl, rangeOf } from './items.ts';
 import { ENTITY_MAX_BYTES, ENTITY_TIMEOUT_MS, LIST_MAX_BYTES, LIST_TIMEOUT_MS } from './limits.ts';
 import { pickPerson } from './presence.ts';
 import { type PickedState, pickState, toValue } from './state.ts';
@@ -209,6 +209,7 @@ async function readValues(ctx: ExtensionContext): Promise<Values> {
 				changedAt: picked?.changedAt ?? null,
 				control: mayControl(row),
 				confirm: row.confirm === 1,
+				range: rangeOf(row),
 			};
 		}),
 	};

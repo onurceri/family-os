@@ -115,6 +115,8 @@ export const CONTROLS = {
 	input_button: ['press'],
 	scene: ['turn_on'],
 	script: ['turn_on'],
+	// A thermostat is set, never switched: its own action, behind its own permission.
+	climate: ['set_hvac_mode', 'set_temperature', 'set_preset_mode'],
 } as const;
 export type ControlDomain = keyof typeof CONTROLS;
 export type Operation = (typeof CONTROLS)[ControlDomain][number];
@@ -142,6 +144,8 @@ export const OPERATIONS = [
 	'set_cover_position',
 	'set_valve_position',
 	'volume_set',
+	'set_hvac_mode',
+	'set_temperature',
 ] as const satisfies readonly Operation[];
 export const OperationSchema = z.enum(OPERATIONS);
 
@@ -174,6 +178,27 @@ export function serviceFor(
 }
 
 /** One thing the family chose to show, with its own short name. */
+/** The lowest and highest a thermostat may be set to; outside it nobody sets it from FamilyOS. */
+export const MIN_DEGREES = -50;
+export const MAX_DEGREES = 100;
+const DegreesSchema = z.number().min(MIN_DEGREES).max(MAX_DEGREES);
+
+/**
+ * The temperatures the family allows a thermostat to be set to from FamilyOS, in its own unit;
+ * within these the thermostat's own limits still hold.
+ */
+export const AllowedRangeSchema = z
+	.object({ low: DegreesSchema, high: DegreesSchema })
+	.refine((range) => range.low < range.high, { message: 'The lowest is below the highest' });
+export type AllowedRange = z.infer<typeof AllowedRangeSchema>;
+
+/** Whether a target is within the family's range; any target when there is none. */
+export const withinRange = (range: AllowedRange | null | undefined, target: number): boolean =>
+	!range || (target >= range.low && target <= range.high);
+
+/** Whether an entity is a thermostat. */
+export const isClimate = (entityId: string) => entityId.startsWith('climate.');
+
 export const ItemSchema = z.object({
 	id: ItemIdSchema,
 	entityId: EntityIdSchema,
@@ -183,6 +208,8 @@ export const ItemSchema = z.object({
 	control: z.boolean(),
 	/** Ask before switching it. */
 	confirm: z.boolean(),
+	/** A thermostat's allowed temperatures; null for anything else or when the family set none. */
+	range: AllowedRangeSchema.nullable().optional(),
 });
 export type Item = z.infer<typeof ItemSchema>;
 
@@ -199,10 +226,15 @@ export const SetItemControlInputSchema = z.object({
 	id: ItemIdSchema,
 	control: z.boolean(),
 	confirm: z.boolean(),
+	/** A thermostat's allowed temperatures; null clears them, absent keeps them. */
+	range: AllowedRangeSchema.nullable().optional(),
 });
 
 /** A bound of a number: fixed, or named by an attribute of the entity read when it is sent. */
 type Bound = number | { attribute: string };
+
+/** The step of a thermostat that does not say its own: Home Assistant's default, half a degree. */
+export const CLIMATE_STEP = 0.5;
 
 /**
  * The one extra field a service call may carry, and what its value must be. Either a number
@@ -217,7 +249,8 @@ export type ServiceDataRule =
 			integer: boolean;
 			min: Bound;
 			max: Bound;
-			step?: { attribute: string };
+			/** The step, from an attribute; `fallback` when the entity does not say. */
+			step?: { attribute: string; fallback?: number };
 			/** The operation also works without the field (`light.turn_on` without a brightness). */
 			optional?: true;
 	  }
@@ -271,6 +304,24 @@ export const SERVICE_DATA: Readonly<Record<string, ServiceDataRule>> = {
 		kind: 'option',
 		field: 'mode',
 		options: { attribute: 'available_modes' },
+	},
+	'climate.set_hvac_mode': {
+		kind: 'option',
+		field: 'hvac_mode',
+		options: { attribute: 'hvac_modes' },
+	},
+	'climate.set_preset_mode': {
+		kind: 'option',
+		field: 'preset_mode',
+		options: { attribute: 'preset_modes' },
+	},
+	'climate.set_temperature': {
+		kind: 'number',
+		field: 'temperature',
+		integer: false,
+		min: { attribute: 'min_temp' },
+		max: { attribute: 'max_temp' },
+		step: { attribute: 'target_temp_step', fallback: CLIMATE_STEP },
 	},
 	'media_player.volume_set': {
 		kind: 'number',
@@ -327,7 +378,7 @@ export function bodyUnderRule(
 		const max = boundOf(rule.max, attributes);
 		if (min === null || max === null || value < min || value > max) return null;
 		if (rule.step) {
-			const step = finiteNumber(attributes[rule.step.attribute]);
+			const step = finiteNumber(attributes[rule.step.attribute]) ?? rule.step.fallback ?? null;
 			if (step === null || step <= 0) return null;
 			const steps = (value - min) / step;
 			if (Math.abs(steps - Math.round(steps)) > 1e-6) return null;
@@ -371,6 +422,15 @@ export function chosenOf(operation: string, value: unknown): string | null {
 	if (typeof value !== 'number' || !Number.isFinite(value)) return null;
 	return String(operation === 'volume_set' ? Math.round(value * 100) : value);
 }
+
+/** What setting a thermostat does: its mode, its target or its preset. */
+export const CLIMATE_OPERATIONS = ['set_hvac_mode', 'set_temperature', 'set_preset_mode'] as const;
+export const SetClimateInputSchema = z.object({
+	id: ItemIdSchema,
+	operation: z.enum(CLIMATE_OPERATIONS),
+	/** A mode or a preset by Home Assistant's word, or a target temperature. */
+	value: z.union([z.number(), z.string().min(1).max(100)]),
+});
 
 export const SwitchInputSchema = z.object({
 	id: ItemIdSchema,
@@ -469,6 +529,12 @@ export const ClimateSchema = z.object({
 	preset: z.string().max(MAX_OPTION_LENGTH).nullable(),
 	/** `°C` or `°F`, as Home Assistant says it (2026.11 and newer); null before. */
 	unit: z.string().max(10).nullable(),
+	/** What it can be set to: its limits and step (null when it does not say), modes and presets. */
+	min: z.number().nullable().optional(),
+	max: z.number().nullable().optional(),
+	step: z.number().nullable().optional(),
+	modes: z.array(z.string().max(MAX_OPTION_LENGTH)).max(MAX_OPTIONS).optional(),
+	presets: z.array(z.string().max(MAX_OPTION_LENGTH)).max(MAX_OPTIONS).optional(),
 });
 export type Climate = z.infer<typeof ClimateSchema>;
 
@@ -542,6 +608,8 @@ export const ValuesSchema = z.object({
 			changedAt: z.number().int().nullable(),
 			control: z.boolean(),
 			confirm: z.boolean(),
+			/** A thermostat's allowed temperatures, or null. */
+			range: AllowedRangeSchema.nullable().optional(),
 		}),
 	),
 	status: z.enum(VALUES_STATUSES),

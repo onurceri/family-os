@@ -1,10 +1,19 @@
 import type { AppContext } from '@famos/ui/app';
-import type { Values } from '../contract/index.js';
+import { isClimate, type Values } from '../contract/index.js';
 import { POLL_MS, SETTLE_MS, type SwitchRequest, valueKey } from './controls.js';
-import { switchItem } from './data.js';
+import { setClimate, switchItem } from './data.js';
 import type { HomeAssistantT } from './i18n.js';
 
 type Shown = Values['items'][number];
+
+const CLIMATE = new Set(['set_hvac_mode', 'set_temperature', 'set_preset_mode']);
+/** A request a thermostat takes: one of its three operations, with what it sets. */
+const isClimateRequest = (
+	request: SwitchRequest,
+): request is {
+	operation: 'set_hvac_mode' | 'set_temperature' | 'set_preset_mode';
+	value: number | string;
+} => CLIMATE.has(request.operation) && request.value !== undefined;
 
 /**
  * Switching from a list of rows: asks for the switch, says "Switching…" on that row until the
@@ -31,9 +40,10 @@ export function createSwitcher(options: {
 	}
 
 	function fail(id: string) {
-		const label = options.shown().find((item) => item.id === id)?.label;
+		const item = options.shown().find((shown) => shown.id === id);
 		settle(id);
-		if (label) app.toast(t('switch_failed', { name: label }));
+		if (item)
+			app.toast(t(isClimate(item.entityId) ? 'set_failed' : 'switch_failed', { name: item.label }));
 	}
 
 	/** Asks for one switch, or for several in turn (a sheet that asked first can change more than one thing). */
@@ -42,8 +52,10 @@ export function createSwitcher(options: {
 		pending[item.id] = true;
 		const before = valueKey(item.value);
 		try {
-			for (const one of Array.isArray(request) ? request : [request])
-				await switchItem(item.id, one);
+			for (const one of Array.isArray(request) ? request : [request]) {
+				if (!isClimate(item.entityId)) await switchItem(item.id, one);
+				else if (isClimateRequest(one)) await setClimate(item.id, one);
+			}
 		} catch {
 			fail(item.id);
 			return;

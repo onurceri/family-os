@@ -79,6 +79,14 @@ const OPTION_WORDS = [
 	'low',
 	'medium',
 	'high',
+	// A thermostat's modes, and a preset of none.
+	'heat',
+	'cool',
+	'heat_cool',
+	'off',
+	'dry',
+	'fan_only',
+	'none',
 ] as const;
 type OptionWord = `option_${(typeof OPTION_WORDS)[number]}`;
 
@@ -202,6 +210,10 @@ const CLIMATE_ACTIONS: Record<string, ValueWord> = {
 	preheating: 'value_preheating',
 	defrosting: 'value_defrosting',
 };
+
+/** The words of what a thermostat is doing now, or null when it says nothing known. */
+export const climateActionWord = (action: string | null): ValueWord | null =>
+	(action && CLIMATE_ACTIONS[action]) || null;
 
 /** A preset is added to a thermostat's line only when it says something besides the mode. */
 const QUIET_PRESETS = new Set(['none', 'home']);

@@ -93,6 +93,8 @@ export async function setItemControl(input: {
 	id: string;
 	control: boolean;
 	confirm: boolean;
+	/** A thermostat's allowed temperatures; null clears them, absent keeps them. */
+	range?: { low: number; high: number } | null;
 }): Promise<void> {
 	unwrap(await api.POST('/api/v1/actions/homeassistant.setItemControl', { body: input }));
 }
@@ -100,6 +102,17 @@ export async function setItemControl(input: {
 /** Asks for a switch; Home Assistant is called right after, and the next read shows it. */
 export async function switchItem(id: string, request: SwitchRequest): Promise<void> {
 	unwrap(await api.POST('/api/v1/actions/homeassistant.switch', { body: { id, ...request } }));
+}
+
+/** Asks to set a thermostat: its mode, its target or its preset. */
+export async function setClimate(
+	id: string,
+	request: {
+		operation: 'set_hvac_mode' | 'set_temperature' | 'set_preset_mode';
+		value: number | string;
+	},
+): Promise<void> {
+	unwrap(await api.POST('/api/v1/actions/homeassistant.setClimate', { body: { id, ...request } }));
 }
 
 /** The latest switches, newest first; of one item when `itemId` is given. */

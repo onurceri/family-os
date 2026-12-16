@@ -13,6 +13,7 @@
 			"homeassistant.presence",
 			"homeassistant.alarmStatus",
 			"homeassistant.control",
+			"homeassistant.climate",
 			"homeassistant.manage"
 		],
 		"network": {

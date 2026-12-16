@@ -22,6 +22,9 @@ const body = (entity: string, operation: string, value: unknown, attributes?: ob
 describe('the table of service data', () => {
 	it('holds exactly these entries, so adding one is a change this test shows', () => {
 		expect(Object.keys(SERVICE_DATA).sort()).toEqual([
+			'climate.set_hvac_mode',
+			'climate.set_preset_mode',
+			'climate.set_temperature',
 			'cover.set_cover_position',
 			'fan.set_percentage',
 			'fan.set_preset_mode',
@@ -84,6 +87,24 @@ describe('the table of service data', () => {
 				integer: false,
 				min: 0,
 				max: 1,
+			},
+			'climate.set_hvac_mode': {
+				kind: 'option',
+				field: 'hvac_mode',
+				options: { attribute: 'hvac_modes' },
+			},
+			'climate.set_preset_mode': {
+				kind: 'option',
+				field: 'preset_mode',
+				options: { attribute: 'preset_modes' },
+			},
+			'climate.set_temperature': {
+				kind: 'number',
+				field: 'temperature',
+				integer: false,
+				min: { attribute: 'min_temp' },
+				max: { attribute: 'max_temp' },
+				step: { attribute: 'target_temp_step', fallback: 0.5 },
 			},
 		});
 	});

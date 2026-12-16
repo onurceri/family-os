@@ -4,23 +4,30 @@ import {
 	FamosError,
 	isExternalHttpError,
 	type JobContext,
+	personPresent,
 	selfOf,
+	type UnitOfWork,
 } from '@famos/sdk';
 import { z } from 'zod';
 import {
 	chosenOf,
 	EntityIdSchema,
 	ItemIdSchema,
+	isClimate,
 	LabelSchema,
 	needsAttributes,
+	type Operation,
 	OperationSchema,
+	SetClimateInputSchema,
 	SpeedLevelSchema,
 	SwitchInputSchema,
 	serviceBody,
 	serviceDataRule,
 	serviceFor,
+	withinRange,
 } from '../contract/index.ts';
 import {
+	homeassistantClimate,
 	homeassistantControl,
 	switchesChanged,
 	switchFailed,
@@ -28,7 +35,7 @@ import {
 } from './capabilities.ts';
 import { load, recordTokenRefused } from './connection.ts';
 import { recordSwitch } from './history.ts';
-import { findItem, mayControl } from './items.ts';
+import { findItem, mayControl, rangeOf } from './items.ts';
 import { CALL_MAX_BYTES, CALL_TIMEOUT_MS } from './limits.ts';
 import { tables } from './store.ts';
 import { forgetValues, request } from './values.ts';
@@ -58,6 +65,33 @@ const SwitchPayload = z.object({
 	entityId: EntityIdSchema.optional(),
 });
 
+type ItemRow = Awaited<ReturnType<typeof findItem>>;
+
+/** Asks the job to call the service: after the commit, once for taps on the same thing close together. */
+async function enqueueSwitch(
+	uow: UnitOfWork,
+	row: ItemRow,
+	input: { operation: Operation; value?: number | string; level?: number },
+) {
+	const memberId = selfOf(uow.actor);
+	const bucket = Math.floor(uow.clock.now() / DOUBLE_TAP_MS);
+	await uow.enqueue(
+		'homeassistant.switch',
+		{
+			id: row.id,
+			operation: input.operation,
+			value: input.value,
+			level: input.level,
+			memberId,
+			label: row.label,
+			entityId: row.entity_id,
+		},
+		{
+			dedupeKey: `homeassistant.switch:${row.id}:${input.operation}:${input.value ?? ''}:${bucket}`,
+		},
+	);
+}
+
 export const switchItem = defineAction({
 	id: 'homeassistant.switch',
 	title: 'Switch something through Home Assistant',
@@ -71,6 +105,9 @@ export const switchItem = defineAction({
 		const row = await findItem(uow, input.id);
 		if (!mayControl(row))
 			throw new FamosError('forbidden', 'This item may not be switched from FamilyOS');
+		// A thermostat has its own permission and its own action.
+		if (isClimate(row.entity_id))
+			throw new FamosError('bad_request', 'A thermostat is set with homeassistant.setClimate');
 		if (!serviceFor(row.entity_id, input.operation))
 			throw new FamosError('bad_request', 'That cannot be done to this item');
 		if (!serviceBody(row.entity_id, input.operation, input.value))
@@ -78,23 +115,36 @@ export const switchItem = defineAction({
 		// The level only words the history: it goes with a speed and with nothing else.
 		if ((input.level === undefined) === (input.operation === 'set_percentage'))
 			throw new FamosError('bad_request', 'A speed comes with its level, and nothing else does');
-		const memberId = selfOf(uow.actor);
-		const bucket = Math.floor(uow.clock.now() / DOUBLE_TAP_MS);
-		await uow.enqueue(
-			'homeassistant.switch',
-			{
-				id: row.id,
-				operation: input.operation,
-				value: input.value,
-				level: input.level,
-				memberId,
-				label: row.label,
-				entityId: row.entity_id,
-			},
-			{
-				dedupeKey: `homeassistant.switch:${row.id}:${input.operation}:${input.value ?? ''}:${bucket}`,
-			},
-		);
+		await enqueueSwitch(uow, row, input);
+		return { ok: true as const };
+	},
+});
+
+/**
+ * Setting a thermostat the family allowed: its mode, its target or its preset. The same job sends
+ * it; a target must be within the family's range for that thermostat, here and again in the job.
+ */
+export const setClimate = defineAction({
+	id: 'homeassistant.setClimate',
+	title: 'Set a thermostat through Home Assistant',
+	input: SetClimateInputSchema,
+	output: z.object({ ok: z.literal(true) }),
+	requires: homeassistantClimate.id,
+	approval: 'never',
+	refuseProposal: async () => 'Only a person can set a thermostat in the home.',
+	async run(uow, input) {
+		// A connected app, even one acting for a member, never sets a thermostat through FamilyOS.
+		if (!personPresent(uow.actor))
+			throw new FamosError('forbidden', 'Only a person can set a thermostat in the home');
+		const row = await findItem(uow, input.id);
+		if (!isClimate(row.entity_id)) throw new FamosError('bad_request', 'This is not a thermostat');
+		if (!mayControl(row))
+			throw new FamosError('forbidden', 'This thermostat may not be set from FamilyOS');
+		if (!serviceBody(row.entity_id, input.operation, input.value))
+			throw new FamosError('bad_request', 'That value is not allowed for this thermostat');
+		if (input.operation === 'set_temperature' && !withinRange(rangeOf(row), input.value as number))
+			throw new FamosError('bad_request', 'That temperature is outside what the family allows');
+		await enqueueSwitch(uow, row, input);
 		return { ok: true as const };
 	},
 });
@@ -164,7 +214,15 @@ export const switchJob = defineJob({
 			}
 		}
 		const body = row ? serviceBody(row.entity_id, operation, value, attributes) : null;
-		if (!row || !service || !body || !connection || token === null) {
+		// A target is sent only within the family's range as it is now, and only to a thermostat
+		// that keeps one target (in a heat-and-cool mode it keeps two, set in Home Assistant).
+		const target =
+			operation !== 'set_temperature' ||
+			(row !== undefined &&
+				typeof value === 'number' &&
+				withinRange(rangeOf(row), value) &&
+				typeof attributes?.temperature === 'number');
+		if (!row || !service || !body || !target || !connection || token === null) {
 			ctx.logger.info({ status: 'not_sent' }, 'home assistant switch');
 			return failed();
 		}

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { TodayRow, TodaySection } from '@famos/ui/famos';
 	import type { SlotProps } from '@famos/ui/slots';
-	import type { Values } from '../contract/index.js';
+	import { isClimate, type Values } from '../contract/index.js';
 	import Controls from './Controls.svelte';
 	import { detailsFor } from './controls.js';
 	import { loadValues } from './data.js';
@@ -9,6 +9,7 @@
 	import { urgentFirst } from './alarm.js';
 	import { sayValue, TONE_CLASS } from './say.js';
 	import { createSwitcher } from './switching.svelte.js';
+	import ThermostatSheet from './ThermostatSheet.svelte';
 	import ThingSheet from './ThingSheet.svelte';
 
 	/**
@@ -21,6 +22,10 @@
 	const { app, t } = useHomeAssistant();
 	const allowed = $derived(app.can('homeassistant.view'));
 	const maySwitch = $derived(app.access('homeassistant.switch') !== 'no');
+	const maySetClimate = $derived(app.access('homeassistant.setClimate') !== 'no');
+	/** Whether this reader may change this row: a thermostat and the rest have their own permission. */
+	const mayChange = (item: Values['items'][number]) =>
+		item.control && (isClimate(item.entityId) ? maySetClimate : maySwitch);
 
 	let values = $state<Values | null>(null);
 	let loaded = $state(false);
@@ -67,8 +72,39 @@
 				{@const busy = switcher.busy(item.id)}
 				{@const more =
 					maySwitch && item.control && detailsFor(item.entityId, item.value).length > 0}
-				{@const controlled = maySwitch && item.control}
-				{#if controlled}
+				{@const controlled = maySwitch && item.control && !isClimate(item.entityId)}
+				{#if isClimate(item.entityId) && mayChange(item)}
+					<!-- A thermostat reads like the rows beside it; the whole row opens its sheet. -->
+					<button
+						type="button"
+						class="focus-visible:ring-info block w-full cursor-pointer rounded-[var(--r-item)] text-start focus-visible:ring-2 focus-visible:outline-none"
+						data-testid="homeassistant-thermostat-row"
+						onclick={() => (openId = item.id)}
+					>
+						<TodayRow title={item.label}>
+							{#snippet trailing()}
+								<span class="flex items-center gap-2">
+									<span
+										class="text-[0.9375rem] font-semibold {busy
+											? 'text-ink-soft'
+											: TONE_CLASS[said.tone]}"
+										aria-live="polite">{busy ? t('switching') : said.text}</span
+									>
+									<svg
+										class="text-ink-soft size-4 shrink-0 rtl:-scale-x-100"
+										viewBox="0 0 24 24"
+										fill="none"
+										stroke="currentColor"
+										stroke-width="2"
+										stroke-linecap="round"
+										stroke-linejoin="round"
+										aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg
+									>
+								</span>
+							{/snippet}
+						</TodayRow>
+					</button>
+				{:else if controlled}
 					<!-- A control is the last item of its row, and the state goes under the name. -->
 					<TodayRow
 						title={item.label}
@@ -92,7 +128,7 @@
 					</TodayRow>
 				{/if}
 			{/each}
-			{#if !maySwitch && shown.some((item) => item.control)}
+			{#if shown.some((item) => item.control && !mayChange(item))}
 				<p class="text-ink-soft px-1 text-[0.8125rem]" data-testid="homeassistant-switch-hint">
 					{t('switch_hint')}
 				</p>
@@ -101,7 +137,15 @@
 	</TodaySection>
 {/if}
 
-{#if opened}
+{#if opened && isClimate(opened.entityId)}
+	<ThermostatSheet
+		item={opened}
+		open
+		busy={switcher.busy(opened.id)}
+		onclose={() => (openId = null)}
+		onswitch={(requests) => void switcher.run(opened, requests)}
+	/>
+{:else if opened}
 	<ThingSheet
 		item={opened}
 		open

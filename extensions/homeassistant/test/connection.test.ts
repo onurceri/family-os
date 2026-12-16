@@ -597,6 +597,7 @@ describe('who may change what Home Assistant shows and does', () => {
 		['homeassistant.removeItem', { id: light }],
 		['homeassistant.moveItem', { id: light, position: 1 }],
 		['homeassistant.switch', { id: light, operation: 'turn_on' }],
+		['homeassistant.setClimate', { id: light, operation: 'set_temperature', value: 21 }],
 		['homeassistant.linkPerson', { memberId: alex.memberId, personEntity: 'person.other' }],
 		['homeassistant.unlinkPerson', { memberId: alex.memberId }],
 		['homeassistant.setMySharing', { level: 'place', onDisplays: true }],
@@ -624,9 +625,11 @@ describe('who may change what Home Assistant shows and does', () => {
 			const wanted =
 				id === 'homeassistant.switch'
 					? 'homeassistant.control'
-					: id === 'homeassistant.setMySharing'
-						? 'core.notifications.receive'
-						: 'homeassistant.manage';
+					: id === 'homeassistant.setClimate'
+						? 'homeassistant.climate'
+						: id === 'homeassistant.setMySharing'
+							? 'core.notifications.receive'
+							: 'homeassistant.manage';
 			expect(action?.requires, id).toBe(wanted);
 			expect(action?.approval, id).toBe('never');
 			expect(action?.ai, id).toBeUndefined();
@@ -659,6 +662,14 @@ describe('who may change what Home Assistant shows and does', () => {
 				if (id === 'homeassistant.setMySharing' && people.some(([, p]) => p === actor)) continue;
 				if (id === 'homeassistant.setMySharing' && actor.kind === 'app' && actor.mode === 'suggest')
 					continue;
+				// A member may set thermostats at first; climate.test.ts holds the rest of who may.
+				if (id === 'homeassistant.setClimate' && actor === alex) continue;
+				// A suggesting app with a member's role holds it too: its proposal is refused instead.
+				if (id === 'homeassistant.setClimate' && actor.kind === 'app' && actor.mode === 'suggest') {
+					await expect(call(id, input, actor), `${who}: ${id}`).rejects.toBeTruthy();
+					expect(await snapshot(), `${who}: ${id}`).toEqual(before);
+					continue;
+				}
 				await expect(call(id, input, actor), `${who}: ${id}`).rejects.toMatchObject({
 					code: 'forbidden',
 				});
