@@ -192,6 +192,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/homeassistant/alarm-tries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How many codes may still be tried on an alarm, and until when FamilyOS waits */
+        get: operations["homeassistant.getAlarmTries"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/actions/homeassistant.check": {
         parameters: {
             query?: never;
@@ -339,6 +356,23 @@ export interface paths {
         put?: never;
         /** Set a thermostat through Home Assistant */
         post: operations["homeassistant.setClimate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/actions/homeassistant.setAlarm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Arm or disarm an alarm through Home Assistant */
+        post: operations["homeassistant.setAlarm"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1136,6 +1170,12 @@ export interface operations {
                                     modes?: string[];
                                     presets?: string[];
                                 };
+                                alarm?: {
+                                    /** @enum {string|null} */
+                                    codeFormat: "number" | "text" | null;
+                                    codeToArm: boolean;
+                                    modes: ("home" | "away" | "night" | "vacation" | "custom_bypass")[];
+                                };
                             } | {
                                 /** @enum {string} */
                                 kind: "text";
@@ -1377,6 +1417,12 @@ export interface operations {
                                     step?: number | null;
                                     modes?: string[];
                                     presets?: string[];
+                                };
+                                alarm?: {
+                                    /** @enum {string|null} */
+                                    codeFormat: "number" | "text" | null;
+                                    codeToArm: boolean;
+                                    modes: ("home" | "away" | "night" | "vacation" | "custom_bypass")[];
                                 };
                             } | {
                                 /** @enum {string} */
@@ -2222,13 +2268,146 @@ export interface operations {
                             entityId: string;
                             label: string;
                             /** @enum {string} */
-                            operation: "turn_on" | "turn_off" | "open_cover" | "close_cover" | "stop_cover" | "lock" | "unlock" | "open_valve" | "close_valve" | "stop_valve" | "start" | "pause" | "return_to_base" | "media_play" | "media_pause" | "press" | "set_percentage" | "set_preset_mode" | "set_humidity" | "set_mode" | "set_cover_position" | "set_valve_position" | "volume_set" | "set_hvac_mode" | "set_temperature";
+                            operation: "turn_on" | "turn_off" | "open_cover" | "close_cover" | "stop_cover" | "lock" | "unlock" | "open_valve" | "close_valve" | "stop_valve" | "start" | "pause" | "return_to_base" | "media_play" | "media_pause" | "press" | "set_percentage" | "set_preset_mode" | "set_humidity" | "set_mode" | "set_cover_position" | "set_valve_position" | "volume_set" | "set_hvac_mode" | "set_temperature" | "alarm_disarm" | "alarm_arm_home" | "alarm_arm_away" | "alarm_arm_night" | "alarm_arm_vacation" | "alarm_arm_custom_bypass";
                             level?: number | null;
                             chosen?: string | null;
                             memberId: string | null;
                             ok: boolean;
                             at: number;
                         }[];
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                            /** @enum {string} */
+                            reason?: "capability" | "approval" | "display" | "sign_in" | "ai" | "critical" | "area";
+                            capability?: string;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The Idempotency-Key was used for a different action */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Limit reached */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "homeassistant.getAlarmTries": {
+        parameters: {
+            query: {
+                id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description How many codes may still be tried on an alarm, and until when FamilyOS waits */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        left: number;
+                        waitUntil: number | null;
                     };
                 };
             };
@@ -3447,7 +3626,7 @@ export interface operations {
                 "application/json": {
                     id: string;
                     /** @enum {string} */
-                    operation: "turn_on" | "turn_off" | "open_cover" | "close_cover" | "stop_cover" | "lock" | "unlock" | "open_valve" | "close_valve" | "stop_valve" | "start" | "pause" | "return_to_base" | "media_play" | "media_pause" | "press" | "set_percentage" | "set_preset_mode" | "set_humidity" | "set_mode" | "set_cover_position" | "set_valve_position" | "volume_set" | "set_hvac_mode" | "set_temperature";
+                    operation: "turn_on" | "turn_off" | "open_cover" | "close_cover" | "stop_cover" | "lock" | "unlock" | "open_valve" | "close_valve" | "stop_valve" | "start" | "pause" | "return_to_base" | "media_play" | "media_pause" | "press" | "set_percentage" | "set_preset_mode" | "set_humidity" | "set_mode" | "set_cover_position" | "set_valve_position" | "volume_set" | "set_hvac_mode" | "set_temperature" | "alarm_disarm" | "alarm_arm_home" | "alarm_arm_away" | "alarm_arm_night" | "alarm_arm_vacation" | "alarm_arm_custom_bypass";
                     value?: number | string;
                     level?: number;
                 };
@@ -3601,6 +3780,157 @@ export interface operations {
                     /** @enum {string} */
                     operation: "set_hvac_mode" | "set_temperature" | "set_preset_mode";
                     value: number | string;
+                };
+            };
+        };
+        responses: {
+            /** @description Applied, or stored as a draft for approval */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "applied";
+                        output: {
+                            /** @enum {boolean} */
+                            ok: true;
+                        };
+                    } | {
+                        /** @enum {string} */
+                        status: "drafted";
+                        draftId: string;
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                            /** @enum {string} */
+                            reason?: "capability" | "approval" | "display" | "sign_in" | "ai" | "critical" | "area";
+                            capability?: string;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The Idempotency-Key was used for a different action */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Limit reached */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "homeassistant.setAlarm": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Makes the call safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same action returns the first result without running it again (response header `Idempotent-Replayed: true`); for another action it is refused with 422. Keys are kept 7 days. */
+                "idempotency-key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    id: string;
+                    /** @enum {string} */
+                    operation: "alarm_disarm" | "alarm_arm_home" | "alarm_arm_away" | "alarm_arm_night" | "alarm_arm_vacation" | "alarm_arm_custom_bypass";
+                    code?: string;
                 };
             };
         };

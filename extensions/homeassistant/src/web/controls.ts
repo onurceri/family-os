@@ -1,6 +1,8 @@
 import {
+	type AlarmOperation,
 	controlDomain,
 	fanSpeeds,
+	isAlarmOperation,
 	type Operation,
 	percentageForLevel,
 	type Value,
@@ -35,7 +37,8 @@ const VALUE_OPERATIONS = [
 	'set_temperature',
 ] as const satisfies readonly Operation[];
 export type ValueOperation = (typeof VALUE_OPERATIONS)[number];
-export type PlainOperation = Exclude<Operation, ValueOperation>;
+/** Arming and disarming have their own sheet, with the code: never a row's button. */
+export type PlainOperation = Exclude<Operation, ValueOperation | AlarmOperation>;
 
 /** A request that is a plain operation, as a row's buttons and switch make. */
 export function isPlain(
@@ -43,7 +46,8 @@ export function isPlain(
 ): request is SwitchRequest & { operation: PlainOperation } {
 	return (
 		request.value === undefined &&
-		!(VALUE_OPERATIONS as readonly string[]).includes(request.operation)
+		!(VALUE_OPERATIONS as readonly string[]).includes(request.operation) &&
+		!isAlarmOperation(request.operation)
 	);
 }
 
@@ -296,6 +300,9 @@ export function controlsFor(entityId: string, value: Value): Control[] {
 			return [{ kind: 'button', operation: 'turn_on', label: 'op_run' }];
 		// A thermostat is set in its own sheet, never from the row.
 		case 'climate':
+			return [];
+		// An alarm is armed and disarmed in its own sheet, with its code.
+		case 'alarm_control_panel':
 			return [];
 	}
 }

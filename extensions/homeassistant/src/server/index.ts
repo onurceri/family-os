@@ -5,8 +5,10 @@ import en from '../messages/en.json' with { type: 'json' };
 import es from '../messages/es.json' with { type: 'json' };
 import nl from '../messages/nl.json' with { type: 'json' };
 import tr from '../messages/tr.json' with { type: 'json' };
+import { getAlarmTries, setAlarm } from './alarm.ts';
 import {
 	connectionChanged,
+	homeassistantAlarm,
 	homeassistantAlarmStatus,
 	homeassistantClimate,
 	homeassistantControl,
@@ -70,6 +72,7 @@ export default defineExtension({
 		setItemControl,
 		switchItem,
 		setClimate,
+		setAlarm,
 		linkPerson,
 		unlinkPerson,
 		setMySharing,
@@ -91,6 +94,7 @@ export default defineExtension({
 		getPresence,
 		getNotifyTargets,
 		getSwitchHistory,
+		getAlarmTries,
 	],
 	events: [
 		connectionChanged,
@@ -106,6 +110,7 @@ export default defineExtension({
 		homeassistantAlarmStatus,
 		homeassistantControl,
 		homeassistantClimate,
+		homeassistantAlarm,
 		homeassistantManage,
 	],
 });

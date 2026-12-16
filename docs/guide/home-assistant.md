@@ -152,6 +152,29 @@ On Today the row reads as before (**Heating · 20.5° → 22° ›**); tap it fo
 - Family displays, the assistant, connected AI apps ([MCP](mcp.md)) and connected apps never set a thermostat.
 - **Switched lately** says, for example, "Tom set Living room to 22°".
 
+### Alarm panels
+
+An alarm panel is armed and disarmed with its own code, typed each time, and has its own permission.
+
+1. In **Settings → Family → Home Assistant**, under **What to show**, tap the alarm.
+2. Turn on **Can be armed and disarmed from FamilyOS** (off at first). There is no **Ask before switching**: the code is the check.
+3. Press **Save**.
+
+On Today the row reads as before (**Armed, away ›**); tap it for its sheet:
+
+- What it is now, and since when, in the attention colour while it sounds or is about to.
+- Disarmed: **Arm** with the modes the alarm offers (**At home**, **Away**, **Night**, **Holiday**, **Custom**). Anything else: disarm.
+- The code: a keypad when the alarm's code is digits, a password field when it is any text. An alarm that arms without a code asks for it only to disarm. Typing on a keyboard works too.
+- The button in the bar (**Disarm**, **Arm away** …) sends it. The sheet closes once Home Assistant has done it.
+
+**Good to know**
+- Needs the role permission **Arm and disarm the alarm**: admins only at first; give it under **Settings → Family → Roles**.
+- The code goes straight to Home Assistant, which checks it. FamilyOS never keeps, logs or shows it: it is sealed in the one request that sends it and gone after.
+- A wrong code says **Home Assistant did not accept the code** and how many tries are left. After 5 wrong codes in a row FamilyOS sends no code to that alarm for 5 minutes, and says when to try again; the alarm's own keypad still works.
+- An order that waited more than a minute (FamilyOS was busy or Home Assistant did not answer) is not sent late.
+- Family displays, the assistant, connected AI apps ([MCP](mcp.md)) and connected apps never arm or disarm an alarm, and FamilyOS never triggers one.
+- **Switched lately** says "Tom disarmed Alarm" or "Tom armed Alarm (Away)", and only to those who may see whether the alarm is on.
+
 ### Who is home
 
 Today can show beside each name **Home**, **Away** or **At School**, from Home Assistant (its app or router). Only what each person chooses to share; nobody, admins included, can choose for another.
@@ -185,7 +208,6 @@ Texts go only to your Home Assistant, then through its push service to the phone
 
 - The assistant cannot know who is home or switch anything.
 - No map, only a place's name.
-- Alarm panels can be shown, not armed or disarmed yet.
 - A thermostat's heat-and-cool range is shown, not set.
 - Fans have no oscillation or direction, only speeds and presets.
 - Lights have no colour or colour temperature, only brightness.

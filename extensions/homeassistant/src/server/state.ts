@@ -1,4 +1,7 @@
 import {
+	ALARM_MODE_FEATURES,
+	ALARM_MODES,
+	type Alarm,
 	type Climate,
 	ENTITY_ID_PATTERN,
 	type Levels,
@@ -34,6 +37,8 @@ export interface PickedState {
 	levels: Levels | null;
 	/** A thermostat's target, action and preset; null for anything else. */
 	climate: Climate | null;
+	/** What an alarm panel asks for and how it arms; null for anything else. */
+	alarm: Alarm | null;
 	/** When the state last changed, in epoch milliseconds. */
 	changedAt: number | null;
 }
@@ -122,6 +127,21 @@ function climateOf(domain: string, attributes: Record<string, unknown>): Climate
 	};
 }
 
+/**
+ * What an alarm panel asks for: a code of digits, of any text, or none; whether arming needs it
+ * (Home Assistant's default is yes); the modes its `supported_features` allow.
+ */
+function alarmOf(domain: string, attributes: Record<string, unknown>): Alarm | null {
+	if (domain !== 'alarm_control_panel') return null;
+	const format = attributes.code_format;
+	const features = finite(attributes.supported_features) ?? 0;
+	return {
+		codeFormat: format === 'number' || format === 'text' ? format : null,
+		codeToArm: attributes.code_arm_required !== false,
+		modes: ALARM_MODES.filter((mode) => (features & ALARM_MODE_FEATURES[mode]) !== 0),
+	};
+}
+
 /** The picked fields of one parsed entity object, or null when it is not a readable entity. */
 export function pickState(body: unknown): PickedState | null {
 	if (typeof body !== 'object' || body === null || Array.isArray(body)) return null;
@@ -151,6 +171,7 @@ export function pickState(body: unknown): PickedState | null {
 		percentageStep: finite(attributes.percentage_step),
 		levels: levelsOf(domain, attributes),
 		climate: climateOf(domain, attributes),
+		alarm: alarmOf(domain, attributes),
 		changedAt: Number.isFinite(changed) ? changed : null,
 	};
 }
@@ -198,6 +219,7 @@ export function toValue(state: PickedState): Value {
 			temperature: state.temperature,
 			...(state.levels ? { levels: state.levels } : {}),
 			...(state.climate ? { climate: state.climate } : {}),
+			...(state.alarm ? { alarm: state.alarm } : {}),
 		};
 	// A binary sensor, a light, a switch, a fan: anything that is on or off.
 	if (word === 'on' || word === 'off') {

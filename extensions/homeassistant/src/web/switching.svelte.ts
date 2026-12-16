@@ -1,5 +1,5 @@
 import type { AppContext } from '@famos/ui/app';
-import { isClimate, type Values } from '../contract/index.js';
+import { isAlarm, isClimate, type Values } from '../contract/index.js';
 import { POLL_MS, SETTLE_MS, type SwitchRequest, valueKey } from './controls.js';
 import { setClimate, switchItem } from './data.js';
 import type { HomeAssistantT } from './i18n.js';
@@ -28,6 +28,8 @@ export function createSwitcher(options: {
 	reload: () => Promise<Values | null>;
 	/** The rows shown now, to name the one that failed. */
 	shown: () => readonly Shown[];
+	/** A row whose open sheet says itself what came of it (an alarm's). */
+	quiet?: (id: string) => boolean;
 }) {
 	const { app, t } = options;
 	const pending = $state<Record<string, true>>({});
@@ -42,8 +44,13 @@ export function createSwitcher(options: {
 	function fail(id: string) {
 		const item = options.shown().find((shown) => shown.id === id);
 		settle(id);
-		if (item)
-			app.toast(t(isClimate(item.entityId) ? 'set_failed' : 'switch_failed', { name: item.label }));
+		if (!item || options.quiet?.(id)) return;
+		const key = isClimate(item.entityId)
+			? 'set_failed'
+			: isAlarm(item.entityId)
+				? 'alarm_set_failed'
+				: 'switch_failed';
+		app.toast(t(key, { name: item.label }));
 	}
 
 	/** Asks for one switch, or for several in turn (a sheet that asked first can change more than one thing). */

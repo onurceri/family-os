@@ -70,6 +70,7 @@ describe('what may be switched', () => {
 	it('is a table of services per domain, and nothing else', () => {
 		expect(Object.keys(CONTROLS).sort()).toEqual(
 			[
+				'alarm_control_panel',
 				'button',
 				'climate',
 				'cover',
@@ -123,7 +124,17 @@ describe('what may be switched', () => {
 			'set_temperature',
 			'set_preset_mode',
 		]);
-		for (const id of ['sensor.x', 'alarm_control_panel.home', 'constructor.x'])
+		expect(operationsOf('alarm_control_panel.home')).toEqual([
+			'alarm_disarm',
+			'alarm_arm_home',
+			'alarm_arm_away',
+			'alarm_arm_night',
+			'alarm_arm_vacation',
+			'alarm_arm_custom_bypass',
+		]);
+		// Triggering an alarm is never offered.
+		expect(serviceFor('alarm_control_panel.home', 'alarm_trigger')).toBeNull();
+		for (const id of ['sensor.x', 'binary_sensor.door', 'constructor.x'])
 			expect(operationsOf(id)).toEqual([]);
 	});
 
@@ -156,8 +167,8 @@ describe('setItemControl', () => {
 
 	it('refuses switching for a thing FamilyOS cannot switch', async () => {
 		const sensor = await add('sensor.outside_temperature');
-		const alarm = await add('alarm_control_panel.home');
-		for (const item of [sensor, alarm])
+		const door = await add('binary_sensor.front_door');
+		for (const item of [sensor, door])
 			await expect(allow(item.id)).rejects.toMatchObject({ code: 'bad_request' });
 		// Asking first can still be chosen; it changes nothing while switching is off.
 		expect(await allow(sensor.id, false, false)).toMatchObject({ output: { control: false } });

@@ -34,6 +34,7 @@ describe('parseState', () => {
 			percentageStep: null,
 			levels: null,
 			climate: null,
+			alarm: null,
 			changedAt: Date.parse('2026-10-17T08:30:00+00:00'),
 		});
 	});
@@ -272,19 +273,40 @@ describe('toValue', () => {
 		});
 	});
 
-	it('reads an alarm panel by its state, and nothing else of it', () => {
+	it('reads an alarm panel by its state and what it asks for, and nothing else of it', () => {
 		const read = value('alarm_control_panel.home', 'armed_away', {
 			code_format: 'number',
 			changed_by: 'Keypad 1',
 			code_arm_required: true,
 			friendly_name: 'Home alarm',
+			// Home, away, night and triggering (8, never offered).
+			supported_features: 15,
 		});
 		expect(read).toEqual({
 			kind: 'state',
 			domain: 'alarm_control_panel',
 			state: 'armed_away',
 			temperature: null,
+			alarm: { codeFormat: 'number', codeToArm: true, modes: ['home', 'away', 'night'] },
 		});
+	});
+
+	it('reads what an alarm asks for as Home Assistant defaults it', () => {
+		const plain = value('alarm_control_panel.home', 'disarmed', {});
+		expect(plain).toMatchObject({ alarm: { codeFormat: null, codeToArm: true, modes: [] } });
+		const text = value('alarm_control_panel.home', 'disarmed', {
+			code_format: 'text',
+			code_arm_required: false,
+			supported_features: 48,
+		});
+		expect(text).toMatchObject({
+			alarm: { codeFormat: 'text', codeToArm: false, modes: ['vacation', 'custom_bypass'] },
+		});
+		const odd = value('alarm_control_panel.home', 'disarmed', {
+			code_format: 'emoji',
+			supported_features: '2',
+		});
+		expect(odd).toMatchObject({ alarm: { codeFormat: null, modes: [] } });
 	});
 
 	it('says any other state as Home Assistant says it', () => {

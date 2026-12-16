@@ -60,6 +60,17 @@ export type HomeAssistantTables = {
 		at: number;
 	};
 	/**
+	 * Wrong alarm codes in a row, per alarm panel, and until when FamilyOS waits after too many.
+	 * Never the code itself. A right code removes the row.
+	 */
+	homeassistant_alarm_tries: {
+		/** The item (no foreign key: removing the item leaves a row that does no harm). */
+		item_id: string;
+		failures: number;
+		wait_until: number | null;
+		updated_at: number;
+	};
+	/**
 	 * Which Home Assistant person a member is, and what that member chose to show about it. Only
 	 * the choice is kept: never where they are or were.
 	 */
@@ -197,6 +208,18 @@ export const migrations: Migrations = {
 		async up(db) {
 			await db.schema.alterTable('homeassistant_items').addColumn('range_low', 'real').execute();
 			await db.schema.alterTable('homeassistant_items').addColumn('range_high', 'real').execute();
+		},
+	},
+	'0010_alarm_tries': {
+		async up(db) {
+			await db.schema
+				.createTable('homeassistant_alarm_tries')
+				.addColumn('item_id', 'text', (c) => c.primaryKey())
+				.addColumn('failures', 'integer', (c) => c.notNull())
+				.addColumn('wait_until', 'integer')
+				.addColumn('updated_at', 'integer', (c) => c.notNull())
+				.modifyEnd(sql`strict`)
+				.execute();
 		},
 	},
 };

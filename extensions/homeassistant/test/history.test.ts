@@ -207,6 +207,23 @@ describe('saying a switch', () => {
 		);
 	});
 
+	it('says an alarm armed in its mode, or disarmed, and never what code was typed', () => {
+		const home = { entityId: 'alarm_control_panel.home' as const, label: 'Alarm' };
+		expect(say(entry({ ...home, operation: 'alarm_disarm' })).title).toBe('Tom disarmed Alarm');
+		expect(say(entry({ ...home, operation: 'alarm_arm_away' })).title).toBe(
+			'Tom armed Alarm (Away)',
+		);
+		expect(say(entry({ ...home, operation: 'alarm_arm_night' }), tr).title).toBe(
+			'Tom, Alarm öğesini kurdu (Gece)',
+		);
+		expect(say(entry({ ...home, operation: 'alarm_disarm', ok: false })).title).toBe(
+			'Could not disarm Alarm',
+		);
+		expect(say(entry({ ...home, operation: 'alarm_arm_home', ok: false })).title).toBe(
+			'Could not arm Alarm',
+		);
+	});
+
 	it('reads like a sentence', () => {
 		expect(say(entry({})).title).toBe('Tom turned on Living room light');
 		expect(say(entry({ operation: 'turn_off' })).title).toBe('Tom turned off Living room light');

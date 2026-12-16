@@ -598,6 +598,7 @@ describe('who may change what Home Assistant shows and does', () => {
 		['homeassistant.moveItem', { id: light, position: 1 }],
 		['homeassistant.switch', { id: light, operation: 'turn_on' }],
 		['homeassistant.setClimate', { id: light, operation: 'set_temperature', value: 21 }],
+		['homeassistant.setAlarm', { id: light, operation: 'alarm_disarm', code: '1234' }],
 		['homeassistant.linkPerson', { memberId: alex.memberId, personEntity: 'person.other' }],
 		['homeassistant.unlinkPerson', { memberId: alex.memberId }],
 		['homeassistant.setMySharing', { level: 'place', onDisplays: true }],
@@ -627,9 +628,11 @@ describe('who may change what Home Assistant shows and does', () => {
 					? 'homeassistant.control'
 					: id === 'homeassistant.setClimate'
 						? 'homeassistant.climate'
-						: id === 'homeassistant.setMySharing'
-							? 'core.notifications.receive'
-							: 'homeassistant.manage';
+						: id === 'homeassistant.setAlarm'
+							? 'homeassistant.alarm'
+							: id === 'homeassistant.setMySharing'
+								? 'core.notifications.receive'
+								: 'homeassistant.manage';
 			expect(action?.requires, id).toBe(wanted);
 			expect(action?.approval, id).toBe('never');
 			expect(action?.ai, id).toBeUndefined();
@@ -708,6 +711,7 @@ describe('who may change what Home Assistant shows and does', () => {
 		const before = await snapshot();
 		const personal = [
 			'homeassistant.switch',
+			'homeassistant.setAlarm',
 			'homeassistant.setItemControl',
 			'homeassistant.setMySharing',
 			'homeassistant.testNotify',

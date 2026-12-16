@@ -76,6 +76,17 @@ export const homeassistantClimate = defineCapability({
 	defaults: { admin: true, member: true, supervised: false, guest: false },
 });
 
+/**
+ * Arming and disarming the alarm panels the family allowed, with the alarm's code each time. Only
+ * admins at first: an alarm guards the whole home. Displays, the AI and connected apps never do it.
+ */
+export const homeassistantAlarm = defineCapability({
+	id: 'homeassistant.alarm',
+	label: 'homeassistant:cap_alarm',
+	level: 'use',
+	defaults: { admin: true, member: false, supervised: false, guest: false },
+});
+
 /** Something was switched: Today and the settings page read the values again. */
 export const valuesChanged = defineEvent('homeassistant.values.changed', valuesChangedPayload, {
 	audience: 'homeassistant.view',

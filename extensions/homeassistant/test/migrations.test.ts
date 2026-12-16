@@ -5,6 +5,7 @@ import { migrations } from '../src/server/store.ts';
 
 /** What the release before who-is-home had. */
 const {
+	'0010_alarm_tries': _tries,
 	'0009_climate_range': _range,
 	'0008_switch_chosen': _chosen,
 	'0007_switch_level': _level,
@@ -45,6 +46,7 @@ it('adds the people to a home connected before, keeping what it shows', async ()
 
 it('keeps what a home showed before switching existed, switchable by nobody and asking first', async () => {
 	const {
+		'0010_alarm_tries': _tries,
 		'0009_climate_range': _range,
 		'0008_switch_chosen': _chosen,
 		'0007_switch_level': _level,
@@ -67,6 +69,7 @@ it('keeps what a home showed before switching existed, switchable by nobody and 
 
 it('adds a phone for texts to the links of 0.2.0, with nothing chosen and nothing tried', async () => {
 	const {
+		'0010_alarm_tries': _tries,
 		'0009_climate_range': _range,
 		'0008_switch_chosen': _chosen,
 		'0007_switch_level': _level,
@@ -95,6 +98,7 @@ it('adds a phone for texts to the links of 0.2.0, with nothing chosen and nothin
 
 it('adds a fan speed to the switch history of 0.3.0, empty for the switches already made', async () => {
 	const {
+		'0010_alarm_tries': _tries,
 		'0009_climate_range': _range,
 		'0008_switch_chosen': _chosen,
 		'0007_switch_level': _level,
@@ -120,7 +124,12 @@ it('adds a fan speed to the switch history of 0.3.0, empty for the switches alre
 });
 
 it('adds what a switch set to the switch history of 0.4.0, empty for the switches already made', async () => {
-	const { '0009_climate_range': _range, '0008_switch_chosen': _chosen, ...v040 } = migrations;
+	const {
+		'0010_alarm_tries': _tries,
+		'0009_climate_range': _range,
+		'0008_switch_chosen': _chosen,
+		...v040
+	} = migrations;
 	const { db } = openDatabase({ path: ':memory:' });
 	await runMigrations(db, [{ scope: 'homeassistant', migrations: v040 }]);
 	await sql`insert into homeassistant_switches (id, item_id, entity_id, label, operation, level, member_id, ok, at)
@@ -147,7 +156,7 @@ it('adds what a switch set to the switch history of 0.4.0, empty for the switche
 });
 
 it('gives the items of 0.5.0 no allowed temperatures', async () => {
-	const { '0009_climate_range': _range, ...v050 } = migrations;
+	const { '0010_alarm_tries': _tries, '0009_climate_range': _range, ...v050 } = migrations;
 	const { db } = openDatabase({ path: ':memory:' });
 	await runMigrations(db, [{ scope: 'homeassistant', migrations: v050 }]);
 	await sql`insert into homeassistant_items (id, entity_id, label, position, control, confirm, created_at, updated_at)
@@ -163,4 +172,22 @@ it('gives the items of 0.5.0 no allowed temperatures', async () => {
 	}>`
 		select label, control, range_low, range_high from homeassistant_items`.execute(db);
 	expect(rows.rows).toEqual([{ label: 'Hall', control: 1, range_low: null, range_high: null }]);
+});
+
+it('counts no wrong alarm codes for a home of 0.5.0', async () => {
+	const { '0010_alarm_tries': _tries, '0009_climate_range': _range, ...v050 } = migrations;
+	const { db } = openDatabase({ path: ':memory:' });
+	await runMigrations(db, [{ scope: 'homeassistant', migrations: v050 }]);
+	await sql`insert into homeassistant_items (id, entity_id, label, position, control, confirm, created_at, updated_at)
+		values ('ha_item_1', 'alarm_control_panel.home', 'Alarm', 0, 0, 1, 1, 1)`.execute(db);
+
+	await runMigrations(db, [{ scope: 'homeassistant', migrations }]);
+
+	const items = await sql<{ label: string; control: number }>`
+		select label, control from homeassistant_items`.execute(db);
+	expect(items.rows).toEqual([{ label: 'Alarm', control: 0 }]);
+	const tries = await sql`select * from homeassistant_alarm_tries`.execute(db);
+	expect(tries.rows).toEqual([]);
+	const list = await sql<{ name: string; strict: number }>`pragma table_list`.execute(db);
+	expect(list.rows.find((t) => t.name === 'homeassistant_alarm_tries')?.strict).toBe(1);
 });
