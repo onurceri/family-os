@@ -646,8 +646,15 @@ describe('who may change what Home Assistant shows and does', () => {
 				expect(action?.approval, id).toBe('ai');
 				expect(action?.ai?.agentsOnly, id).toBe(true);
 				expect(action?.ai?.grant, id).toBeTypeOf('function');
-			} else if (id === 'homeassistant.setAlarm') {
-				// Disarming takes a person: no agent is offered it.
+			} else if (
+				[
+					'homeassistant.setAlarm',
+					'homeassistant.setItemControl',
+					'homeassistant.setMySharing',
+					'homeassistant.testNotify',
+				].includes(id)
+			) {
+				// Disarming, what may be switched, one's sharing and a test text take a person.
 				expect(action?.agent?.never, id).toBeDefined();
 			} else {
 				expect(action?.ai?.agentsOnly, id).toBe(true);

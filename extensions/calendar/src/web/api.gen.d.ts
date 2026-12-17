@@ -2313,6 +2313,8 @@ export interface operations {
             content: {
                 "application/json": {
                     id: string;
+                    /** @description Required for you: the name the person used for this event, in their words, not the listed title. If no listed event fits those words, do not call this tool: tell the person it is not on the calendar. */
+                    label?: string;
                     event: {
                         /** @description Short title, e.g. "Zoo trip" */
                         title: string;

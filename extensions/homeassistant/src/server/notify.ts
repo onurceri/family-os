@@ -201,17 +201,12 @@ export const setNotifyTarget = defineAction({
 
 export const testNotify = defineAction({
 	id: 'homeassistant.testNotify',
-	draftTitle: 'homeassistant:draft_title_test_notify',
-	ai: {
-		agentsOnly: true,
-		thing: 'homeassistant.setup',
-		description: "Send a test text to a member's phone through Home Assistant",
-	},
+	agent: { never: 'Only a person can send a test text.' },
 	title: "Send a test text to a member's phone through Home Assistant",
 	input: TestNotifyInputSchema,
 	output: z.object({ ok: z.literal(true) }),
 	requires: homeassistantManage.id,
-	approval: 'ai',
+	approval: 'never',
 	refuseProposal: async () => 'Only a person can send a test text.',
 	async run(uow, input) {
 		const row = await tables(uow.db)

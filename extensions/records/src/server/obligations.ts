@@ -1,5 +1,6 @@
 import {
 	type Actor,
+	AGENT_NEVER,
 	AiContextSchema,
 	assertActiveMembers,
 	defineAction,
@@ -365,11 +366,7 @@ export const completeObligation = defineAction({
  */
 export const undoCompletion = defineAction({
 	id: 'records.undoCompletion',
-	ai: {
-		agentsOnly: true,
-		thing: 'records.duties',
-		description: 'Take back marking an obligation done',
-	},
+	agent: AGENT_NEVER.undo,
 	title: 'Take back marking an obligation done',
 	draftTitle: 'records:draft_title_undo_completion',
 	input: UndoCompletionSchema,

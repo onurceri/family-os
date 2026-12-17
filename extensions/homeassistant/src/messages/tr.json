@@ -385,8 +385,6 @@
 	"draft_value": "Ayarlanacak değer",
 	"agent_thing_home": "Evde neler açık",
 	"agent_thing_home_what": "Neler açık, sıcaklıklar, alarmın durumu",
-	"agent_thing_sharing": "Konum paylaşımım",
-	"agent_thing_sharing_what": "FamilyOS’un nerede olduğum hakkında gösterdikleri",
 	"agent_thing_setup": "Kurulum",
 	"agent_thing_setup_what": "FamilyOS’un neyi gösterip açıp kapatabileceği, uyarı telefonları",
 	"agent_thing_remove": "Silme ve kaldırma",
@@ -397,11 +395,8 @@
 	"draft_title_rename_item": "Bir Home Assistant öğesini yeniden adlandır",
 	"draft_title_remove_item": "Bir Home Assistant öğesini göstermeyi bırak",
 	"draft_title_move_item": "Bir Home Assistant öğesini taşı",
-	"draft_title_set_item_control": "Bir öğenin kontrol edilip edilemeyeceğini seç",
 	"draft_title_link_person": "Bir üyeyi Home Assistant kişisine bağla",
 	"draft_title_unlink_person": "Bir üyenin Home Assistant bağlantısını kaldır",
-	"draft_title_set_my_sharing": "Nerede olduğum hakkında neyin gösterileceğini seç",
 	"draft_title_set_notify_target": "Bir üyenin mesaj alacağı telefonu seç",
-	"draft_title_test_notify": "Bir deneme mesajı gönder",
 	"agent_read_home": "Evde neyin açık neyin kapalı olduğunu gör"
 }

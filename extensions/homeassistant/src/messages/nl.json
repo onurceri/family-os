@@ -385,8 +385,6 @@
 	"draft_value": "Instellen op",
 	"agent_thing_home": "Wat er thuis aan staat",
 	"agent_thing_home_what": "Wat aan staat, de temperaturen, de stand van het alarm",
-	"agent_thing_sharing": "Mijn locatie",
-	"agent_thing_sharing_what": "Wat FamilyOS laat zien over waar ik ben",
 	"agent_thing_setup": "Instellingen",
 	"agent_thing_setup_what": "Wat FamilyOS toont en mag schakelen, telefoons voor meldingen",
 	"agent_thing_remove": "Verwijderen",
@@ -397,11 +395,8 @@
 	"draft_title_rename_item": "Een Home Assistant-item hernoemen",
 	"draft_title_remove_item": "Een Home Assistant-item niet meer tonen",
 	"draft_title_move_item": "Een Home Assistant-item verplaatsen",
-	"draft_title_set_item_control": "Kiezen of een item te bedienen is",
 	"draft_title_link_person": "Een lid aan een Home Assistant-persoon koppelen",
 	"draft_title_unlink_person": "Een lid van Home Assistant ontkoppelen",
-	"draft_title_set_my_sharing": "Kiezen wat er over mijn plek wordt getoond",
 	"draft_title_set_notify_target": "De telefoon van een lid voor berichten kiezen",
-	"draft_title_test_notify": "Een testbericht sturen",
 	"agent_read_home": "Zien wat er thuis aan en uit staat"
 }

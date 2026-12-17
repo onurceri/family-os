@@ -385,8 +385,6 @@
 	"draft_value": "Ajustar a",
 	"agent_thing_home": "Qué hay encendido en casa",
 	"agent_thing_home_what": "Qué está encendido, las temperaturas, el estado de la alarma",
-	"agent_thing_sharing": "Mi ubicación",
-	"agent_thing_sharing_what": "Lo que FamilyOS muestra sobre dónde estoy",
 	"agent_thing_setup": "Configuración",
 	"agent_thing_setup_what": "Qué muestra y puede encender FamilyOS, teléfonos para avisos",
 	"agent_thing_remove": "Borrar y quitar",
@@ -397,11 +395,8 @@
 	"draft_title_rename_item": "Renombrar un elemento de Home Assistant",
 	"draft_title_remove_item": "Dejar de mostrar un elemento de Home Assistant",
 	"draft_title_move_item": "Mover un elemento de Home Assistant",
-	"draft_title_set_item_control": "Elegir si un elemento se puede accionar",
 	"draft_title_link_person": "Vincular un miembro a una persona de Home Assistant",
 	"draft_title_unlink_person": "Desvincular un miembro de Home Assistant",
-	"draft_title_set_my_sharing": "Elegir qué se muestra de dónde estoy",
 	"draft_title_set_notify_target": "Elegir el teléfono de un miembro para mensajes",
-	"draft_title_test_notify": "Enviar un mensaje de prueba",
 	"agent_read_home": "Ver qué está encendido y apagado en casa"
 }

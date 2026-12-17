@@ -124,6 +124,42 @@ describe('references from a model', () => {
 	});
 });
 
+describe('nulls from a model', () => {
+	it('keeps a null a field takes, and leaves out one it does not', async () => {
+		let got: unknown;
+		const actions = {
+			async invoke(_id: string, input: unknown) {
+				got = input;
+				return { status: 'applied', output: {} };
+			},
+		} as unknown as ActionInvoker;
+		await runAgentTool({
+			actions,
+			actor: { kind: 'ai', mode: 'conversation', source: 'assistant' },
+			table: createHandleTable(),
+			actionId: 'lists.updateTask',
+			kind: 'read',
+			input: {
+				task: { title: 'Pay', notes: null },
+				listId: null,
+				tags: [{ name: 'a', color: null }],
+			},
+			draftTitle: 'Change a task',
+			schema: schemaOf(
+				z.object({
+					task: z.object({ title: z.string(), notes: z.string().nullable() }),
+					listId: idSchema('shop_list').optional(),
+					tags: z.array(z.object({ name: z.string(), color: z.string().nullable() })),
+				}),
+			),
+		});
+		expect(got).toEqual({
+			task: { title: 'Pay', notes: null },
+			tags: [{ name: 'a', color: null }],
+		});
+	});
+});
+
 describe('refusals', () => {
 	it('maps every failure to one reason', () => {
 		expect(refusalOf(new FamosError('forbidden', 'no'))).toBe('not_allowed');

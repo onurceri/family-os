@@ -2359,6 +2359,8 @@ export interface operations {
             content: {
                 "application/json": {
                     id: string;
+                    /** @description Required for you: the name the person used for this task or item, in their words, not the listed title. If nothing listed fits those words, do not call this tool: tell the person it is not on the list. */
+                    label?: string;
                     task: {
                         /** @description What needs doing, e.g. "Pay the school trip fee" */
                         title: string;

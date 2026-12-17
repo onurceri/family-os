@@ -187,9 +187,8 @@ describe("a person's own choice", () => {
 				[],
 			);
 		expect((await links())[0]).toMatchObject({ level: 'none' });
-		// Only an outside agent whose key names one's sharing may suggest a change to it.
-		const action = k.registry.actions.get('homeassistant.setMySharing');
-		expect(action?.ai).toMatchObject({ agentsOnly: true, thing: 'homeassistant.sharing' });
+		// No agent is offered it either.
+		expect(k.registry.actions.get('homeassistant.setMySharing')?.agent?.never).toBeDefined();
 	});
 });
 

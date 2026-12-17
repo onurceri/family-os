@@ -272,8 +272,11 @@ describe('choosing the phone', () => {
 	});
 
 	it('cannot be suggested by the AI unless its key names the setup', async () => {
-		for (const id of ['homeassistant.setNotifyTarget', 'homeassistant.testNotify'])
-			expect(k.registry.actions.get(id)?.ai?.thing).toBe('homeassistant.setup');
+		expect(k.registry.actions.get('homeassistant.setNotifyTarget')?.ai?.thing).toBe(
+			'homeassistant.setup',
+		);
+		// A test text takes a person: no agent is offered it.
+		expect(k.registry.actions.get('homeassistant.testNotify')?.agent?.never).toBeDefined();
 		await target(PHONE);
 		await expect(
 			k.runner.invoke(

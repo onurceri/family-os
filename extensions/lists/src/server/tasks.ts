@@ -235,6 +235,7 @@ export const updateTask = defineAction({
 	draftTitle: 'lists:draft_title_update_task',
 	input: z.object({
 		id: TaskIdSchema,
+		label: ReviewLabelSchema,
 		task: TaskReplaceSchema,
 		onlyThisDate: IsoDateSchema.optional().describe(
 			'Repeating tasks: moves only the due date now up to this day (YYYY-MM-DD); the repeat and its start stay as they are. Leave out to change the task from now on',

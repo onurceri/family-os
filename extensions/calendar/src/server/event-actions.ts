@@ -112,6 +112,7 @@ export const updateEvent = defineAction({
 	draftTitle: 'calendar:draft_title_update_event',
 	input: z.object({
 		id: EventIdSchema,
+		label: ReviewLabelSchema,
 		event: EventReplaceSchema,
 		occurrence: z
 			.string()

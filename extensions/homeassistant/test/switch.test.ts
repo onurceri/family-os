@@ -189,11 +189,8 @@ describe('setItemControl', () => {
 		expect(await k.route('core.listDrafts').call({ actor: admin, query: { limit: 50 } })).toEqual(
 			[],
 		);
-		// Only an outside agent whose key names the setup may suggest it.
-		expect(k.registry.actions.get('homeassistant.setItemControl')?.ai).toMatchObject({
-			agentsOnly: true,
-			thing: 'homeassistant.setup',
-		});
+		// No agent is offered it either.
+		expect(k.registry.actions.get('homeassistant.setItemControl')?.agent?.never).toBeDefined();
 	});
 });
 

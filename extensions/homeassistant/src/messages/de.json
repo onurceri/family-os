@@ -385,8 +385,6 @@
 	"draft_value": "Einstellen auf",
 	"agent_thing_home": "Was zu Hause läuft",
 	"agent_thing_home_what": "Was an ist, Temperaturen, Zustand der Alarmanlage",
-	"agent_thing_sharing": "Mein Standort",
-	"agent_thing_sharing_what": "Was FamilyOS zeigt, wo ich bin",
 	"agent_thing_setup": "Einrichtung",
 	"agent_thing_setup_what": "Was FamilyOS zeigt und schalten darf, Telefone für Hinweise",
 	"agent_thing_remove": "Löschen und entfernen",
@@ -397,11 +395,8 @@
 	"draft_title_rename_item": "Ein Home-Assistant-Element umbenennen",
 	"draft_title_remove_item": "Ein Home-Assistant-Element nicht mehr zeigen",
 	"draft_title_move_item": "Ein Home-Assistant-Element verschieben",
-	"draft_title_set_item_control": "Wählen, ob ein Element geschaltet werden kann",
 	"draft_title_link_person": "Ein Mitglied mit einer Home-Assistant-Person verknüpfen",
 	"draft_title_unlink_person": "Ein Mitglied von Home Assistant trennen",
-	"draft_title_set_my_sharing": "Wählen, was über meinen Ort gezeigt wird",
 	"draft_title_set_notify_target": "Das Telefon eines Mitglieds für Nachrichten wählen",
-	"draft_title_test_notify": "Eine Testnachricht senden",
 	"agent_read_home": "Sehen, was zu Hause an und aus ist"
 }

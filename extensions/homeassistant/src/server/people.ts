@@ -142,17 +142,12 @@ export const unlinkPerson = defineAction({
 
 export const setMySharing = defineAction({
 	id: 'homeassistant.setMySharing',
-	draftTitle: 'homeassistant:draft_title_set_my_sharing',
-	ai: {
-		agentsOnly: true,
-		thing: 'homeassistant.sharing',
-		description: 'Choose what FamilyOS shows about where I am',
-	},
+	agent: { never: 'Only the person can choose what is shown about where they are.' },
 	title: 'Choose what FamilyOS shows about where I am',
 	input: SetMySharingInputSchema,
 	output: MySharingSchema,
 	requires: OWN_CHOICES,
-	approval: 'ai',
+	approval: 'never',
 	// Only the person decides what is shown about where they are: no suggestion of it, by anyone.
 	refuseProposal: async () => 'Only the person can choose what is shown about where they are.',
 	async run(uow, input) {

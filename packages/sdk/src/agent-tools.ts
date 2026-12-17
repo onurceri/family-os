@@ -215,6 +215,48 @@ export function referenceId(kind: string, text: string, book: ReferenceBook): st
  * (models fill every field they see). Returns the input and the paths of references that name
  * nothing known, which are invented.
  */
+/** Whether a schema node takes null (`type: 'null'`, a type list with it, or a null branch). */
+function takesNull(node: unknown): boolean {
+	return branches(node).some((o) =>
+		Array.isArray(o.type) ? o.type.includes('null') : o.type === 'null',
+	);
+}
+
+/**
+ * Puts back the nulls `repairInput` left out where the schema takes null. Models often send null
+ * for a field they mean to leave out, which repair forgives; but a field that must be given and
+ * may be empty (a whole record's `notes: null`) needs its null.
+ */
+function keepNulls(original: unknown, repaired: unknown, schema: unknown): unknown {
+	if (Array.isArray(original) && Array.isArray(repaired)) {
+		const items = branches(schema)
+			.map((o) => o.items)
+			.find((i) => i && typeof i === 'object');
+		return repaired.map((v, i) => keepNulls(original[i], v, items));
+	}
+	if (
+		original &&
+		typeof original === 'object' &&
+		repaired &&
+		typeof repaired === 'object' &&
+		!Array.isArray(repaired)
+	) {
+		const properties = Object.assign(
+			{},
+			...branches(schema).map((o) => (o.properties as JsonSchema | undefined) ?? {}),
+		) as JsonSchema;
+		const out: Record<string, unknown> = { ...(repaired as Record<string, unknown>) };
+		for (const [key, v] of Object.entries(original)) {
+			const sub = properties[key];
+			if (v === null) {
+				if (takesNull(sub)) out[key] = null;
+			} else if (key in out) out[key] = keepNulls(v, out[key], sub);
+		}
+		return out;
+	}
+	return repaired;
+}
+
 export function resolveReferences(
 	input: unknown,
 	schema: JsonSchema,
@@ -498,7 +540,9 @@ export async function runAgentTool(call: {
 	locale?: string;
 }): Promise<AgentToolOutcome> {
 	const { actionId, table } = call;
-	const repaired = repairInput(call.input ?? {}, table.toId);
+	const repaired = call.schema
+		? keepNulls(call.input ?? {}, repairInput(call.input ?? {}, table.toId), call.schema)
+		: repairInput(call.input ?? {}, table.toId);
 	const resolved = call.schema
 		? resolveReferences(repaired, call.schema, {
 				table,

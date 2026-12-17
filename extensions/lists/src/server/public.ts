@@ -271,6 +271,7 @@ export const api = {
 		params: { taskId: 'id' },
 		summary:
 			'Replace the whole task with what is sent (every field; null for one left empty). Needs `If-Match`',
+		omit: ['label'],
 		describe: {
 			onlyThisDate:
 				'A repeating task: moves only the due date now up to this day; the repeat and its start stay',

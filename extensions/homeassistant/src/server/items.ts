@@ -139,17 +139,12 @@ export const renameItem = defineAction({
 
 export const setItemControl = defineAction({
 	id: 'homeassistant.setItemControl',
-	draftTitle: 'homeassistant:draft_title_set_item_control',
-	ai: {
-		agentsOnly: true,
-		thing: 'homeassistant.setup',
-		description: 'Choose whether a Home Assistant item can be switched from FamilyOS',
-	},
+	agent: { never: 'Only a person can choose what may be switched from FamilyOS.' },
 	title: 'Choose whether a Home Assistant item can be switched from FamilyOS',
 	input: SetItemControlInputSchema,
 	output: ItemSchema,
 	requires: homeassistantManage.id,
-	approval: 'ai',
+	approval: 'never',
 	// What FamilyOS may switch in the home is a person's decision, never a suggestion.
 	refuseProposal: async () => 'Only a person can choose what may be switched from FamilyOS.',
 	async run(uow, input) {

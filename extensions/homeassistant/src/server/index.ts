@@ -123,11 +123,6 @@ export default defineExtension({
 				what: 'homeassistant:agent_thing_home_what',
 			},
 			{
-				id: 'homeassistant.sharing',
-				label: 'homeassistant:agent_thing_sharing',
-				what: 'homeassistant:agent_thing_sharing_what',
-			},
-			{
 				id: 'homeassistant.setup',
 				label: 'homeassistant:agent_thing_setup',
 				what: 'homeassistant:agent_thing_setup_what',
