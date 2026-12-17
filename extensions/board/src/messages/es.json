@@ -88,6 +88,7 @@
 	"today_block": "El tablón",
 	"today_block_hint": "Notas para toda la familia, fijadas en el tablón.",
 	"draft_title_post_note": "Poner una nota en el tablón de la familia",
+	"draft_title_edit_note": "Cambiar una nota del tablón de la familia",
 	"kind_note": "Nota del tablón",
 	"draft_note": "Nota",
 	"draft_until": "Se queda hasta",

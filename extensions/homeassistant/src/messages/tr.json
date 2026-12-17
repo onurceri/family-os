@@ -368,5 +368,19 @@
 	"history_alarm_disarm": "{{who}}, {{name}} öğesini kapattı",
 	"history_alarm_arm": "{{who}}, {{name}} öğesini kurdu ({{value}})",
 	"history_failed_disarm": "{{name}} kapatılamadı",
-	"history_failed_arm": "{{name}} kurulamadı"
+	"history_failed_arm": "{{name}} kurulamadı",
+	"draft_title_switch": "Evde bir şeyi aç ya da kapat",
+	"draft_title_set_climate": "Termostatı ayarla",
+	"draft_title_arm_alarm": "Alarmı kur",
+	"grant_climate": "Termostatlar",
+	"grant_light": "Işıklar",
+	"grant_switch": "Prizler, anahtarlar ve düğmeler",
+	"grant_fan": "Vantilatörler ve nemlendiriciler",
+	"grant_media": "Medya oynatıcılar",
+	"grant_scene": "Sahneler ve betikler",
+	"grant_vacuum": "Robot süpürgeler",
+	"grant_alarm_arm": "Alarmı kurmak (asla kapatmak değil)",
+	"kind_home_thing": "Ev",
+	"draft_operation": "Ne yapar",
+	"draft_value": "Ayarlanacak değer"
 }

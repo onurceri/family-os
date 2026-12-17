@@ -1,4 +1,5 @@
 import {
+	AGENT_NEVER,
 	assertActiveMembers,
 	defineAction,
 	defineJob,
@@ -124,6 +125,7 @@ async function loadSubscription(db: UnitOfWork['db'], id: string) {
 
 export const addSubscription = defineAction({
 	id: 'calendar.addSubscription',
+	agent: AGENT_NEVER.outside,
 	title: 'Subscribe to an external calendar (read-only)',
 	input: AddSubscriptionInputSchema,
 	output: SubscriptionSchema,
@@ -170,6 +172,7 @@ export const addSubscription = defineAction({
 
 export const updateSubscription = defineAction({
 	id: 'calendar.updateSubscription',
+	agent: AGENT_NEVER.outside,
 	title: 'Change an external calendar subscription',
 	input: UpdateSubscriptionInputSchema,
 	output: SubscriptionSchema,
@@ -219,6 +222,7 @@ export const updateSubscription = defineAction({
 
 export const removeSubscription = defineAction({
 	id: 'calendar.removeSubscription',
+	agent: AGENT_NEVER.remove,
 	title: 'Remove an external calendar subscription and its events',
 	input: z.object({ id: SubscriptionIdSchema }),
 	output: z.object({ ok: z.literal(true) }),
@@ -236,6 +240,7 @@ export const removeSubscription = defineAction({
 
 export const refreshSubscription = defineAction({
 	id: 'calendar.refreshSubscription',
+	agent: AGENT_NEVER.housekeeping,
 	title: 'Fetch an external calendar again now',
 	input: z.object({ id: SubscriptionIdSchema }),
 	output: z.object({ ok: z.literal(true) }),
@@ -250,6 +255,7 @@ export const refreshSubscription = defineAction({
 
 export const refreshAllSubscriptions = defineAction({
 	id: 'calendar.refreshAllSubscriptions',
+	agent: AGENT_NEVER.housekeeping,
 	title: 'Fetch every external calendar again now',
 	input: z.object({}),
 	output: z.object({ count: z.number().int() }),

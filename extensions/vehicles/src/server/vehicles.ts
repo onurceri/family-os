@@ -1,5 +1,6 @@
 import { addPickedObligations } from '@famos/ext-records/contract';
 import {
+	AGENT_NEVER,
 	AiContextSchema,
 	assertActiveMembers,
 	defineAction,
@@ -65,6 +66,13 @@ export const addVehicle = defineAction({
 	input: AddVehicleSchema,
 	output: VehicleSchema,
 	approval: { unless: vehiclesEdit.id },
+	undo: ({ id }) => ({ actionId: 'vehicles.archiveVehicle', input: { id } }),
+	ai: {
+		agentsOnly: true,
+		description:
+			'Add a household vehicle: its name and, when known, plate, make, model, year and who drives it. Only for a vehicle the family has; look at the vehicles first so none is added twice.',
+		guidance: 'memberIds are references of the people who drive it. Leave obligations out.',
+	},
 	async alreadyThere(ctx, input) {
 		const row = await tables(ctx.db)
 			.selectFrom('vehicles_vehicles')
@@ -116,10 +124,19 @@ export const updateVehicle = defineAction({
 	input: UpdateVehicleSchema,
 	// Waiting from when a field left out meant empty (or its default): read that way.
 	storedInput: storedAsWhole(VehicleFieldsSchema, 'vehicle'),
-	output: VehicleSchema,
+	output: VehicleSchema.extend({ before: UpdateVehicleSchema.shape.vehicle.optional() }),
 	approval: { unless: vehiclesEdit.id },
+	undo: ({ id, before }) =>
+		before ? { actionId: 'vehicles.updateVehicle', input: { id, vehicle: before } } : null,
+	ai: {
+		agentsOnly: true,
+		description:
+			'Change a household vehicle: send every field as it should be afterwards (read the vehicle first and keep what does not change).',
+		guidance: 'id is the vehicle’s reference. memberIds are references of the people who drive it.',
+	},
 	async run(uow, { id, vehicle }) {
 		const row = await load(uow, id);
+		const before = UpdateVehicleSchema.shape.vehicle.parse(toVehicle(row));
 		await assertActiveMembers(uow, vehicle.memberIds, 'memberIds');
 		const patch = { ...fieldsOf(vehicle), updated_at: uow.clock.now() };
 		await tables(uow.db).updateTable('vehicles_vehicles').set(patch).where('id', '=', id).execute();
@@ -132,13 +149,14 @@ export const updateVehicle = defineAction({
 			});
 		}
 		uow.emit(vehicleChanged, { vehicleId: id });
-		return toVehicle({ ...row, ...patch });
+		return { ...toVehicle({ ...row, ...patch }), before };
 	},
 });
 
 /** Hides the vehicle and its obligations and papers (kept, no more reminders). */
 export const archiveVehicle = defineAction({
 	id: 'vehicles.archiveVehicle',
+	agent: AGENT_NEVER.remove,
 	target: ({ id }) => ({ table: 'vehicles_vehicles', id, liveColumn: 'archived_at' }),
 	title: 'Archive a vehicle',
 	draftTitle: 'vehicles:draft_title_archive_vehicle',
@@ -219,6 +237,7 @@ export const addLog = defineAction({
 
 export const removeLog = defineAction({
 	id: 'vehicles.removeLog',
+	agent: AGENT_NEVER.remove,
 	target: ({ id }) => ({ table: 'vehicles_logs', id }),
 	title: 'Remove a service or repair entry',
 	draftTitle: 'vehicles:draft_title_remove_log',

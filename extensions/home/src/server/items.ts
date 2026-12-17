@@ -1,5 +1,12 @@
 import { type AddObligationInput, scheduleOf } from '@famos/ext-records/contract';
-import { defineAction, defineRoute, FamosError, isFamosError, type UnitOfWork } from '@famos/sdk';
+import {
+	AGENT_NEVER,
+	defineAction,
+	defineRoute,
+	FamosError,
+	isFamosError,
+	type UnitOfWork,
+} from '@famos/sdk';
 import { z } from 'zod';
 import {
 	AddItemSchema,
@@ -283,6 +290,7 @@ export const updateItem = defineAction({
 /** Hides the thing and its obligations and papers (kept, no more reminders). */
 export const archiveItem = defineAction({
 	id: 'home.archiveItem',
+	agent: AGENT_NEVER.remove,
 	target: ({ id }) => ({ table: 'home_items', id, liveColumn: 'archived_at' }),
 	title: 'Archive a thing',
 	draftTitle: 'home:draft_title_archive_item',

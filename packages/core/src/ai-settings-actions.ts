@@ -1,5 +1,6 @@
 import {
 	type Actor,
+	AGENT_NEVER,
 	type AiSettingsAdmin,
 	defineAction,
 	FamosError,
@@ -39,6 +40,7 @@ export function createAiSettingsActions(deps: { settings: AiSettingsAdmin }) {
 
 	const addAiProvider = defineAction({
 		id: 'core.addAiProvider',
+		agent: AGENT_NEVER.admin,
 		title: 'Add an AI provider (its key is set apart)',
 		input: ProviderCreateSchema,
 		output: ProviderRecordSchema,
@@ -52,6 +54,7 @@ export function createAiSettingsActions(deps: { settings: AiSettingsAdmin }) {
 
 	const updateAiProvider = defineAction({
 		id: 'core.updateAiProvider',
+		agent: AGENT_NEVER.admin,
 		title: 'Rename an AI provider or change its address (a new address drops its stored key)',
 		input: ProviderEditSchema.extend({ providerId: ProviderId }),
 		output: z.object({
@@ -72,6 +75,7 @@ export function createAiSettingsActions(deps: { settings: AiSettingsAdmin }) {
 
 	const deleteAiProvider = defineAction({
 		id: 'core.deleteAiProvider',
+		agent: AGENT_NEVER.admin,
 		title: 'Remove an AI provider; the jobs that used it become unset',
 		input: z.object({ providerId: ProviderId }),
 		output: z.object({ providerId: z.string() }),
@@ -88,6 +92,7 @@ export function createAiSettingsActions(deps: { settings: AiSettingsAdmin }) {
 
 	const setAiRoles = defineAction({
 		id: 'core.setAiRoles',
+		agent: AGENT_NEVER.admin,
 		title: 'Choose the model for each AI job',
 		input: RolesSchema,
 		output: RolesSchema,
@@ -104,6 +109,7 @@ export function createAiSettingsActions(deps: { settings: AiSettingsAdmin }) {
 
 	const setAiLimits = defineAction({
 		id: 'core.setAiLimits',
+		agent: AGENT_NEVER.admin,
 		title: 'Set the monthly budget and call limit of the AI',
 		input: LimitsSchema,
 		output: LimitsSchema,
@@ -117,6 +123,7 @@ export function createAiSettingsActions(deps: { settings: AiSettingsAdmin }) {
 
 	const setAiPrivacy = defineAction({
 		id: 'core.setAiPrivacy',
+		agent: AGENT_NEVER.admin,
 		title: 'Set what the AI may see and how providers must treat it',
 		input: PrivacySchema,
 		output: PrivacySchema,
@@ -130,6 +137,7 @@ export function createAiSettingsActions(deps: { settings: AiSettingsAdmin }) {
 
 	const setAiSwitches = defineAction({
 		id: 'core.setAiSwitches',
+		agent: AGENT_NEVER.admin,
 		title: 'Turn the AI, or single AI features, on or off',
 		input: SwitchesSchema,
 		output: SwitchesSchema,

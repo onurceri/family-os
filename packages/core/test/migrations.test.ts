@@ -161,7 +161,8 @@ it('adds a principal to idempotency answers and keeps the old rows', async () =>
 				name !== '0008_connected_apps' &&
 				name !== '0009_audit_target' &&
 				name !== '0010_oauth' &&
-				name !== '0011_member_photo',
+				name !== '0011_member_photo' &&
+				name !== '0012_agent_grants',
 		),
 	);
 	await runMigrations(db, [{ scope: 'core', migrations: before }]);
@@ -244,7 +245,8 @@ it('adds connected apps beside the personal keys that already exist', async () =
 				name !== '0008_connected_apps' &&
 				name !== '0009_audit_target' &&
 				name !== '0010_oauth' &&
-				name !== '0011_member_photo',
+				name !== '0011_member_photo' &&
+				name !== '0012_agent_grants',
 		),
 	);
 	await runMigrations(db, [{ scope: 'core', migrations: before }]);
@@ -290,7 +292,10 @@ it('lets audit rows name their target and keeps the rows from before', async () 
 	const before = Object.fromEntries(
 		Object.entries(coreMigrations).filter(
 			([name]) =>
-				name !== '0009_audit_target' && name !== '0010_oauth' && name !== '0011_member_photo',
+				name !== '0009_audit_target' &&
+				name !== '0010_oauth' &&
+				name !== '0011_member_photo' &&
+				name !== '0012_agent_grants',
 		),
 	);
 	await runMigrations(db, [{ scope: 'core', migrations: before }]);
@@ -330,7 +335,8 @@ it('adds sign-in for AI apps and keeps the keys from before', async () => {
 	const { db } = openDatabase({ path: ':memory:' });
 	const before = Object.fromEntries(
 		Object.entries(coreMigrations).filter(
-			([name]) => name !== '0010_oauth' && name !== '0011_member_photo',
+			([name]) =>
+				name !== '0010_oauth' && name !== '0011_member_photo' && name !== '0012_agent_grants',
 		),
 	);
 	await runMigrations(db, [{ scope: 'core', migrations: before }]);
@@ -409,7 +415,9 @@ it('adds sign-in for AI apps and keeps the keys from before', async () => {
 it('adds profile photo columns and keeps the members from before', async () => {
 	const { db } = openDatabase({ path: ':memory:' });
 	const before = Object.fromEntries(
-		Object.entries(coreMigrations).filter(([name]) => name !== '0011_member_photo'),
+		Object.entries(coreMigrations).filter(
+			([name]) => name !== '0011_member_photo' && name !== '0012_agent_grants',
+		),
 	);
 	await runMigrations(db, [{ scope: 'core', migrations: before }]);
 	await sql`insert into core_members (id, display_name, role_id, color, created_at, updated_at) values ('member_a', 'A', 'admin', '#000000', 1, 1)`.execute(
@@ -424,4 +432,22 @@ it('adds profile photo columns and keeps the members from before', async () => {
 	await sql`update core_members set photo = 'core/members/member_a/photo_1', photo_type = 'image/jpeg'`.execute(
 		db,
 	);
+});
+
+/** Keys from before keys chose areas have none: their scope decides, as it did. */
+it('adds what a key grants per area and keeps the keys from before', async () => {
+	const { db } = openDatabase({ path: ':memory:' });
+	const before = Object.fromEntries(
+		Object.entries(coreMigrations).filter(([name]) => name !== '0012_agent_grants'),
+	);
+	await runMigrations(db, [{ scope: 'core', migrations: before }]);
+	await sql`insert into core_members (id, display_name, role_id, color, created_at, updated_at) values ('member_a', 'A', 'admin', '#000000', 1, 1)`.execute(
+		db,
+	);
+	await sql`insert into core_api_tokens (id, member_id, name, token_hash, scope, created_at)
+		values ('api_token_old', 'member_a', 'Old', 'hash_old', 'read_write', 1)`.execute(db);
+	await runMigrations(db, [{ scope: 'core', migrations: coreMigrations }]);
+	const old = await sql<{ grants: string | null }>`select grants from core_api_tokens`.execute(db);
+	expect(old.rows).toEqual([{ grants: null }]);
+	await sql`update core_api_tokens set grants = '{"lists":"direct"}'`.execute(db);
 });

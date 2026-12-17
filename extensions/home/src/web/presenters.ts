@@ -1,4 +1,4 @@
-import { type DraftPresenter, draftDate, removalPresenter } from '@famos/ui/slots';
+import { changePresenter, type DraftPresenter, draftDate, removalPresenter } from '@famos/ui/slots';
 import { House, Refrigerator } from '@lucide/svelte';
 import type { AddHomeInput, AddItemInput, UpdateItemInput } from '../contract/index.js';
 
@@ -114,4 +114,22 @@ export const archiveServicePresenter = removalPresenter({
 	kindKey: 'home:kind_home',
 	titleKey: 'home:draft_title_archive_service',
 	icon: House,
+});
+
+/** A change to a home an agent suggests. */
+export const updateHomePresenter = changePresenter<{ home?: { name?: string } }>({
+	actionId: 'home.updateHome',
+	kindKey: 'home:kind_home',
+	titleKey: 'home:draft_title_update_home',
+	icon: House,
+	name: (input) => input.home?.name,
+});
+
+/** A utility or subscription an agent suggests adding to a home. */
+export const addServicePresenter = changePresenter<{ provider?: string }>({
+	actionId: 'home.addService',
+	kindKey: 'home:kind_home',
+	titleKey: 'home:draft_title_add_service',
+	icon: House,
+	name: (input) => input.provider,
 });

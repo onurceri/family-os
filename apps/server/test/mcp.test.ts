@@ -899,6 +899,124 @@ describe('tools', () => {
 	});
 });
 
+describe('keys that choose their areas', () => {
+	async function owner() {
+		const { adminId, cookie } = await setup();
+		await enable(cookie);
+		const key = (grants: Record<string, string>) =>
+			runtime.kernel.apiTokens.create(memberActor(adminId, 'admin'), {
+				name: 'Agent',
+				scope: Object.values(grants).some((l) => l === 'propose' || l === 'direct')
+					? 'read_write'
+					: 'read',
+				grants: grants as never,
+			});
+		return { adminId, cookie, key };
+	}
+	const text = (res: { body: { result: { content: { text: string }[] } } }) =>
+		res.body.result.content[0]?.text ?? '';
+	/** The JSON inside a tool result, which comes wrapped as data. */
+	const data = (res: { body: { result: { content: { text: string }[] } } }) => {
+		const raw = text(res);
+		return JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1));
+	};
+
+	it('offers only the areas the key opens, each as far as it goes', async () => {
+		const { key } = await owner();
+		const reader = await key({ calendar: 'read' });
+		const names = toolNames(await rpc(reader.secret, legacyList));
+		expect(names).toContain('calendar_findEvents');
+		expect(names).not.toContain('calendar_createEvent');
+		expect(names.some((n) => n.startsWith('lists_'))).toBe(false);
+		// Core's own reads go with every key, and so do the two discovery tools.
+		expect(names).toEqual(expect.arrayContaining(['core_today', 'famos_findActions', 'famos_run']));
+
+		const suggester = await key({ calendar: 'propose', lists: 'read' });
+		const more = toolNames(await rpc(suggester.secret, legacyList));
+		expect(more).toContain('calendar_createEvent');
+		expect(more.some((n) => n.startsWith('lists_') && n.includes('add'))).toBe(false);
+		const refused = await rpc(
+			suggester.secret,
+			legacyCall('lists_addShoppingItems', { items: [{ title: 'Milk' }] }),
+		);
+		expect(JSON.stringify(refused.body)).not.toContain('"status":"drafted"');
+	});
+
+	it('refuses a key that grants more than its scope, every area at once, or the alarm for long', async () => {
+		const { adminId } = await owner();
+		const make = (grants: Record<string, string>, scope: 'read' | 'read_write', days = 90) =>
+			runtime.kernel.apiTokens.create(memberActor(adminId, 'admin'), {
+				name: 'Agent',
+				scope,
+				grants: grants as never,
+				expiresInDays: days,
+			});
+		await expect(make({ calendar: 'propose' }, 'read')).rejects.toThrow();
+		await expect(make({ '*': 'read' }, 'read')).rejects.toThrow();
+		await expect(make({ 'homeassistant.alarmArm': 'direct' }, 'read_write', 90)).rejects.toThrow();
+		await expect(
+			make({ 'homeassistant.alarmArm': 'direct' }, 'read_write', 30),
+		).resolves.toBeTruthy();
+	});
+
+	it('applies a change at once for a key that does so, as the owner’s approved suggestion they can take back', async () => {
+		const { key, cookie } = await owner();
+		const agent = await key({ core: 'direct' });
+		const res = await rpc(agent.secret, legacyCall('core_setMyNextUp', { mode: 'me' }));
+		expect(data(res)).toMatchObject({ status: 'applied', added: true });
+		const drafts = (await runtime.handle.db
+			.selectFrom('core_drafts' as never)
+			.selectAll()
+			.execute()) as unknown as { id: string; status: string; action_id: string }[];
+		expect(drafts).toEqual([
+			expect.objectContaining({ status: 'applied', action_id: 'core.setMyNextUp' }),
+		]);
+		const undone = await call('POST', `/api/v1/core/drafts/${drafts[0]?.id}/undo`, {}, cookie);
+		expect(undone.status).toBeLessThan(300);
+		expect(undone.body.status).toBe('undone');
+	});
+
+	it('only suggests for a key that suggests', async () => {
+		const { key } = await owner();
+		const agent = await key({ core: 'propose' });
+		const res = await rpc(agent.secret, legacyCall('core_setMyNextUp', { mode: 'me' }));
+		expect(text(res)).toContain('"status":"drafted"');
+	});
+
+	it('finds what it may do, says what no agent may, and runs a tool by name', async () => {
+		const { key } = await owner();
+		const agent = await key({ calendar: 'propose', board: 'propose' });
+		const found = data(await rpc(agent.secret, legacyCall('famos_findActions', { area: 'board' })));
+		expect(found.tools.map((t: { name: string }) => t.name)).toContain('board_postNote');
+		expect(found.notForAgents).toEqual(
+			expect.arrayContaining([expect.objectContaining({ why: expect.any(String) })]),
+		);
+		const ran = await rpc(agent.secret, legacyCall('famos_run', { tool: 'core_today', input: {} }));
+		expect(text(ran)).toContain('timeZone');
+		const refused = await rpc(
+			agent.secret,
+			legacyCall('famos_run', { tool: 'board_removeNote', input: {} }),
+		);
+		expect(text(refused)).toContain('No agent may do this');
+	});
+
+	it('lists the areas a key may open, the person’s own settings among them', async () => {
+		const { cookie } = await owner();
+		const res = await call('GET', '/api/v1/mcp/areas', undefined, cookie);
+		const ids = (res.body.areas as { id: string }[]).map((a) => a.id);
+		expect(ids).toEqual(expect.arrayContaining(['core', 'calendar', 'lists']));
+		const home = (
+			res.body.areas as { id: string; parts: { id: string; risk: string | null }[] }[]
+		).find((a) => a.id === 'homeassistant');
+		if (home)
+			expect(home.parts).toEqual(
+				expect.arrayContaining([
+					{ id: 'homeassistant.alarmArm', label: expect.any(String), risk: 'high' },
+				]),
+			);
+	});
+});
+
 describe('protocol', () => {
 	it('talks the current protocol through the official client, and discovers the server', async () => {
 		const { adminId, cookie } = await setup();

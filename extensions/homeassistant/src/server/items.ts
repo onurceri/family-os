@@ -1,4 +1,4 @@
-import { defineAction, defineRoute, FamosError, type UnitOfWork } from '@famos/sdk';
+import { AGENT_NEVER, defineAction, defineRoute, FamosError, type UnitOfWork } from '@famos/sdk';
 import { z } from 'zod';
 import {
 	AddItemInputSchema,
@@ -14,7 +14,7 @@ import {
 	RenameItemInputSchema,
 	SetItemControlInputSchema,
 } from '../contract/index.ts';
-import { homeassistantManage, itemsChanged } from './capabilities.ts';
+import { homeassistantManage, homeassistantView, itemsChanged } from './capabilities.ts';
 import { type HomeAssistantTables, tables } from './store.ts';
 
 /**
@@ -74,6 +74,7 @@ export async function findItem(uow: UnitOfWork, id: string): Promise<Row> {
 
 export const addItem = defineAction({
 	id: 'homeassistant.addItem',
+	agent: AGENT_NEVER.homeSetup,
 	title: 'Show a Home Assistant sensor',
 	input: AddItemInputSchema,
 	output: ItemSchema,
@@ -107,6 +108,7 @@ export const addItem = defineAction({
 
 export const renameItem = defineAction({
 	id: 'homeassistant.renameItem',
+	agent: AGENT_NEVER.homeSetup,
 	title: 'Rename a Home Assistant sensor shown',
 	input: RenameItemInputSchema,
 	output: ItemSchema,
@@ -127,6 +129,7 @@ export const renameItem = defineAction({
 
 export const setItemControl = defineAction({
 	id: 'homeassistant.setItemControl',
+	agent: AGENT_NEVER.homeSetup,
 	title: 'Choose whether a Home Assistant item can be switched from FamilyOS',
 	input: SetItemControlInputSchema,
 	output: ItemSchema,
@@ -168,6 +171,7 @@ export const setItemControl = defineAction({
 
 export const removeItem = defineAction({
 	id: 'homeassistant.removeItem',
+	agent: AGENT_NEVER.homeSetup,
 	title: 'Stop showing a Home Assistant sensor',
 	input: RemoveItemInputSchema,
 	output: z.object({ ok: z.literal(true) }),
@@ -187,6 +191,7 @@ export const removeItem = defineAction({
 
 export const moveItem = defineAction({
 	id: 'homeassistant.moveItem',
+	agent: AGENT_NEVER.layout,
 	title: 'Move a Home Assistant sensor in the list',
 	input: MoveItemInputSchema,
 	output: ItemListSchema,
@@ -211,5 +216,52 @@ export const listItems = defineRoute({
 	response: ItemListSchema,
 	async handle(ctx) {
 		return { items: (await loadItems(ctx.db)).map(toItem) };
+	},
+});
+
+/**
+ * What an outside agent may know of the home: the things the family shows, by name, and what may
+ * be done to each from FamilyOS. Never who is home, and no live values (those come from Home
+ * Assistant through the app's own pages).
+ */
+export const readHome = defineAction({
+	id: 'homeassistant.readHome',
+	title: 'The things the family shows from Home Assistant, and what may be done to them',
+	input: z.object({}),
+	output: z.object({
+		items: z.array(
+			z.object({
+				id: z.string(),
+				label: z.string(),
+				kind: z
+					.string()
+					.describe('The kind of thing: light, switch, climate, alarm_control_panel…'),
+				canSwitch: z.boolean(),
+				operations: z.array(z.string()),
+				range: z.object({ low: z.number(), high: z.number() }).nullable(),
+			}),
+		),
+	}),
+	readOnly: true,
+	requires: homeassistantView.id,
+	ai: {
+		agentsOnly: true,
+		description:
+			'Lists the things in the home the family shows in FamilyOS (lights, plugs, thermostats, the alarm…), with the handle to switch each, whether it may be switched from FamilyOS, what may be done to it and a thermostat’s allowed range.',
+	},
+	async run(uow) {
+		const rows = await loadItems(uow.db);
+		return {
+			items: rows
+				.filter((row) => !/^(person|device_tracker|zone)\./.test(row.entity_id))
+				.map((row) => ({
+					id: row.id,
+					label: row.label,
+					kind: row.entity_id.slice(0, row.entity_id.indexOf('.')),
+					canSwitch: mayControl(row),
+					operations: mayControl(row) ? [...operationsOf(row.entity_id)] : [],
+					range: rangeOf(row),
+				})),
+		};
 	},
 });

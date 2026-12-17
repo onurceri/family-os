@@ -890,6 +890,22 @@ export interface operations {
                             notes: string | null;
                             createdAt: number;
                             updatedAt: number;
+                            before?: {
+                                /** @description What the family calls it, e.g. "Luna" */
+                                name: string;
+                                /** @enum {string} */
+                                species: "dog" | "cat" | "bird" | "rabbit" | "fish" | "reptile" | "other";
+                                breed: string;
+                                /** @enum {string|null} */
+                                sex: "female" | "male" | null;
+                                birthDate: string | null;
+                                chipNumber: string | null;
+                                /** @description Clinic and phone, free text */
+                                vet: string;
+                                /** @description Who looks after it */
+                                memberIds: string[];
+                                notes: string | null;
+                            };
                         };
                     } | {
                         /** @enum {string} */

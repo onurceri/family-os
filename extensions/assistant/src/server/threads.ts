@@ -1,5 +1,6 @@
 import {
 	type Actor,
+	AGENT_NEVER,
 	defineAction,
 	defineRoute,
 	FamosError,
@@ -46,6 +47,7 @@ const titleOf = (text: string) => {
 
 export const sendMessage = defineAction({
 	id: 'assistant.sendMessage',
+	agent: AGENT_NEVER.assistant,
 	title: 'Ask the assistant',
 	description:
 		'Stores the message and enqueues the assistant’s turn; the answer arrives over the WebSocket.',
@@ -133,6 +135,7 @@ export const sendMessage = defineAction({
 
 export const renameThread = defineAction({
 	id: 'assistant.renameThread',
+	agent: AGENT_NEVER.assistant,
 	title: 'Rename an assistant thread',
 	input: RenameThreadSchema,
 	output: ThreadSchema,
@@ -151,6 +154,7 @@ export const renameThread = defineAction({
 
 export const deleteThread = defineAction({
 	id: 'assistant.deleteThread',
+	agent: AGENT_NEVER.assistant,
 	title: 'Delete an assistant thread',
 	input: z.object({ id: ThreadIdSchema }),
 	output: z.object({ ok: z.literal(true) }),

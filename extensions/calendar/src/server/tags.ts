@@ -1,4 +1,5 @@
 import {
+	AGENT_NEVER,
 	AiContextSchema,
 	defineAction,
 	defineRoute,
@@ -61,6 +62,7 @@ async function loadTag(db: UnitOfWork['db'], name: string) {
 
 export const updateTag = defineAction({
 	id: 'calendar.updateTag',
+	agent: AGENT_NEVER.familyWide,
 	title: 'Rename or recolour a calendar tag',
 	input: UpdateTagInputSchema,
 	output: TagSchema,
@@ -115,6 +117,7 @@ export const updateTag = defineAction({
 
 export const deleteTag = defineAction({
 	id: 'calendar.deleteTag',
+	agent: AGENT_NEVER.remove,
 	title: 'Delete a calendar tag from the list and from every event',
 	input: DeleteTagInputSchema,
 	output: z.object({ ok: z.literal(true) }),

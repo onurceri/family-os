@@ -210,7 +210,11 @@ export interface UnitOfWork extends EventEmitter {
 }
 
 export type ActionResult<O> =
-	| { status: 'applied'; output: O }
+	/**
+	 * `draftId`: an agent's change its key applied at once, recorded as an approved suggestion of
+	 * the key's owner, so it can be taken back.
+	 */
+	| { status: 'applied'; output: O; draftId?: string }
 	/**
 	 * `autoApproval`: a job approves the draft in a moment, nobody needs to. `decidedByOthers`:
 	 * the person the AI works for cannot decide it, so other members who can approve do.

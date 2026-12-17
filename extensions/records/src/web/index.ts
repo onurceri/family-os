@@ -1,7 +1,11 @@
 import { defineWebExtension } from '@famos/ui/slots';
 import pkg from '../../package.json' with { type: 'json' };
 import en from '../messages/en.json' with { type: 'json' };
-import { addObligationPresenter, completeObligationPresenter } from './presenters.js';
+import {
+	addObligationPresenter,
+	completeObligationPresenter,
+	updateObligationPresenter,
+} from './presenters.js';
 
 /**
  * Records UI: the sections ("What needs doing", "Papers") that domain pages render through the
@@ -55,5 +59,5 @@ export default defineWebExtension({
 			component: () => import('./DisplayComingUp.svelte'),
 		},
 	],
-	drafts: [addObligationPresenter, completeObligationPresenter],
+	drafts: [addObligationPresenter, completeObligationPresenter, updateObligationPresenter],
 });

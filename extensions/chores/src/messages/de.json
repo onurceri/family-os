@@ -132,6 +132,7 @@
 	"draft_title_archive_chore": "Haushaltsaufgabe archivieren",
 	"draft_title_set_assignees": "Zuständige einer Haushaltsaufgabe ändern",
 	"draft_title_mark_done": "Haushaltsaufgabe als erledigt markieren",
+	"draft_title_set_left_today_times": "Ändern, wann die abendliche Übersicht der Aufgaben kommt",
 	"today_left_one": "Noch {{count}} Haushaltsaufgabe",
 	"today_left_other": "Noch {{count}} Haushaltsaufgaben",
 	"today_counts_label": "Haushaltsaufgaben",

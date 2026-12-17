@@ -599,6 +599,23 @@ export async function runAgentTool(call: {
 			};
 		}
 		if (call.labels) collectLabels(result.output, table, call.labels);
+		// A change the key applied at once: it is done, and the person can still take it back.
+		if (call.kind === 'draft' && result.draftId) {
+			return {
+				ok: true,
+				draftId: result.draftId,
+				text: asData(
+					actionId,
+					JSON.stringify({
+						status: 'applied',
+						added: true,
+						change: table.add('draft', result.draftId),
+						result: readableOutput(result.output, table),
+						say: `Done: ${call.draftTitle}. It can be taken back in FamilyOS.`,
+					}),
+				),
+			};
+		}
 		return {
 			ok: true,
 			text: asData(actionId, fitResult(readableOutput(result.output, table))),

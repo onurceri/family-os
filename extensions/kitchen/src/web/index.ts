@@ -7,6 +7,8 @@ import {
 	archiveRecipePresenter,
 	createRecipePresenter,
 	removeMealPlanEntryPresenter,
+	updateMealPlanEntryPresenter,
+	updateRecipePresenter,
 } from './presenters.js';
 import { kitchenTimeline } from './timeline.js';
 
@@ -66,6 +68,8 @@ export default defineWebExtension({
 		},
 	],
 	drafts: [
+		updateRecipePresenter,
+		updateMealPlanEntryPresenter,
 		createRecipePresenter,
 		addToMealPlanPresenter,
 		removeMealPlanEntryPresenter,

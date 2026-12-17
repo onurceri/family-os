@@ -175,6 +175,31 @@ describe('earning points', () => {
 		expect(await points(deniz)).toBe(5);
 	});
 
+	it('keeps points waiting when the tick came through an AI, even once someone who approves allowed it', async () => {
+		await setUp();
+		const c = await chore();
+		const agent = {
+			kind: 'ai',
+			mode: 'agent',
+			source: 'mcp',
+			onBehalfOf: ayse.id,
+			roleId: 'admin',
+		} as never;
+		const proposed = await k.runner.invoke(
+			'chores.markDone',
+			{ id: c.id, dueDate: c.nextDue, memberId: deniz.id },
+			agent,
+		);
+		if (proposed.status !== 'drafted') throw new Error('expected a draft');
+		await k.runner.approveDraft(proposed.draftId, ayse.actor);
+		await k.worker.drain();
+		expect(await points(deniz)).toBe(0);
+		const waiting = (await drafts()).filter((d) => d.status === 'pending');
+		expect(waiting.map((d) => d.actionId)).toEqual(['chores.creditPoints']);
+		await k.runner.approveDraft(waiting[0]?.id ?? '', ayse.actor);
+		expect(await points(deniz)).toBe(5);
+	});
+
 	it('never lets a collector approve their own points', async () => {
 		await setUp([bora.id]);
 		const c = await chore({ assigneeIds: [bora.id] });

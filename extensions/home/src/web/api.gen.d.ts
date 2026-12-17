@@ -1385,6 +1385,14 @@ export interface operations {
                             notes: string | null;
                             createdAt: number;
                             updatedAt: number;
+                            before?: {
+                                /** @description What the family calls it, e.g. "Our flat" */
+                                name: string;
+                                address: string;
+                                /** @enum {string} */
+                                tenure: "owner" | "tenant" | "other";
+                                notes: string | null;
+                            };
                         };
                     } | {
                         /** @enum {string} */

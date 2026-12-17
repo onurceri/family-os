@@ -1,5 +1,6 @@
 import { addPickedObligations, type CompletedObligationSchema } from '@famos/ext-records/contract';
 import {
+	AGENT_NEVER,
 	AiContextSchema,
 	assertActiveMembers,
 	defineAction,
@@ -68,6 +69,14 @@ export const addPet = defineAction({
 	input: AddPetSchema,
 	output: PetSchema,
 	approval: { unless: petsEdit.id },
+	undo: ({ id }) => ({ actionId: 'pets.archivePet', input: { id } }),
+	ai: {
+		agentsOnly: true,
+		description:
+			'Add a household pet: its name, species and, when known, breed, sex, birth date, vet and who looks after it. Only for a pet the family has; look at the pets first so none is added twice.',
+		guidance:
+			'species is dog, cat, bird, rabbit, rodent, fish, reptile or other. memberIds are references of the people who look after it. Leave obligations out.',
+	},
 	async alreadyThere(ctx, input) {
 		const row = await tables(ctx.db)
 			.selectFrom('pets_pets')
@@ -116,10 +125,20 @@ export const updatePet = defineAction({
 	input: UpdatePetSchema,
 	// Waiting from when a field left out meant empty (or its default): read that way.
 	storedInput: storedAsWhole(PetFieldsSchema, 'pet'),
-	output: PetSchema,
+	output: PetSchema.extend({ before: UpdatePetSchema.shape.pet.optional() }),
 	approval: { unless: petsEdit.id },
+	undo: ({ id, before }) =>
+		before ? { actionId: 'pets.updatePet', input: { id, pet: before } } : null,
+	ai: {
+		agentsOnly: true,
+		description:
+			'Change a household pet: send every field as it should be afterwards (read the pet first and keep what does not change).',
+		guidance:
+			'id is the pet’s reference. memberIds are references of the people who look after it.',
+	},
 	async run(uow, { id, pet }) {
 		const row = await load(uow, id);
+		const before = toPet(row);
 		await assertActiveMembers(uow, pet.memberIds, 'memberIds');
 		const patch = { ...fieldsOf(pet), updated_at: uow.clock.now() };
 		await tables(uow.db).updateTable('pets_pets').set(patch).where('id', '=', id).execute();
@@ -128,13 +147,17 @@ export const updatePet = defineAction({
 			await uow.run('records.renameRecord', { recordId: id, name: patch.name, url: petUrl(id) });
 		}
 		uow.emit(petChanged, { petId: id });
-		return toPet({ ...row, ...patch });
+		return {
+			...toPet({ ...row, ...patch }),
+			before: UpdatePetSchema.shape.pet.parse(before),
+		};
 	},
 });
 
 /** Hides the pet and its obligations and papers (kept, no more reminders). */
 export const archivePet = defineAction({
 	id: 'pets.archivePet',
+	agent: AGENT_NEVER.remove,
 	target: ({ id }) => ({ table: 'pets_pets', id, liveColumn: 'archived_at' }),
 	title: 'Archive a pet',
 	draftTitle: 'pets:draft_title_archive_pet',
@@ -235,6 +258,7 @@ export const addTreatment = defineAction({
 
 export const removeTreatment = defineAction({
 	id: 'pets.removeTreatment',
+	agent: AGENT_NEVER.remove,
 	target: ({ id }) => ({ table: 'pets_treatments', id }),
 	title: 'Remove a treatment',
 	draftTitle: 'pets:draft_title_remove_treatment',
@@ -261,6 +285,7 @@ export const removeTreatment = defineAction({
  */
 export const undoTreatment = defineAction({
 	id: 'pets.undoTreatment',
+	agent: AGENT_NEVER.undo,
 	target: ({ id }) => ({ table: 'pets_treatments', id }),
 	title: 'Take back adding a treatment',
 	draftTitle: 'pets:draft_title_undo_treatment',

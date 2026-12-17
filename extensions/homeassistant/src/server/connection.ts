@@ -1,4 +1,5 @@
 import {
+	AGENT_NEVER,
 	assertFullSignIn,
 	defineAction,
 	defineJob,
@@ -200,6 +201,7 @@ export const saveConnection = defineRoute({
 
 export const check = defineAction({
 	id: 'homeassistant.check',
+	agent: AGENT_NEVER.housekeeping,
 	title: 'Check the connection to Home Assistant again',
 	input: z.object({}),
 	output: ConnectionSchema,
@@ -226,6 +228,7 @@ export const check = defineAction({
 
 export const disconnect = defineAction({
 	id: 'homeassistant.disconnect',
+	agent: AGENT_NEVER.access,
 	title: 'Disconnect from Home Assistant and forget the token',
 	input: z.object({}),
 	output: z.object({ ok: z.literal(true) }),

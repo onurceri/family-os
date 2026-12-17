@@ -1,4 +1,5 @@
 import {
+	AGENT_NEVER,
 	type DbExecutor,
 	defineAction,
 	defineEvent,
@@ -173,6 +174,7 @@ export function createLanguages(deps: LanguagesDeps) {
 
 	const install = defineAction({
 		id: 'core.installLanguagePack',
+		agent: AGENT_NEVER.admin,
 		title: 'Install or update a language pack',
 		input: z.object({
 			pack: PackInputSchema,
@@ -211,6 +213,7 @@ export function createLanguages(deps: LanguagesDeps) {
 
 	const remove = defineAction({
 		id: 'core.removeLanguagePack',
+		agent: AGENT_NEVER.admin,
 		title: 'Remove an installed language pack',
 		input: z.object({ code: LanguageCodeSchema }),
 		output: z.object({ code: z.string() }),

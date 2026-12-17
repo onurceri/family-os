@@ -4,15 +4,23 @@ import { choresEdit, choresView } from './capabilities.ts';
 import { scheduleLeftToday } from './left-today.ts';
 import { loadLeftTodayTimes, SETTINGS_ROW, tables } from './store.ts';
 
-/** Not offered to the AI (no `ai` hints): when the family is told is theirs to set. */
+/** Offered only to agents, as a suggestion for someone who edits chores. */
 export const setLeftTodayTimes = defineAction({
 	id: 'chores.setLeftTodayTimes',
 	title: 'Set the times of the evening count of open chores',
+	draftTitle: 'chores:draft_title_set_left_today_times',
 	input: SetLeftTodayTimesSchema,
-	output: ChoresSettingsSchema,
+	output: ChoresSettingsSchema.extend({ before: SetLeftTodayTimesSchema.optional() }),
 	requires: choresEdit.id,
-	approval: 'never',
+	approval: 'ai',
+	undo: ({ before }) => (before ? { actionId: 'chores.setLeftTodayTimes', input: before } : null),
+	ai: {
+		agentsOnly: true,
+		description:
+			'Set when the evening count of open chores is sent (times of day, HH:MM, family time zone).',
+	},
 	async run(uow, input) {
+		const before = { times: await loadLeftTodayTimes(uow.db) };
 		const json = JSON.stringify(input.times);
 		const updatedAt = uow.clock.now();
 		await tables(uow.db)
@@ -24,7 +32,7 @@ export const setLeftTodayTimes = defineAction({
 			.execute();
 		// The next count follows the new times; one planned for the old times finds nothing to send.
 		await scheduleLeftToday(uow);
-		return { leftTodayTimes: input.times };
+		return { leftTodayTimes: input.times, before };
 	},
 });
 

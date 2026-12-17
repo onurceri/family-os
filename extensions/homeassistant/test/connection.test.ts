@@ -599,6 +599,7 @@ describe('who may change what Home Assistant shows and does', () => {
 		['homeassistant.switch', { id: light, operation: 'turn_on' }],
 		['homeassistant.setClimate', { id: light, operation: 'set_temperature', value: 21 }],
 		['homeassistant.setAlarm', { id: light, operation: 'alarm_disarm', code: '1234' }],
+		['homeassistant.armAlarm', { id: light, mode: 'away' }],
 		['homeassistant.linkPerson', { memberId: alex.memberId, personEntity: 'person.other' }],
 		['homeassistant.unlinkPerson', { memberId: alex.memberId }],
 		['homeassistant.setMySharing', { level: 'place', onDisplays: true }],
@@ -620,7 +621,7 @@ describe('who may change what Home Assistant shows and does', () => {
 			expect(k.registry.actions.get(id)?.input.safeParse(input).success, id).toBe(true);
 	});
 
-	it('declares what each action asks for, and none is ever offered to the AI', () => {
+	it('declares what each action asks for, and offers only switching to agents whose key names it', () => {
 		for (const [id] of calls()) {
 			const action = k.registry.actions.get(id);
 			const wanted =
@@ -628,14 +629,25 @@ describe('who may change what Home Assistant shows and does', () => {
 					? 'homeassistant.control'
 					: id === 'homeassistant.setClimate'
 						? 'homeassistant.climate'
-						: id === 'homeassistant.setAlarm'
+						: id === 'homeassistant.setAlarm' || id === 'homeassistant.armAlarm'
 							? 'homeassistant.alarm'
 							: id === 'homeassistant.setMySharing'
 								? 'core.notifications.receive'
 								: 'homeassistant.manage';
 			expect(action?.requires, id).toBe(wanted);
-			expect(action?.approval, id).toBe('never');
-			expect(action?.ai, id).toBeUndefined();
+			const switching = [
+				'homeassistant.switch',
+				'homeassistant.setClimate',
+				'homeassistant.armAlarm',
+			];
+			if (switching.includes(id)) {
+				expect(action?.approval, id).toBe('ai');
+				expect(action?.ai?.agentsOnly, id).toBe(true);
+				expect(action?.ai?.grant, id).toBeTypeOf('function');
+			} else {
+				expect(action?.approval, id).toBe('never');
+				expect(action?.ai, id).toBeUndefined();
+			}
 		}
 		expect(k.ctx.actions.aiCatalog().filter((a) => a.id.startsWith('homeassistant.'))).toEqual([]);
 	});

@@ -1,4 +1,4 @@
-import { type DraftPresenter, draftDate } from '@famos/ui/slots';
+import { changePresenter, type DraftPresenter, draftDate } from '@famos/ui/slots';
 import { StickyNote } from '@lucide/svelte';
 import type { PostNoteInput } from '../contract/index.js';
 
@@ -28,3 +28,16 @@ export const postNotePresenter: DraftPresenter<PostNoteInput> = {
 	],
 	approveLabel: (c) => c.t('board:draft_approve_post'),
 };
+
+/** A change to a note's text, paper or last day, as an agent suggests it. */
+export const editNotePresenter = changePresenter<{ text?: string; endsOn?: string | null }>({
+	actionId: 'board.editNote',
+	kindKey: 'board:kind_note',
+	titleKey: 'board:draft_title_edit_note',
+	icon: StickyNote,
+	name: (input) => input.text?.split('\n')[0],
+	fields: (input, c) =>
+		input.endsOn
+			? [{ label: c.t('board:draft_until'), value: draftDate(input.endsOn, c), path: 'endsOn' }]
+			: [],
+});

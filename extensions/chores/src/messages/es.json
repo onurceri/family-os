@@ -144,6 +144,7 @@
 	"draft_title_archive_chore": "Archivar una tarea de casa",
 	"draft_title_set_assignees": "Cambiar quién hace una tarea de casa",
 	"draft_title_mark_done": "Marcar una tarea de casa como hecha",
+	"draft_title_set_left_today_times": "Cambiar cuándo llega el recuento de tareas de la tarde",
 	"today_left_one": "{{count}} tarea pendiente",
 	"today_left_other": "{{count}} tareas pendientes",
 	"today_left_many": "{{count}} tareas pendientes",

@@ -96,5 +96,10 @@
 	"setup_step_action": "Şehrini seç",
 	"nav_photos_weather": "Fotoğraflar ve hava durumu",
 	"devices_line": "Fotoğrafların, hava durumunun ve ekranlardaki slayt gösterisinin kendi sayfası var:",
-	"devices_no_photos": "Henüz fotoğraf yok, bu yüzden slayt gösterisi bir şey göstermez. Şuradan ekleyin:"
+	"devices_no_photos": "Henüz fotoğraf yok, bu yüzden slayt gösterisi bir şey göstermez. Şuradan ekleyin:",
+	"draft_title_update_weather": "Ekranlardaki hava durumunu değiştir",
+	"draft_title_update_timing": "Ekranların ne zaman fotoğraf göstereceğini değiştir",
+	"kind_displays": "Aile ekranları",
+	"draft_idle_minutes": "Fotoğraflar (boşta kalınan dakika) sonra",
+	"draft_slide_seconds": "Her fotoğraf kalır (saniye)"
 }

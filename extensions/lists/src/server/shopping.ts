@@ -1,4 +1,5 @@
 import {
+	AGENT_NEVER,
 	type DuplicateContext,
 	defineAction,
 	defineCapability,
@@ -355,6 +356,7 @@ export const addShoppingItems = defineAction({
 /** Takes back an add: new items go, merged items return to what they were. */
 export const undoAddShoppingItems = defineAction({
 	id: 'lists.undoAddShoppingItems',
+	agent: AGENT_NEVER.undo,
 	title: 'Take back added shopping items',
 	draftTitle: 'lists:draft_title_undo_add_shopping_items',
 	requires: shoppingEdit.id,
@@ -422,6 +424,7 @@ export const undoAddShoppingItems = defineAction({
 
 export const updateShoppingItem = defineAction({
 	id: 'lists.updateShoppingItem',
+	agent: AGENT_NEVER.whole,
 	expose: api.patchShoppingItem,
 	subject: itemTitle,
 	target: ({ id }) => ({
@@ -561,6 +564,7 @@ export const deleteShoppingItem = defineAction({
 /** Takes back the removal of a shopping item. */
 export const restoreShoppingItem = defineAction({
 	id: 'lists.restoreShoppingItem',
+	agent: AGENT_NEVER.undo,
 	title: 'Put a removed shopping item back',
 	requires: shoppingEdit.id,
 	input: z.object({ id: ShoppingItemIdSchema }),
@@ -625,6 +629,7 @@ export const removeShoppingItems = defineAction({
 /** Takes back `lists.removeShoppingItems`. */
 export const restoreShoppingItems = defineAction({
 	id: 'lists.restoreShoppingItems',
+	agent: AGENT_NEVER.undo,
 	title: 'Put removed shopping items back',
 	requires: shoppingEdit.id,
 	input: z.object({ ids: z.array(ShoppingItemIdSchema).min(1).max(50) }),
@@ -654,6 +659,7 @@ export const restoreShoppingItems = defineAction({
 
 export const clearBought = defineAction({
 	id: 'lists.clearBought',
+	agent: AGENT_NEVER.remove,
 	title: 'Clear the bought items of a list',
 	draftTitle: 'lists:draft_title_clear_bought',
 	requires: shoppingEdit.id,
@@ -703,6 +709,12 @@ export const createShoppingList = defineAction({
 	input: z.object({ name: ListNameSchema }),
 	output: ShoppingListSchema,
 	approval: { unless: shoppingManage.id },
+	undo: ({ id }) => ({ actionId: 'lists.archiveShoppingList', input: { id } }),
+	ai: {
+		agentsOnly: true,
+		description: 'Make a new shopping list (for another shop or an occasion).',
+		guidance: 'Only when asked for a separate list; most things go on the existing list.',
+	},
 	async run(uow, { name }) {
 		await assertNameFree(uow, name);
 		const db = tables(uow.db);
@@ -733,10 +745,18 @@ export const renameShoppingList = defineAction({
 	title: 'Rename a shopping list',
 	draftTitle: 'lists:draft_title_rename_shopping_list',
 	input: z.object({ id: ShoppingListIdSchema, name: ListNameSchema }),
-	output: z.object({ ok: z.literal(true) }),
+	output: z.object({
+		ok: z.literal(true),
+		before: z.object({ id: z.string(), name: z.string() }).optional(),
+	}),
 	approval: { unless: shoppingManage.id },
+	undo: ({ before }) => (before ? { actionId: 'lists.renameShoppingList', input: before } : null),
+	ai: {
+		agentsOnly: true,
+		description: 'Rename a shopping list.',
+	},
 	async run(uow, { id, name }) {
-		await activeList(uow, id);
+		const list = await activeList(uow, id);
 		await assertNameFree(uow, name, id);
 		await tables(uow.db)
 			.updateTable('lists_shopping_lists')
@@ -744,12 +764,13 @@ export const renameShoppingList = defineAction({
 			.where('id', '=', id)
 			.execute();
 		uow.emit(shoppingChanged, { listId: id });
-		return { ok: true as const };
+		return { ok: true as const, before: { id, name: list.name } };
 	},
 });
 
 export const archiveShoppingList = defineAction({
 	id: 'lists.archiveShoppingList',
+	agent: AGENT_NEVER.remove,
 	title: 'Remove a shopping list',
 	draftTitle: 'lists:draft_title_archive_shopping_list',
 	input: z.object({ id: ShoppingListIdSchema }),

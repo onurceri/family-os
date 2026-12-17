@@ -3539,6 +3539,151 @@
 														},
 														"updatedAt": {
 															"type": "number"
+														},
+														"before": {
+															"type": "object",
+															"properties": {
+																"chore": {
+																	"type": "object",
+																	"properties": {
+																		"title": {
+																			"type": "string",
+																			"minLength": 1,
+																			"maxLength": 120,
+																			"description": "The chore, e.g. \"Empty the dishwasher\""
+																		},
+																		"notes": {
+																			"type": [
+																				"string",
+																				"null"
+																			],
+																			"maxLength": 1000
+																		},
+																		"recurrence": {
+																			"oneOf": [
+																				{
+																					"type": "object",
+																					"properties": {
+																						"freq": {
+																							"type": "string",
+																							"enum": [
+																								"daily"
+																							]
+																						},
+																						"interval": {
+																							"type": "integer",
+																							"minimum": 1,
+																							"maximum": 365,
+																							"default": 1
+																						},
+																						"until": {
+																							"type": "string"
+																						}
+																					},
+																					"required": [
+																						"freq"
+																					]
+																				},
+																				{
+																					"type": "object",
+																					"properties": {
+																						"freq": {
+																							"type": "string",
+																							"enum": [
+																								"weekly"
+																							]
+																						},
+																						"interval": {
+																							"type": "integer",
+																							"minimum": 1,
+																							"maximum": 52,
+																							"default": 1
+																						},
+																						"byDay": {
+																							"type": "array",
+																							"items": {
+																								"type": "string",
+																								"enum": [
+																									"MO",
+																									"TU",
+																									"WE",
+																									"TH",
+																									"FR",
+																									"SA",
+																									"SU"
+																								]
+																							},
+																							"minItems": 1,
+																							"maxItems": 7
+																						},
+																						"until": {
+																							"type": "string"
+																						}
+																					},
+																					"required": [
+																						"freq",
+																						"byDay"
+																					]
+																				},
+																				{
+																					"type": "object",
+																					"properties": {
+																						"freq": {
+																							"type": "string",
+																							"enum": [
+																								"monthly"
+																							]
+																						},
+																						"interval": {
+																							"type": "integer",
+																							"minimum": 1,
+																							"maximum": 12,
+																							"default": 1
+																						},
+																						"until": {
+																							"type": "string"
+																						}
+																					},
+																					"required": [
+																						"freq"
+																					]
+																				},
+																				{
+																					"type": "null"
+																				}
+																			],
+																			"description": "How it repeats; omit or null for a one-off chore"
+																		},
+																		"startDate": {
+																			"type": "string",
+																			"description": "The first day it is due, YYYY-MM-DD, in the family time zone"
+																		},
+																		"rotation": {
+																			"type": "string",
+																			"enum": [
+																				"fixed",
+																				"round_robin",
+																				"least_done"
+																			],
+																			"description": "fixed: the same person; round_robin: take turns in the listed order; least_done: whoever did it least lately"
+																		}
+																	},
+																	"required": [
+																		"title",
+																		"notes",
+																		"recurrence",
+																		"startDate",
+																		"rotation"
+																	]
+																},
+																"onlyThisTurnOn": {
+																	"type": "string",
+																	"description": "Moves only the turn that is up now to this day (YYYY-MM-DD); the repeat and the start stay as they are and the turn after it follows the repeat. Leave out to change the chore from now on"
+																}
+															},
+															"required": [
+																"chore"
+															]
 														}
 													},
 													"required": [
@@ -7192,6 +7337,24 @@
 																"pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
 															},
 															"description": "When the evening count comes, in order"
+														},
+														"before": {
+															"type": "object",
+															"properties": {
+																"times": {
+																	"type": "array",
+																	"items": {
+																		"type": "string",
+																		"pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+																	},
+																	"minItems": 1,
+																	"maxItems": 4,
+																	"description": "Times of day as HH:MM in the family time zone"
+																}
+															},
+															"required": [
+																"times"
+															]
 														}
 													},
 													"required": [
@@ -10021,6 +10184,9 @@
 									},
 									"doneAt": {
 										"type": "integer"
+									},
+									"askFirst": {
+										"type": "boolean"
 									}
 								},
 								"required": [

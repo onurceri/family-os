@@ -1,5 +1,5 @@
 import type { Kernel } from '@famos/core';
-import { FamosError } from '@famos/sdk';
+import { AgentGrantsSchema, FamosError } from '@famos/sdk';
 import { createRoute, type OpenAPIHono, z } from '@hono/zod-openapi';
 import type { AppEnv } from './env.ts';
 import { errorResponses } from './errors.ts';
@@ -39,6 +39,8 @@ const RequestSchema = z.object({
 const DecisionInputSchema = z.object({
 	/** What to give; never more than the app asked for. */
 	scope: ScopeSchema.optional(),
+	/** What the app may do per area; left out, every area gets what the scope allows. */
+	grants: AgentGrantsSchema.optional(),
 });
 const RedirectSchema = z.object({
 	/** Where to send the browser next: the app's return address with the answer on it. */
@@ -131,8 +133,11 @@ export function mountOAuthRoutes(app: OpenAPIHono<AppEnv>, kernel: Kernel): void
 	app.openapi(approve, async (c) => {
 		const actor = requirePerson(c);
 		const status = await active();
-		const { scope } = c.req.valid('json');
-		const given = await oauth.approve(actor, c.req.valid('param').id, scope ? { scope } : {});
+		const { scope, grants } = c.req.valid('json');
+		const given = await oauth.approve(actor, c.req.valid('param').id, {
+			...(scope && { scope }),
+			...(grants && { grants }),
+		});
 		const url = new URL(given.redirectUri);
 		url.searchParams.set('code', given.code);
 		if (given.state !== null) url.searchParams.set('state', given.state);

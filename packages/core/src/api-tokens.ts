@@ -1,5 +1,7 @@
 import {
 	type Actor,
+	type AgentGrants,
+	AgentGrantsSchema,
 	assertFullSignIn,
 	type Clock,
 	DAY_MS,
@@ -12,6 +14,7 @@ import {
 } from '@famos/sdk';
 import { sql } from 'kysely';
 import type { Access } from './access.ts';
+import { grantsProblem } from './agent-grants.ts';
 import { CORE_CAPABILITIES } from './core-capabilities.ts';
 import { randomSecret, sha256Hex } from './secret-text.ts';
 import type { ApiTokenRow, CoreTables } from './tables.ts';
@@ -40,6 +43,8 @@ export interface ApiTokenView {
 	memberId: string;
 	name: string;
 	scope: ApiTokenScope;
+	/** What it allows per area; null for a key made before keys chose areas (its scope decides). */
+	grants: AgentGrants | null;
 	expiresAt: number | null;
 	lastUsedAt: number | null;
 	createdAt: number;
@@ -65,7 +70,7 @@ export interface ApiTokenService {
 	in(db: DbExecutor): ApiTokenService;
 	create(
 		actor: Actor,
-		input: { name: string; scope: ApiTokenScope; expiresInDays?: number },
+		input: { name: string; scope: ApiTokenScope; grants?: AgentGrants; expiresInDays?: number },
 	): Promise<{ secret: string; token: ApiTokenView }>;
 	/** The caller's tokens; with `all`, everyone's (needs `core.ai.manage`). Newest first. */
 	list(actor: Actor, options?: { all?: boolean }): Promise<ApiTokenView[]>;
@@ -92,11 +97,23 @@ export interface ApiTokenService {
 	setEnabled(actor: Actor, enabled: boolean): Promise<void>;
 }
 
+/** The grants a row stores, or null (none, or not readable: then its scope decides). */
+export function storedGrants(text: string | null): AgentGrants | null {
+	if (text === null) return null;
+	try {
+		const parsed = AgentGrantsSchema.safeParse(JSON.parse(text));
+		return parsed.success ? parsed.data : null;
+	} catch {
+		return null;
+	}
+}
+
 const view = (row: ApiTokenRow): ApiTokenView => ({
 	id: row.id,
 	memberId: row.member_id,
 	name: row.name,
 	scope: row.scope,
+	grants: storedGrants(row.grants),
 	expiresAt: row.expires_at,
 	lastUsedAt: row.last_used_at,
 	createdAt: row.created_at,
@@ -135,6 +152,8 @@ export function createApiTokenService(deps: {
 	access: () => Access;
 	/** Resolves an OAuth access token (`famos_at_…`); personal keys never reach it. */
 	authenticateOAuth?: (secret: string) => Promise<AuthenticatedToken | null>;
+	/** Parts of areas a key grants only for a short time (arming the alarm). */
+	highRiskGrants?: () => ReadonlySet<string>;
 }): ApiTokenService {
 	const tokens = () => deps.db.withTables<CoreTables>();
 	const member = (actor: Actor): string => {
@@ -159,6 +178,15 @@ export function createApiTokenService(deps: {
 					'bad_request',
 					`A token lasts between 1 and ${API_TOKEN_MAX_DAYS} days`,
 				);
+			if (input.grants) {
+				const problem = grantsProblem(
+					input.grants,
+					input.scope,
+					deps.highRiskGrants?.() ?? new Set(),
+					days,
+				);
+				if (problem) throw new FamosError('bad_request', problem);
+			}
 			const active = await tokens()
 				.selectFrom('core_api_tokens')
 				.select((eb) => eb.fn.countAll<number>().as('n'))
@@ -179,6 +207,7 @@ export function createApiTokenService(deps: {
 				name,
 				token_hash: await sha256Hex(secret),
 				scope: input.scope,
+				grants: input.grants ? JSON.stringify(input.grants) : null,
 				expires_at: now + days * DAY_MS,
 				last_used_at: null,
 				created_at: now,

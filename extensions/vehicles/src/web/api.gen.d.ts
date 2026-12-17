@@ -859,6 +859,20 @@ export interface operations {
                             notes: string | null;
                             createdAt: number;
                             updatedAt: number;
+                            before?: {
+                                /** @description What the family calls it, e.g. "Family car" */
+                                name: string;
+                                plate: string;
+                                make: string;
+                                model: string;
+                                year: number | null;
+                                /** @enum {string} */
+                                fuel: "petrol" | "diesel" | "hybrid" | "electric" | "lpg" | "other";
+                                vin: string | null;
+                                /** @description Who drives or owns it */
+                                memberIds: string[];
+                                notes: string | null;
+                            };
                         };
                     } | {
                         /** @enum {string} */

@@ -70,6 +70,11 @@ export const todayByMemberAction = defineAction({
 	output: TodayByMemberSchema,
 	readOnly: true,
 	requires: choresView.id,
+	ai: {
+		agentsOnly: true,
+		description:
+			"Today's chores per person: how many are due today or late, and how many are done.",
+	},
 	async run(uow) {
 		return todayByMember(uow.db, uow.family, uow.clock.now());
 	},

@@ -415,7 +415,8 @@
 
 	/**
 	 * Below 1024 px a settings page is one level of a stack: Back goes up to the group's page in
-	 * More, and from there to More itself.
+	 * More, and from there to More itself. A page under a settings page (connecting an app) goes
+	 * back to that page first.
 	 */
 	const stackBack = $derived.by(() => {
 		if (path.startsWith('/more/')) return { href: '/more', label: t('nav_more') };
@@ -423,6 +424,8 @@
 			nav.settings.flatMap((s) => s.items.map((i) => ({ ...i, section: s.section }))),
 			path,
 		);
+		if (owner && path.startsWith(`${owner.path}/`))
+			return { href: owner.path, label: label(owner) };
 		return owner
 			? {
 					href: `/more/${owner.section}`,

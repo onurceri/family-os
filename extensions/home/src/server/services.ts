@@ -1,4 +1,11 @@
-import { defineAction, defineRoute, FamosError, storedAsWhole, type UnitOfWork } from '@famos/sdk';
+import {
+	AGENT_NEVER,
+	defineAction,
+	defineRoute,
+	FamosError,
+	storedAsWhole,
+	type UnitOfWork,
+} from '@famos/sdk';
 import { z } from 'zod';
 import {
 	AddServiceSchema,
@@ -53,6 +60,12 @@ export const addService = defineAction({
 	input: AddServiceSchema,
 	output: ServiceSchema,
 	approval: { unless: homeEdit.id },
+	undo: ({ id }) => ({ actionId: 'home.archiveService', input: { id } }),
+	ai: {
+		agentsOnly: true,
+		description: 'Add a utility or subscription (electricity, internet, dues…) to a home.',
+		guidance: 'Only when asked; one service per provider and kind.',
+	},
 	async alreadyThere(ctx, input) {
 		const row = await tables(ctx.db)
 			.selectFrom('home_services')
@@ -85,6 +98,7 @@ export const addService = defineAction({
 
 export const updateService = defineAction({
 	id: 'home.updateService',
+	agent: AGENT_NEVER.private,
 	target: ({ id }) => ({ table: 'home_services', id, liveColumn: 'archived_at' }),
 	title: 'Change a utility or subscription',
 	draftTitle: 'home:draft_title_update_service',
@@ -114,6 +128,7 @@ export const updateService = defineAction({
 /** Hides the service and its obligations and papers (kept, no more reminders). */
 export const archiveService = defineAction({
 	id: 'home.archiveService',
+	agent: AGENT_NEVER.remove,
 	target: ({ id }) => ({ table: 'home_services', id, liveColumn: 'archived_at' }),
 	title: 'Archive a utility or subscription',
 	draftTitle: 'home:draft_title_archive_service',

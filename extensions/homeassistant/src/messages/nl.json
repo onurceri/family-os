@@ -368,5 +368,19 @@
 	"history_alarm_disarm": "{{who}} heeft {{name}} uitgeschakeld",
 	"history_alarm_arm": "{{who}} heeft {{name}} ingeschakeld ({{value}})",
 	"history_failed_disarm": "Kon {{name}} niet uitschakelen",
-	"history_failed_arm": "Kon {{name}} niet inschakelen"
+	"history_failed_arm": "Kon {{name}} niet inschakelen",
+	"draft_title_switch": "Iets in huis schakelen",
+	"draft_title_set_climate": "Een thermostaat instellen",
+	"draft_title_arm_alarm": "Het alarm inschakelen",
+	"grant_climate": "Thermostaten",
+	"grant_light": "Lampen",
+	"grant_switch": "Stekkers, schakelaars en knoppen",
+	"grant_fan": "Ventilatoren en luchtbevochtigers",
+	"grant_media": "Mediaspelers",
+	"grant_scene": "Scènes en scripts",
+	"grant_vacuum": "Robotstofzuigers",
+	"grant_alarm_arm": "Het alarm inschakelen (nooit uitschakelen)",
+	"kind_home_thing": "Huis",
+	"draft_operation": "Wat het doet",
+	"draft_value": "Instellen op"
 }

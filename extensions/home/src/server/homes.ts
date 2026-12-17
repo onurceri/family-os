@@ -1,5 +1,5 @@
 import { type AddObligationInput, scheduleOf } from '@famos/ext-records/contract';
-import { defineAction, defineRoute, FamosError, storedAsWhole } from '@famos/sdk';
+import { AGENT_NEVER, defineAction, defineRoute, FamosError, storedAsWhole } from '@famos/sdk';
 import { z } from 'zod';
 import {
 	AddHomeSchema,
@@ -31,6 +31,12 @@ export const addHome = defineAction({
 	input: AddHomeSchema,
 	output: HomeSchema,
 	approval: { unless: homeEdit.id },
+	undo: ({ id }) => ({ actionId: 'home.archiveHome', input: { id } }),
+	ai: {
+		agentsOnly: true,
+		description: 'Add a home the family lives in or looks after.',
+		guidance: 'Only when asked to add a home; check the existing ones first.',
+	},
 	async alreadyThere(ctx, input) {
 		const row = await tables(ctx.db)
 			.selectFrom('home_homes')
@@ -81,10 +87,18 @@ export const updateHome = defineAction({
 	input: UpdateHomeSchema,
 	// Waiting from when a field left out meant empty (or its default): read that way.
 	storedInput: storedAsWhole(HomeFieldsSchema, 'home'),
-	output: HomeSchema,
+	output: HomeSchema.extend({ before: UpdateHomeSchema.shape.home.optional() }),
 	approval: { unless: homeEdit.id },
+	undo: ({ id, before }) =>
+		before ? { actionId: 'home.updateHome', input: { id, home: before } } : null,
+	ai: {
+		agentsOnly: true,
+		description: "Change a home's name, address, tenure or notes. Give every field.",
+		guidance: 'Read the home first and keep the fields the person did not ask to change.',
+	},
 	async run(uow, { id, home }) {
 		const row = await loadHome(uow, id);
+		const before = UpdateHomeSchema.shape.home.parse(toHome(row));
 		const patch = { ...fieldsOf(home), updated_at: uow.clock.now() };
 		await tables(uow.db).updateTable('home_homes').set(patch).where('id', '=', id).execute();
 		// Lists that span records ("Coming up", reminders) show the name.
@@ -92,7 +106,7 @@ export const updateHome = defineAction({
 			await uow.run('records.renameRecord', { recordId: id, name: patch.name, url: homeUrl(id) });
 		}
 		uow.emit(homeChanged, { homeId: id });
-		return toHome({ ...row, ...patch });
+		return { ...toHome({ ...row, ...patch }), before };
 	},
 });
 
@@ -102,6 +116,7 @@ export const updateHome = defineAction({
  */
 export const archiveHome = defineAction({
 	id: 'home.archiveHome',
+	agent: AGENT_NEVER.remove,
 	target: ({ id }) => ({ table: 'home_homes', id, liveColumn: 'archived_at' }),
 	title: 'Archive a home',
 	draftTitle: 'home:draft_title_archive_home',

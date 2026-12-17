@@ -26,18 +26,28 @@ export const setMyNextUp = defineAction({
 	id: 'core.setMyNextUp',
 	title: "Choose whose next thing Today's hero shows",
 	input: z.object({ mode: NextUpModeSchema }),
-	output: z.object({ mode: NextUpModeSchema }),
+	output: z.object({ mode: NextUpModeSchema, before: NextUpModeSchema.optional() }),
 	// Everyone may choose how Today looks to them; it changes nothing for anyone else.
 	requires: CORE_CAPABILITIES.notificationsReceive.id,
-	approval: 'never',
+	draftTitle: 'app:draft_title_set_my_next_up',
+	approval: 'ai',
+	ai: {
+		agentsOnly: true,
+		addressToMember: true,
+		direct: true,
+		description:
+			"Choose whether Today's hero shows the person's own next thing (me) or the family's (family).",
+	},
+	undo: ({ before }) => (before ? { actionId: 'core.setMyNextUp', input: { mode: before } } : null),
 	async run(uow, input) {
 		if (!personPresent(uow.actor))
 			throw new FamosError('bad_request', 'Only a person can choose whose next thing to show');
+		const before = await readNextUp(uow.db, uow.actor.memberId);
 		const stored = await readJson<Stored>(uow.db, KEY, {});
 		const members = { ...stored.members };
 		if (input.mode === 'me') members[uow.actor.memberId] = 'me';
 		else delete members[uow.actor.memberId];
 		await writeJson(uow.db, KEY, { ...stored, members }, uow.clock.now());
-		return { mode: input.mode };
+		return { mode: input.mode, before };
 	},
 });

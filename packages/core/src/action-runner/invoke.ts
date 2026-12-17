@@ -8,6 +8,7 @@ import {
 	UNSURE_TARGET,
 	type UnitOfWork,
 } from '@famos/sdk';
+import { appliesDirectly, grantRefusal } from '../agent-grants.ts';
 import {
 	AUTO_APPROVE_JOB,
 	DEFAULT_DRAFT_NOTIFY_DELAY_MS,
@@ -28,7 +29,7 @@ import {
 	storeError,
 	storeResult,
 } from '../idempotency.ts';
-import type { CoreTables } from '../tables.ts';
+import type { CoreTables, DraftRow } from '../tables.ts';
 import type { Admission } from './admission.ts';
 import type { Hints } from './hints.ts';
 import type { Labels } from './labels.ts';
@@ -62,7 +63,15 @@ export function createInvoke(
 		alternativeOf,
 		aiProposerLabel,
 		proposerLabel,
-	}: Admission & UnitOfWorkParts & Targets & Hints & Labels,
+		approveAsOwner,
+	}: Admission &
+		UnitOfWorkParts &
+		Targets &
+		Hints &
+		Labels & {
+			/** Approves a draft as the member an agent's key belongs to (the approval part's). */
+			approveAsOwner: (draftId: string, owner: Actor) => Promise<DraftRow>;
+		},
 ) {
 	const { clock, ids, access } = deps;
 	async function invoke<O>(
@@ -121,6 +130,19 @@ export function createInvoke(
 				);
 			throw refusalError(decision);
 		}
+		// An area an agent's key grants in parts (a thermostat, the lights): the action names the
+		// part of this input, and the key must open it.
+		const grantFn = def.ai?.grant as
+			| ((ctx: ReturnType<typeof readContext>, input: unknown) => Promise<string | null>)
+			| undefined;
+		const part =
+			actor.kind === 'ai' && actor.grants !== undefined && grantFn
+				? await grantFn(readContext(def), input)
+				: undefined;
+		const partRefused = part === undefined ? null : grantRefusal(def, actor, part);
+		if (partRefused) throw refusalError({ reason: partRefused });
+		// The person who made the agent's key chose that its changes here apply at once.
+		const direct = decision.outcome === 'draft' && appliesDirectly(def, actor, part);
 		/** Inside the transaction: a concurrent request may have stored the key meanwhile. */
 		const guard = async (uow: UnitOfWork) => {
 			if (!idem) return;
@@ -165,6 +187,7 @@ export function createInvoke(
 		let draftId = ids.next('draft');
 		let autoApproved = false;
 		let byOthers = false;
+		let decider: string | null = null;
 		await unitOfWork(actor, async (uow) => {
 			await guard(uow);
 			await assertVersion(def, input, options.ifMatch, uow.db);
@@ -238,6 +261,7 @@ export function createInvoke(
 				.execute();
 			await audit(uow, actionId, 'drafted', draftId, targetIdOf(def, input));
 			const facts = { ...personal, addressedTo };
+			decider = addressedTo;
 			// A person's AI whose draft goes to the approvers: someone else decides it.
 			byOthers = !auto && actor.kind === 'ai' && facts.proposerMemberId !== null && !addressedTo;
 			uow.emit(draftCreated, {
@@ -302,6 +326,30 @@ export function createInvoke(
 				...(date ? { date } : {}),
 			});
 		});
+		// Applied at once as the key's owner, who could decide it themselves: recorded as their
+		// approved suggestion, so it shows in their history and can be taken back.
+		const owner = actor.kind === 'ai' ? actor.onBehalfOf : undefined;
+		if (direct && owner !== undefined && decider === owner) {
+			const member = await deps.db
+				.withTables<CoreTables>()
+				.selectFrom('core_members')
+				.select(['id', 'role_id'])
+				.where('id', '=', owner)
+				.executeTakeFirst();
+			if (member) {
+				const row = await approveAsOwner(draftId, {
+					kind: 'member',
+					memberId: member.id as MemberId,
+					roleId: member.role_id,
+				});
+				if (row.status === 'applied')
+					return {
+						status: 'applied',
+						output: (row.result === null ? null : JSON.parse(row.result)) as O,
+						draftId,
+					};
+			}
+		}
 		// The proposer is told too, so an AI can warn the person before they look at the card.
 		const exists = await seemsToExist(def, input, { actionId });
 		// And of what it could change instead: an agent tells the person, who chooses when deciding.

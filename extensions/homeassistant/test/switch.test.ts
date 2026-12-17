@@ -250,7 +250,8 @@ describe('switch', () => {
 		expect(await k.route('core.listDrafts').call({ actor: admin, query: { limit: 50 } })).toEqual(
 			[],
 		);
-		expect(k.registry.actions.get('homeassistant.switch')?.ai).toBeUndefined();
+		// Only an outside agent whose key names the kind of thing is offered it.
+		expect(k.registry.actions.get('homeassistant.switch')?.ai?.agentsOnly).toBe(true);
 	});
 });
 
@@ -524,7 +525,7 @@ describe('an app that only suggests', () => {
 		];
 		for (const [id, input] of calls)
 			await expect(k.runner.invoke(id, input, suggesting), id).rejects.toMatchObject({
-				code: 'conflict',
+				code: id === 'homeassistant.switch' ? 'forbidden' : 'conflict',
 			});
 
 		expect((await drafts()).rows).toEqual([]);

@@ -1,4 +1,5 @@
 import {
+	AGENT_NEVER,
 	assertActiveMembers,
 	type DuplicateContext,
 	defineAction,
@@ -219,6 +220,7 @@ export const addTask = defineAction({
 
 export const updateTask = defineAction({
 	id: 'lists.updateTask',
+	agent: AGENT_NEVER.whole,
 	expose: api.replaceTask,
 	target: ({ id }) => ({
 		table: 'lists_tasks',
@@ -497,6 +499,7 @@ export const completeTask = defineAction({
 
 export const reopenTask = defineAction({
 	id: 'lists.reopenTask',
+	agent: AGENT_NEVER.undo,
 	expose: api.reopenTask,
 	subject: taskTitle,
 	target: ({ id }) => ({
@@ -588,6 +591,7 @@ export const deleteTask = defineAction({
 /** Takes back the deletion of a task. */
 export const restoreTask = defineAction({
 	id: 'lists.restoreTask',
+	agent: AGENT_NEVER.undo,
 	title: 'Bring back a deleted task',
 	draftTitle: 'lists:draft_title_restore_task',
 	input: z.object({ id: TaskIdSchema }),

@@ -1,5 +1,6 @@
 import {
 	type Actor,
+	AGENT_NEVER,
 	defineAction,
 	defineCapability,
 	defineEvent,
@@ -128,6 +129,7 @@ async function load(uow: UnitOfWork, id: string) {
  */
 export const addItem = defineAction({
 	id: 'inbox.addItem',
+	agent: AGENT_NEVER.quickAdd,
 	title: 'Put something in the Family Inbox',
 	input: z
 		.object({
@@ -219,6 +221,7 @@ export const addItem = defineAction({
  */
 export const fileItem = defineAction({
 	id: 'inbox.fileItem',
+	agent: AGENT_NEVER.quickAdd,
 	title: 'File an inbox item on a record',
 	input: z.object({ id: InboxItemIdSchema, fileTo: FileToSchema }),
 	output: InboxItemSchema,
@@ -252,6 +255,7 @@ export const fileItem = defineAction({
  */
 export const retryItem = defineAction({
 	id: 'inbox.retryItem',
+	agent: AGENT_NEVER.quickAdd,
 	title: 'Read an inbox item again',
 	input: z.object({ id: InboxItemIdSchema }),
 	output: InboxItemSchema,
@@ -294,6 +298,7 @@ export const retryItem = defineAction({
 /** Hides an item from the Inbox and rejects the suggestions still waiting from it. */
 export const dismissItem = defineAction({
 	id: 'inbox.dismissItem',
+	agent: AGENT_NEVER.quickAdd,
 	title: 'Remove an item from the Family Inbox',
 	input: z.object({ id: InboxItemIdSchema }),
 	output: z.object({ ok: z.literal(true) }),

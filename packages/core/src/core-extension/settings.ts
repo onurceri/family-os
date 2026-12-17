@@ -1,4 +1,4 @@
-import { AI_AREA_ACCESS, defineAction, defineRoute, FamosError } from '@famos/sdk';
+import { AGENT_NEVER, AI_AREA_ACCESS, defineAction, defineRoute, FamosError } from '@famos/sdk';
 import { z } from 'zod';
 import { readAiAreas, writeAiAreas } from '../ai-areas.ts';
 import { CORE_CAPABILITIES } from '../core-capabilities.ts';
@@ -15,6 +15,7 @@ export function createSettings(
 ) {
 	const setFeatureEnabled = defineAction({
 		id: 'core.setFeatureEnabled',
+		agent: AGENT_NEVER.admin,
 		title: 'Turn an extension on or off',
 		input: z.object({ extensionId: z.string(), enabled: z.boolean() }),
 		output: z.object({ extensionId: z.string(), enabled: z.boolean() }),
@@ -37,6 +38,7 @@ export function createSettings(
 
 	const setAiAreaAccess = defineAction({
 		id: 'core.setAiAreaAccess',
+		agent: AGENT_NEVER.admin,
 		title: 'Choose how far the AI may use an area',
 		input: z.object({
 			extensionId: z.string(),
@@ -68,6 +70,7 @@ export function createSettings(
 
 	const updateFamilySettings = defineAction({
 		id: 'core.updateFamilySettings',
+		agent: AGENT_NEVER.admin,
 		title: 'Change family settings (time zone, language, region formats)',
 		input: FamilySettingsSchema.omit({ name: true }).partial(),
 		output: FamilySettingsSchema,
@@ -85,6 +88,7 @@ export function createSettings(
 
 	const setFamilyName = defineAction({
 		id: 'core.setFamilyName',
+		agent: AGENT_NEVER.admin,
 		title: 'Set or clear the family name',
 		input: z.object({ name: z.string().trim().max(60) }),
 		output: z.object({ name: z.string().nullable() }),

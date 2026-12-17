@@ -1,4 +1,11 @@
-import { assertActiveMembers, defineAction, FamosError, selfOf, storedAsWhole } from '@famos/sdk';
+import {
+	AGENT_NEVER,
+	assertActiveMembers,
+	defineAction,
+	FamosError,
+	selfOf,
+	storedAsWhole,
+} from '@famos/sdk';
 import { addDays, compareDates, fromRRule, toRRule, zoned } from '@famos/time';
 import { z } from 'zod';
 import {
@@ -96,6 +103,7 @@ function storedEventReplace(input: unknown): unknown {
 
 export const updateEvent = defineAction({
 	id: 'calendar.updateEvent',
+	agent: AGENT_NEVER.whole,
 	expose: api.replaceEvent,
 	target: ({ id }) => ({
 		table: 'calendar_events',
@@ -362,6 +370,7 @@ export const deleteEvent = defineAction({
 /** Takes back a deletion: the whole event, or one skipped date of a repeating event. */
 export const restoreEvent = defineAction({
 	id: 'calendar.restoreEvent',
+	agent: AGENT_NEVER.undo,
 	title: 'Bring back a deleted event, or a skipped date of a repeating event',
 	draftTitle: 'calendar:draft_title_restore_event',
 	input: z.object({ id: EventIdSchema, occurrence: z.string().optional() }),

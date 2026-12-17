@@ -1,4 +1,4 @@
-import { type DraftPresenter, removalPresenter } from '@famos/ui/slots';
+import { changePresenter, type DraftPresenter, draftDate, removalPresenter } from '@famos/ui/slots';
 import { CalendarDays, CookingPot } from '@lucide/svelte';
 import type { AddToMealPlanInput, CreateRecipeInput } from '../contract/index.js';
 import { loadRecipe } from './data.js';
@@ -91,4 +91,31 @@ export const archiveRecipePresenter = removalPresenter({
 	kindKey: 'kitchen:kind_recipe',
 	titleKey: 'kitchen:draft_title_archive_recipe',
 	icon: CookingPot,
+});
+
+/** A change to a saved recipe an agent suggests. */
+export const updateRecipePresenter = changePresenter<{ recipe?: { title?: string } }>({
+	actionId: 'kitchen.updateRecipe',
+	kindKey: 'kitchen:kind_recipe',
+	titleKey: 'kitchen:draft_title_update_recipe',
+	icon: CookingPot,
+	name: (input) => input.recipe?.title,
+});
+
+/** A change to a planned meal an agent suggests: the dish and its day. */
+export const updateMealPlanEntryPresenter = changePresenter<{
+	entry?: { date?: string; title?: string };
+	date?: string;
+}>({
+	actionId: 'kitchen.updateMealPlanEntry',
+	kindKey: 'kitchen:kind_meal',
+	titleKey: 'kitchen:draft_title_update_meal_plan_entry',
+	icon: CalendarDays,
+	name: (input) => input.entry?.title,
+	fields: (input, c) => {
+		const day = input.entry?.date ?? input.date;
+		return day
+			? [{ label: c.t('kitchen:draft_when'), value: draftDate(day, c), path: 'entry.date' }]
+			: [];
+	},
 });

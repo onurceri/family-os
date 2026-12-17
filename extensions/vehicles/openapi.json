@@ -1734,6 +1734,82 @@
 														},
 														"updatedAt": {
 															"type": "number"
+														},
+														"before": {
+															"type": "object",
+															"properties": {
+																"name": {
+																	"type": "string",
+																	"minLength": 1,
+																	"maxLength": 80,
+																	"description": "What the family calls it, e.g. \"Family car\""
+																},
+																"plate": {
+																	"type": "string",
+																	"maxLength": 20
+																},
+																"make": {
+																	"type": "string",
+																	"maxLength": 60
+																},
+																"model": {
+																	"type": "string",
+																	"maxLength": 60
+																},
+																"year": {
+																	"type": [
+																		"integer",
+																		"null"
+																	],
+																	"minimum": 1900,
+																	"maximum": 2100
+																},
+																"fuel": {
+																	"type": "string",
+																	"enum": [
+																		"petrol",
+																		"diesel",
+																		"hybrid",
+																		"electric",
+																		"lpg",
+																		"other"
+																	]
+																},
+																"vin": {
+																	"type": [
+																		"string",
+																		"null"
+																	],
+																	"maxLength": 40
+																},
+																"memberIds": {
+																	"type": "array",
+																	"items": {
+																		"type": "string",
+																		"pattern": "^member_[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+																	},
+																	"maxItems": 20,
+																	"description": "Who drives or owns it"
+																},
+																"notes": {
+																	"type": [
+																		"string",
+																		"null"
+																	],
+																	"maxLength": 2000
+																}
+															},
+															"required": [
+																"name",
+																"plate",
+																"make",
+																"model",
+																"year",
+																"fuel",
+																"vin",
+																"memberIds",
+																"notes"
+															]
 														}
 													},
 													"required": [

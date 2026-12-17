@@ -1657,6 +1657,22 @@ export interface operations {
                                 /** @default 30 */
                                 slideSeconds: number;
                             };
+                            before?: {
+                                weather: {
+                                    enabled: boolean;
+                                    place: {
+                                        name: string;
+                                        latitude: number;
+                                        longitude: number;
+                                    } | null;
+                                };
+                                timing: {
+                                    /** @default 5 */
+                                    idleMinutes: number;
+                                    /** @default 30 */
+                                    slideSeconds: number;
+                                };
+                            };
                         };
                     } | {
                         /** @enum {string} */
@@ -1817,6 +1833,22 @@ export interface operations {
                                 idleMinutes: number;
                                 /** @default 30 */
                                 slideSeconds: number;
+                            };
+                            before?: {
+                                weather: {
+                                    enabled: boolean;
+                                    place: {
+                                        name: string;
+                                        latitude: number;
+                                        longitude: number;
+                                    } | null;
+                                };
+                                timing: {
+                                    /** @default 5 */
+                                    idleMinutes: number;
+                                    /** @default 30 */
+                                    slideSeconds: number;
+                                };
                             };
                         };
                     } | {

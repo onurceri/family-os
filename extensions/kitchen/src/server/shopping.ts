@@ -55,6 +55,10 @@ async function openItems(
  */
 export const addIngredientsToShopping = defineAction({
 	id: 'kitchen.addIngredientsToShopping',
+	agent: {
+		never:
+			'An agent puts what is needed on the list with lists.addShoppingItems, which can be taken back.',
+	},
 	title: 'Put ingredients on the shopping list',
 	input: AddToShoppingSchema,
 	output: z.object({

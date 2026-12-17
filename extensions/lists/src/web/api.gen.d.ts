@@ -5020,6 +5020,10 @@ export interface operations {
                         output: {
                             /** @enum {boolean} */
                             ok: true;
+                            before?: {
+                                id: string;
+                                name: string;
+                            };
                         };
                     } | {
                         /** @enum {string} */

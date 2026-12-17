@@ -1,6 +1,7 @@
 import { type AccessControl, type Actor, type AnyActionDefinition, FamosError } from '@famos/sdk';
 import { z } from 'zod';
 import { ANONYMOUS } from './access.ts';
+import { grantRefusal } from './agent-grants.ts';
 import { mayUseAsAi } from './ai-tools.ts';
 import { CORE_CAPABILITIES } from './core-capabilities.ts';
 import { ownerOf } from './features.ts';
@@ -100,6 +101,8 @@ export function admission(def: AnyActionDefinition, actor: Actor, env: DecideEnv
 			if (def.requires && !can(def.requires)) {
 				return { reason: 'capability', capability: def.requires };
 			}
+			// What a key grants part by part (switching in the home) is no app's suggestion.
+			if (def.ai?.grant && appSuggests(actor)) return { reason: 'approval' };
 			return null;
 		case 'ai':
 			return aiAdmission(def, actor, env);
@@ -128,6 +131,16 @@ function aiAdmission(
 	if (def.expose === 'internal' && !def.readOnly) return { reason: 'ai' };
 	// A read-only connection never proposes a change, whichever door built its tool list.
 	if (actor.scope === 'read' && !def.readOnly) return { reason: 'ai' };
+	// What a key grants part by part (switching in the home) only an outside agent whose key
+	// names that part may suggest or do: never the app's own AI, nor one reading shared content.
+	if (def.ai?.grant && (actor.mode !== 'agent' || actor.grants === undefined))
+		return { reason: 'ai' };
+	// What no outside agent ever does, whatever it is asked and whoever made its key. The app's
+	// own AI keeps reading what its digests read for it.
+	if (def.agent?.never !== undefined && actor.mode === 'agent') return { reason: 'ai' };
+	// The key of an outside agent opens only the areas its owner chose, each as far as they chose.
+	const granted = grantRefusal(def, actor);
+	if (granted) return { reason: granted };
 	// Meant for a person's own request in the app's conversation: not for an AI reading shared
 	// (untrusted) content, and not for outside agents.
 	if (

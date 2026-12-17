@@ -1,5 +1,6 @@
 import {
 	type Actor,
+	AGENT_NEVER,
 	compareVersions,
 	DAY_MS,
 	type DbExecutor,
@@ -236,6 +237,7 @@ export function createExtensionFind(deps: ExtensionFindDeps) {
 
 	const find = defineAction({
 		id: 'core.findExtensions',
+		agent: AGENT_NEVER.admin,
 		title: 'Look for more extensions in the official index',
 		input: z.object({}),
 		output: z.object({ queued: z.literal(true) }),
@@ -257,6 +259,7 @@ export function createExtensionFind(deps: ExtensionFindDeps) {
 
 	const setUpdateCheck = defineAction({
 		id: 'core.setExtensionUpdateCheck',
+		agent: AGENT_NEVER.admin,
 		title: 'Switch the weekly look for extension updates on or off',
 		input: z.object({ weekly: z.boolean() }),
 		output: z.object({ weekly: z.boolean() }),
@@ -292,6 +295,7 @@ export function createExtensionFind(deps: ExtensionFindDeps) {
 
 	const download = defineAction({
 		id: 'core.downloadExtension',
+		agent: AGENT_NEVER.admin,
 		title: 'Download an extension the official index lists, to install it',
 		input: z.object({
 			extensionId: z.string().max(64),

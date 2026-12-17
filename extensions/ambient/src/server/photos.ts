@@ -1,4 +1,5 @@
 import {
+	AGENT_NEVER,
 	defineAction,
 	defineJob,
 	defineRoute,
@@ -50,6 +51,7 @@ const memberOf = selfOf;
 /** Records a photo whose file the upload route already put in the file store. */
 export const addPhoto = defineAction({
 	id: 'ambient.addPhoto',
+	agent: AGENT_NEVER.file,
 	title: 'Add a photo to the display photos',
 	input: StoredPhotoSchema,
 	output: z.object({ id: PhotoIdSchema }),
@@ -97,6 +99,7 @@ export const deleteFileJob = defineJob({
 
 export const deletePhoto = defineAction({
 	id: 'ambient.deletePhoto',
+	agent: AGENT_NEVER.remove,
 	title: 'Remove a photo from the display photos',
 	input: z.object({ id: PhotoIdSchema }),
 	output: z.object({ removed: z.boolean() }),

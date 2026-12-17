@@ -1204,6 +1204,23 @@ export interface operations {
                             createdBy: string | null;
                             createdAt: number;
                             updatedAt: number;
+                            before?: {
+                                /** @description The name of the dish, as written */
+                                title: string;
+                                /** @description How many it serves, as written, e.g. "4" or "4–6" */
+                                servings: string | null;
+                                /** @description Total time in minutes, if stated */
+                                totalMinutes: number | null;
+                                /** @description One ingredient per line, exactly as written, with its amount; no conversions */
+                                ingredients: string[];
+                                /** @description One step per entry, in order */
+                                steps: string[];
+                                notes: string | null;
+                                /** @description Where the recipe came from, if known */
+                                sourceUrl: string | null;
+                                /** @description Short labels, e.g. "soup", "quick" */
+                                tags: string[];
+                            };
                         };
                     } | {
                         /** @enum {string} */
@@ -1835,6 +1852,17 @@ export interface operations {
                             title: string;
                             note: string | null;
                             createdAt: number;
+                            before?: {
+                                /** @description The day, YYYY-MM-DD */
+                                date: string;
+                                /** @enum {string} */
+                                slot: "breakfast" | "lunch" | "dinner" | "other";
+                                /** @description A saved recipe (its handle from the recipe list), if it is one */
+                                recipeId: string | null;
+                                /** @description What is cooked, when it is not a recipe */
+                                title: string;
+                                note: string | null;
+                            };
                         };
                     } | {
                         /** @enum {string} */

@@ -5,9 +5,11 @@ import en from '../messages/en.json' with { type: 'json' };
 import {
 	addHomePresenter,
 	addItemPresenter,
+	addServicePresenter,
 	archiveHomePresenter,
 	archiveItemPresenter,
 	archiveServicePresenter,
+	updateHomePresenter,
 	updateItemPresenter,
 } from './presenters.js';
 
@@ -71,6 +73,8 @@ export default defineWebExtension({
 		},
 	],
 	drafts: [
+		updateHomePresenter,
+		addServicePresenter,
 		addHomePresenter,
 		addItemPresenter,
 		updateItemPresenter,

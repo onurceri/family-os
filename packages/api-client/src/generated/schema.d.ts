@@ -364,6 +364,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/mcp/areas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The areas a new key may open to an agent, and how far each can go */
+        get: operations["mcp.listAreas"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/mcp/settings": {
         parameters: {
             query?: never;
@@ -1902,6 +1919,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/actions/core.myAppearance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** My own theme, style and Today blocks, and the choices there are */
+        post: operations["core.myAppearance"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/actions/core.installThemePack": {
         parameters: {
             query?: never;
@@ -2239,6 +2273,23 @@ export interface paths {
         put?: never;
         /** Choose how to be notified */
         post: operations["core.setNotificationPreferences"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/actions/core.myNotificationPreferences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** How I am notified */
+        post: operations["core.myNotificationPreferences"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5981,6 +6032,9 @@ export interface operations {
                             name: string;
                             /** @enum {string} */
                             scope: "read" | "read_write";
+                            grants: {
+                                [key: string]: "off" | "read" | "propose" | "direct";
+                            } | null;
                             expiresAt: number | null;
                             lastUsedAt: number | null;
                             createdAt: number;
@@ -6114,6 +6168,9 @@ export interface operations {
                     name: string;
                     /** @enum {string} */
                     scope: "read" | "read_write";
+                    grants?: {
+                        [key: string]: "off" | "read" | "propose" | "direct";
+                    };
                     /** @default 90 */
                     expiresInDays?: number;
                 };
@@ -6133,6 +6190,9 @@ export interface operations {
                             name: string;
                             /** @enum {string} */
                             scope: "read" | "read_write";
+                            grants: {
+                                [key: string]: "off" | "read" | "propose" | "direct";
+                            } | null;
                             expiresAt: number | null;
                             lastUsedAt: number | null;
                             createdAt: number;
@@ -6140,6 +6200,149 @@ export interface operations {
                             signedIn: boolean;
                             member: string | null;
                         };
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                            /** @enum {string} */
+                            reason?: "capability" | "approval" | "display" | "sign_in" | "ai" | "critical" | "area";
+                            capability?: string;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The Idempotency-Key was used for a different action */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Limit reached */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "mcp.listAreas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Areas */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        areas: {
+                            id: string;
+                            reads: boolean;
+                            changes: boolean;
+                            direct: boolean;
+                            /** @enum {string} */
+                            aiAccess: "off" | "local" | "any";
+                            parts: {
+                                id: string;
+                                label: string;
+                                /** @enum {string|null} */
+                                risk: "high" | null;
+                            }[];
+                        }[];
                     };
                 };
             };
@@ -6542,6 +6745,9 @@ export interface operations {
                 "application/json": {
                     /** @enum {string} */
                     scope?: "read" | "read_write";
+                    grants?: {
+                        [key: string]: "off" | "read" | "propose" | "direct";
+                    };
                 };
             };
         };
@@ -18444,6 +18650,9 @@ export interface operations {
                             photo: string | null;
                             createdAt: number;
                             archived: boolean;
+                            before?: {
+                                locale: string | null;
+                            };
                         };
                     } | {
                         /** @enum {string} */
@@ -18593,6 +18802,8 @@ export interface operations {
                         output: {
                             /** @enum {string} */
                             mode: "family" | "me";
+                            /** @enum {string} */
+                            before?: "family" | "me";
                         };
                     } | {
                         /** @enum {string} */
@@ -20246,6 +20457,167 @@ export interface operations {
             };
         };
     };
+    "core.myAppearance": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Makes the call safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same action returns the first result without running it again (response header `Idempotent-Replayed: true`); for another action it is refused with 422. Keys are kept 7 days. */
+                "idempotency-key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": Record<string, never>;
+            };
+        };
+        responses: {
+            /** @description Applied, or stored as a draft for approval */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "applied";
+                        output: {
+                            /** @description The person's own theme; null follows the family's */
+                            theme: string | null;
+                            familyTheme: string | null;
+                            themes: {
+                                id: string;
+                                name: string;
+                            }[];
+                            /**
+                             * @description The person's own style; null follows the family's
+                             * @enum {string|null}
+                             */
+                            style: "broadsheet" | "lanes" | "wall" | null;
+                            /** @enum {string|null} */
+                            familyStyle: "broadsheet" | "lanes" | "wall" | null;
+                            styles: ("broadsheet" | "lanes" | "wall")[];
+                            /** @description Today blocks the person hides; null follows the family's choice */
+                            hiddenBlocks: string[] | null;
+                        };
+                    } | {
+                        /** @enum {string} */
+                        status: "drafted";
+                        draftId: string;
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                            /** @enum {string} */
+                            reason?: "capability" | "approval" | "display" | "sign_in" | "ai" | "critical" | "area";
+                            capability?: string;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The Idempotency-Key was used for a different action */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Limit reached */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
     "core.installThemePack": {
         parameters: {
             query?: never;
@@ -20897,6 +21269,9 @@ export interface operations {
                         status: "applied";
                         output: {
                             theme: string | null;
+                            before?: {
+                                theme: string | null;
+                            };
                         };
                     } | {
                         /** @enum {string} */
@@ -21344,6 +21719,10 @@ export interface operations {
                         output: {
                             /** @enum {string|null} */
                             style: "broadsheet" | "lanes" | "wall" | null;
+                            before?: {
+                                /** @enum {string|null} */
+                                style: "broadsheet" | "lanes" | "wall" | null;
+                            };
                         };
                     } | {
                         /** @enum {string} */
@@ -21789,6 +22168,9 @@ export interface operations {
                         status: "applied";
                         output: {
                             hidden: string[] | null;
+                            before?: {
+                                hidden: string[] | null;
+                            };
                         };
                     } | {
                         /** @enum {string} */
@@ -23169,6 +23551,175 @@ export interface operations {
                                 start: string;
                                 end: string;
                             } | null;
+                            before?: {
+                                kinds: {
+                                    [key: string]: {
+                                        [key: string]: boolean;
+                                    };
+                                };
+                                quietHours: {
+                                    start: string;
+                                    end: string;
+                                } | null;
+                            };
+                        };
+                    } | {
+                        /** @enum {string} */
+                        status: "drafted";
+                        draftId: string;
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                            /** @enum {string} */
+                            reason?: "capability" | "approval" | "display" | "sign_in" | "ai" | "critical" | "area";
+                            capability?: string;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The Idempotency-Key was used for a different action */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Limit reached */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "core.myNotificationPreferences": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Makes the call safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same action returns the first result without running it again (response header `Idempotent-Replayed: true`); for another action it is refused with 422. Keys are kept 7 days. */
+                "idempotency-key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": Record<string, never>;
+            };
+        };
+        responses: {
+            /** @description Applied, or stored as a draft for approval */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "applied";
+                        output: {
+                            kinds: {
+                                [key: string]: {
+                                    [key: string]: boolean;
+                                };
+                            };
+                            quietHours: {
+                                start: string;
+                                end: string;
+                            } | null;
+                            /** @description The kinds of notification the person may choose for, with their channels */
+                            available: {
+                                kind: string;
+                                channels: string[];
+                            }[];
                         };
                     } | {
                         /** @enum {string} */
@@ -25066,6 +25617,9 @@ export interface operations {
                             name: string;
                             /** @enum {string} */
                             scope: "read" | "read_write";
+                            grants: {
+                                [key: string]: "off" | "read" | "propose" | "direct";
+                            } | null;
                             expiresAt: number | null;
                             lastUsedAt: number | null;
                             createdAt: number;

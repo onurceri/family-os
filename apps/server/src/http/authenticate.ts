@@ -5,6 +5,7 @@ import {
 	CORE_CAPABILITIES,
 	type CoreTables,
 	displayActor,
+	grantsOf,
 	type Kernel,
 	ON_BEHALF_OF_HEADER,
 } from '@famos/core';
@@ -118,6 +119,8 @@ export function mcpActor(principal: AuthenticatedToken): Actor {
 		onBehalfOf: principal.member.id as MemberId,
 		roleId: principal.member.roleId,
 		scope: principal.token.scope,
+		// A key made before keys chose areas grants every whole area alike, and no part of one.
+		grants: grantsOf(principal.token.grants, principal.token.scope) ?? {},
 	};
 }
 

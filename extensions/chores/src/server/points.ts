@@ -1,5 +1,6 @@
 import {
 	type Actor,
+	AGENT_NEVER,
 	assertActiveMembers,
 	defineAction,
 	defineEvent,
@@ -65,8 +66,11 @@ export const pointsDecidedKind = defineNotificationKind({
 });
 
 /** Whoever may approve decides what other people earn or get, never their own. */
-const needsApproval = (actor: Actor, input: { memberId: string }, can: (c: string) => boolean) =>
-	!can(CHORES_REWARDS_APPROVE) || selfOf(actor) === input.memberId;
+const needsApproval = (
+	actor: Actor,
+	input: { memberId: string; askFirst?: boolean },
+	can: (c: string) => boolean,
+) => input.askFirst === true || !can(CHORES_REWARDS_APPROVE) || selfOf(actor) === input.memberId;
 
 const ids = (json: string | null): string[] => (json ? (JSON.parse(json) as string[]) : []);
 
@@ -144,6 +148,7 @@ const touch = (uow: UnitOfWork) => uow.emit(choresChanged, {});
 
 export const setRewardsOn = defineAction({
 	id: 'chores.setRewardsOn',
+	agent: AGENT_NEVER.points,
 	title: 'Turn points and rewards on or off',
 	input: SetRewardsOnSchema,
 	output: SetRewardsOnSchema,
@@ -168,6 +173,7 @@ export const setRewardsOn = defineAction({
 
 export const setCollectors = defineAction({
 	id: 'chores.setCollectors',
+	agent: AGENT_NEVER.points,
 	title: 'Choose who collects points',
 	input: SetCollectorsSchema,
 	output: SetCollectorsSchema,
@@ -199,6 +205,7 @@ export const setCollectors = defineAction({
 
 export const createReward = defineAction({
 	id: 'chores.createReward',
+	agent: AGENT_NEVER.points,
 	title: 'Add a reward',
 	input: RewardDetailsSchema,
 	output: RewardSchema,
@@ -227,6 +234,7 @@ export const createReward = defineAction({
 
 export const updateReward = defineAction({
 	id: 'chores.updateReward',
+	agent: AGENT_NEVER.points,
 	target: ({ id }) => ({
 		table: 'chores_rewards',
 		id,
@@ -272,6 +280,7 @@ export const updateReward = defineAction({
 
 export const archiveReward = defineAction({
 	id: 'chores.archiveReward',
+	agent: AGENT_NEVER.points,
 	target: ({ id }) => ({ table: 'chores_rewards', id, versionColumn: 'version' }),
 	title: 'Remove a reward',
 	input: z.object({ id: RewardIdSchema }),
@@ -300,6 +309,7 @@ export const archiveReward = defineAction({
 
 export const setPoints = defineAction({
 	id: 'chores.setPoints',
+	agent: AGENT_NEVER.points,
 	target: ({ id }) => ({
 		table: 'chores_chores',
 		id,
@@ -325,6 +335,7 @@ export const setPoints = defineAction({
 
 export const setGoal = defineAction({
 	id: 'chores.setGoal',
+	agent: AGENT_NEVER.points,
 	title: 'Choose the reward to save for',
 	input: SetGoalSchema,
 	output: SetGoalSchema,
@@ -361,6 +372,7 @@ export const setGoal = defineAction({
 
 export const creditPoints = defineAction({
 	id: 'chores.creditPoints',
+	agent: AGENT_NEVER.points,
 	title: 'Give points for a chore',
 	draftTitle: 'chores:draft_title_credit_points',
 	input: CreditPointsSchema,
@@ -432,6 +444,7 @@ export const creditPoints = defineAction({
 /** The undo of an approved credit. */
 export const reversePoints = defineAction({
 	id: 'chores.reversePoints',
+	agent: AGENT_NEVER.points,
 	title: 'Take points back',
 	input: ReversePointsSchema,
 	output: OkSchema,
@@ -445,6 +458,7 @@ export const reversePoints = defineAction({
 
 export const requestReward = defineAction({
 	id: 'chores.requestReward',
+	agent: AGENT_NEVER.points,
 	title: 'Ask for a reward',
 	draftTitle: 'chores:draft_title_request_reward',
 	input: RequestRewardSchema,
@@ -512,8 +526,9 @@ export const proposePointsJob = defineJob({
 		tappedBy: z.string(),
 		points: z.number().int(),
 		title: z.string(),
+		askFirst: z.boolean().optional(),
 	}),
-	async handle(ctx, { completionId, memberId, tappedBy, points, title }) {
+	async handle(ctx, { completionId, memberId, tappedBy, points, title, askFirst }) {
 		if (!(await rewardsOn(ctx.db)) || !(await isCollector(ctx.db, memberId))) return;
 		const done = await tables(ctx.db)
 			.selectFrom('chores_completions')
@@ -531,7 +546,14 @@ export const proposePointsJob = defineJob({
 		try {
 			await ctx.actions.invoke(
 				'chores.creditPoints',
-				{ completionId, memberId, points, title, doneAt: done.done_at },
+				{
+					completionId,
+					memberId,
+					points,
+					title,
+					doneAt: done.done_at,
+					...(askFirst && { askFirst }),
+				},
 				actor,
 				{
 					idempotencyKey: `chores.credit:${completionId}`,

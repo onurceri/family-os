@@ -368,5 +368,19 @@
 	"history_alarm_disarm": "{{who}} hat {{name}} unscharfgeschaltet",
 	"history_alarm_arm": "{{who}} hat {{name}} scharfgeschaltet ({{value}})",
 	"history_failed_disarm": "{{name}} konnte nicht unscharfgeschaltet werden",
-	"history_failed_arm": "{{name}} konnte nicht scharfgeschaltet werden"
+	"history_failed_arm": "{{name}} konnte nicht scharfgeschaltet werden",
+	"draft_title_switch": "Etwas im Zuhause schalten",
+	"draft_title_set_climate": "Ein Thermostat einstellen",
+	"draft_title_arm_alarm": "Die Alarmanlage scharf schalten",
+	"grant_climate": "Thermostate",
+	"grant_light": "Lichter",
+	"grant_switch": "Steckdosen, Schalter und Tasten",
+	"grant_fan": "Ventilatoren und Luftbefeuchter",
+	"grant_media": "Mediaplayer",
+	"grant_scene": "Szenen und Skripte",
+	"grant_vacuum": "Saugroboter",
+	"grant_alarm_arm": "Alarmanlage scharf schalten (nie entschärfen)",
+	"kind_home_thing": "Zuhause",
+	"draft_operation": "Was es tut",
+	"draft_value": "Einstellen auf"
 }

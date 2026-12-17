@@ -56,5 +56,5 @@ test('an admin adds an app, sees its key once, and revokes it; a member has no s
 	await expect(page.getByTestId('app-panel')).toBeVisible();
 	await page.getByRole('button', { name: 'Revoke app' }).click();
 	await page.getByRole('button', { name: 'Tap again to revoke' }).click();
-	await expect(page.getByText('No apps yet')).toBeVisible();
+	await expect(page.getByTestId('apps-none')).toBeVisible();
 });

@@ -1,5 +1,6 @@
 import {
 	type Actor,
+	AGENT_NEVER,
 	AiContextSchema,
 	assertActiveMembers,
 	defineAction,
@@ -188,15 +189,35 @@ export const updateObligation = defineAction({
 	title: 'Change an obligation',
 	draftTitle: 'records:draft_title_update_obligation',
 	input: UpdateObligationSchema,
-	output: ObligationSchema,
+	output: ObligationSchema.extend({ before: UpdateObligationSchema.shape.obligation.optional() }),
 	approval: { unless: recordsEdit.id },
 	nested: {
 		governedBy: 'owner',
 		record: (ctx, { id }) => recordOfObligation(ctx.db, id),
 	},
+	undo: ({ id, before }) =>
+		before ? { actionId: 'records.updateObligation', input: { id, obligation: before } } : null,
+	ai: {
+		agentsOnly: true,
+		description:
+			'Change a duty of a record (a renewal, a service, an inspection): its title, due date, repeat, lead time, who does it or notes. Fields left out stay.',
+		guidance: 'Read the duty first; move the due date only when the person said so.',
+	},
 	async run(uow, { id, obligation }) {
 		const row = await load(uow, id);
 		if (row.archived_at !== null) throw new FamosError('conflict', 'This obligation is archived');
+		const was = toObligation(row);
+		const before = UpdateObligationSchema.shape.obligation.parse({
+			kind: was.kind,
+			title: was.title,
+			dueDate: was.dueDate,
+			every: was.every,
+			leadDays: was.leadDays,
+			assigneeId: was.assigneeId,
+			audience: was.audience,
+			notes: was.notes,
+			lapses: was.lapses,
+		});
 		if (obligation.audience !== undefined) assertAreaExists(uow, obligation.audience);
 		await assertActiveMembers(uow, [obligation.assigneeId], 'assigneeId');
 		const lapses = obligation.lapses ?? row.lapses === 1;
@@ -226,7 +247,7 @@ export const updateObligation = defineAction({
 		await scheduleReminders(uow, id);
 		// Moved to another area: both the one it left and the one it joined hear of it.
 		emitChanged(uow, row.record_id, [row.audience, obligation.audience ?? row.audience]);
-		return toObligation(await load(uow, id));
+		return { ...toObligation(await load(uow, id)), before };
 	},
 });
 
@@ -339,6 +360,7 @@ export const completeObligation = defineAction({
  */
 export const undoCompletion = defineAction({
 	id: 'records.undoCompletion',
+	agent: AGENT_NEVER.undo,
 	title: 'Take back marking an obligation done',
 	draftTitle: 'records:draft_title_undo_completion',
 	input: UndoCompletionSchema,
@@ -380,6 +402,7 @@ export const undoCompletion = defineAction({
 
 export const removeObligation = defineAction({
 	id: 'records.removeObligation',
+	agent: AGENT_NEVER.remove,
 	target: ({ id }) => ({ table: 'records_obligations', id }),
 	title: 'Remove an obligation',
 	draftTitle: 'records:draft_title_remove_obligation',
@@ -409,6 +432,7 @@ export const removeObligation = defineAction({
  */
 export const archiveForRecord = defineAction({
 	id: 'records.archiveForRecord',
+	agent: AGENT_NEVER.remove,
 	title: 'Archive the obligations and documents of a record',
 	draftTitle: 'records:draft_title_archive_for_record',
 	input: z.object({ recordId: RecordIdSchema }),
@@ -460,6 +484,7 @@ export const archiveForRecord = defineAction({
 /** The owner of a record renamed it (or moved its page): lists that span records follow. */
 export const renameRecord = defineAction({
 	id: 'records.renameRecord',
+	agent: AGENT_NEVER.housekeeping,
 	title: 'Update the name of a record',
 	draftTitle: 'records:draft_title_rename_record',
 	input: RenameRecordSchema,

@@ -1,5 +1,6 @@
 import {
 	type Actor,
+	AGENT_NEVER,
 	defineAction,
 	defineRoute,
 	type ExtensionContext,
@@ -64,6 +65,7 @@ const findPerson = (db: UnitOfWork['db'], memberId: string) =>
 
 export const linkPerson = defineAction({
 	id: 'homeassistant.linkPerson',
+	agent: AGENT_NEVER.homeSetup,
 	title: 'Link a member to a Home Assistant person',
 	input: LinkPersonInputSchema,
 	output: PersonLinkSchema,
@@ -113,6 +115,7 @@ export const linkPerson = defineAction({
 
 export const unlinkPerson = defineAction({
 	id: 'homeassistant.unlinkPerson',
+	agent: AGENT_NEVER.homeSetup,
 	title: 'Unlink a member from their Home Assistant person',
 	input: UnlinkPersonInputSchema,
 	output: z.object({ ok: z.literal(true) }),
@@ -130,6 +133,7 @@ export const unlinkPerson = defineAction({
 
 export const setMySharing = defineAction({
 	id: 'homeassistant.setMySharing',
+	agent: { never: 'Only the person chooses what FamilyOS shows about where they are.' },
 	title: 'Choose what FamilyOS shows about where I am',
 	input: SetMySharingInputSchema,
 	output: MySharingSchema,

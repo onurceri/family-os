@@ -1,5 +1,5 @@
 import { type DbExecutor, systemActor } from '@famos/sdk';
-import { OAUTH_ACCESS_PREFIX, OAUTH_REFRESH_PREFIX } from '../api-tokens.ts';
+import { OAUTH_ACCESS_PREFIX, OAUTH_REFRESH_PREFIX, storedGrants } from '../api-tokens.ts';
 import { randomSecret, sameText, sha256Bytes, sha256Hex, toBase64Url } from '../secret-text.ts';
 import type { ApiTokenRow } from '../tables.ts';
 import { endGrants, type OAuthBase } from './base.ts';
@@ -346,6 +346,7 @@ export function createTokens(
 					memberId: grant.member_id,
 					name: grant.name,
 					scope: grant.scope,
+					grants: storedGrants(grant.grants),
 					expiresAt: grant.expires_at,
 					lastUsedAt: grant.last_used_at,
 					createdAt: grant.created_at,

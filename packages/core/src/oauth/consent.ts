@@ -1,4 +1,5 @@
-import { type DbExecutor, FamosError } from '@famos/sdk';
+import { DAY_MS, type DbExecutor, FamosError } from '@famos/sdk';
+import { grantsProblem } from '../agent-grants.ts';
 import { randomSecret, sha256Hex } from '../secret-text.ts';
 import type { OAuthClientsTable } from '../tables.ts';
 import { hostOf, isLoopbackUri, redirectMatches } from './addresses.ts';
@@ -144,6 +145,15 @@ export function createConsent(
 				// The person may narrow what the app asked for, never widen it.
 				if (scope === 'read_write' && ceiling === 'read')
 					throw new FamosError('bad_request', 'The app asked only to read');
+				if (choice?.grants) {
+					const problem = grantsProblem(
+						choice.grants,
+						scope,
+						deps.highRiskGrants?.() ?? new Set(),
+						Math.ceil((grantExpiry(now) - now) / DAY_MS),
+					);
+					if (problem) throw new FamosError('bad_request', problem);
+				}
 				if (request.resource !== status.resource)
 					throw new FamosError('gone', 'The family address changed. Start again in the app.');
 				const claimed = await t(db)
@@ -194,6 +204,7 @@ export function createConsent(
 						// Never a hash a secret could have: a presented key can not match a grant.
 						token_hash: `oauth:${grantId}`,
 						scope,
+						grants: choice?.grants ? JSON.stringify(choice.grants) : null,
 						expires_at: grantExpiry(now),
 						last_used_at: null,
 						created_at: now,

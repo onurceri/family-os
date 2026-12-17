@@ -6,6 +6,7 @@ import {
 	type Kernel,
 	presentApiToken,
 } from '@famos/core';
+import { AgentGrantsSchema } from '@famos/sdk';
 import { createRoute, type OpenAPIHono, z } from '@hono/zod-openapi';
 import type { AppEnv } from './env.ts';
 import { errorResponses } from './errors.ts';
@@ -23,6 +24,11 @@ const base = { tags: ['mcp'], security: [{ session: [] }] };
 const CreateInputSchema = z.object({
 	name: z.string().trim().min(1).max(60),
 	scope: z.enum(['read', 'read_write']),
+	/**
+	 * What it allows per area (an extension id, or a part such as `homeassistant.climate`); an
+	 * area it does not name stays closed. Left out, every area gets what the scope allows.
+	 */
+	grants: AgentGrantsSchema.optional(),
 	/** Days until it stops working; default 90, at most 365. */
 	expiresInDays: z.number().int().min(1).max(API_TOKEN_MAX_DAYS).default(API_TOKEN_DEFAULT_DAYS),
 });
@@ -31,6 +37,21 @@ const CreatedSchema = z.object({
 	secret: z.string(),
 	token: ApiTokenSchema,
 });
+const AreaSchema = z.object({
+	/** The extension's id: what a key's `grants` name. */
+	id: z.string(),
+	/** It has something to read, to change, and changes a key may apply at once. */
+	reads: z.boolean(),
+	changes: z.boolean(),
+	direct: z.boolean(),
+	/** How far the family lets the AI into the area at all (Settings → AI). */
+	aiAccess: z.enum(['off', 'local', 'any']),
+	/** Parts granted one by one (a thermostat, the lights); empty when the area is granted whole. */
+	parts: z.array(
+		z.object({ id: z.string(), label: z.string(), risk: z.enum(['high']).nullable() }),
+	),
+});
+
 const McpSettingsSchema = z.object({
 	/** Whether the MCP endpoint answers at all. */
 	enabled: z.boolean(),
@@ -76,6 +97,52 @@ export function mountApiTokenRoutes(app: OpenAPIHono<AppEnv>, kernel: Kernel): v
 		const created = await kernel.apiTokens.create(actor, c.req.valid('json'));
 		await kernel.audit.record(actor, 'mcp.createToken', created.token.id);
 		return c.json({ secret: created.secret, token: presentApiToken(created.token, null) }, 201);
+	});
+
+	const areas = createRoute({
+		...base,
+		method: 'get',
+		path: '/api/v1/mcp/areas',
+		operationId: 'mcp.listAreas',
+		summary: 'The areas a new key may open to an agent, and how far each can go',
+		responses: {
+			200: { description: 'Areas', ...json(z.object({ areas: z.array(AreaSchema) })) },
+			...errorResponses,
+		},
+	});
+	app.openapi(areas, async (c) => {
+		requirePerson(c);
+		const list = kernel.registry.extensions
+			.filter((e) => e.id === 'core' || kernel.features.isOn(e.id))
+			.flatMap((e) => {
+				// Core's own reads (today's date, one's own suggestions) go with every key; what a key
+				// opens of core is the person's own settings.
+				const open = e.actions.filter(
+					(a) =>
+						a.ai &&
+						a.ai.digest === undefined &&
+						a.agent === undefined &&
+						(e.id !== 'core' || (a.ai.agentsOnly === true && !a.readOnly)),
+				);
+				const reads = open.some((a) => a.readOnly);
+				const changes = open.some((a) => !a.readOnly && !a.ai?.conversationOnly);
+				if (!reads && !changes) return [];
+				return [
+					{
+						id: e.id,
+						reads,
+						changes,
+						direct: open.some((a) => !a.readOnly && a.ai?.direct === true),
+						aiAccess: kernel.aiAreas.access(e.id),
+						parts: (e.ai?.grants ?? []).map((part) => ({
+							id: part.id,
+							label: part.label,
+							risk: part.risk ?? null,
+						})),
+					},
+				];
+			});
+		return c.json({ areas: list }, 200);
 	});
 
 	const settings = createRoute({

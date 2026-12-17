@@ -3262,6 +3262,72 @@
 																	"default": 30
 																}
 															}
+														},
+														"before": {
+															"type": "object",
+															"properties": {
+																"weather": {
+																	"type": "object",
+																	"properties": {
+																		"enabled": {
+																			"type": "boolean"
+																		},
+																		"place": {
+																			"type": [
+																				"object",
+																				"null"
+																			],
+																			"properties": {
+																				"name": {
+																					"type": "string",
+																					"minLength": 1,
+																					"maxLength": 120
+																				},
+																				"latitude": {
+																					"type": "number",
+																					"minimum": -90,
+																					"maximum": 90
+																				},
+																				"longitude": {
+																					"type": "number",
+																					"minimum": -180,
+																					"maximum": 180
+																				}
+																			},
+																			"required": [
+																				"name",
+																				"latitude",
+																				"longitude"
+																			]
+																		}
+																	},
+																	"required": [
+																		"enabled",
+																		"place"
+																	]
+																},
+																"timing": {
+																	"type": "object",
+																	"properties": {
+																		"idleMinutes": {
+																			"type": "integer",
+																			"minimum": 1,
+																			"maximum": 240,
+																			"default": 5
+																		},
+																		"slideSeconds": {
+																			"type": "integer",
+																			"minimum": 5,
+																			"maximum": 600,
+																			"default": 30
+																		}
+																	}
+																}
+															},
+															"required": [
+																"weather",
+																"timing"
+															]
 														}
 													},
 													"required": [
@@ -3660,6 +3726,72 @@
 																	"default": 30
 																}
 															}
+														},
+														"before": {
+															"type": "object",
+															"properties": {
+																"weather": {
+																	"type": "object",
+																	"properties": {
+																		"enabled": {
+																			"type": "boolean"
+																		},
+																		"place": {
+																			"type": [
+																				"object",
+																				"null"
+																			],
+																			"properties": {
+																				"name": {
+																					"type": "string",
+																					"minLength": 1,
+																					"maxLength": 120
+																				},
+																				"latitude": {
+																					"type": "number",
+																					"minimum": -90,
+																					"maximum": 90
+																				},
+																				"longitude": {
+																					"type": "number",
+																					"minimum": -180,
+																					"maximum": 180
+																				}
+																			},
+																			"required": [
+																				"name",
+																				"latitude",
+																				"longitude"
+																			]
+																		}
+																	},
+																	"required": [
+																		"enabled",
+																		"place"
+																	]
+																},
+																"timing": {
+																	"type": "object",
+																	"properties": {
+																		"idleMinutes": {
+																			"type": "integer",
+																			"minimum": 1,
+																			"maximum": 240,
+																			"default": 5
+																		},
+																		"slideSeconds": {
+																			"type": "integer",
+																			"minimum": 5,
+																			"maximum": 600,
+																			"default": 30
+																		}
+																	}
+																}
+															},
+															"required": [
+																"weather",
+																"timing"
+															]
 														}
 													},
 													"required": [

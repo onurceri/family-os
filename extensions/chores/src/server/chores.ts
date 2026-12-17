@@ -1,4 +1,5 @@
 import {
+	AGENT_NEVER,
 	assertActiveMembers,
 	type DuplicateContext,
 	defineAction,
@@ -165,14 +166,32 @@ export const updateChore = defineAction({
 	input: UpdateChoreSchema,
 	// Waiting from when a field left out meant empty (or its default): read that way.
 	storedInput: storedAsWhole(ChoreDetailsSchema, 'chore'),
-	output: ChoreSchema,
+	output: ChoreSchema.extend({
+		before: UpdateChoreSchema.omit({ id: true }).optional(),
+	}),
 	approval: { unless: choresEdit.id },
+	undo: ({ id, before }) =>
+		before ? { actionId: 'chores.updateChore', input: { id, ...before } } : null,
+	ai: {
+		agentsOnly: true,
+		description:
+			'Change a chore: its title, notes, repeat, start or rotation. Give every field of the chore; onlyThisTurnOn moves just the turn that is up now.',
+		guidance: 'Read the chore first and keep the fields the person did not ask to change.',
+	},
 	async run(uow, { id, chore, onlyThisTurnOn }) {
 		const row = await loadChore(uow.db, id);
 		const now = uow.clock.now();
 		const { timeZone } = await uow.family.settings();
 		const today = todayIn(timeZone, now);
+		const was = UpdateChoreSchema.shape.chore.parse({
+			title: row.title,
+			notes: row.notes,
+			recurrence: row.recurrence ? JSON.parse(row.recurrence) : null,
+			startDate: row.start_date,
+			rotation: row.rotation,
+		});
 		if (onlyThisTurnOn && row.next_due) {
+			const before = { chore: was, onlyThisTurnOn: row.next_due };
 			// Only this turn moves: the repeat and its start stay, the turn after follows them.
 			const { start_date: _start, recurrence: _rule, ...details } = fieldsOf(chore);
 			await tables(uow.db)
@@ -182,7 +201,7 @@ export const updateChore = defineAction({
 				.execute();
 			await scheduleReminder(uow, id);
 			uow.emit(choresChanged, { choreId: id });
-			return choreView(uow.db, await loadChore(uow.db, id), today);
+			return { ...(await choreView(uow.db, await loadChore(uow.db, id), today)), before };
 		}
 		const recurrence = chore.recurrence ?? null;
 		const patch = fieldsOf(chore);
@@ -202,13 +221,15 @@ export const updateChore = defineAction({
 			.execute();
 		await scheduleReminder(uow, id);
 		uow.emit(choresChanged, { choreId: id });
-		return choreView(uow.db, await loadChore(uow.db, id), today);
+		const before = { chore: was };
+		return { ...(await choreView(uow.db, await loadChore(uow.db, id), today)), before };
 	},
 });
 
 /** Hides the chore (its history stays) and stops its reminders. */
 export const archiveChore = defineAction({
 	id: 'chores.archiveChore',
+	agent: AGENT_NEVER.remove,
 	target: ({ id }) => ({ table: 'chores_chores', id, versionColumn: 'version' }),
 	title: 'Archive a chore',
 	draftTitle: 'chores:draft_title_archive_chore',
@@ -436,6 +457,8 @@ export const markDone = defineAction({
 						tappedBy: self ?? doneBy,
 						points: row.points,
 						title: row.title,
+						// A tick an AI suggested earns points only once someone decides them too.
+						...(uow.proposer.kind === 'ai' && { askFirst: true }),
 					},
 					{ dedupeKey: `chores.proposePoints:${completion.id}` },
 				);
@@ -456,6 +479,7 @@ export const markDone = defineAction({
 
 export const undoDone = defineAction({
 	id: 'chores.undoDone',
+	agent: AGENT_NEVER.undo,
 	expose: api.undoCompletion,
 	offline: true,
 	title: 'Undo a completion',

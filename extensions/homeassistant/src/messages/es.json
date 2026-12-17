@@ -368,5 +368,19 @@
 	"history_alarm_disarm": "{{who}} desactivó {{name}}",
 	"history_alarm_arm": "{{who}} activó {{name}} ({{value}})",
 	"history_failed_disarm": "No se pudo desactivar {{name}}",
-	"history_failed_arm": "No se pudo activar {{name}}"
+	"history_failed_arm": "No se pudo activar {{name}}",
+	"draft_title_switch": "Accionar algo en casa",
+	"draft_title_set_climate": "Ajustar un termostato",
+	"draft_title_arm_alarm": "Activar la alarma",
+	"grant_climate": "Termostatos",
+	"grant_light": "Luces",
+	"grant_switch": "Enchufes, interruptores y botones",
+	"grant_fan": "Ventiladores y humidificadores",
+	"grant_media": "Reproductores",
+	"grant_scene": "Escenas y scripts",
+	"grant_vacuum": "Robots aspiradores",
+	"grant_alarm_arm": "Activar la alarma (nunca desactivarla)",
+	"kind_home_thing": "Casa",
+	"draft_operation": "Qué hace",
+	"draft_value": "Ajustar a"
 }

@@ -16,6 +16,10 @@ import { enqueueSwitch } from './switch.ts';
 
 export const setAlarm = defineAction({
 	id: 'homeassistant.setAlarm',
+	agent: {
+		never:
+			'Disarming the alarm, or arming it with a code, is a person’s own act; an agent may only arm one that needs no code (homeassistant.armAlarm).',
+	},
 	title: 'Arm or disarm an alarm through Home Assistant',
 	input: SetAlarmInputSchema,
 	output: z.object({ ok: z.literal(true) }),

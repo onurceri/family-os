@@ -1,4 +1,4 @@
-import { assertActiveMembers, defineAction, FamosError } from '@famos/sdk';
+import { AGENT_NEVER, assertActiveMembers, defineAction, FamosError } from '@famos/sdk';
 import { addDays, daysBetween, IsoDateSchema, IsoTimeSchema } from '@famos/time';
 import { z } from 'zod';
 import {
@@ -259,6 +259,7 @@ export const changeEvent = defineAction({
 /** Takes back moving one date of a repeating event: the one-off event goes, the date returns. */
 export const putOccurrenceBack = defineAction({
 	id: 'calendar.putOccurrenceBack',
+	agent: AGENT_NEVER.undo,
 	title: 'Put one date of a repeating event back',
 	draftTitle: 'calendar:draft_title_put_occurrence_back',
 	input: z.object({

@@ -1,4 +1,11 @@
-import { type DbExecutor, defineAction, defineRoute, FamosError, idSchema } from '@famos/sdk';
+import {
+	AGENT_NEVER,
+	type DbExecutor,
+	defineAction,
+	defineRoute,
+	FamosError,
+	idSchema,
+} from '@famos/sdk';
 import { z } from 'zod';
 import { CORE_CAPABILITIES } from './core-capabilities.ts';
 import { deviceSlideshowChanged } from './core-events.ts';
@@ -30,6 +37,7 @@ export async function slideshowOn(db: DbExecutor, deviceId: string): Promise<boo
 
 export const setDeviceSlideshow = defineAction({
 	id: 'core.setDeviceSlideshow',
+	agent: AGENT_NEVER.admin,
 	title: 'Turn the photos a family device shows when nobody is using it on or off',
 	input: z.object({ deviceId: idSchema('device'), on: z.boolean() }),
 	output: z.object({ deviceId: z.string(), on: z.boolean() }),

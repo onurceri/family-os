@@ -181,6 +181,7 @@ const expected: { [T in keyof CoreTables]: Record<keyof CoreTables[T], true> } =
 		name: true,
 		token_hash: true,
 		scope: true,
+		grants: true,
 		expires_at: true,
 		last_used_at: true,
 		created_at: true,

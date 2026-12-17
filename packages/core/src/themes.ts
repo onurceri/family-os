@@ -1,5 +1,6 @@
 import {
 	type Actor,
+	AGENT_NEVER,
 	type DbExecutor,
 	defineAction,
 	defineEvent,
@@ -7,6 +8,7 @@ import {
 	EVERYONE,
 	FamosError,
 	FileResponseSchema,
+	memberBehind,
 	personPresent,
 	TextResponseSchema,
 } from '@famos/sdk';
@@ -509,6 +511,7 @@ export function createThemes(deps: ThemesDeps) {
 
 	const install = defineAction({
 		id: 'core.installThemePack',
+		agent: AGENT_NEVER.admin,
 		title: 'Install or update a theme pack',
 		input: z.object({
 			pack: ThemePackInputSchema,
@@ -532,6 +535,7 @@ export function createThemes(deps: ThemesDeps) {
 
 	const remove = defineAction({
 		id: 'core.removeThemePack',
+		agent: AGENT_NEVER.admin,
 		title: 'Remove an installed theme pack',
 		input: z.object({ id: ThemeIdSchema }),
 		output: z.object({ id: z.string() }),
@@ -589,6 +593,7 @@ export function createThemes(deps: ThemesDeps) {
 
 	const setFamilyTheme = defineAction({
 		id: 'core.setFamilyTheme',
+		agent: AGENT_NEVER.admin,
 		title: "Choose the family's default theme",
 		input: z.object({ theme: ThemeIdSchema }),
 		output: z.object({ theme: z.string() }),
@@ -607,26 +612,41 @@ export function createThemes(deps: ThemesDeps) {
 		id: 'core.setMyTheme',
 		title: 'Choose my own theme',
 		input: z.object({ theme: ThemeIdSchema.nullable() }),
-		output: z.object({ theme: z.string().nullable() }),
+		output: z.object({
+			theme: z.string().nullable(),
+			before: z.object({ theme: z.string().nullable() }).optional(),
+		}),
 		// Everyone may choose how the app looks to them; it changes nothing for anyone else.
 		requires: CORE_CAPABILITIES.notificationsReceive.id,
-		approval: 'never',
+		draftTitle: 'app:draft_title_set_my_theme',
+		approval: 'ai',
+		ai: {
+			agentsOnly: true,
+			addressToMember: true,
+			direct: true,
+			description: "Choose the person's own theme (colours); null follows the family's theme.",
+		},
+		undo: ({ before }) =>
+			before ? { actionId: 'core.setMyTheme', input: { theme: before.theme } } : null,
 		async run(uow, input) {
 			if (!personPresent(uow.actor))
 				throw new FamosError('bad_request', 'Only a person can choose a theme for themselves');
 			if (input.theme) assertKnown(input.theme);
 			const choices = await readChoices(uow.db);
+			const was = choices.members?.[uow.actor.memberId];
+			const before = { theme: typeof was === 'string' ? was : null };
 			const members = { ...choices.members };
 			if (input.theme) members[uow.actor.memberId] = input.theme;
 			else delete members[uow.actor.memberId];
 			await writeJson(uow.db, CHOICES_KEY, { ...choices, members }, uow.clock.now());
 			uow.emit(themesChanged, { id: input.theme });
-			return { theme: input.theme };
+			return { theme: input.theme, before };
 		},
 	});
 
 	const setDisplayTheme = defineAction({
 		id: 'core.setDisplayTheme',
+		agent: AGENT_NEVER.admin,
 		title: 'Choose the theme of a display',
 		input: z.object({ deviceId: z.string().max(80), theme: ThemeIdSchema.nullable() }),
 		output: z.object({ deviceId: z.string(), theme: z.string().nullable() }),
@@ -653,6 +673,7 @@ export function createThemes(deps: ThemesDeps) {
 
 	const setFamilyStyle = defineAction({
 		id: 'core.setFamilyStyle',
+		agent: AGENT_NEVER.admin,
 		title: "Choose the family's default style",
 		input: z.object({ style: StyleIdSchema }),
 		output: z.object({ style: StyleIdSchema }),
@@ -675,25 +696,41 @@ export function createThemes(deps: ThemesDeps) {
 		id: 'core.setMyStyle',
 		title: 'Choose my own style',
 		input: z.object({ style: StyleIdSchema.nullable() }),
-		output: z.object({ style: StyleIdSchema.nullable() }),
+		output: z.object({
+			style: StyleIdSchema.nullable(),
+			before: z.object({ style: StyleIdSchema.nullable() }).optional(),
+		}),
 		// Everyone may choose how the app looks to them; it changes nothing for anyone else.
 		requires: CORE_CAPABILITIES.notificationsReceive.id,
-		approval: 'never',
+		draftTitle: 'app:draft_title_set_my_style',
+		approval: 'ai',
+		ai: {
+			agentsOnly: true,
+			addressToMember: true,
+			direct: true,
+			description:
+				"Choose the person's own style (how Today is laid out and the type set); null follows the family's.",
+		},
+		undo: ({ before }) =>
+			before ? { actionId: 'core.setMyStyle', input: { style: before.style } } : null,
 		async run(uow, input) {
 			if (!personPresent(uow.actor))
 				throw new FamosError('bad_request', 'Only a person can choose a style for themselves');
 			const choices = await readStyleChoices(uow.db);
+			const was = StyleIdSchema.safeParse(choices.members?.[uow.actor.memberId]);
+			const before = { style: was.success ? was.data : null };
 			const members = { ...choices.members };
 			if (input.style) members[uow.actor.memberId] = input.style;
 			else delete members[uow.actor.memberId];
 			await writeJson(uow.db, STYLE_CHOICES_KEY, { ...choices, members }, uow.clock.now());
 			uow.emit(themesChanged, { id: null });
-			return { style: input.style };
+			return { style: input.style, before };
 		},
 	});
 
 	const setDisplayStyle = defineAction({
 		id: 'core.setDisplayStyle',
+		agent: AGENT_NEVER.admin,
 		title: 'Choose the style of a display',
 		input: z.object({ deviceId: z.string().max(80), style: StyleIdSchema.nullable() }),
 		output: z.object({ deviceId: z.string(), style: StyleIdSchema.nullable() }),
@@ -719,6 +756,7 @@ export function createThemes(deps: ThemesDeps) {
 
 	const setFamilyTodayBlocks = defineAction({
 		id: 'core.setFamilyTodayBlocks',
+		agent: AGENT_NEVER.admin,
 		title: "Choose what the family's Today shows",
 		input: z.object({ hidden: HiddenBlocksSchema }),
 		output: z.object({ hidden: z.array(z.string()) }),
@@ -737,26 +775,41 @@ export function createThemes(deps: ThemesDeps) {
 		id: 'core.setMyTodayBlocks',
 		title: 'Choose what my Today shows',
 		input: z.object({ hidden: HiddenBlocksSchema.nullable() }),
-		output: z.object({ hidden: z.array(z.string()).nullable() }),
+		output: z.object({
+			hidden: z.array(z.string()).nullable(),
+			before: z.object({ hidden: z.array(z.string()).nullable() }).optional(),
+		}),
 		// Everyone may choose what their own Today shows; it changes nothing for anyone else.
 		requires: CORE_CAPABILITIES.notificationsReceive.id,
-		approval: 'never',
+		draftTitle: 'app:draft_title_set_my_today_blocks',
+		approval: 'ai',
+		ai: {
+			agentsOnly: true,
+			addressToMember: true,
+			direct: true,
+			description:
+				"Choose which blocks the person's own Today hides; null follows the family's choice.",
+		},
+		undo: ({ before }) =>
+			before ? { actionId: 'core.setMyTodayBlocks', input: { hidden: before.hidden } } : null,
 		async run(uow, input) {
 			if (!personPresent(uow.actor))
 				throw new FamosError('bad_request', 'Only a person can choose what their Today shows');
 			const hidden = input.hidden ? (hiddenOf(input.hidden) ?? []) : null;
 			const choices = await readHidden(uow.db);
+			const before = { hidden: hiddenOf(choices.members?.[uow.actor.memberId]) ?? null };
 			const members = { ...choices.members };
 			if (hidden) members[uow.actor.memberId] = hidden;
 			else delete members[uow.actor.memberId];
 			await writeJson(uow.db, TODAY_CHOICES_KEY, { ...choices, members }, uow.clock.now());
 			uow.emit(themesChanged, { id: null });
-			return { hidden };
+			return { hidden, before };
 		},
 	});
 
 	const setDisplayTodayBlocks = defineAction({
 		id: 'core.setDisplayTodayBlocks',
+		agent: AGENT_NEVER.admin,
 		title: "Choose what a display's Today shows",
 		input: z.object({ deviceId: z.string().max(80), hidden: HiddenBlocksSchema.nullable() }),
 		output: z.object({ deviceId: z.string(), hidden: z.array(z.string()).nullable() }),
@@ -783,6 +836,7 @@ export function createThemes(deps: ThemesDeps) {
 
 	const setDisplayTextSize = defineAction({
 		id: 'core.setDisplayTextSize',
+		agent: AGENT_NEVER.admin,
 		title: 'Choose the text size of a display',
 		input: z.object({ deviceId: z.string().max(80), size: TextSizeSchema }),
 		output: z.object({ deviceId: z.string(), size: TextSizeSchema }),
@@ -808,6 +862,7 @@ export function createThemes(deps: ThemesDeps) {
 
 	const setDisplayPages = defineAction({
 		id: 'core.setDisplayPages',
+		agent: AGENT_NEVER.admin,
 		title: 'Choose the pages a display shows between the turns of Today',
 		input: z.object({ deviceId: z.string().max(80), rotation: RotationSchema.nullable() }),
 		output: z.object({ deviceId: z.string(), rotation: RotationSchema.nullable() }),
@@ -832,8 +887,60 @@ export function createThemes(deps: ThemesDeps) {
 		},
 	});
 
+	/** What the person chose for themselves, and what the family's defaults are, for an agent. */
+	const myAppearance = defineAction({
+		id: 'core.myAppearance',
+		title: 'My own theme, style and Today blocks, and the choices there are',
+		input: z.object({}),
+		output: z.object({
+			theme: z.string().nullable().describe("The person's own theme; null follows the family's"),
+			familyTheme: z.string().nullable(),
+			themes: z.array(z.object({ id: z.string(), name: z.string() })),
+			style: StyleIdSchema.nullable().describe("The person's own style; null follows the family's"),
+			familyStyle: StyleIdSchema.nullable(),
+			styles: z.array(StyleIdSchema),
+			hiddenBlocks: z
+				.array(z.string())
+				.nullable()
+				.describe("Today blocks the person hides; null follows the family's choice"),
+		}),
+		readOnly: true,
+		requires: CORE_CAPABILITIES.notificationsReceive.id,
+		ai: {
+			agentsOnly: true,
+			description:
+				"The person's own theme, style and hidden Today blocks, the family's defaults, and the themes and styles there are to choose from.",
+		},
+		async run(uow) {
+			const self = memberBehind(uow.actor);
+			const [choices, styles, hidden] = await Promise.all([
+				readChoices(uow.db),
+				readStyleChoices(uow.db),
+				readHidden(uow.db),
+			]);
+			const own = (value: unknown) => (typeof value === 'string' ? value : null);
+			const style = (value: unknown) => {
+				const parsed = StyleIdSchema.safeParse(value);
+				return parsed.success ? parsed.data : null;
+			};
+			return {
+				theme: self ? own(choices.members?.[self]) : null,
+				familyTheme: own(choices.family),
+				themes: deps
+					.themes()
+					.list()
+					.map((t) => ({ id: t.id, name: t.name })),
+				style: self ? style(styles.members?.[self]) : null,
+				familyStyle: style(styles.family),
+				styles: [...STYLE_IDS],
+				hiddenBlocks: self ? (hiddenOf(hidden.members[self]) ?? null) : null,
+			};
+		},
+	});
+
 	return {
 		actions: [
+			myAppearance,
 			install,
 			remove,
 			installFromUrl,

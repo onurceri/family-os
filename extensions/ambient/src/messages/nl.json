@@ -96,5 +96,10 @@
 	"setup_step_action": "Kies je woonplaats",
 	"nav_photos_weather": "Foto’s en weer",
 	"devices_line": "Foto’s, het weer en de diavoorstelling op schermen hebben een eigen pagina:",
-	"devices_no_photos": "Nog geen foto’s, dus de diavoorstelling toont niets. Voeg ze toe bij"
+	"devices_no_photos": "Nog geen foto’s, dus de diavoorstelling toont niets. Voeg ze toe bij",
+	"draft_title_update_weather": "Het weer op de schermen wijzigen",
+	"draft_title_update_timing": "Wijzigen wanneer schermen foto's tonen",
+	"kind_displays": "Gezinsschermen",
+	"draft_idle_minutes": "Foto's na (minuten niet gebruikt)",
+	"draft_slide_seconds": "Elke foto blijft (seconden)"
 }

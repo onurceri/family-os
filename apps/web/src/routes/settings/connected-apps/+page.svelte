@@ -6,6 +6,7 @@
 		Card,
 		ConfirmButton,
 		Dialog,
+		EmptyLine,
 		EmptyState,
 		Notice,
 		Page,
@@ -14,7 +15,9 @@
 		Section,
 		SwitchRow,
 	} from '@famos/ui/famos';
-	import { ChevronRight, KeyRound, Plug, Plus, UserCheck } from '@lucide/svelte';
+	import { Bot, ChevronRight, KeyRound, Plug, Plus, UserCheck, Users } from '@lucide/svelte';
+	import { type GrantArea, grantEntries } from '#lib/agent-grants/agent-grants.js';
+	import { grantName, levelName } from '#lib/agent-grants/names.js';
 	import { api } from '#lib/api.js';
 	import { type ActionFailure, runAction } from '#lib/run-action.js';
 	import { family } from '#lib/family.svelte.js';
@@ -26,7 +29,7 @@
 	import { appSettings, mcpAddress } from './app-settings.js';
 	import { appIsLive, nextWarning, showsSignedIn } from './apps.js';
 	import AppPanel, { type ConnectedApp } from './AppPanel.svelte';
-	import ConnectApp from './ConnectApp.svelte';
+	import KeyPanel from './KeyPanel.svelte';
 	import {
 		registerBlocked,
 		type OAuthState,
@@ -51,7 +54,10 @@
 	let mine = $state<Token[]>([]);
 	let everyone = $state<Token[]>([]);
 	let error = $state<string | null>(null);
-	let connecting = $state(false);
+	let loaded = $state(false);
+	/** The key open in its panel. */
+	let openKey = $state<string | null>(null);
+	let areas = $state<GrantArea[]>([]);
 	/** Turning AI apps on asks first; the switch stays where it was until the answer. */
 	let confirmingOn = $state(false);
 	let switchKey = $state(0);
@@ -114,6 +120,7 @@
 		]);
 		enabled = settings.data?.enabled ?? false;
 		mine = list.data?.tokens ?? [];
+		loaded = true;
 		if (isAdmin)
 			everyone =
 				(await api.GET('/api/v1/mcp/tokens', { params: { query: { all: 'true' } } })).data
@@ -135,6 +142,11 @@
 	}
 	$effect(() => {
 		if (session.can('core.mcp.use')) void load();
+	});
+	$effect(() => {
+		void api.GET('/api/v1/mcp/areas').then(({ data }) => {
+			areas = (data?.areas ?? []) as GrantArea[];
+		});
 	});
 
 	async function loadApps() {
@@ -239,6 +251,39 @@
 
 	const reasonText = (reason: string) => tDynamic(`app:${reason}`);
 
+	/** A key's row says what it opens (the most it may do first) and how long it lasts. */
+	const SHOWN_GRANTS = 3;
+	const keyMeta = (token: Token) => {
+		const parts: string[] = [];
+		if (showsSignedIn(token, Date.now())) parts.push(t('mcp_signed_in'));
+		if (token.grants) {
+			const entries = grantEntries(token.grants);
+			for (const entry of entries.slice(0, SHOWN_GRANTS))
+				parts.push(
+					t('mcp_grant_summary', {
+						area: grantName(entry.key, areas, true),
+						level: levelName(entry.level),
+					}),
+				);
+			if (entries.length > SHOWN_GRANTS)
+				parts.push(t('mcp_grant_more', { count: entries.length - SHOWN_GRANTS }));
+		} else
+			parts.push(
+				token.scope === 'read' ? t('mcp_scope_read_short') : t('mcp_scope_read_write_short'),
+			);
+		parts.push(status(token));
+		parts.push(
+			token.lastUsedAt ? t('mcp_last_used', { date: when(token.lastUsedAt) }) : t('mcp_never_used'),
+		);
+		return parts.join(' · ');
+	};
+	const shownKey = $derived(mine.find((token) => token.id === openKey) ?? null);
+	/** Nothing to show but the way to start: one empty state, the page's one button in it. */
+	const pageEmpty = $derived(
+		loaded && !isAdmin && !mayManageApps && mine.length === 0 && myClients.length === 0,
+	);
+	const connectHref = '/settings/connected-apps/connect';
+
 	async function revoke(id: string) {
 		error = null;
 		await runAction(api.POST('/api/v1/actions/core.revokeApiToken', { body: { tokenId: id } }), {
@@ -247,6 +292,13 @@
 		});
 	}
 </script>
+
+{#snippet disc(kind: 'key' | 'signed' | 'app' | 'client' | 'person')}
+	<span class="disc" aria-hidden="true">
+		{#if kind === 'key'}<KeyRound />{:else if kind === 'signed'}<UserCheck
+			/>{:else if kind === 'app'}<Plug />{:else if kind === 'client'}<Bot />{:else}<Users />{/if}
+	</span>
+{/snippet}
 
 {#snippet clientRow(client: Client, withOwner: boolean)}
 	<Row
@@ -258,7 +310,7 @@
 			? t('mcp_client_last', { date: when(client.lastConsentedAt) })
 			: t('mcp_client_never')}"
 	>
-		{#snippet lead()}<Plug class="size-5" aria-hidden="true" />{/snippet}
+		{#snippet lead()}{@render disc('client')}{/snippet}
 		{#snippet trail()}
 			<ConfirmButton
 				label={t('mcp_client_remove')}
@@ -272,219 +324,229 @@
 <Page template="settings">
 	<PageHeader title={t('nav_connected_apps')} subtitle={t('mcp_intro')}>
 		{#snippet actions()}
-			{#if usable && mayCreate}
-				<Button variant="primary" onclick={() => (connecting = true)}
+			{#if usable && mayCreate && !pageEmpty}
+				<Button class="hidden lg:inline-flex" variant="primary" href={connectHref}
 					><Plus aria-hidden="true" />{t('mcp_add')}</Button
+				>
+				<Button
+					class="lg:hidden"
+					variant="primary"
+					size="icon-lg"
+					href={connectHref}
+					aria-label={t('mcp_add')}><Plus aria-hidden="true" /></Button
 				>
 			{/if}
 		{/snippet}
 	</PageHeader>
 
-	<div class="grid gap-7">
-		{#if mayManageApps}
-			<Section label={t('apps_section')} count={shownApps.length}>
-				{#snippet actions()}
-					<Button variant="ghost" size="sm" onclick={() => (panel = 'new')}
-						><Plus class="size-4" aria-hidden="true" />{t('apps_add')}</Button
-					>
-				{/snippet}
-				{#if shownApps.length > 0}
-					<Card rows>
-						{#each shownApps as app (app.id)}
-							<Row
-								wrap
-								title={app.name}
-								idle={!appIsLive(app)}
-								meta={appMeta(app)}
-								onclick={() => (panel = app.id)}
-							>
-								{#snippet lead()}<Plug class="size-5" aria-hidden="true" />{/snippet}
-								{#snippet trail()}<ChevronRight class="size-4" aria-hidden="true" />{/snippet}
-							</Row>
-						{/each}
-					</Card>
-				{:else}
-					<EmptyState art="assistant" title={t('apps_empty_title')} hint={t('apps_empty_hint')}
-					></EmptyState>
-				{/if}
-			</Section>
-		{/if}
-		{#if isAdmin}
-			<Section label={t('mcp_switch_title')}>
-				<Card rows>
-					{#key switchKey}
-						<SwitchRow
-							id="mcp-enabled"
-							label={t('mcp_switch')}
-							hint={enabled ? t('mcp_switch_hint_on') : t('mcp_switch_hint')}
-							checked={enabled === true}
-							onchange={onSwitch}
-						/>
-					{/key}
-					{#if oauth}
-						{#key oauthKey}
-							<SwitchRow
-								id="mcp-signin"
-								label={t('mcp_signin_switch')}
-								hint={signinReason ? reasonText(signinReason) : t(signinHintKey(oauth))}
-								checked={oauth.oauthEnabled}
-								disabled={signinReason !== null}
-								onchange={switchSignin}
-							/>
-							<SwitchRow
-								id="mcp-register"
-								label={t('mcp_register_switch')}
-								hint={registerReason ? reasonText(registerReason) : t('mcp_register_hint')}
-								checked={oauth.dcrEnabled}
-								disabled={registerReason !== null}
-								onchange={(on) => void setOAuth({ dcrEnabled: on })}
-							/>
-							{#if showsHttpSwitch(oauth)}
-								<SwitchRow
-									id="mcp-http"
-									label={t('mcp_http_switch')}
-									hint={t('mcp_http_hint')}
-									checked={oauth.allowPlainHttp}
-									onchange={onHttp}
-								/>
-							{/if}
-						{/key}
-					{/if}
-				</Card>
-				{#if oauth?.allowPlainHttp}
-					<div class="mt-3" data-testid="mcp-http-warning">
-						<Notice tone="warn">{t('mcp_http_warning')}</Notice>
-					</div>
-				{/if}
-			</Section>
-		{/if}
-		{#if usable && !mayCreate}
-			<div data-testid="mcp-password-needed">
-				<Notice tone="info">{t('sign_in_password_for_keys')}</Notice>
-			</div>
-		{/if}
+	{#if pageEmpty}
 		{#if enabled === false}
-			<div data-testid="mcp-off">
-				<Notice tone="warn">{isAdmin ? t('mcp_off_admin') : t('mcp_off')}</Notice>
-			</div>
+			<EmptyState art="assistant" title={t('mcp_off_title')} hint={t('mcp_off')} />
+		{:else if !mayCreate}
+			<EmptyState
+				art="assistant"
+				title={t('mcp_empty_title')}
+				hint={t('sign_in_password_for_keys')}
+			/>
+		{:else}
+			<EmptyState art="assistant" title={t('mcp_empty_title')} hint={t('mcp_empty_hint')}>
+				<Button variant="primary" href={connectHref}
+					><Plus aria-hidden="true" />{t('mcp_add')}</Button
+				>
+			</EmptyState>
 		{/if}
+	{:else}
+		<div class="grid gap-7">
+			{#if usable && !mayCreate}
+				<div data-testid="mcp-password-needed">
+					<Notice tone="info">{t('sign_in_password_for_keys')}</Notice>
+				</div>
+			{/if}
+			{#if enabled === false}
+				<div data-testid="mcp-off">
+					<Notice tone="warn">{isAdmin ? t('mcp_off_admin') : t('mcp_off')}</Notice>
+				</div>
+			{/if}
 
-		{#if usable || mine.length > 0}
-			<Section label={t('mcp_mine')} count={mine.length}>
-				{#if mine.length > 0}
+			{#if loaded}
+				<Section label={t('mcp_mine')} count={mine.length}>
+					{#if mine.length > 0}
+						<Card rows>
+							{#each mine as token (token.id)}
+								<Row
+									wrap
+									title={token.name}
+									idle={!live(token)}
+									meta={keyMeta(token)}
+									onclick={() => (openKey = token.id)}
+								>
+									{#snippet lead()}{@render disc(token.signedIn ? 'signed' : 'key')}{/snippet}
+									{#snippet trail()}<ChevronRight class="size-4" aria-hidden="true" />{/snippet}
+								</Row>
+							{/each}
+						</Card>
+					{:else}
+						<EmptyLine text={t('mcp_none')} testid="mcp-none">
+							{#snippet icon()}<KeyRound />{/snippet}
+						</EmptyLine>
+					{/if}
+					{#if error}<p class="text-attention text-sm font-semibold" role="alert">{error}</p>{/if}
+				</Section>
+			{/if}
+
+			{#if myClients.length > 0}
+				<Section label={t('mcp_clients')} count={myClients.length}>
 					<Card rows>
-						{#each mine as token (token.id)}
-							<Row
-								wrap
-								title={token.name}
-								idle={!live(token)}
-								meta="{showsSignedIn(token, Date.now())
-									? `${t('mcp_signed_in')} · `
-									: ''}{token.scope === 'read'
-									? t('mcp_scope_read_short')
-									: t('mcp_scope_read_write_short')} · {status(token)} · {token.lastUsedAt
-									? t('mcp_last_used', { date: when(token.lastUsedAt) })
-									: t('mcp_never_used')}"
-							>
-								{#snippet lead()}
-									{#if token.signedIn}<UserCheck
-											class="size-5"
-											aria-hidden="true"
-										/>{:else}<KeyRound class="size-5" aria-hidden="true" />{/if}
-								{/snippet}
+						{#each myClients as client (client.id)}
+							{@render clientRow(client, false)}
+						{/each}
+					</Card>
+				</Section>
+			{/if}
+
+			{#if mayManageApps}
+				<Section label={t('apps_section')} count={shownApps.length}>
+					{#snippet actions()}
+						<Button variant="ghost" size="sm" onclick={() => (panel = 'new')}
+							><Plus class="size-4" aria-hidden="true" />{t('apps_add')}</Button
+						>
+					{/snippet}
+					<p class="text-ink-soft max-w-prose text-sm leading-snug">{t('apps_intro')}</p>
+					{#if shownApps.length > 0}
+						<Card rows>
+							{#each shownApps as app (app.id)}
+								<Row
+									wrap
+									title={app.name}
+									idle={!appIsLive(app)}
+									meta={appMeta(app)}
+									onclick={() => (panel = app.id)}
+								>
+									{#snippet lead()}{@render disc('app')}{/snippet}
+									{#snippet trail()}<ChevronRight class="size-4" aria-hidden="true" />{/snippet}
+								</Row>
+							{/each}
+						</Card>
+					{:else}
+						<EmptyLine text={t('apps_empty_hint')} testid="apps-none">
+							{#snippet icon()}<Plug />{/snippet}
+						</EmptyLine>
+					{/if}
+				</Section>
+			{/if}
+
+			{#if others.length > 0 || otherClients.length > 0}
+				<Section label={t('mcp_all')} count={others.length + otherClients.length}>
+					<Card rows>
+						{#each others as token (token.id)}
+							<Row wrap title={token.name} meta="{token.member} · {status(token)}">
+								{#snippet lead()}{@render disc('person')}{/snippet}
 								{#snippet trail()}
-									{#if live(token)}
-										<ConfirmButton
-											label={t('mcp_revoke')}
-											confirmLabel={t('mcp_revoke_confirm')}
-											onconfirm={() => revoke(token.id)}
-										/>
-									{/if}
+									<ConfirmButton
+										label={t('mcp_revoke')}
+										confirmLabel={t('mcp_revoke_confirm')}
+										onconfirm={() => revoke(token.id)}
+									/>
 								{/snippet}
 							</Row>
 						{/each}
+						{#each otherClients as client (client.id)}
+							{@render clientRow(client, true)}
+						{/each}
 					</Card>
-				{:else}
-					<EmptyState art="assistant" title={t('mcp_none')} hint={t('mcp_none_hint')}></EmptyState>
-				{/if}
-				{#if error}<p class="text-destructive text-sm" role="alert">{error}</p>{/if}
-			</Section>
-		{/if}
+				</Section>
+			{/if}
 
-		{#if others.length > 0}
-			<Section label={t('mcp_all')} count={others.length}>
-				<Card rows>
-					{#each others as token (token.id)}
-						<Row wrap title="{token.member} · {token.name}" meta={status(token)}>
-							{#snippet trail()}
-								<ConfirmButton
-									label={t('mcp_revoke')}
-									confirmLabel={t('mcp_revoke_confirm')}
-									onconfirm={() => revoke(token.id)}
+			{#if isAdmin}
+				<Section label={t('mcp_switch_title')}>
+					<Card rows>
+						{#key switchKey}
+							<SwitchRow
+								id="mcp-enabled"
+								label={t('mcp_switch')}
+								hint={enabled ? t('mcp_switch_hint_on') : t('mcp_switch_hint')}
+								checked={enabled === true}
+								onchange={onSwitch}
+							/>
+						{/key}
+						{#if oauth}
+							{#key oauthKey}
+								<SwitchRow
+									id="mcp-signin"
+									label={t('mcp_signin_switch')}
+									hint={signinReason ? reasonText(signinReason) : t(signinHintKey(oauth))}
+									checked={oauth.oauthEnabled}
+									disabled={signinReason !== null}
+									onchange={switchSignin}
 								/>
-							{/snippet}
-						</Row>
-					{/each}
-				</Card>
-			</Section>
-		{/if}
-
-		{#if myClients.length > 0}
-			<Section label={t('mcp_clients')} count={myClients.length}>
-				<Card rows>
-					{#each myClients as client (client.id)}
-						{@render clientRow(client, false)}
-					{/each}
-				</Card>
-			</Section>
-		{/if}
-		{#if otherClients.length > 0}
-			<Section label={t('mcp_clients_all')} count={otherClients.length}>
-				<Card rows>
-					{#each otherClients as client (client.id)}
-						{@render clientRow(client, true)}
-					{/each}
-				</Card>
-			</Section>
-		{/if}
-
-		{#if usable}
-			<details
-				class="bg-surface group rounded-[var(--r-card)] shadow-[inset_0_0_0_1px_var(--line)]"
-			>
-				<summary
-					class="flex min-h-12 cursor-pointer list-none items-center gap-2 rounded-[var(--r-card)] px-4 font-bold outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--info)] [&::-webkit-details-marker]:hidden"
-				>
-					<ChevronRight
-						class="size-4 transition-transform group-open:rotate-90"
-						aria-hidden="true"
-					/>
-					<h2>{t('mcp_howto')}</h2>
-				</summary>
-				<div class="border-line grid gap-4 border-t px-4 py-4">
-					<p class="text-ink-soft text-sm">{t('mcp_howto_intro')}</p>
-					<div class="grid gap-1">
-						<span class="text-sm font-semibold">{t('mcp_endpoint')}</span>
-						<code class="bg-idle rounded-[var(--r-ctl)] px-3 py-2 text-sm break-all"
-							>{endpoint}</code
-						>
-						{#if onlyHere}
-							<small class="text-ink-soft text-[0.8125rem] leading-snug"
-								>{t('address_only_here')}</small
-							>
+								<SwitchRow
+									id="mcp-register"
+									label={t('mcp_register_switch')}
+									hint={registerReason ? reasonText(registerReason) : t('mcp_register_hint')}
+									checked={oauth.dcrEnabled}
+									disabled={registerReason !== null}
+									onchange={(on) => void setOAuth({ dcrEnabled: on })}
+								/>
+								{#if showsHttpSwitch(oauth)}
+									<SwitchRow
+										id="mcp-http"
+										label={t('mcp_http_switch')}
+										hint={t('mcp_http_hint')}
+										checked={oauth.allowPlainHttp}
+										onchange={onHttp}
+									/>
+								{/if}
+							{/key}
 						{/if}
+					</Card>
+					{#if oauth?.allowPlainHttp}
+						<div data-testid="mcp-http-warning">
+							<Notice tone="warn">{t('mcp_http_warning')}</Notice>
+						</div>
+					{/if}
+				</Section>
+			{/if}
+
+			{#if usable}
+				<details
+					class="bg-surface group rounded-[var(--r-card)] shadow-[inset_0_0_0_1px_var(--line)]"
+				>
+					<summary
+						class="flex min-h-12 cursor-pointer list-none items-center gap-2 rounded-[var(--r-card)] px-4 font-bold outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--info)] [&::-webkit-details-marker]:hidden"
+					>
+						<ChevronRight
+							class="size-4 transition-transform group-open:rotate-90"
+							aria-hidden="true"
+						/>
+						<h2>{t('mcp_howto')}</h2>
+					</summary>
+					<div class="border-line grid gap-4 border-t px-4 py-4">
+						<p class="text-ink-soft text-sm">{t('mcp_howto_intro')}</p>
+						<div class="grid gap-1">
+							<span class="text-sm font-semibold">{t('mcp_endpoint')}</span>
+							<code class="bg-idle rounded-[var(--r-ctl)] px-3 py-2 text-sm break-all"
+								>{endpoint}</code
+							>
+							{#if onlyHere}
+								<small class="text-ink-soft text-[0.8125rem] leading-snug"
+									>{t('address_only_here')}</small
+								>
+							{/if}
+						</div>
+						<div class="grid gap-1">
+							<span class="text-sm font-semibold">{t('mcp_example')}</span>
+							<pre
+								class="bg-idle rounded-[var(--r-ctl)] px-3 py-2 text-xs [overflow-wrap:anywhere] whitespace-pre-wrap">{example}</pre>
+						</div>
+						<p class="text-ink-soft text-sm">{t('mcp_howto_safety')}</p>
+						<p class="text-ink-soft text-sm">{t('mcp_howto_oauth')}</p>
 					</div>
-					<div class="grid gap-1">
-						<span class="text-sm font-semibold">{t('mcp_example')}</span>
-						<pre
-							class="bg-idle rounded-[var(--r-ctl)] px-3 py-2 text-xs [overflow-wrap:anywhere] whitespace-pre-wrap">{example}</pre>
-					</div>
-					<p class="text-ink-soft text-sm">{t('mcp_howto_safety')}</p>
-					<p class="text-ink-soft text-sm">{t('mcp_howto_oauth')}</p>
-				</div>
-			</details>
-		{/if}
-	</div>
+				</details>
+			{/if}
+		</div>
+	{/if}
+
+	<KeyPanel key={shownKey} {areas} onclose={() => (openKey = null)} onrevoke={revoke} />
 
 	<AppPanel
 		open={panel !== null && (panel === 'new' || openApp !== null)}
@@ -497,17 +559,6 @@
 			await loadApps();
 			panel = id;
 		}}
-	/>
-
-	<ConnectApp
-		open={connecting}
-		enabled={enabled === true}
-		{oauth}
-		canCreateClients={mayCreate}
-		{isAdmin}
-		onenable={() => setEnabled(true)}
-		onclose={() => (connecting = false)}
-		onchanged={load}
 	/>
 
 	<Dialog
@@ -550,3 +601,18 @@
 		{/snippet}
 	</Dialog>
 </Page>
+
+<style>
+	.disc {
+		display: grid;
+		place-items: center;
+		width: 36px;
+		height: 36px;
+		border-radius: 999px;
+		background: var(--idle);
+	}
+	.disc :global(svg) {
+		width: 18px;
+		height: 18px;
+	}
+</style>

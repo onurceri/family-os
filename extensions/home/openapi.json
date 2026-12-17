@@ -2532,6 +2532,42 @@
 														},
 														"updatedAt": {
 															"type": "number"
+														},
+														"before": {
+															"type": "object",
+															"properties": {
+																"name": {
+																	"type": "string",
+																	"minLength": 1,
+																	"maxLength": 80,
+																	"description": "What the family calls it, e.g. \"Our flat\""
+																},
+																"address": {
+																	"type": "string",
+																	"maxLength": 300
+																},
+																"tenure": {
+																	"type": "string",
+																	"enum": [
+																		"owner",
+																		"tenant",
+																		"other"
+																	]
+																},
+																"notes": {
+																	"type": [
+																		"string",
+																		"null"
+																	],
+																	"maxLength": 2000
+																}
+															},
+															"required": [
+																"name",
+																"address",
+																"tenure",
+																"notes"
+															]
 														}
 													},
 													"required": [

@@ -1,4 +1,5 @@
 import {
+	AGENT_NEVER,
 	defineAction,
 	defineJob,
 	defineNotificationChannel,
@@ -167,6 +168,7 @@ export const getNotifyTargets = defineRoute({
 
 export const setNotifyTarget = defineAction({
 	id: 'homeassistant.setNotifyTarget',
+	agent: AGENT_NEVER.homeSetup,
 	title: "Choose the phone a member's texts go to in Home Assistant",
 	input: SetNotifyTargetInputSchema,
 	output: PersonLinkSchema,
@@ -195,6 +197,7 @@ export const setNotifyTarget = defineAction({
 
 export const testNotify = defineAction({
 	id: 'homeassistant.testNotify',
+	agent: AGENT_NEVER.homeSetup,
 	title: "Send a test text to a member's phone through Home Assistant",
 	input: TestNotifyInputSchema,
 	output: z.object({ ok: z.literal(true) }),

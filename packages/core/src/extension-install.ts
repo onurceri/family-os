@@ -1,5 +1,6 @@
 import {
 	type Actor,
+	AGENT_NEVER,
 	type DbExecutor,
 	defineAction,
 	defineEvent,
@@ -378,6 +379,7 @@ export function createExtensionInstall(deps: ExtensionInstallDeps) {
 
 	const install = defineAction({
 		id: 'core.installExtension',
+		agent: AGENT_NEVER.admin,
 		title: 'Install an extension',
 		description:
 			'Installs a package this server offers (`extensionId`), or one uploaded with core.uploadExtensionPackage (`staged`: its digest).',
@@ -446,6 +448,7 @@ export function createExtensionInstall(deps: ExtensionInstallDeps) {
 
 	const uninstall = defineAction({
 		id: 'core.uninstallExtension',
+		agent: AGENT_NEVER.admin,
 		title: 'Uninstall an extension (its data is kept)',
 		input: z.object({ extensionId: z.string().max(64) }),
 		output: ChangeOutputSchema,
@@ -484,6 +487,7 @@ export function createExtensionInstall(deps: ExtensionInstallDeps) {
 
 	const restart = defineAction({
 		id: 'core.restartServer',
+		agent: AGENT_NEVER.admin,
 		title: 'Restart the server',
 		input: z.object({}),
 		output: z.object({ requestedAt: z.number() }),

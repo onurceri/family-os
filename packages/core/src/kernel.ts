@@ -37,6 +37,7 @@ import type { KyselyPlugin } from 'kysely';
 import { z } from 'zod';
 import { type Access, createAccess } from './access.ts';
 import { type ActionRunner, createActionRunner, type ExtensionViews } from './action-runner.ts';
+import { offeredTo } from './agent-grants.ts';
 import { type AiAreas, createAiAreas } from './ai-areas.ts';
 import { aiMissingAreas } from './ai-missing-areas.ts';
 import { mayUseAsAi } from './ai-tools.ts';
@@ -254,6 +255,7 @@ export function createKernel(options: KernelOptions): Kernel {
 		ids: options.ids,
 		access: () => access,
 		authenticateOAuth: (secret) => oauth.authenticateAccess(secret),
+		highRiskGrants: () => highRiskGrants,
 	});
 	const apps = createAppService({
 		db: options.db,
@@ -272,6 +274,7 @@ export function createKernel(options: KernelOptions): Kernel {
 		http: options.http,
 		mcpEnabled: () => apiTokens.isEnabled(),
 		notify: (db, request) => notifications.notifier.enqueue(db, request),
+		highRiskGrants: () => highRiskGrants,
 	});
 	let runner: ActionRunner | undefined;
 	const features = createFeatures();
@@ -390,6 +393,11 @@ export function createKernel(options: KernelOptions): Kernel {
 		},
 	});
 	const registry = buildLeavingOutRefused(core, options, refused);
+	const highRiskGrants: ReadonlySet<string> = new Set(
+		registry.extensions.flatMap((e) =>
+			(e.ai?.grants ?? []).filter((part) => part.risk === 'high').map((part) => part.id),
+		),
+	);
 	const access = createAccess(
 		registry.capabilities,
 		(id) => features.isOn(id),
@@ -566,6 +574,9 @@ export function createKernel(options: KernelOptions): Kernel {
 				if (a.id === SEARCH_ACTION && !embedReady) return false;
 				const area = aiAreas.access(owner);
 				if (area === 'off' || (area === 'local' && catalogOptions?.local !== true)) return false;
+				if (a.ai?.agentsOnly && !(forMember?.kind === 'ai' && forMember.mode === 'agent'))
+					return false;
+				if (catalogOptions?.actor && !offeredTo(a, catalogOptions.actor)) return false;
 				return !catalogOptions?.actor || mayUseAsAi(access, a, catalogOptions.actor);
 			})
 			.map(([, info]) => info);

@@ -122,8 +122,16 @@ export const updateMealPlanEntry = defineAction({
 	input: UpdateMealEntrySchema,
 	// Waiting from when a field left out meant empty (or its default): read that way.
 	storedInput: storedAsWhole(MealEntryFieldsSchema, 'entry'),
-	output: MealEntrySchema,
+	output: MealEntrySchema.extend({ before: UpdateMealEntrySchema.shape.entry.optional() }),
 	approval: { unless: kitchenEdit.id },
+	undo: ({ id, before }) =>
+		before ? { actionId: 'kitchen.updateMealPlanEntry', input: { id, entry: before } } : null,
+	ai: {
+		agentsOnly: true,
+		description:
+			'Change a planned meal: its day, meal, recipe, what is cooked or the note. Give every field.',
+		guidance: 'Read the meal plan first and keep the fields the person did not ask to change.',
+	},
 	async run(uow, { id, entry }) {
 		const row = await tables(uow.db)
 			.selectFrom('kitchen_meal_plan')
@@ -131,6 +139,13 @@ export const updateMealPlanEntry = defineAction({
 			.where('id', '=', id)
 			.executeTakeFirst();
 		if (!row) throw new FamosError('not_found', 'Meal not found');
+		const before = UpdateMealEntrySchema.shape.entry.parse({
+			date: row.date,
+			slot: row.slot,
+			recipeId: row.recipe_id,
+			title: row.title,
+			note: row.note,
+		});
 		const patch = {
 			date: entry.date,
 			slot: entry.slot,
@@ -141,7 +156,7 @@ export const updateMealPlanEntry = defineAction({
 		};
 		await tables(uow.db).updateTable('kitchen_meal_plan').set(patch).where('id', '=', id).execute();
 		uow.emit(kitchenChanged, { area: 'meals', id });
-		return mealOut(uow, { ...row, ...patch });
+		return { ...(await mealOut(uow, { ...row, ...patch })), before };
 	},
 });
 

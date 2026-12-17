@@ -22,21 +22,33 @@ export function toView(settings: StoredSettings): AmbientSettings {
 async function update(
 	uow: UnitOfWork,
 	change: (current: StoredSettings) => StoredSettings,
-): Promise<AmbientSettings> {
+): Promise<AmbientSettings & { before: AmbientSettings }> {
 	const { settings, version } = await loadSettings(uow.db);
 	const next = change(settings);
 	await saveSettings(uow.db, next, version, uow.clock.now());
 	uow.emit(settingsChanged, {});
-	return toView(next);
+	return { ...toView(next), before: toView(settings) };
 }
+
+const SettingsChangeSchema = AmbientSettingsSchema.extend({
+	before: AmbientSettingsSchema.optional(),
+});
 
 export const updateWeather = defineAction({
 	id: 'ambient.updateWeather',
 	title: 'Turn the weather on displays on or off, and choose the place',
+	draftTitle: 'ambient:draft_title_update_weather',
 	input: UpdateWeatherInputSchema,
-	output: AmbientSettingsSchema,
+	output: SettingsChangeSchema,
 	requires: ambientManage.id,
-	approval: 'never',
+	approval: 'ai',
+	undo: ({ before }) =>
+		before ? { actionId: 'ambient.updateWeather', input: before.weather } : null,
+	ai: {
+		agentsOnly: true,
+		description:
+			'Turn the weather on the family displays on or off, and choose its place (a name with its latitude and longitude).',
+	},
 	run: (uow, input) => {
 		if (input.enabled && !input.place)
 			throw new FamosError('bad_request', 'Choose a place for the weather');
@@ -52,12 +64,20 @@ export const updateWeather = defineAction({
 export const updateTiming = defineAction({
 	id: 'ambient.updateTiming',
 	title: 'Set when displays switch to ambient mode and how long each photo stays',
+	draftTitle: 'ambient:draft_title_update_timing',
 	input: UpdateTimingInputSchema,
 	// Waiting from when a field left out meant empty (or its default): read that way.
 	storedInput: storedAsWhole(TimingSchema),
-	output: AmbientSettingsSchema,
+	output: SettingsChangeSchema,
 	requires: ambientManage.id,
-	approval: 'never',
+	approval: 'ai',
+	undo: ({ before }) =>
+		before ? { actionId: 'ambient.updateTiming', input: before.timing } : null,
+	ai: {
+		agentsOnly: true,
+		description:
+			'Set after how many idle minutes the family displays show photos, and how many seconds each photo stays.',
+	},
 	run: (uow, input) => update(uow, (current) => ({ ...current, timing: input })),
 });
 

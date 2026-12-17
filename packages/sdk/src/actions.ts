@@ -114,6 +114,12 @@ export interface ActionDefinition<
 	 */
 	readonly ai?: ActionAiHints;
 	/**
+	 * Set on an action that no agent may run or propose (an MCP client, the assistant, an app
+	 * acting through a key), with the reason, which is what an agent that asks for it is told.
+	 * Every action a person can reach either carries `ai` hints or says why it does not.
+	 */
+	readonly agent?: AgentPosture;
+	/**
 	 * Marks an action that sends data outside the household (a message, an email, a call to a
 	 * third party, a share link). The registry refuses `ai` hints on it, so the AI can never
 	 * propose it.
@@ -310,6 +316,12 @@ export interface ActionAiHints {
 	 */
 	conversationOnly?: boolean;
 	/**
+	 * Offered only to agents from outside (`mode: 'agent'`, an MCP client), not to the built-in
+	 * assistant nor to Quick add, whose prompts are measured against recorded answers: bring an
+	 * action to them together with a new recording.
+	 */
+	agentsOnly?: boolean;
+	/**
 	 * What the assistant proposes becomes a draft addressed to the member it works for: only that
 	 * member sees and decides it (not other approvers, admins included). For personal things whose
 	 * text is private, or whose approval acts as the member.
@@ -320,6 +332,24 @@ export interface ActionAiHints {
 	 * question (span and people in, typed items out). It is not offered as a tool of its own.
 	 */
 	digest?: QuestionTopic;
+	/**
+	 * An agent's key may let it apply this change at once instead of suggesting it, when the person
+	 * who made the key chose so for its area. The change is still recorded as an approved
+	 * suggestion of theirs and can be taken back, so the action declares `undo`.
+	 */
+	direct?: boolean;
+	/**
+	 * The part of the extension's area an input falls under, for an area that keys grant in parts
+	 * (a thermostat or a light in the home): one of the extension's `ai.grants`. Null when no key
+	 * ever covers the input (unlocking a door): the agent is refused, whatever its key says.
+	 */
+	grant?: (ctx: DuplicateContext, input: never) => Promise<string | null>;
+}
+
+/** See `ActionDefinition.agent`. */
+export interface AgentPosture {
+	/** Why no agent may do this, in a sentence for a model ("Only a person changes a password"). */
+	never: string;
 }
 
 const ACTION_ID = /^[a-z][a-z0-9]*\.[a-z][a-zA-Z0-9]*$/;
@@ -346,6 +376,7 @@ export function defineAction<
 	approval?: ApprovalPolicy<z.infer<In>>;
 	nested?: NestedGovernance<z.infer<In>>;
 	ai?: ActionAiHints;
+	agent?: AgentPosture;
 	external?: boolean;
 	autoApprove?: AutoApprovalHints;
 	offline?: boolean;
@@ -425,3 +456,50 @@ export const AiContextSchema = z.object({
 		.max(200),
 });
 export type AiContext = z.infer<typeof AiContextSchema>;
+
+/**
+ * The usual reasons no agent may do something (`ActionDefinition.agent`), worded for a model
+ * that tells the person. An action with a reason of its own writes it instead.
+ */
+export const AGENT_NEVER = {
+	admin: {
+		never:
+			'Only an admin does this, in FamilyOS: it decides who and what may use the family app, and how.',
+	},
+	undo: { never: 'It takes back an earlier change; the person does that in FamilyOS.' },
+	file: { never: 'It needs a photo or a file from the person, chosen in FamilyOS.' },
+	papers: { never: 'Papers filed on a record are never handed to an AI.' },
+	remove: {
+		never: 'It removes something for good or for the whole family; only a person decides that.',
+	},
+	points: { never: 'Points and rewards are given and set by a person, never by an agent.' },
+	outside: { never: 'It reaches an address outside the family; only a person sets that up.' },
+	housekeeping: { never: 'FamilyOS does this by itself; there is nothing to ask for.' },
+	layout: { never: 'It arranges what people see on the screen; a person does that.' },
+	access: {
+		never: 'It changes who or what can reach the family’s data; only a person does that.',
+	},
+	assistant: {
+		never:
+			'It belongs to the built-in assistant’s own conversations and notes, which stay with it.',
+	},
+	decide: { never: 'Suggestions are edited and decided by people.' },
+	quickAdd: {
+		never: 'Quick add reads what a person shares; an agent adds things with its own tools instead.',
+	},
+	familyWide: {
+		never: 'It changes a setting for the whole family; a person does that in FamilyOS.',
+	},
+	personal: { never: 'It is the person’s own, done by them in FamilyOS.' },
+	whole: {
+		never:
+			'It replaces a whole record at once; an agent changes the fields it means with the change tool instead.',
+	},
+	homeSetup: {
+		never: 'It sets up what FamilyOS shows and may switch in the home; a person does that.',
+	},
+	private: {
+		never:
+			'It keeps an account number or serial that only people who edit the record may see; a person changes it in FamilyOS.',
+	},
+} as const satisfies Record<string, AgentPosture>;

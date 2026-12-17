@@ -1844,6 +1844,43 @@ export interface operations {
                             } | null;
                             createdAt: number;
                             updatedAt: number;
+                            before?: {
+                                chore: {
+                                    /** @description The chore, e.g. "Empty the dishwasher" */
+                                    title: string;
+                                    notes: string | null;
+                                    /** @description How it repeats; omit or null for a one-off chore */
+                                    recurrence: {
+                                        /** @enum {string} */
+                                        freq: "daily";
+                                        /** @default 1 */
+                                        interval: number;
+                                        until?: string;
+                                    } | {
+                                        /** @enum {string} */
+                                        freq: "weekly";
+                                        /** @default 1 */
+                                        interval: number;
+                                        byDay: ("MO" | "TU" | "WE" | "TH" | "FR" | "SA" | "SU")[];
+                                        until?: string;
+                                    } | {
+                                        /** @enum {string} */
+                                        freq: "monthly";
+                                        /** @default 1 */
+                                        interval: number;
+                                        until?: string;
+                                    } | null;
+                                    /** @description The first day it is due, YYYY-MM-DD, in the family time zone */
+                                    startDate: string;
+                                    /**
+                                     * @description fixed: the same person; round_robin: take turns in the listed order; least_done: whoever did it least lately
+                                     * @enum {string}
+                                     */
+                                    rotation: "fixed" | "round_robin" | "least_done";
+                                };
+                                /** @description Moves only the turn that is up now to this day (YYYY-MM-DD); the repeat and the start stay as they are and the turn after it follows the repeat. Leave out to change the chore from now on */
+                                onlyThisTurnOn?: string;
+                            };
                         };
                     } | {
                         /** @enum {string} */
@@ -3219,6 +3256,10 @@ export interface operations {
                         output: {
                             /** @description When the evening count comes, in order */
                             leftTodayTimes: string[];
+                            before?: {
+                                /** @description Times of day as HH:MM in the family time zone */
+                                times: string[];
+                            };
                         };
                     } | {
                         /** @enum {string} */
@@ -4412,6 +4453,7 @@ export interface operations {
                     points: number;
                     title: string;
                     doneAt?: number;
+                    askFirst?: boolean;
                 };
             };
         };

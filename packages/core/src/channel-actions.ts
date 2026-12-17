@@ -1,5 +1,6 @@
 import {
 	type Actor,
+	AGENT_NEVER,
 	BACKUP_RUN_JOB,
 	BackupEncryptionChoiceSchema,
 	BackupEncryptionStatusSchema,
@@ -48,6 +49,7 @@ export function createChannelActions(deps: {
 
 	const runBackup = defineAction({
 		id: 'core.runBackup',
+		agent: AGENT_NEVER.admin,
 		title: 'Back up now: write a backup and send it to the enabled targets',
 		input: z.object({}),
 		output: z.object({ queued: z.literal(true) }),
@@ -64,6 +66,7 @@ export function createChannelActions(deps: {
 
 	const setBackupEncryption = defineAction({
 		id: 'core.setBackupEncryption',
+		agent: AGENT_NEVER.admin,
 		title:
 			'Choose how backups are encrypted before they leave the server (a passphrase is set apart)',
 		input: BackupEncryptionChoiceSchema,
@@ -85,6 +88,7 @@ export function createChannelActions(deps: {
 
 	const updateBackupTarget = defineAction({
 		id: 'core.updateBackupTarget',
+		agent: AGENT_NEVER.admin,
 		title: 'Rename a backup target, change how many copies it keeps, or pause it',
 		input: BackupTargetEditSchema.extend({ targetId: TargetId }),
 		output: BackupTargetStatusSchema,
@@ -99,6 +103,7 @@ export function createChannelActions(deps: {
 
 	const deleteBackupTarget = defineAction({
 		id: 'core.deleteBackupTarget',
+		agent: AGENT_NEVER.admin,
 		title: 'Remove a backup target (files already uploaded stay where they are)',
 		input: z.object({ targetId: TargetId }),
 		output: z.object({ targetId: z.string() }),
@@ -114,6 +119,7 @@ export function createChannelActions(deps: {
 
 	const disconnectEmail = defineAction({
 		id: 'core.disconnectEmail',
+		agent: AGENT_NEVER.admin,
 		title: 'Forget the family mailbox and its password (the allowed senders stay)',
 		input: z.object({}),
 		output: z.object({}),
@@ -130,6 +136,7 @@ export function createChannelActions(deps: {
 
 	const addEmailSender = defineAction({
 		id: 'core.addEmailSender',
+		agent: AGENT_NEVER.admin,
 		title: 'Let an address mail the Inbox, as one member (replaces the entry of the same address)',
 		input: EmailSenderInputSchema,
 		output: EmailSenderSchema,
@@ -149,6 +156,7 @@ export function createChannelActions(deps: {
 
 	const removeEmailSender = defineAction({
 		id: 'core.removeEmailSender',
+		agent: AGENT_NEVER.admin,
 		title: 'Stop accepting mail from an address',
 		input: z.object({ address: z.string().trim().toLowerCase().min(1).max(320) }),
 		output: z.object({ address: z.string() }),
@@ -165,6 +173,7 @@ export function createChannelActions(deps: {
 
 	const checkEmailNow = defineAction({
 		id: 'core.checkEmailNow',
+		agent: AGENT_NEVER.admin,
 		title: 'Check the family mailbox now (the worker does it in the background)',
 		input: z.object({}),
 		output: z.object({ queued: z.literal(true) }),
@@ -179,6 +188,7 @@ export function createChannelActions(deps: {
 
 	const unlinkTelegram = defineAction({
 		id: 'core.unlinkTelegram',
+		agent: AGENT_NEVER.access,
 		title: 'Unlink my Telegram account',
 		input: z.object({}),
 		output: z.object({}),

@@ -1,4 +1,5 @@
 import {
+	AGENT_NEVER,
 	defineAction,
 	defineEvent,
 	defineRoute,
@@ -40,6 +41,7 @@ export async function emitDocumentChanged(uow: UnitOfWork, recordId: string, rec
  */
 export const attachDocument = defineAction({
 	id: 'records.attachDocument',
+	agent: AGENT_NEVER.papers,
 	title: 'Attach papers to a record',
 	input: AttachDocumentSchema,
 	output: z.array(RecordDocumentSchema),
@@ -98,6 +100,7 @@ export const attachDocument = defineAction({
 
 export const updateDocument = defineAction({
 	id: 'records.updateDocument',
+	agent: AGENT_NEVER.papers,
 	target: ({ id }) => ({ table: 'records_documents', id, liveColumn: 'archived_at' }),
 	title: 'Change the label or expiry of a paper',
 	draftTitle: 'records:draft_title_update_document',
@@ -129,6 +132,7 @@ export const updateDocument = defineAction({
 /** Takes the link away; the file itself stays with its Inbox item. */
 export const detachDocument = defineAction({
 	id: 'records.detachDocument',
+	agent: AGENT_NEVER.papers,
 	target: ({ id }) => ({ table: 'records_documents', id }),
 	title: 'Detach a paper from a record',
 	draftTitle: 'records:draft_title_detach_document',

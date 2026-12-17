@@ -7,6 +7,7 @@ import {
 	addVehiclePresenter,
 	archiveVehiclePresenter,
 	removeLogPresenter,
+	updateVehiclePresenter,
 } from './presenters.js';
 
 /**
@@ -55,5 +56,11 @@ export default defineWebExtension({
 			component: () => import('./FileTargetVehicles.svelte'),
 		},
 	],
-	drafts: [addVehiclePresenter, addLogPresenter, removeLogPresenter, archiveVehiclePresenter],
+	drafts: [
+		updateVehiclePresenter,
+		addVehiclePresenter,
+		addLogPresenter,
+		removeLogPresenter,
+		archiveVehiclePresenter,
+	],
 });

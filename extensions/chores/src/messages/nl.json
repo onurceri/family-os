@@ -132,6 +132,7 @@
 	"draft_title_archive_chore": "Een klusje archiveren",
 	"draft_title_set_assignees": "Wijzigen wie een klusje doet",
 	"draft_title_mark_done": "Een klusje afvinken",
+	"draft_title_set_left_today_times": "Wijzigen wanneer de avondtelling van klusjes komt",
 	"today_left_one": "nog {{count}} klusje",
 	"today_left_other": "nog {{count}} klusjes",
 	"today_counts_label": "Klusjes",

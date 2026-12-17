@@ -1,4 +1,5 @@
 import {
+	AGENT_NEVER,
 	defineAction,
 	defineJob,
 	defineRoute,
@@ -81,6 +82,7 @@ export function createPackInstaller(options: PackInstallerOptions) {
 
 	const installFromUrl = defineAction({
 		id: options.actionId,
+		agent: AGENT_NEVER.admin,
 		title: options.actionTitle,
 		input: z.object({ url: z.url().max(2000) }),
 		output: z.object({ queued: z.literal(true) }),

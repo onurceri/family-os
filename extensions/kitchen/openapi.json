@@ -2263,6 +2263,89 @@
 														},
 														"updatedAt": {
 															"type": "number"
+														},
+														"before": {
+															"type": "object",
+															"properties": {
+																"title": {
+																	"type": "string",
+																	"minLength": 1,
+																	"maxLength": 160,
+																	"description": "The name of the dish, as written"
+																},
+																"servings": {
+																	"type": [
+																		"string",
+																		"null"
+																	],
+																	"maxLength": 30,
+																	"description": "How many it serves, as written, e.g. \"4\" or \"4–6\""
+																},
+																"totalMinutes": {
+																	"type": [
+																		"integer",
+																		"null"
+																	],
+																	"minimum": 1,
+																	"maximum": 10080,
+																	"description": "Total time in minutes, if stated"
+																},
+																"ingredients": {
+																	"type": "array",
+																	"items": {
+																		"type": "string",
+																		"minLength": 1,
+																		"maxLength": 300
+																	},
+																	"maxItems": 100,
+																	"description": "One ingredient per line, exactly as written, with its amount; no conversions"
+																},
+																"steps": {
+																	"type": "array",
+																	"items": {
+																		"type": "string",
+																		"minLength": 1,
+																		"maxLength": 3000
+																	},
+																	"maxItems": 100,
+																	"description": "One step per entry, in order"
+																},
+																"notes": {
+																	"type": [
+																		"string",
+																		"null"
+																	],
+																	"maxLength": 4000
+																},
+																"sourceUrl": {
+																	"type": [
+																		"string",
+																		"null"
+																	],
+																	"maxLength": 2000,
+																	"description": "Where the recipe came from, if known"
+																},
+																"tags": {
+																	"type": "array",
+																	"items": {
+																		"type": "string",
+																		"minLength": 1,
+																		"maxLength": 40
+																	},
+																	"maxItems": 20,
+																	"description": "Short labels, e.g. \"soup\", \"quick\""
+																}
+															},
+															"required": [
+																"title",
+																"servings",
+																"totalMinutes",
+																"ingredients",
+																"steps",
+																"notes",
+																"sourceUrl",
+																"tags"
+															]
 														}
 													},
 													"required": [
@@ -3782,6 +3865,51 @@
 														},
 														"createdAt": {
 															"type": "number"
+														},
+														"before": {
+															"type": "object",
+															"properties": {
+																"date": {
+																	"type": "string",
+																	"description": "The day, YYYY-MM-DD"
+																},
+																"slot": {
+																	"type": "string",
+																	"enum": [
+																		"breakfast",
+																		"lunch",
+																		"dinner",
+																		"other"
+																	]
+																},
+																"recipeId": {
+																	"type": [
+																		"string",
+																		"null"
+																	],
+																	"pattern": "^recipe_[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+																	"description": "A saved recipe (its handle from the recipe list), if it is one"
+																},
+																"title": {
+																	"type": "string",
+																	"maxLength": 160,
+																	"description": "What is cooked, when it is not a recipe"
+																},
+																"note": {
+																	"type": [
+																		"string",
+																		"null"
+																	],
+																	"maxLength": 500
+																}
+															},
+															"required": [
+																"date",
+																"slot",
+																"recipeId",
+																"title",
+																"note"
+															]
 														}
 													},
 													"required": [

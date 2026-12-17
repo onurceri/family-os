@@ -2037,6 +2037,23 @@ export interface operations {
                             archivedAt: number | null;
                             createdAt: number;
                             updatedAt: number;
+                            before?: {
+                                kind?: string;
+                                /** @description What needs doing, e.g. "Car insurance" */
+                                title: string;
+                                /** @description When it is due, YYYY-MM-DD, in the family time zone */
+                                dueDate: string;
+                                /** @description Repeat by months or years; null for once; omit to keep it */
+                                every?: {
+                                    months?: number;
+                                    years?: number;
+                                } | null;
+                                leadDays?: number;
+                                assigneeId?: string | null;
+                                audience?: string;
+                                notes?: string | null;
+                                lapses?: boolean;
+                            };
                         };
                     } | {
                         /** @enum {string} */

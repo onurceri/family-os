@@ -1,4 +1,5 @@
 import {
+	AGENT_NEVER,
 	appOf,
 	type DigestItem,
 	type DuplicateContext,
@@ -294,16 +295,30 @@ export const editNote = defineAction({
 	id: 'board.editNote',
 	target: ({ id }) => ({ table: 'board_notes', id, versionColumn: 'version' }),
 	title: 'Change a note on the family board',
+	draftTitle: 'board:draft_title_edit_note',
 	expose: api.editNote,
 	subject: noteSubject,
 	input: EditNoteSchema,
 	// `ok` is what callers have always read; the note as it is now follows.
-	output: BoardNoteSchema.extend({ ok: z.literal(true) }),
+	output: BoardNoteSchema.extend({
+		ok: z.literal(true),
+		before: EditNoteSchema.omit({ id: true }).optional(),
+	}),
 	requires: boardView.id,
-	approval: 'never',
+	approval: 'ai',
+	undo: ({ id, before }) =>
+		before ? { actionId: 'board.editNote', input: { id, ...before } } : null,
+	ai: {
+		agentsOnly: true,
+		description:
+			'Change the text, paper or last day of a note on the family board; what is left out stays.',
+		guidance: 'Only a note its author or a board manager may change; read the board first.',
+	},
 	async run(uow, { id, text, paper, endsOn }) {
 		const row = await loadNote(uow.db, id);
 		assertMayChange(uow, row);
+		const [was] = await notesById(uow, [id]);
+		const before = was && { text: was.text, paper: was.paper, endsOn: was.endsOn };
 		const now = uow.clock.now();
 		const patch: Partial<NoteRow> = { updated_at: now };
 		if (text !== undefined) patch.text = text;
@@ -314,12 +329,13 @@ export const editNote = defineAction({
 		uow.emit(boardChanged, { noteId: id });
 		// Read again: the write moved the note's version on.
 		const [changed] = await notesById(uow, [id]);
-		return { ok: true as const, ...(changed as BoardNote) };
+		return { ok: true as const, ...(changed as BoardNote), ...(before && { before }) };
 	},
 });
 
 export const removeNote = defineAction({
 	id: 'board.removeNote',
+	agent: AGENT_NEVER.remove,
 	expose: api.removeNote,
 	subject: noteSubject,
 	target: ({ id }) => ({ table: 'board_notes', id, versionColumn: 'version' }),
@@ -347,6 +363,7 @@ export const removeNote = defineAction({
 
 export const pinNote = defineAction({
 	id: 'board.pinNote',
+	agent: AGENT_NEVER.layout,
 	target: ({ id }) => ({ table: 'board_notes', id, versionColumn: 'version' }),
 	title: 'Pin or unpin a note on the family board',
 	input: z.object({ id: NoteIdSchema, pinned: z.boolean() }),
@@ -371,6 +388,7 @@ export const pinNote = defineAction({
 
 export const moveNote = defineAction({
 	id: 'board.moveNote',
+	agent: AGENT_NEVER.layout,
 	target: ({ id }) => ({ table: 'board_notes', id, versionColumn: 'version' }),
 	title: 'Move a note on the family board',
 	input: MoveNoteSchema,
@@ -438,6 +456,7 @@ export const MARK_SEEN_MAX = 100;
 
 export const markNotesSeen = defineAction({
 	id: 'board.markNotesSeen',
+	agent: AGENT_NEVER.personal,
 	title: 'Mark notes as seen',
 	input: z.object({ ids: z.array(NoteIdSchema).min(1).max(MARK_SEEN_MAX) }),
 	output: z.object({ marked: z.number() }),
@@ -480,6 +499,7 @@ export const markNotesSeen = defineAction({
 /** Stores the photo the upload route already put in the file store. */
 export const setNotePhoto = defineAction({
 	id: 'board.setNotePhoto',
+	agent: AGENT_NEVER.file,
 	title: 'Set the photo of a note',
 	input: z.object({
 		id: NoteIdSchema,

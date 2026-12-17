@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto';
 import {
+	AGENT_NEVER,
 	assertFullSignIn,
 	credentialOwner,
 	defineAction,
@@ -96,6 +97,7 @@ export const createFeed = defineRoute({
 
 export const revokeFeed = defineAction({
 	id: 'calendar.revokeFeed',
+	agent: AGENT_NEVER.access,
 	title: 'Stop a secret calendar address from working',
 	input: z.object({ id: FeedIdSchema }),
 	output: z.object({ ok: z.literal(true) }),

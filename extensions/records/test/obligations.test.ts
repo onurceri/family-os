@@ -781,9 +781,11 @@ describe('changes by people without records.edit', () => {
 			{ id: o.id, obligation: { title: 'X', dueDate: '2026-12-01', leadDays: 20 } },
 			ai,
 		);
-		const remove = await k.runner.invoke('records.removeObligation', { id: o.id }, ai);
 		expect(change.status).toBe('drafted');
-		expect(remove.status).toBe('drafted');
+		// Removing stays with people: an outside agent may not even suggest it.
+		await expect(
+			k.runner.invoke('records.removeObligation', { id: o.id }, ai),
+		).rejects.toMatchObject({ code: 'forbidden' });
 		expect((await open())[0]?.title).toBe('Car insurance');
 	});
 });

@@ -2,6 +2,7 @@ import { defineWebExtension } from '@famos/ui/slots';
 import { House, MapPin } from '@lucide/svelte';
 import pkg from '../../package.json' with { type: 'json' };
 import en from '../messages/en.json' with { type: 'json' };
+import { armAlarmPresenter, setClimatePresenter, switchPresenter } from './presenters.js';
 import { presenceBlock, presenceToday } from './today.js';
 
 const SETTINGS_PATH = '/settings/home-assistant';
@@ -15,6 +16,7 @@ const MINE_PATH = '/settings/home-assistant/me';
 export default defineWebExtension({
 	manifest: pkg.famos,
 	messages: en,
+	drafts: [armAlarmPresenter, setClimatePresenter, switchPresenter],
 	labelKey: 'homeassistant:feature_name',
 	descriptionKey: 'homeassistant:feature_description',
 	nav: [

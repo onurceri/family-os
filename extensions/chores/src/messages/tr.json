@@ -132,6 +132,7 @@
 	"draft_title_archive_chore": "İşi arşivle",
 	"draft_title_set_assignees": "İşi kimin yapacağını değiştir",
 	"draft_title_mark_done": "İşi yapıldı olarak işaretle",
+	"draft_title_set_left_today_times": "Akşamki ev işi özetinin saatini değiştir",
 	"today_left_one": "{{count}} iş kaldı",
 	"today_left_other": "{{count}} iş kaldı",
 	"today_counts_label": "Ev işleri",

@@ -1,4 +1,5 @@
 import {
+	AGENT_NEVER,
 	defineAction,
 	defineJob,
 	defineRoute,
@@ -60,6 +61,7 @@ export function createMembers(
 
 	const createMember = defineAction({
 		id: 'core.createMember',
+		agent: AGENT_NEVER.admin,
 		title: 'Add a family member',
 		input: z.object({
 			displayName: z.string().trim().min(1).max(60),
@@ -82,6 +84,7 @@ export function createMembers(
 
 	const updateMember = defineAction({
 		id: 'core.updateMember',
+		agent: AGENT_NEVER.admin,
 		title: 'Update a family member',
 		input: z.object({
 			memberId: MemberIdSchema,
@@ -129,25 +132,40 @@ export function createMembers(
 		id: 'core.setMyLanguage',
 		title: 'Choose my own language',
 		input: z.object({ locale: LocaleSchema.nullable() }),
-		output: MemberSchema,
+		output: MemberSchema.extend({ before: z.object({ locale: z.string().nullable() }).optional() }),
 		// Everyone may choose how the app speaks to them; it changes nothing for anyone else.
 		requires: CORE_CAPABILITIES.notificationsReceive.id,
-		approval: 'never',
+		draftTitle: 'app:draft_title_set_my_language',
+		approval: 'ai',
+		ai: {
+			agentsOnly: true,
+			addressToMember: true,
+			direct: true,
+			description:
+				"Choose the language FamilyOS speaks to the person in; null follows the family's language.",
+		},
+		undo: ({ before }) =>
+			before ? { actionId: 'core.setMyLanguage', input: { locale: before.locale } } : null,
 		async run(uow, input) {
 			const actor = requireMember(uow.actor);
 			if (input.locale) languages.assertKnown(input.locale);
+			const was = await findMember(uow.db, actor.memberId);
 			await members(uow.db)
 				.updateTable('core_members')
 				.set({ locale: input.locale, updated_at: uow.clock.now() })
 				.where('id', '=', actor.memberId)
 				.execute();
 			uow.emit(memberChanged, { memberId: actor.memberId });
-			return toMember(await findMember(uow.db, actor.memberId));
+			return {
+				...toMember(await findMember(uow.db, actor.memberId)),
+				before: { locale: was.locale },
+			};
 		},
 	});
 
 	const archiveMember = defineAction({
 		id: 'core.archiveMember',
+		agent: AGENT_NEVER.admin,
 		title: 'Remove a family member from the family',
 		input: z.object({ memberId: MemberIdSchema }),
 		output: MemberSchema,
@@ -199,6 +217,7 @@ export function createMembers(
 	/** Stores the photo the upload route already put in the file store. */
 	const setMemberPhoto = defineAction({
 		id: 'core.setMemberPhoto',
+		agent: AGENT_NEVER.file,
 		title: 'Set the photo of a family member',
 		input: z.object({
 			memberId: MemberIdSchema,
@@ -227,6 +246,7 @@ export function createMembers(
 
 	const removeMemberPhoto = defineAction({
 		id: 'core.removeMemberPhoto',
+		agent: AGENT_NEVER.remove,
 		title: 'Remove the photo of a family member',
 		input: z.object({ memberId: MemberIdSchema }),
 		output: z.object({ removed: z.boolean() }),

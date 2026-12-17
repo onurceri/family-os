@@ -1,4 +1,4 @@
-import { type DraftPresenter, draftDate, removalPresenter } from '@famos/ui/slots';
+import { changePresenter, type DraftPresenter, draftDate, removalPresenter } from '@famos/ui/slots';
 import { Car, Wrench } from '@lucide/svelte';
 import type { AddLogInput, AddVehicleInput } from '../contract/index.js';
 
@@ -52,4 +52,13 @@ export const archiveVehiclePresenter = removalPresenter({
 	kindKey: 'vehicles:kind_vehicle',
 	titleKey: 'vehicles:draft_title_archive_vehicle',
 	icon: Car,
+});
+
+/** A change to a vehicle an agent suggests. */
+export const updateVehiclePresenter = changePresenter<{ vehicle?: { name?: string } }>({
+	actionId: 'vehicles.updateVehicle',
+	kindKey: 'vehicles:kind_vehicle',
+	titleKey: 'vehicles:draft_title_update_vehicle',
+	icon: Car,
+	name: (input) => input.vehicle?.name,
 });

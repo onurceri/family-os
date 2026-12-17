@@ -132,6 +132,7 @@
 	"draft_title_archive_chore": "Archive a chore",
 	"draft_title_set_assignees": "Change who does a chore",
 	"draft_title_mark_done": "Mark a chore as done",
+	"draft_title_set_left_today_times": "Change when the evening count of chores comes",
 	"today_left_one": "{{count}} chore left",
 	"today_left_other": "{{count}} chores left",
 	"today_counts_label": "Chores",
