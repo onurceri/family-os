@@ -111,5 +111,14 @@
 	"draft_title_archive_for_record": "Zugehörige Einträge archivieren",
 	"draft_title_rename_record": "Eintrag umbenennen",
 	"draft_title_update_document": "Dokument ändern",
-	"draft_title_detach_document": "Dokument vom Eintrag lösen"
+	"draft_title_detach_document": "Dokument vom Eintrag lösen",
+	"agent_thing_duties": "Pflichten und Fristen",
+	"agent_thing_duties_what": "Verlängerungen, Prüfungen, Zahlungen",
+	"agent_thing_papers": "Unterlagen",
+	"agent_thing_papers_what": "Dokumente, die an einem Eintrag hängen",
+	"agent_thing_remove": "Löschen und entfernen",
+	"agent_thing_remove_what": "Lässt sich nicht rückgängig machen, fragt dich jedes Mal",
+	"draft_title_attach_document": "Unterlagen an einen Eintrag anhängen",
+	"agent_read_upcoming": "Bald fällige Pflichten sehen",
+	"agent_read_due_between": "Pflichten zwischen zwei Tagen sehen"
 }

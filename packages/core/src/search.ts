@@ -739,6 +739,8 @@ export function createSearch(deps: SearchDeps) {
 		output: z.object({ results: z.array(ResultSchema) }),
 		readOnly: true,
 		ai: {
+			thing: 'core.today',
+			label: 'app:agent_read_search',
 			description:
 				'Finds things by meaning across what the family keeps: shared inbox items, recipes, home things and services, calendar events, records and papers. Use it when the person describes something without its exact name ("the paper about the boiler warranty"). Each result names a kind, a title and a short snippet; open the full record with the tool of the area it belongs to.',
 			guidance:

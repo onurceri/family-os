@@ -94,5 +94,12 @@
 	"draft_title_update_vehicle": "Aracı değiştir",
 	"draft_title_archive_vehicle": "Aracı arşivle",
 	"draft_title_add_log": "Bakım veya onarım ekle",
-	"draft_title_remove_log": "Bakım veya onarımı kaldır"
+	"draft_title_remove_log": "Bakım veya onarımı kaldır",
+	"agent_thing_vehicles": "Araçlar",
+	"agent_thing_vehicles_what": "Araçlar ve bilgileri",
+	"agent_thing_log": "Bakım kaydı",
+	"agent_thing_log_what": "Bakımlar ve onarımlar",
+	"agent_thing_remove": "Silme ve kaldırma",
+	"agent_thing_remove_what": "Geri alınamaz, her seferinde sana sorar",
+	"agent_read_vehicles": "Araçları gör"
 }

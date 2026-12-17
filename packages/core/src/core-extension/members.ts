@@ -138,6 +138,7 @@ export function createMembers(
 		draftTitle: 'app:draft_title_set_my_language',
 		approval: 'ai',
 		ai: {
+			thing: 'core.mySettings',
 			agentsOnly: true,
 			addressToMember: true,
 			direct: true,
@@ -217,7 +218,8 @@ export function createMembers(
 	/** Stores the photo the upload route already put in the file store. */
 	const setMemberPhoto = defineAction({
 		id: 'core.setMemberPhoto',
-		agent: AGENT_NEVER.file,
+		draftTitle: 'app:draft_title_set_member_photo',
+		ai: { agentsOnly: true, thing: 'core.family', description: 'Set the photo of a family member' },
 		title: 'Set the photo of a family member',
 		input: z.object({
 			memberId: MemberIdSchema,
@@ -228,7 +230,7 @@ export function createMembers(
 		output: z.object({ previousKey: z.string().nullable() }),
 		// Everyone may set their own; the check in `run` decides about anyone else's.
 		requires: CORE_CAPABILITIES.notificationsReceive.id,
-		approval: 'never',
+		approval: 'ai',
 		async run(uow, { memberId, key, type }) {
 			if (!key.startsWith(photoKeyPrefix(memberId)))
 				throw new FamosError('bad_request', 'The photo belongs to another member');
@@ -246,12 +248,17 @@ export function createMembers(
 
 	const removeMemberPhoto = defineAction({
 		id: 'core.removeMemberPhoto',
-		agent: AGENT_NEVER.remove,
+		draftTitle: 'app:draft_title_remove_member_photo',
+		ai: {
+			agentsOnly: true,
+			thing: 'core.familyRemove',
+			description: 'Remove the photo of a family member',
+		},
 		title: 'Remove the photo of a family member',
 		input: z.object({ memberId: MemberIdSchema }),
 		output: z.object({ removed: z.boolean() }),
 		requires: CORE_CAPABILITIES.notificationsReceive.id,
-		approval: 'never',
+		approval: 'ai',
 		async run(uow, { memberId }) {
 			assertMayChangePhoto(uow, memberId);
 			const row = await findMember(uow.db, memberId);

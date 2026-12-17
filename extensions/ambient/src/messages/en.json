@@ -101,5 +101,13 @@
 	"draft_title_update_timing": "Change when displays show photos",
 	"kind_displays": "Family displays",
 	"draft_idle_minutes": "Photos after (minutes idle)",
-	"draft_slide_seconds": "Each photo stays (seconds)"
+	"draft_slide_seconds": "Each photo stays (seconds)",
+	"agent_thing_photos": "Photos",
+	"agent_thing_photos_what": "Photos shown on displays",
+	"agent_thing_display": "Weather and timing",
+	"agent_thing_display_what": "When displays go quiet, the weather they show",
+	"agent_thing_remove": "Delete and remove",
+	"agent_thing_remove_what": "Cannot be undone, always asks you",
+	"draft_title_add_photo": "Add a photo to the display photos",
+	"draft_title_delete_photo": "Remove a display photo"
 }

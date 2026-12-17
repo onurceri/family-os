@@ -44,7 +44,31 @@ export default defineExtension({
 	manifest: pkg.famos,
 	messages: { en, tr, de, es, nl },
 	migrations,
-	ai: { context: aiContext.id, index: searchIndex, kinds: [dutyKind, dutyDoneKind] },
+	ai: {
+		context: aiContext.id,
+		index: searchIndex,
+		kinds: [dutyKind, dutyDoneKind],
+		grants: [
+			{
+				id: 'records.duties',
+				label: 'records:agent_thing_duties',
+				what: 'records:agent_thing_duties_what',
+			},
+			{
+				id: 'records.papers',
+				label: 'records:agent_thing_papers',
+				what: 'records:agent_thing_papers_what',
+				risk: 'high',
+			},
+			{
+				id: 'records.remove',
+				label: 'records:agent_thing_remove',
+				what: 'records:agent_thing_remove_what',
+				risk: 'high',
+				removes: true,
+			},
+		],
+	},
 	actions: [
 		aiContext,
 		upcoming,

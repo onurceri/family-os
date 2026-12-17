@@ -1,6 +1,5 @@
 import {
 	type Actor,
-	AGENT_NEVER,
 	assertActiveMembers,
 	defineAction,
 	defineEvent,
@@ -148,12 +147,17 @@ const touch = (uow: UnitOfWork) => uow.emit(choresChanged, {});
 
 export const setRewardsOn = defineAction({
 	id: 'chores.setRewardsOn',
-	agent: AGENT_NEVER.points,
+	draftTitle: 'chores:draft_title_set_rewards_on',
+	ai: {
+		agentsOnly: true,
+		thing: 'chores.points',
+		description: 'Turn points and rewards on or off',
+	},
 	title: 'Turn points and rewards on or off',
 	input: SetRewardsOnSchema,
 	output: SetRewardsOnSchema,
 	requires: choresRewardsManage.id,
-	approval: 'never',
+	approval: 'ai',
 	async run(uow, { on }) {
 		const now = uow.clock.now();
 		await tables(uow.db)
@@ -173,12 +177,13 @@ export const setRewardsOn = defineAction({
 
 export const setCollectors = defineAction({
 	id: 'chores.setCollectors',
-	agent: AGENT_NEVER.points,
+	draftTitle: 'chores:draft_title_set_collectors',
+	ai: { agentsOnly: true, thing: 'chores.points', description: 'Choose who collects points' },
 	title: 'Choose who collects points',
 	input: SetCollectorsSchema,
 	output: SetCollectorsSchema,
 	requires: choresRewardsManage.id,
-	approval: 'never',
+	approval: 'ai',
 	async run(uow, { memberIds }) {
 		await assertActiveMembers(uow, memberIds, 'memberIds');
 		const t = tables(uow.db);
@@ -205,12 +210,13 @@ export const setCollectors = defineAction({
 
 export const createReward = defineAction({
 	id: 'chores.createReward',
-	agent: AGENT_NEVER.points,
+	draftTitle: 'chores:draft_title_create_reward',
+	ai: { agentsOnly: true, thing: 'chores.points', description: 'Add a reward' },
 	title: 'Add a reward',
 	input: RewardDetailsSchema,
 	output: RewardSchema,
 	requires: choresRewardsManage.id,
-	approval: 'never',
+	approval: 'ai',
 	async run(uow, input) {
 		await assertActiveMembers(uow, input.memberIds, 'memberIds');
 		const now = uow.clock.now();
@@ -234,7 +240,8 @@ export const createReward = defineAction({
 
 export const updateReward = defineAction({
 	id: 'chores.updateReward',
-	agent: AGENT_NEVER.points,
+	draftTitle: 'chores:draft_title_update_reward',
+	ai: { agentsOnly: true, thing: 'chores.points', description: 'Change a reward' },
 	target: ({ id }) => ({
 		table: 'chores_rewards',
 		id,
@@ -245,7 +252,7 @@ export const updateReward = defineAction({
 	input: UpdateRewardSchema,
 	output: RewardSchema,
 	requires: choresRewardsManage.id,
-	approval: 'never',
+	approval: 'ai',
 	async run(uow, { id, reward }) {
 		await assertActiveMembers(uow, reward.memberIds, 'memberIds');
 		const t = tables(uow.db);
@@ -280,13 +287,14 @@ export const updateReward = defineAction({
 
 export const archiveReward = defineAction({
 	id: 'chores.archiveReward',
-	agent: AGENT_NEVER.points,
+	draftTitle: 'chores:draft_title_archive_reward',
+	ai: { agentsOnly: true, thing: 'chores.points', description: 'Remove a reward' },
 	target: ({ id }) => ({ table: 'chores_rewards', id, versionColumn: 'version' }),
 	title: 'Remove a reward',
 	input: z.object({ id: RewardIdSchema }),
 	output: OkSchema,
 	requires: choresRewardsManage.id,
-	approval: 'never',
+	approval: 'ai',
 	async run(uow, { id }) {
 		const t = tables(uow.db);
 		const now = uow.clock.now();
@@ -309,7 +317,7 @@ export const archiveReward = defineAction({
 
 export const setPoints = defineAction({
 	id: 'chores.setPoints',
-	agent: AGENT_NEVER.points,
+	ai: { agentsOnly: true, thing: 'chores.points', description: 'Set what a chore earns' },
 	target: ({ id }) => ({
 		table: 'chores_chores',
 		id,
@@ -335,12 +343,13 @@ export const setPoints = defineAction({
 
 export const setGoal = defineAction({
 	id: 'chores.setGoal',
-	agent: AGENT_NEVER.points,
+	draftTitle: 'chores:draft_title_set_goal',
+	ai: { agentsOnly: true, thing: 'chores.points', description: 'Choose the reward to save for' },
 	title: 'Choose the reward to save for',
 	input: SetGoalSchema,
 	output: SetGoalSchema,
 	requires: choresUse.id,
-	approval: 'never',
+	approval: 'ai',
 	async run(uow, { rewardId }) {
 		const self = selfOf(uow.actor);
 		if (!self || !(await isCollector(uow.db, self)))
@@ -372,7 +381,7 @@ export const setGoal = defineAction({
 
 export const creditPoints = defineAction({
 	id: 'chores.creditPoints',
-	agent: AGENT_NEVER.points,
+	ai: { agentsOnly: true, thing: 'chores.points', description: 'Give points for a chore' },
 	title: 'Give points for a chore',
 	draftTitle: 'chores:draft_title_credit_points',
 	input: CreditPointsSchema,
@@ -444,12 +453,13 @@ export const creditPoints = defineAction({
 /** The undo of an approved credit. */
 export const reversePoints = defineAction({
 	id: 'chores.reversePoints',
-	agent: AGENT_NEVER.points,
+	draftTitle: 'chores:draft_title_reverse_points',
+	ai: { agentsOnly: true, thing: 'chores.points', description: 'Take points back' },
 	title: 'Take points back',
 	input: ReversePointsSchema,
 	output: OkSchema,
 	requires: choresRewardsApprove.id,
-	approval: 'never',
+	approval: 'ai',
 	async run(uow, { completionId }) {
 		await reverseCredit(uow, completionId);
 		return { ok: true as const };
@@ -458,7 +468,7 @@ export const reversePoints = defineAction({
 
 export const requestReward = defineAction({
 	id: 'chores.requestReward',
-	agent: AGENT_NEVER.points,
+	ai: { agentsOnly: true, thing: 'chores.points', description: 'Ask for a reward' },
 	title: 'Ask for a reward',
 	draftTitle: 'chores:draft_title_request_reward',
 	input: RequestRewardSchema,

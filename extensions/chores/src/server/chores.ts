@@ -1,5 +1,4 @@
 import {
-	AGENT_NEVER,
 	assertActiveMembers,
 	type DuplicateContext,
 	defineAction,
@@ -113,6 +112,8 @@ export const createChore = defineAction({
 	approval: { unless: choresEdit.id },
 	undo: (chore) => ({ actionId: 'chores.archiveChore', input: { id: chore.id } }),
 	ai: {
+		thing: 'chores.chores',
+		direct: true,
 		description:
 			'Adds a household chore that repeats or is done once (take out the bins, empty the dishwasher, water the plants), with the people who take turns doing it. Use it when the family wants shared housework organised, not for one person’s own to-do (use a task for that).',
 		guidance:
@@ -173,6 +174,8 @@ export const updateChore = defineAction({
 	undo: ({ id, before }) =>
 		before ? { actionId: 'chores.updateChore', input: { id, ...before } } : null,
 	ai: {
+		thing: 'chores.chores',
+		direct: true,
 		agentsOnly: true,
 		description:
 			'Change a chore: its title, notes, repeat, start or rotation. Give every field of the chore; onlyThisTurnOn moves just the turn that is up now.',
@@ -229,7 +232,7 @@ export const updateChore = defineAction({
 /** Hides the chore (its history stays) and stops its reminders. */
 export const archiveChore = defineAction({
 	id: 'chores.archiveChore',
-	agent: AGENT_NEVER.remove,
+	ai: { agentsOnly: true, thing: 'chores.remove', description: 'Archive a chore' },
 	target: ({ id }) => ({ table: 'chores_chores', id, versionColumn: 'version' }),
 	title: 'Archive a chore',
 	draftTitle: 'chores:draft_title_archive_chore',
@@ -294,6 +297,8 @@ export const setAssignees = defineAction({
 		input: { id: r.chore.id, memberIds: r.previousAssigneeIds },
 	}),
 	ai: {
+		thing: 'chores.chores',
+		direct: true,
 		description:
 			'Changes who takes turns on an existing household chore, for example to split the chores fairly between the people in the family. Use it when asked to share out, reassign or rebalance chores.',
 		guidance:
@@ -365,6 +370,8 @@ export const markDone = defineAction({
 	undo: ({ completion }) =>
 		completion ? { actionId: 'chores.undoDone', input: { completionId: completion.id } } : null,
 	ai: {
+		thing: 'chores.chores',
+		direct: true,
 		description:
 			'Marks a household chore done for its current due date and hands it to the next person in turn. Find it with chores.listChores first and send its nextDue as dueDate.',
 		guidance: 'Set doneBy to the member who did it when the person says so.',
@@ -479,7 +486,8 @@ export const markDone = defineAction({
 
 export const undoDone = defineAction({
 	id: 'chores.undoDone',
-	agent: AGENT_NEVER.undo,
+	draftTitle: 'chores:draft_title_undo_done',
+	ai: { agentsOnly: true, thing: 'chores.chores', description: 'Undo a completion' },
 	expose: api.undoCompletion,
 	offline: true,
 	title: 'Undo a completion',
@@ -588,6 +596,8 @@ export const listChores = defineAction({
 	readOnly: true,
 	requires: choresView.id,
 	ai: {
+		thing: 'chores.chores',
+		label: 'chores:agent_read_chores',
 		description:
 			'Lists the household chores with whose turn it is and when each is due next, soonest first. Use it for "whose turn is the dishes?", "what chores do I have this week?" or when sharing chores out fairly.',
 	},

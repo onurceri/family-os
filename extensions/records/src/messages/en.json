@@ -111,5 +111,14 @@
 	"draft_title_archive_for_record": "Archive what belongs to a record",
 	"draft_title_rename_record": "Rename a record",
 	"draft_title_update_document": "Change a document",
-	"draft_title_detach_document": "Remove a document from a record"
+	"draft_title_detach_document": "Remove a document from a record",
+	"agent_thing_duties": "Duties and due dates",
+	"agent_thing_duties_what": "Renewals, inspections, payments",
+	"agent_thing_papers": "Papers",
+	"agent_thing_papers_what": "Documents filed on a record",
+	"agent_thing_remove": "Delete and remove",
+	"agent_thing_remove_what": "Cannot be undone, always asks you",
+	"draft_title_attach_document": "Attach papers to a record",
+	"agent_read_upcoming": "See duties that are due soon",
+	"agent_read_due_between": "See duties due between two days"
 }

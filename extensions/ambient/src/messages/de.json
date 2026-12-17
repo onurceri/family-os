@@ -101,5 +101,13 @@
 	"draft_title_update_timing": "Ändern, wann Displays Fotos zeigen",
 	"kind_displays": "Familien-Displays",
 	"draft_idle_minutes": "Fotos nach (Minuten ohne Bedienung)",
-	"draft_slide_seconds": "Jedes Foto bleibt (Sekunden)"
+	"draft_slide_seconds": "Jedes Foto bleibt (Sekunden)",
+	"agent_thing_photos": "Fotos",
+	"agent_thing_photos_what": "Fotos auf den Bildschirmen",
+	"agent_thing_display": "Wetter und Zeiten",
+	"agent_thing_display_what": "Wann Bildschirme ruhig werden, welches Wetter sie zeigen",
+	"agent_thing_remove": "Löschen und entfernen",
+	"agent_thing_remove_what": "Lässt sich nicht rückgängig machen, fragt dich jedes Mal",
+	"draft_title_add_photo": "Ein Foto zu den Bildschirmfotos hinzufügen",
+	"draft_title_delete_photo": "Ein Bildschirmfoto entfernen"
 }

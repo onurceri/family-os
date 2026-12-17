@@ -988,30 +988,48 @@ describe('keys that choose their areas', () => {
 		const agent = await key({ calendar: 'propose', board: 'propose' });
 		const found = data(await rpc(agent.secret, legacyCall('famos_findActions', { area: 'board' })));
 		expect(found.tools.map((t: { name: string }) => t.name)).toContain('board_postNote');
-		expect(found.notForAgents).toEqual(
+		// Taking a note off is opened only by a key that names it.
+		expect(found.tools.map((t: { name: string }) => t.name)).not.toContain('board_removeNote');
+		const core = data(await rpc(agent.secret, legacyCall('famos_findActions', { area: 'core' })));
+		expect(core.notForAgents).toEqual(
 			expect.arrayContaining([expect.objectContaining({ why: expect.any(String) })]),
 		);
 		const ran = await rpc(agent.secret, legacyCall('famos_run', { tool: 'core_today', input: {} }));
 		expect(text(ran)).toContain('timeZone');
 		const refused = await rpc(
 			agent.secret,
-			legacyCall('famos_run', { tool: 'board_removeNote', input: {} }),
+			legacyCall('famos_run', { tool: 'core_createMember', input: {} }),
 		);
 		expect(text(refused)).toContain('No agent may do this');
 	});
 
-	it('lists the areas a key may open, the person’s own settings among them', async () => {
+	it('lists the areas a key may open, thing by thing, the person’s own settings among them', async () => {
 		const { cookie } = await owner();
 		const res = await call('GET', '/api/v1/mcp/areas', undefined, cookie);
-		const ids = (res.body.areas as { id: string }[]).map((a) => a.id);
-		expect(ids).toEqual(expect.arrayContaining(['core', 'calendar', 'lists']));
-		const home = (
-			res.body.areas as { id: string; parts: { id: string; risk: string | null }[] }[]
-		).find((a) => a.id === 'homeassistant');
+		type Thing = { id: string; risk: string | null; removes: boolean; changes: unknown[] };
+		const areas = res.body.areas as {
+			id: string;
+			group: string | null;
+			admin: boolean;
+			things: Thing[];
+		}[];
+		expect(areas.map((a) => a.id)).toEqual(expect.arrayContaining(['core', 'calendar', 'lists']));
+		const calendar = areas.find((a) => a.id === 'calendar');
+		expect(calendar?.things.map((t) => t.id)).toEqual(
+			expect.arrayContaining(['calendar.events', 'calendar.remove']),
+		);
+		expect(calendar?.things.find((t) => t.id === 'calendar.remove')).toMatchObject({
+			risk: 'high',
+			removes: true,
+		});
+		// What only admins change is listed apart; one's own settings are not among it.
+		expect(areas.find((a) => a.group === 'backups')?.admin).toBe(true);
+		expect(areas.find((a) => a.group === 'me')?.admin).toBe(false);
+		const home = areas.find((a) => a.id === 'homeassistant');
 		if (home)
-			expect(home.parts).toEqual(
+			expect(home.things).toEqual(
 				expect.arrayContaining([
-					{ id: 'homeassistant.alarmArm', label: expect.any(String), risk: 'high' },
+					expect.objectContaining({ id: 'homeassistant.alarmArm', risk: 'high', part: true }),
 				]),
 			);
 	});

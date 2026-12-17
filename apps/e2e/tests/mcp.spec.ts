@@ -42,10 +42,13 @@ test('a member connects an AI app with an app key and the app uses it; the call 
 	// Every area starts off: without one the key is refused, so the person opens what the app needs.
 	await sheet.getByRole('button', { name: 'Create app key' }).click();
 	await expect(sheet.getByText('Open at least one area for the app.')).toBeVisible();
-	// On a phone each area is a row with its level; a tap picks from a sheet.
-	await sheet.getByRole('button', { name: 'Calendar: Off' }).click();
-	await page.getByRole('button', { name: 'Read', exact: true }).click();
-	await expect(sheet.getByRole('button', { name: 'Calendar: Read' })).toBeVisible();
+	// An area opens to its kinds of things; on a phone each is a row with its level, and a tap
+	// picks from a sheet.
+	await sheet.getByTestId('grant-calendar').locator('summary').click();
+	await sheet.getByRole('button', { name: 'Events: Off' }).click();
+	await page.getByRole('button', { name: 'See', exact: true }).click();
+	await expect(sheet.getByRole('button', { name: 'Events: See' })).toBeVisible();
+	await expect(sheet.getByTestId('grant-summary')).toContainText('Calendar: Events');
 	await sheet.getByRole('button', { name: 'Create app key' }).click();
 	const secret = (await sheet.getByTestId('mcp-secret').textContent()) ?? '';
 	expect(secret).toMatch(/^famos_/);
@@ -55,7 +58,9 @@ test('a member connects an AI app with an app key and the app uses it; the call 
 	await sheet.getByRole('button', { name: 'I have copied it' }).click();
 	await expect(sheet).toHaveCount(0);
 	// Back on the list, the key's row says what it opens.
-	await expect(page.getByRole('button', { name: /Claude Desktop.*Calendar: Read/ })).toBeVisible();
+	await expect(
+		page.getByRole('button', { name: /Claude Desktop.*Calendar: Events \(See\)/ }),
+	).toBeVisible();
 
 	// Without the key nothing works; with it, the tools list and a read tool answer.
 	expect((await rpc(family.url, 'famos_wrong', 'tools/list')).status).toBe(401);

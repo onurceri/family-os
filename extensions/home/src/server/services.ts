@@ -1,11 +1,4 @@
-import {
-	AGENT_NEVER,
-	defineAction,
-	defineRoute,
-	FamosError,
-	storedAsWhole,
-	type UnitOfWork,
-} from '@famos/sdk';
+import { defineAction, defineRoute, FamosError, storedAsWhole, type UnitOfWork } from '@famos/sdk';
 import { z } from 'zod';
 import {
 	AddServiceSchema,
@@ -62,6 +55,8 @@ export const addService = defineAction({
 	approval: { unless: homeEdit.id },
 	undo: ({ id }) => ({ actionId: 'home.archiveService', input: { id } }),
 	ai: {
+		thing: 'home.services',
+		direct: true,
 		agentsOnly: true,
 		description: 'Add a utility or subscription (electricity, internet, dues…) to a home.',
 		guidance: 'Only when asked; one service per provider and kind.',
@@ -98,7 +93,7 @@ export const addService = defineAction({
 
 export const updateService = defineAction({
 	id: 'home.updateService',
-	agent: AGENT_NEVER.private,
+	ai: { agentsOnly: true, thing: 'home.services', description: 'Change a utility or subscription' },
 	target: ({ id }) => ({ table: 'home_services', id, liveColumn: 'archived_at' }),
 	title: 'Change a utility or subscription',
 	draftTitle: 'home:draft_title_update_service',
@@ -128,7 +123,7 @@ export const updateService = defineAction({
 /** Hides the service and its obligations and papers (kept, no more reminders). */
 export const archiveService = defineAction({
 	id: 'home.archiveService',
-	agent: AGENT_NEVER.remove,
+	ai: { agentsOnly: true, thing: 'home.remove', description: 'Archive a utility or subscription' },
 	target: ({ id }) => ({ table: 'home_services', id, liveColumn: 'archived_at' }),
 	title: 'Archive a utility or subscription',
 	draftTitle: 'home:draft_title_archive_service',

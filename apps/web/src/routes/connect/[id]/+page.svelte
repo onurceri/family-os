@@ -16,7 +16,8 @@
 		type AgentLevel,
 		cleanGrants,
 		type GrantArea,
-		levelsFor,
+		presetFor,
+		readOnlyAreas,
 	} from '#lib/agent-grants/agent-grants.js';
 	import { addressDiffers, type Closed, closedFor, firstScope, scopeChoices } from './outcome.js';
 
@@ -41,22 +42,10 @@
 	/** What the app may do per area: each area as far as the scope goes, until the person narrows it. */
 	let grantAreas = $state<GrantArea[]>([]);
 	let grants = $state<Record<string, AgentLevel>>({});
-	// A read-only connection changes nothing, so its areas only read and its parts are left out.
-	const shownAreas = $derived(
-		scope === 'read'
-			? grantAreas.map((a) => ({ ...a, changes: false, direct: false, parts: [] }))
-			: grantAreas,
-	);
+	// A read-only connection changes nothing, so its things only read and the home's parts are left out.
+	const shownAreas = $derived(scope === 'read' ? readOnlyAreas(grantAreas) : grantAreas);
 	function grantsFor(next: Scope) {
-		const want: AgentLevel = next === 'read' ? 'read' : 'propose';
-		grants = Object.fromEntries(
-			grantAreas.map((area) => {
-				const levels = levelsFor(
-					next === 'read' ? { ...area, changes: false, direct: false } : area,
-				);
-				return [area.id, levels.includes(want) ? want : (levels.at(-1) ?? 'off')];
-			}),
-		);
+		grants = presetFor(next === 'read' ? readOnlyAreas(grantAreas) : grantAreas, next);
 	}
 	let busy = $state(false);
 	let leaving = $state<string | null>(null);

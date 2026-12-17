@@ -32,6 +32,7 @@ export const setMyNextUp = defineAction({
 	draftTitle: 'app:draft_title_set_my_next_up',
 	approval: 'ai',
 	ai: {
+		thing: 'core.mySettings',
 		agentsOnly: true,
 		addressToMember: true,
 		direct: true,

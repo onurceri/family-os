@@ -131,5 +131,15 @@
 	"draft_approve_remove_meal": "Take off",
 	"today_meals_title": "Kitchen",
 	"today_block": "Meals",
-	"today_block_hint": "Today's meal plan."
+	"today_block_hint": "Today's meal plan.",
+	"agent_thing_recipes": "Recipes",
+	"agent_thing_recipes_what": "Recipes and their photos",
+	"agent_thing_mealPlan": "Meal plan",
+	"agent_thing_mealPlan_what": "What is cooked when",
+	"agent_thing_remove": "Delete and remove",
+	"agent_thing_remove_what": "Cannot be undone, always asks you",
+	"draft_title_set_recipe_photo": "Set a recipe photo",
+	"draft_title_add_ingredients_to_shopping": "Put ingredients on the shopping list",
+	"agent_read_recipes": "See the recipes",
+	"agent_read_meal_plan": "See the meal plan"
 }

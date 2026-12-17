@@ -107,5 +107,12 @@
 	"draft_title_archive_pet": "Haustier archivieren",
 	"draft_title_add_treatment": "Behandlung hinzufügen",
 	"draft_title_remove_treatment": "Behandlung entfernen",
-	"draft_title_undo_treatment": "Hinzufügen einer Behandlung zurücknehmen"
+	"draft_title_undo_treatment": "Hinzufügen einer Behandlung zurücknehmen",
+	"agent_thing_pets": "Haustiere",
+	"agent_thing_pets_what": "Haustiere und ihre Angaben",
+	"agent_thing_treatments": "Behandlungen",
+	"agent_thing_treatments_what": "Impfungen, Medikamente, Kontrollen",
+	"agent_thing_remove": "Löschen und entfernen",
+	"agent_thing_remove_what": "Lässt sich nicht rückgängig machen, fragt dich jedes Mal",
+	"agent_read_pets": "Die Haustiere sehen"
 }

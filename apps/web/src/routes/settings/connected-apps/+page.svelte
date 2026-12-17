@@ -261,7 +261,7 @@
 			for (const entry of entries.slice(0, SHOWN_GRANTS))
 				parts.push(
 					t('mcp_grant_summary', {
-						area: grantName(entry.key, areas, true),
+						area: grantName(entry.key, areas),
 						level: levelName(entry.level),
 					}),
 				);

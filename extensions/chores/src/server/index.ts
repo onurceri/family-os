@@ -59,7 +59,29 @@ export default defineExtension({
 	manifest: pkg.famos,
 	messages: { en, tr, de, es, nl },
 	migrations,
-	ai: { kinds: [choreKind, doneKind, turnsKind] },
+	ai: {
+		kinds: [choreKind, doneKind, turnsKind],
+		grants: [
+			{
+				id: 'chores.chores',
+				label: 'chores:agent_thing_chores',
+				what: 'chores:agent_thing_chores_what',
+			},
+			{
+				id: 'chores.points',
+				label: 'chores:agent_thing_points',
+				what: 'chores:agent_thing_points_what',
+				risk: 'high',
+			},
+			{
+				id: 'chores.remove',
+				label: 'chores:agent_thing_remove',
+				what: 'chores:agent_thing_remove_what',
+				risk: 'high',
+				removes: true,
+			},
+		],
+	},
 	actions: [
 		createChore,
 		updateChore,

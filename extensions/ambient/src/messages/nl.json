@@ -101,5 +101,13 @@
 	"draft_title_update_timing": "Wijzigen wanneer schermen foto's tonen",
 	"kind_displays": "Gezinsschermen",
 	"draft_idle_minutes": "Foto's na (minuten niet gebruikt)",
-	"draft_slide_seconds": "Elke foto blijft (seconden)"
+	"draft_slide_seconds": "Elke foto blijft (seconden)",
+	"agent_thing_photos": "Foto’s",
+	"agent_thing_photos_what": "Foto’s op de schermen",
+	"agent_thing_display": "Weer en tijden",
+	"agent_thing_display_what": "Wanneer schermen rustig worden, welk weer ze tonen",
+	"agent_thing_remove": "Verwijderen",
+	"agent_thing_remove_what": "Kan niet ongedaan worden, vraagt het je altijd",
+	"draft_title_add_photo": "Een foto aan de schermfoto’s toevoegen",
+	"draft_title_delete_photo": "Een schermfoto verwijderen"
 }

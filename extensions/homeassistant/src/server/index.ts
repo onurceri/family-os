@@ -117,14 +117,70 @@ export default defineExtension({
 	// What an agent's key may switch, kind by kind; none of it unless a person named it.
 	ai: {
 		grants: [
-			{ id: 'homeassistant.climate', label: 'homeassistant:grant_climate' },
-			{ id: 'homeassistant.light', label: 'homeassistant:grant_light' },
-			{ id: 'homeassistant.switch', label: 'homeassistant:grant_switch' },
-			{ id: 'homeassistant.fan', label: 'homeassistant:grant_fan' },
-			{ id: 'homeassistant.media', label: 'homeassistant:grant_media' },
-			{ id: 'homeassistant.scene', label: 'homeassistant:grant_scene' },
-			{ id: 'homeassistant.vacuum', label: 'homeassistant:grant_vacuum' },
-			{ id: 'homeassistant.alarmArm', label: 'homeassistant:grant_alarm_arm', risk: 'high' },
+			{
+				id: 'homeassistant.home',
+				label: 'homeassistant:agent_thing_home',
+				what: 'homeassistant:agent_thing_home_what',
+			},
+			{
+				id: 'homeassistant.sharing',
+				label: 'homeassistant:agent_thing_sharing',
+				what: 'homeassistant:agent_thing_sharing_what',
+			},
+			{
+				id: 'homeassistant.setup',
+				label: 'homeassistant:agent_thing_setup',
+				what: 'homeassistant:agent_thing_setup_what',
+				risk: 'high',
+			},
+			{
+				id: 'homeassistant.remove',
+				label: 'homeassistant:agent_thing_remove',
+				what: 'homeassistant:agent_thing_remove_what',
+				risk: 'high',
+				removes: true,
+			},
+			{
+				id: 'homeassistant.climate',
+				label: 'homeassistant:grant_climate',
+				actions: ['homeassistant.setClimate'],
+			},
+			{
+				id: 'homeassistant.light',
+				label: 'homeassistant:grant_light',
+				actions: ['homeassistant.switch'],
+			},
+			{
+				id: 'homeassistant.switch',
+				label: 'homeassistant:grant_switch',
+				actions: ['homeassistant.switch'],
+			},
+			{
+				id: 'homeassistant.fan',
+				label: 'homeassistant:grant_fan',
+				actions: ['homeassistant.switch'],
+			},
+			{
+				id: 'homeassistant.media',
+				label: 'homeassistant:grant_media',
+				actions: ['homeassistant.switch'],
+			},
+			{
+				id: 'homeassistant.scene',
+				label: 'homeassistant:grant_scene',
+				actions: ['homeassistant.switch'],
+			},
+			{
+				id: 'homeassistant.vacuum',
+				label: 'homeassistant:grant_vacuum',
+				actions: ['homeassistant.switch'],
+			},
+			{
+				id: 'homeassistant.alarmArm',
+				label: 'homeassistant:grant_alarm_arm',
+				risk: 'high',
+				actions: ['homeassistant.armAlarm'],
+			},
 		],
 	},
 	capabilities: [

@@ -162,9 +162,24 @@ describe("a person's own choice", () => {
 		await link(alex.memberId, 'person.alex');
 		for (const mode of ['conversation', 'share', 'agent'] as const) {
 			await expect(
-				share({ kind: 'ai', mode, source: 'assistant', onBehalfOf: alex.memberId }, 'place', true),
+				share(
+					{
+						kind: 'ai',
+						mode,
+						source: 'assistant',
+						onBehalfOf: alex.memberId,
+						grants: { homeassistant: 'direct' },
+					},
+					'place',
+					true,
+				),
 			).rejects.toBeTruthy();
-			await expect(share({ kind: 'ai', mode, source: 'assistant' }, 'place')).rejects.toBeTruthy();
+			await expect(
+				share(
+					{ kind: 'ai', mode, source: 'assistant', grants: { homeassistant: 'direct' } },
+					'place',
+				),
+			).rejects.toBeTruthy();
 		}
 		await expect(share(display(), 'place')).rejects.toMatchObject({ code: 'forbidden' });
 		for (const who of [admin, alex])
@@ -172,8 +187,9 @@ describe("a person's own choice", () => {
 				[],
 			);
 		expect((await links())[0]).toMatchObject({ level: 'none' });
+		// Only an outside agent whose key names one's sharing may suggest a change to it.
 		const action = k.registry.actions.get('homeassistant.setMySharing');
-		expect(action?.ai).toBeUndefined();
+		expect(action?.ai).toMatchObject({ agentsOnly: true, thing: 'homeassistant.sharing' });
 	});
 });
 

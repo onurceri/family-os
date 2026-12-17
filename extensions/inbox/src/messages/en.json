@@ -201,5 +201,11 @@
 	"drop_here": "Drop to add",
 	"files_refused_one": "{{count}} file could not be added. Photos, PDFs, voice notes and text files work, up to {{max}} at a time.",
 	"files_refused_other": "{{count}} files could not be added. Photos, PDFs, voice notes and text files work, up to {{max}} at a time.",
-	"share_load_failed": "Could not read what was shared."
+	"share_load_failed": "Could not read what was shared.",
+	"agent_thing_items": "Shared items",
+	"agent_thing_items_what": "What people shared into Quick add",
+	"draft_title_add_item": "Put something in the Inbox",
+	"draft_title_retry_item": "Read an inbox item again",
+	"draft_title_dismiss_item": "Remove an inbox item",
+	"draft_title_file_item": "File an inbox item on a record"
 }

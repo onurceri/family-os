@@ -76,6 +76,8 @@ export const addToMealPlan = defineAction({
 	// A meal for a day that has passed is no longer worth planning.
 	draftDate: (input) => input.date,
 	ai: {
+		thing: 'kitchen.mealPlan',
+		direct: true,
 		description:
 			'Put a meal on the family meal plan for a day: breakfast, lunch, dinner or something else, either a saved recipe or a written dish.',
 		guidance:
@@ -127,6 +129,8 @@ export const updateMealPlanEntry = defineAction({
 	undo: ({ id, before }) =>
 		before ? { actionId: 'kitchen.updateMealPlanEntry', input: { id, entry: before } } : null,
 	ai: {
+		thing: 'kitchen.mealPlan',
+		direct: true,
 		agentsOnly: true,
 		description:
 			'Change a planned meal: its day, meal, recipe, what is cooked or the note. Give every field.',
@@ -204,6 +208,8 @@ export const removeMealPlanEntry = defineAction({
 	approval: { unless: kitchenEdit.id },
 	undo: ({ removed }) => (removed ? { actionId: 'kitchen.addToMealPlan', input: removed } : null),
 	ai: {
+		thing: 'kitchen.mealPlan',
+		direct: true,
 		description:
 			'Takes a planned meal off the family meal plan. Find it with kitchen.mealPlan first.',
 	},
@@ -267,6 +273,8 @@ export const aiMealPlan = defineAction({
 	readOnly: true,
 	requires: kitchenView.id,
 	ai: {
+		thing: 'kitchen.mealPlan',
+		label: 'kitchen:agent_read_meal_plan',
 		description:
 			'The meal plan: what is planned to be cooked on which day (breakfast, lunch, dinner). It holds only what was planned to be cooked.',
 	},

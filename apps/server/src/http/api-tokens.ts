@@ -6,7 +6,7 @@ import {
 	type Kernel,
 	presentApiToken,
 } from '@famos/core';
-import { AgentGrantsSchema } from '@famos/sdk';
+import { AgentGrantsSchema, type AnyActionDefinition } from '@famos/sdk';
 import { createRoute, type OpenAPIHono, z } from '@hono/zod-openapi';
 import type { AppEnv } from './env.ts';
 import { errorResponses } from './errors.ts';
@@ -25,8 +25,9 @@ const CreateInputSchema = z.object({
 	name: z.string().trim().min(1).max(60),
 	scope: z.enum(['read', 'read_write']),
 	/**
-	 * What it allows per area (an extension id, or a part such as `homeassistant.climate`); an
-	 * area it does not name stays closed. Left out, every area gets what the scope allows.
+	 * What it allows per thing (`calendar.events`, a part such as `homeassistant.climate`); a
+	 * thing it does not name stays closed. Left out, every everyday thing gets what the scope
+	 * allows.
 	 */
 	grants: AgentGrantsSchema.optional(),
 	/** Days until it stops working; default 90, at most 365. */
@@ -37,19 +38,34 @@ const CreatedSchema = z.object({
 	secret: z.string(),
 	token: ApiTokenSchema,
 });
-const AreaSchema = z.object({
-	/** The extension's id: what a key's `grants` name. */
+const ThingSchema = z.object({
+	/** What a key's `grants` name: a thing (`calendar.events`) or a part (`homeassistant.light`). */
 	id: z.string(),
-	/** It has something to read, to change, and changes a key may apply at once. */
-	reads: z.boolean(),
-	changes: z.boolean(),
-	direct: z.boolean(),
+	/** Its name and a line on what it covers, as translation keys. */
+	label: z.string(),
+	what: z.string().nullable(),
+	/** A high-risk thing opens only by name, and only to suggest. */
+	risk: z.enum(['high']).nullable(),
+	/** Deleting and removing in the area: shown as one switch. */
+	removes: z.boolean(),
+	/** Granted per input (a kind of thing in the home): the actions find the part themselves. */
+	part: z.boolean(),
+	/** Goes with every key (today's date, the key's own suggestions); nothing to choose. */
+	always: z.boolean(),
+	/** What it reads and changes, by translation keys; `direct` when a change may apply at once. */
+	reads: z.array(z.string()),
+	changes: z.array(z.object({ title: z.string(), direct: z.boolean() })),
+});
+const AreaSchema = z.object({
+	/** The extension's id. */
+	id: z.string(),
+	/** For core, the group its things are shown in (`displays`); null for an extension. */
+	group: z.string().nullable(),
+	/** Every change in it needs an admin's permission. */
+	admin: z.boolean(),
 	/** How far the family lets the AI into the area at all (Settings → AI). */
 	aiAccess: z.enum(['off', 'local', 'any']),
-	/** Parts granted one by one (a thermostat, the lights); empty when the area is granted whole. */
-	parts: z.array(
-		z.object({ id: z.string(), label: z.string(), risk: z.enum(['high']).nullable() }),
-	),
+	things: z.array(ThingSchema),
 });
 
 const McpSettingsSchema = z.object({
@@ -112,35 +128,69 @@ export function mountApiTokenRoutes(app: OpenAPIHono<AppEnv>, kernel: Kernel): v
 	});
 	app.openapi(areas, async (c) => {
 		requirePerson(c);
+		const titleOf = (a: AnyActionDefinition) => a.draftTitle ?? a.title;
+		const critical = new Set(
+			kernel.registry.capabilities.filter((cap) => cap.critical === true).map((cap) => cap.id),
+		);
 		const list = kernel.registry.extensions
 			.filter((e) => e.id === 'core' || kernel.features.isOn(e.id))
 			.flatMap((e) => {
-				// Core's own reads (today's date, one's own suggestions) go with every key; what a key
-				// opens of core is the person's own settings.
-				const open = e.actions.filter(
+				const offered = e.actions.filter(
 					(a) =>
 						a.ai &&
 						a.ai.digest === undefined &&
-						a.agent === undefined &&
-						(e.id !== 'core' || (a.ai.agentsOnly === true && !a.readOnly)),
+						a.agent?.never === undefined &&
+						!a.ai.conversationOnly,
 				);
-				const reads = open.some((a) => a.readOnly);
-				const changes = open.some((a) => !a.readOnly && !a.ai?.conversationOnly);
-				if (!reads && !changes) return [];
-				return [
-					{
-						id: e.id,
-						reads,
-						changes,
-						direct: open.some((a) => !a.readOnly && a.ai?.direct === true),
-						aiAccess: kernel.aiAreas.access(e.id),
-						parts: (e.ai?.grants ?? []).map((part) => ({
+				const things = (e.ai?.grants ?? []).map((part) => {
+					const mine = offered.filter((a) =>
+						part.actions ? part.actions.includes(a.id) : a.ai?.thing === part.id,
+					);
+					const reads = mine.filter((a) => a.readOnly);
+					const changes = mine.filter((a) => !a.readOnly);
+					return {
+						group: part.group ?? null,
+						admin:
+							changes.length > 0 &&
+							changes.every((a) => a.requires !== undefined && critical.has(a.requires)),
+						thing: {
 							id: part.id,
 							label: part.label,
+							what: part.what ?? null,
 							risk: part.risk ?? null,
-						})),
-					},
-				];
+							removes: part.removes === true,
+							part: part.actions !== undefined,
+							always: e.id === 'core' && mine.length > 0 && changes.length === 0,
+							reads: reads.map((a) => a.ai?.label ?? a.title),
+							// A whole and a partial change of the same thing read the same to a person:
+							// listed once, at once only when both may be.
+							changes: [...new Set(changes.map(titleOf))].map((title) => ({
+								title,
+								direct: changes
+									.filter((a) => titleOf(a) === title)
+									.every((a) => a.ai?.direct === true),
+							})),
+						},
+					};
+				});
+				const groups = [...new Set(things.map((t) => t.group))];
+				return groups.flatMap((group) => {
+					const inGroup = things.filter(
+						(t) => t.group === group && t.thing.reads.length + t.thing.changes.length > 0,
+					);
+					if (inGroup.length === 0) return [];
+					return [
+						{
+							id: e.id,
+							group,
+							// Only admins change it (a critical capability), or every thing in it is
+							// one a key opens only to suggest, as for the family's settings.
+							admin: inGroup.every((t) => t.admin || t.thing.risk === 'high'),
+							aiAccess: kernel.aiAreas.access(e.id),
+							things: inGroup.map((t) => t.thing),
+						},
+					];
+				});
 			});
 		return c.json({ areas: list }, 200);
 	});

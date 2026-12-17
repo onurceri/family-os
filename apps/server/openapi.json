@@ -7468,13 +7468,13 @@
 													"id": {
 														"type": "string"
 													},
-													"reads": {
-														"type": "boolean"
+													"group": {
+														"type": [
+															"string",
+															"null"
+														]
 													},
-													"changes": {
-														"type": "boolean"
-													},
-													"direct": {
+													"admin": {
 														"type": "boolean"
 													},
 													"aiAccess": {
@@ -7485,7 +7485,7 @@
 															"any"
 														]
 													},
-													"parts": {
+													"things": {
 														"type": "array",
 														"items": {
 															"type": "object",
@@ -7496,6 +7496,12 @@
 																"label": {
 																	"type": "string"
 																},
+																"what": {
+																	"type": [
+																		"string",
+																		"null"
+																	]
+																},
 																"risk": {
 																	"type": [
 																		"string",
@@ -7505,23 +7511,61 @@
 																		"high",
 																		null
 																	]
+																},
+																"removes": {
+																	"type": "boolean"
+																},
+																"part": {
+																	"type": "boolean"
+																},
+																"always": {
+																	"type": "boolean"
+																},
+																"reads": {
+																	"type": "array",
+																	"items": {
+																		"type": "string"
+																	}
+																},
+																"changes": {
+																	"type": "array",
+																	"items": {
+																		"type": "object",
+																		"properties": {
+																			"title": {
+																				"type": "string"
+																			},
+																			"direct": {
+																				"type": "boolean"
+																			}
+																		},
+																		"required": [
+																			"title",
+																			"direct"
+																		]
+																	}
 																}
 															},
 															"required": [
 																"id",
 																"label",
-																"risk"
+																"what",
+																"risk",
+																"removes",
+																"part",
+																"always",
+																"reads",
+																"changes"
 															]
 														}
 													}
 												},
 												"required": [
 													"id",
-													"reads",
-													"changes",
-													"direct",
+													"group",
+													"admin",
 													"aiAccess",
-													"parts"
+													"things"
 												]
 											}
 										}

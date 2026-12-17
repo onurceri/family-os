@@ -1,22 +1,57 @@
 <script lang="ts">
 	import { Button } from '@famos/ui/button';
-	import { ActionSheet, Card, type MenuItem, Notice, Section, Segmented } from '@famos/ui/famos';
-	import { Check, ChevronRight } from '@lucide/svelte';
+	import {
+		ActionSheet,
+		Card,
+		Dialog,
+		type MenuItem,
+		Section,
+		Segmented,
+		Switch,
+	} from '@famos/ui/famos';
+	import {
+		Bot,
+		Check,
+		ChevronRight,
+		DatabaseBackup,
+		Eye,
+		Hand,
+		Lock,
+		Minus,
+		Monitor,
+		Puzzle,
+		Settings2,
+		Sparkles,
+		Trash2,
+		TriangleAlert,
+		User,
+		Zap,
+	} from '@lucide/svelte';
+	import type { Component } from 'svelte';
+	import { contributions } from '#lib/extensions.js';
 	import { t, tDynamic } from '#lib/i18n.svelte.js';
 	import {
 		type AgentLevel,
+		appliesAtOnce,
+		areaCount,
+		areaKey,
+		chosenThings,
 		type GrantArea,
+		type GrantThing,
+		levelOf,
 		levelsFor,
-		PART_LEVELS,
-		readEverything,
+		needsConfirm,
+		opens,
+		removesOf,
+		summaryOf,
 	} from './agent-grants.js';
-	import { areaName as nameOf, levelName as levelLabel } from './names.js';
+	import { areaName, levelName } from './names.js';
 
 	/**
-	 * What a new key may do, one choice per area, and for an area that is granted in parts (the
-	 * home) one per kind of thing, folded until opened. Everything starts off: the person opens
-	 * what the app needs. In a wide container each choice is a segmented control beside its name;
-	 * in a narrow one (a phone) it is one row with the level, and a tap picks from a sheet.
+	 * What a new key may do: per area (folded until opened), one level per kind of thing (events,
+	 * shopping, thermostats), and one switch for deleting and removing. A thing's "N actions"
+	 * lists exactly what it opens. Risky things ask to be confirmed. Everything starts off; a
+	 * summary below says what the key allows. Areas only admins change come last, apart.
 	 */
 	let {
 		areas,
@@ -24,164 +59,479 @@
 		error,
 	}: { areas: GrantArea[]; grants: Record<string, AgentLevel>; error?: string | null } = $props();
 
-	const options = (levels: AgentLevel[]) =>
-		levels.map((level) => ({ value: level, label: levelLabel(level) }));
-	const set = (key: string, level: string) => (grants = { ...grants, [key]: level as AgentLevel });
-	const levelOf = (key: string) => grants[key] ?? 'off';
-	const partsOn = (area: GrantArea) => area.parts.filter((part) => levelOf(part.id) !== 'off');
+	const GROUP_ICONS: Record<string, Component<{ class?: string }>> = {
+		everyday: Sparkles,
+		me: User,
+		family: Settings2,
+		displays: Monitor,
+		ai: Bot,
+		backups: DatabaseBackup,
+		extensions: Puzzle,
+	};
+	const iconOf = (area: GrantArea): Component<{ class?: string }> =>
+		(area.group ? GROUP_ICONS[area.group] : contributions.extension(area.id)?.nav?.[0]?.icon) ??
+		Puzzle;
+	const nameOf = (area: GrantArea) => areaName(area.id, area.group);
 	const open = (area: GrantArea) => area.aiAccess !== 'off';
-	const sorted = $derived(
-		[...areas].sort((a, b) =>
-			a.id === 'core' ? 1 : b.id === 'core' ? -1 : nameOf(a.id).localeCompare(nameOf(b.id)),
-		),
-	);
 
-	/** The choice open in the sheet (narrow containers). */
-	let picking = $state<{ key: string; name: string; levels: AgentLevel[] } | null>(null);
+	const shown = $derived(
+		areas.filter((area) => area.things.some((thing) => !thing.always) || !area.group),
+	);
+	const byName = (a: GrantArea, b: GrantArea) => nameOf(a).localeCompare(nameOf(b));
+	// Extensions by name, then core's own groups in the order core lists them.
+	const everyday = $derived([
+		...shown.filter((a) => !a.admin && a.group === null).sort(byName),
+		...shown.filter((a) => !a.admin && a.group !== null),
+	]);
+	const admin = $derived(shown.filter((a) => a.admin));
+	const always = $derived(areas.flatMap((a) => a.things.filter((thing) => thing.always)));
+
+	const set = (thing: GrantThing, level: AgentLevel) => (grants = { ...grants, [thing.id]: level });
+
+	let confirming = $state<{ area: GrantArea; thing: GrantThing; level: AgentLevel } | null>(null);
+	// A switch the person turned on is put back when they cancel the question it asked.
+	let reset = $state(0);
+	function cancelConfirm() {
+		confirming = null;
+		reset += 1;
+	}
+	function choose(area: GrantArea, thing: GrantThing, level: AgentLevel) {
+		if (needsConfirm(thing, levelOf(grants, thing, area), level)) {
+			confirming = { area, thing, level };
+			return;
+		}
+		set(thing, level);
+	}
+
+	let showing = $state<{ area: GrantArea; thing: GrantThing } | null>(null);
+	let picking = $state<{ area: GrantArea; thing: GrantThing } | null>(null);
 	const sheetItems = $derived.by<MenuItem[]>(() => {
 		if (!picking) return [];
-		const key = picking.key;
-		return picking.levels.map((level) => ({
+		const { area, thing } = picking;
+		return levelsFor(thing, area).map((level) => ({
 			id: level,
-			label: levelLabel(level),
-			icon: levelOf(key) === level ? checkIcon : undefined,
-			onselect: () => set(key, level),
+			label: levelName(level),
+			icon: levelOf(grants, thing, area) === level ? checkIcon : undefined,
+			onselect: () => choose(area, thing, level),
 		}));
 	});
+
+	const summary = $derived.by(() => {
+		const entries = summaryOf(grants, areas);
+		const named = (level: AgentLevel) =>
+			entries
+				.filter((e) => e.level === level)
+				.map((e) => `${nameOf(e.area)}: ${tDynamic(e.thing.label)}`);
+		return { direct: named('direct'), propose: named('propose'), read: named('read') };
+	});
+	const nothing = $derived(
+		summary.direct.length + summary.propose.length + summary.read.length === 0,
+	);
+	const actionCount = (thing: GrantThing) =>
+		t('mcp_grant_actions', { count: thing.reads.length + thing.changes.length });
 </script>
 
 {#snippet checkIcon()}<Check aria-hidden="true" />{/snippet}
 
-{#snippet choice(key: string, name: string, levels: AgentLevel[])}
-	<div class="hidden @xl:block">
-		<Segmented
-			label={name}
-			size="sm"
-			grow
-			value={levelOf(key)}
-			onchange={(level) => set(key, level)}
-			options={options(levels)}
-		/>
-	</div>
-{/snippet}
-
-{#snippet narrow(key: string, name: string, levels: AgentLevel[], strong: boolean)}
+{#snippet count(thing: GrantThing, area: GrantArea)}
 	<button
 		type="button"
-		class="pick flex min-h-11 w-full items-center gap-3 text-start @xl:hidden"
-		aria-label="{name}: {levelLabel(levelOf(key))}"
-		onclick={() => (picking = { key, name, levels })}
+		class="link"
+		onclick={(event) => {
+			event.preventDefault();
+			showing = { area, thing };
+		}}>{actionCount(thing)}</button
 	>
-		<span class="min-w-0 flex-1 {strong ? 'font-semibold' : 'text-[0.9375rem]'}">{name}</span>
-		<span class="text-sm {levelOf(key) === 'off' ? 'text-ink-soft' : 'font-semibold'}"
-			>{levelLabel(levelOf(key))}</span
-		>
-		<ChevronRight class="text-ink-soft size-4 shrink-0" aria-hidden="true" />
-	</button>
 {/snippet}
 
-<div data-testid="agent-grants">
-	<Section label={t('mcp_grants_title')}>
-		{#snippet actions()}
-			<Button variant="ghost" size="sm" onclick={() => (grants = readEverything(grants, areas))}
-				>{t('mcp_grants_read_all')}</Button
+{#snippet areaRow(area: GrantArea)}
+	{@const c = areaCount(grants, area)}
+	{@const Icon = iconOf(area)}
+	{@const removes = removesOf(area)}
+	<details class="area" data-testid="grant-{areaKey(area)}">
+		<summary class="head">
+			<span class="disc" aria-hidden="true"><Icon class="size-[18px]" /></span>
+			<span class="min-w-0 flex-1 font-semibold"
+				>{nameOf(area)}{#if area.admin}<span class="badge">{t('mcp_grants_admin_badge')}</span
+					>{/if}</span
 			>
-		{/snippet}
-		<p class="text-ink-soft max-w-prose text-sm leading-snug">{t('mcp_grants_hint')}</p>
-		<Card rows>
-			{#each sorted as area (area.id)}
-				<div class="@container" data-testid="grant-{area.id}">
-					<div
-						class="grid items-center gap-x-6 gap-y-2 px-4 py-1.5 @lg:px-5 @xl:grid-cols-[minmax(0,1fr)_minmax(0,23rem)] @xl:py-3"
+			{#if c.risky}<TriangleAlert
+					class="text-attention size-4 shrink-0"
+					aria-label={t('mcp_grant_risky_on')}
+				/>{/if}
+			<span class="text-sm {c.on === 0 ? 'text-ink-soft' : 'font-semibold'}"
+				>{c.on === 0
+					? levelName('off')
+					: t('mcp_grant_parts_count', { on: c.on, count: c.total })}</span
+			>
+			<ChevronRight class="chev text-ink-soft size-4 shrink-0" aria-hidden="true" />
+		</summary>
+		<div class="body">
+			{#if !open(area)}
+				<div class="thing grid gap-1">
+					<span class="text-ink-soft text-sm">{t('mcp_grant_area_closed')}</span>
+					<a class="text-ink text-sm font-semibold underline" href="/settings/ai/privacy"
+						>{t('mcp_grant_area_open')}</a
 					>
-						{#if open(area)}
-							{@render narrow(area.id, nameOf(area.id), levelsFor(area), true)}
-							<span class="hidden font-semibold @xl:block">{nameOf(area.id)}</span>
-							{@render choice(area.id, nameOf(area.id), levelsFor(area))}
-						{:else}
-							<div class="grid min-w-0 gap-0.5 py-1.5 @xl:py-0">
-								<span class="font-semibold">{nameOf(area.id)}</span>
-								<small class="text-ink-soft text-sm leading-snug"
-									>{t('mcp_grant_area_closed')}</small
+				</div>
+			{:else}
+				{#each chosenThings(area) as thing (thing.id)}
+					{@const level = levelOf(grants, thing, area)}
+					{@const name = tDynamic(thing.label)}
+					<div class="thing @container" data-testid="grant-thing-{thing.id}">
+						<div class="grid items-center gap-x-5 gap-y-2 @lg:grid-cols-[minmax(0,1fr)_auto]">
+							<div class="grid min-w-0 gap-0.5">
+								<span class="flex items-center gap-1.5 font-semibold"
+									>{#if thing.risk === 'high'}<TriangleAlert
+											class="text-attention size-3.5 shrink-0"
+											aria-hidden="true"
+										/>{/if}{name}</span
+								>
+								<span class="text-ink-soft text-[0.8125rem] leading-snug"
+									>{#if thing.what}{`${tDynamic(thing.what)} · `}{/if}{@render count(
+										thing,
+										area,
+									)}</span
 								>
 							</div>
-							<a
-								class="text-ink pb-1.5 text-sm font-semibold underline @xl:pb-0"
-								href="/settings/ai/privacy">{t('mcp_grant_area_open')}</a
+							<div class="hidden @lg:block">
+								<Segmented
+									label={name}
+									size="sm"
+									value={level}
+									onchange={(value) => choose(area, thing, value as AgentLevel)}
+									options={levelsFor(thing, area).map((value) => ({
+										value,
+										label: levelName(value),
+									}))}
+								/>
+							</div>
+							<button
+								type="button"
+								class="pick flex min-h-11 w-full items-center gap-2 px-3 text-start @lg:hidden"
+								aria-label="{name}: {levelName(level)}"
+								onclick={() => (picking = { area, thing })}
 							>
-						{/if}
-						{#if area.parts.length > 0 && open(area)}
-							<details
-								class="bg-idle group col-span-full mb-1.5 rounded-[var(--r-item)] @xl:mb-0"
-								data-testid="grant-parts-{area.id}"
-							>
-								<summary
-									class="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-[var(--r-item)] px-3 text-sm outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--info)] [&::-webkit-details-marker]:hidden"
+								<span
+									class="min-w-0 flex-1 text-sm {level === 'off'
+										? 'text-ink-soft'
+										: 'font-semibold'}">{levelName(level)}</span
 								>
-									<ChevronRight
-										class="size-4 shrink-0 transition-transform group-open:rotate-90"
-										aria-hidden="true"
-									/>
-									<span class="min-w-0 flex-1 font-semibold">{t('mcp_grant_parts_title')}</span>
-									<span class="text-ink-soft"
-										>{t('mcp_grant_parts_count', {
-											count: area.parts.length,
-											on: partsOn(area).length,
-										})}</span
-									>
-								</summary>
-								<div class="grid gap-1 px-3 pb-3">
-									<p class="text-ink-soft pb-1 text-[0.8125rem] leading-snug">
-										{t('mcp_grant_parts_hint')}
-									</p>
-									{#each area.parts as part (part.id)}
-										<div
-											class="grid items-center gap-x-4 gap-y-1.5 @xl:grid-cols-[minmax(0,1fr)_minmax(0,18rem)] @xl:py-1"
-										>
-											{@render narrow(part.id, tDynamic(part.label), PART_LEVELS, false)}
-											<span class="hidden text-[0.9375rem] @xl:block">{tDynamic(part.label)}</span>
-											{@render choice(part.id, tDynamic(part.label), PART_LEVELS)}
-										</div>
-										{#if part.risk === 'high' && levelOf(part.id) !== 'off'}
-											<Notice tone="warn">{t('mcp_grant_high_risk')}</Notice>
-										{/if}
-									{/each}
-								</div>
-							</details>
-							{#if partsOn(area).length > 0}
-								<div class="col-span-full pb-1.5 @xl:pb-0">
-									<Notice tone="warn">{t('mcp_grant_responsibility')}</Notice>
-								</div>
-							{/if}
-						{/if}
+								<ChevronRight class="text-ink-soft size-4" aria-hidden="true" />
+							</button>
+						</div>
 					</div>
-				</div>
-			{/each}
+				{/each}
+				{#if removes}
+					{@const on = levelOf(grants, removes, area) !== 'off'}
+					{@const switchId = `grant-removes-${areaKey(area)}`}
+					<div class="thing flex items-center gap-4" data-testid="grant-thing-{removes.id}">
+						<span class="grid min-w-0 flex-1 gap-0.5">
+							<label for={switchId} class="flex cursor-pointer items-center gap-1.5 font-semibold"
+								><Trash2 class="text-attention size-3.5 shrink-0" aria-hidden="true" />{t(
+									'mcp_grant_delete',
+								)}</label
+							>
+							<span class="text-ink-soft text-[0.8125rem] leading-snug"
+								>{t('mcp_grant_delete_hint')} · {@render count(removes, area)}</span
+							>
+						</span>
+						<label for={switchId} class="flex cursor-pointer">
+							{#key reset}<Switch
+									id={switchId}
+									checked={on}
+									label={t('mcp_grant_delete_label', { area: nameOf(area) })}
+									onchange={(yes) => choose(area, removes, yes ? 'propose' : 'off')}
+								/>{/key}
+						</label>
+					</div>
+				{/if}
+			{/if}
+		</div>
+	</details>
+{/snippet}
+
+<div class="grid gap-8" data-testid="agent-grants">
+	<Section label={t('mcp_grants_title')}>
+		<p class="text-ink-soft -mt-1 max-w-prose text-sm leading-snug">{t('mcp_grants_hint')}</p>
+		<Card rows>
+			{#each everyday as area (areaKey(area))}{@render areaRow(area)}{/each}
 		</Card>
 		{#if error}<p class="text-attention text-sm font-semibold" role="alert">{error}</p>{/if}
 	</Section>
+
+	{#if admin.length > 0}
+		<Section label={t('mcp_grants_admin')}>
+			<p class="text-ink-soft -mt-1 max-w-prose text-sm leading-snug">
+				{t('mcp_grants_admin_hint')}
+			</p>
+			<Card rows>
+				{#each admin as area (areaKey(area))}{@render areaRow(area)}{/each}
+			</Card>
+		</Section>
+	{/if}
+
+	<Section label={t('mcp_grants_summary_title')}>
+		<Card pad>
+			<div class="sum" data-testid="grant-summary">
+				{#if nothing}
+					<p class="text-ink-soft text-sm">{t('mcp_grants_summary_none')}</p>
+				{/if}
+				{#if summary.direct.length > 0}
+					<div>
+						<p class="sumh">
+							<Zap class="size-4" aria-hidden="true" />{t('mcp_grants_summary_direct')}
+						</p>
+						<p class="list">{summary.direct.join(' · ')}</p>
+					</div>
+				{/if}
+				{#if summary.propose.length > 0}
+					<div>
+						<p class="sumh">
+							<Hand class="size-4" aria-hidden="true" />{t('mcp_grants_summary_propose')}
+						</p>
+						<p class="list">{summary.propose.join(' · ')}</p>
+					</div>
+				{/if}
+				{#if summary.read.length > 0}
+					<div>
+						<p class="sumh">
+							<Eye class="size-4" aria-hidden="true" />{t('mcp_grants_summary_read')}
+						</p>
+						<p class="list">{summary.read.join(' · ')}</p>
+					</div>
+				{/if}
+				{#if always.length > 0}
+					<p class="text-ink-soft text-[0.8125rem] leading-snug">
+						{t('mcp_grants_summary_always', {
+							things: always.map((thing) => tDynamic(thing.label)).join(', '),
+						})}
+					</p>
+				{/if}
+			</div>
+		</Card>
+	</Section>
+
+	<p class="never">
+		<Lock class="size-4 shrink-0 translate-y-0.5" aria-hidden="true" />
+		<span>{t('mcp_grants_never')}</span>
+	</p>
 </div>
 
 <ActionSheet
 	open={picking !== null}
-	title={picking?.name ?? ''}
+	title={picking ? `${nameOf(picking.area)}: ${tDynamic(picking.thing.label)}` : ''}
 	items={sheetItems}
 	cancelLabel={t('cancel')}
 	onclose={() => (picking = null)}
 />
 
+<Dialog
+	open={showing !== null}
+	title={showing
+		? `${nameOf(showing.area)}: ${showing.thing.removes ? t('mcp_grant_delete') : tDynamic(showing.thing.label)}`
+		: ''}
+	onclose={() => (showing = null)}
+>
+	{#if showing}
+		{@const thing = showing.thing}
+		{@const level = levelOf(grants, thing, showing.area)}
+		<div class="grid gap-4 text-sm" data-testid="grant-detail">
+			{#if thing.reads.length > 0}
+				<div>
+					<p class="sumh"><Eye class="size-4" aria-hidden="true" />{t('mcp_grant_detail_see')}</p>
+					<ul class="acts">
+						{#each thing.reads as read (read)}
+							<li class:on={opens(level, false)}>
+								{#if opens(level, false)}<Check class="size-4" />{:else}<Minus
+										class="size-4"
+									/>{/if}{tDynamic(read)}
+							</li>
+						{/each}
+					</ul>
+				</div>
+			{/if}
+			{#if thing.changes.length > 0}
+				<div>
+					<p class="sumh">
+						<Hand class="size-4" aria-hidden="true" />{t('mcp_grant_detail_change')}
+					</p>
+					<ul class="acts">
+						{#each thing.changes as change (change.title)}
+							<li class:on={opens(level, true)}>
+								{#if opens(level, true)}<Check class="size-4" />{:else}<Minus
+										class="size-4"
+									/>{/if}<span
+									>{tDynamic(change.title)}{#if opens(level, true)}<em
+											>{appliesAtOnce(level, change)
+												? t('mcp_grant_at_once')
+												: t('mcp_grant_asks')}</em
+										>{/if}</span
+								>
+							</li>
+						{/each}
+					</ul>
+				</div>
+			{/if}
+		</div>
+	{/if}
+	{#snippet actions()}
+		<Button variant="ghost" onclick={() => (showing = null)}>{t('mcp_grant_close')}</Button>
+	{/snippet}
+</Dialog>
+
+<Dialog
+	open={confirming !== null}
+	title={confirming
+		? confirming.thing.removes
+			? t('mcp_grant_confirm_delete_title', { area: nameOf(confirming.area) })
+			: t('mcp_grant_confirm_title', { thing: tDynamic(confirming.thing.label) })
+		: ''}
+	onclose={cancelConfirm}
+>
+	{#if confirming}
+		<div class="grid gap-3 text-sm" data-testid="grant-confirm">
+			{#if confirming.thing.part}
+				<p>{t('mcp_grant_high_risk')}</p>
+			{:else}
+				<p>
+					{confirming.area.admin ? t('mcp_grant_confirm_admin') : t('mcp_grant_confirm_undo')}
+				</p>
+				<p class="font-semibold">{t('mcp_grant_confirm_asks')}</p>
+			{/if}
+		</div>
+	{/if}
+	{#snippet actions()}
+		<Button variant="ghost" onclick={cancelConfirm}>{t('cancel')}</Button>
+		<Button
+			variant="primary"
+			onclick={() => {
+				if (confirming) set(confirming.thing, confirming.level);
+				confirming = null;
+			}}>{t('mcp_grant_allow')}</Button
+		>
+	{/snippet}
+</Dialog>
+
 <style>
-	.pick {
-		background: none;
+	.head {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		min-height: 60px;
+		padding: 10px 16px;
+		cursor: pointer;
+		list-style: none;
+	}
+	.head::-webkit-details-marker {
+		display: none;
+	}
+	.head:focus-visible {
+		outline: none;
+		box-shadow: inset 0 0 0 2px var(--info);
+	}
+	.area[open] .head :global(.chev) {
+		transform: rotate(90deg);
+	}
+	.disc {
+		display: grid;
+		place-items: center;
+		width: 36px;
+		height: 36px;
+		flex-shrink: 0;
+		border-radius: 999px;
+		background: var(--idle);
+	}
+	.badge {
+		margin-inline-start: 8px;
+		padding: 1px 7px;
+		border-radius: 999px;
+		background: var(--idle);
+		font-size: 0.75rem;
+		font-weight: 600;
+		color: var(--ink-soft);
+		vertical-align: 1px;
+	}
+	.body {
+		padding: 0 16px 8px 64px;
+	}
+	@media (max-width: 640px) {
+		.body {
+			padding-inline-start: 16px;
+		}
+	}
+	.thing {
+		padding: 12px 0;
+		border-top: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
+	}
+	.link {
 		border: 0;
+		background: none;
 		padding: 0;
+		color: var(--ink-soft);
+		font: inherit;
+		text-decoration: underline;
+		text-underline-offset: 3px;
+		cursor: pointer;
+	}
+	.pick {
+		border: 0;
+		border-radius: var(--r-ctl);
+		background: var(--idle);
 		color: inherit;
 		font: inherit;
 		cursor: pointer;
 	}
-	.pick:focus-visible {
-		outline: 2px solid var(--info);
-		outline-offset: 2px;
-		border-radius: 6px;
+	.sum {
+		display: grid;
+		gap: 14px;
+	}
+	.sumh {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		margin: 0 0 4px;
+		font-weight: 600;
+	}
+	.list {
+		margin: 0;
+		padding-inline-start: 22px;
+		font-size: 0.875rem;
+		line-height: 1.5;
+	}
+	.acts {
+		display: grid;
+		gap: 6px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.acts li {
+		display: flex;
+		gap: 8px;
+		align-items: flex-start;
+		color: var(--ink-soft);
+	}
+	.acts li.on {
+		color: var(--ink);
+	}
+	.acts li :global(svg) {
+		flex-shrink: 0;
+		margin-top: 1px;
+	}
+	.acts em {
+		margin-inline-start: 6px;
+		font-style: normal;
+		color: var(--ink-soft);
+		font-size: 0.8125rem;
+	}
+	.never {
+		display: flex;
+		gap: 10px;
+		margin: 0;
+		max-width: 65ch;
+		font-size: 0.875rem;
+		line-height: 1.45;
+		color: var(--ink-soft);
 	}
 </style>

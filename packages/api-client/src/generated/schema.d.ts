@@ -6331,16 +6331,24 @@ export interface operations {
                     "application/json": {
                         areas: {
                             id: string;
-                            reads: boolean;
-                            changes: boolean;
-                            direct: boolean;
+                            group: string | null;
+                            admin: boolean;
                             /** @enum {string} */
                             aiAccess: "off" | "local" | "any";
-                            parts: {
+                            things: {
                                 id: string;
                                 label: string;
+                                what: string | null;
                                 /** @enum {string|null} */
                                 risk: "high" | null;
+                                removes: boolean;
+                                part: boolean;
+                                always: boolean;
+                                reads: string[];
+                                changes: {
+                                    title: string;
+                                    direct: boolean;
+                                }[];
                             }[];
                         }[];
                     };

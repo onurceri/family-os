@@ -1,6 +1,5 @@
 import {
 	type Actor,
-	AGENT_NEVER,
 	type DbExecutor,
 	defineAction,
 	defineEvent,
@@ -511,7 +510,8 @@ export function createThemes(deps: ThemesDeps) {
 
 	const install = defineAction({
 		id: 'core.installThemePack',
-		agent: AGENT_NEVER.admin,
+		draftTitle: 'app:draft_title_install_theme_pack',
+		ai: { agentsOnly: true, thing: 'core.packs', description: 'Install or update a theme pack' },
 		title: 'Install or update a theme pack',
 		input: z.object({
 			pack: ThemePackInputSchema,
@@ -520,7 +520,7 @@ export function createThemes(deps: ThemesDeps) {
 		}),
 		output: z.object({ theme: ThemeSchema, warnings: z.array(z.string()) }),
 		requires: CORE_CAPABILITIES.settingsManage.id,
-		approval: 'never',
+		approval: 'ai',
 		// Writing the pack's files is the action's one effect outside the database. It is idempotent
 		// (the same pack gives the same folder) and the install record below commits with it.
 		async run(uow, input) {
@@ -535,12 +535,13 @@ export function createThemes(deps: ThemesDeps) {
 
 	const remove = defineAction({
 		id: 'core.removeThemePack',
-		agent: AGENT_NEVER.admin,
+		draftTitle: 'app:draft_title_remove_theme_pack',
+		ai: { agentsOnly: true, thing: 'core.packs', description: 'Remove an installed theme pack' },
 		title: 'Remove an installed theme pack',
 		input: z.object({ id: ThemeIdSchema }),
 		output: z.object({ id: z.string() }),
 		requires: CORE_CAPABILITIES.settingsManage.id,
-		approval: 'never',
+		approval: 'ai',
 		async run(uow, input) {
 			const installed = await readJson<InstalledMap>(uow.db, INSTALLED_KEY, {});
 			if (!installed[input.id]) throw new FamosError('not_found', 'That pack is not installed');
@@ -577,6 +578,7 @@ export function createThemes(deps: ThemesDeps) {
 		maxBytes: MAX_PACK_URL_BYTES,
 		actionId: 'core.installThemePackFromUrl',
 		actionTitle: 'Install a theme pack from an address',
+		draftTitle: 'app:draft_title_install_theme_pack_url',
 		actor: 'core.themes',
 		route: {
 			path: '/themes/fetch',
@@ -593,12 +595,17 @@ export function createThemes(deps: ThemesDeps) {
 
 	const setFamilyTheme = defineAction({
 		id: 'core.setFamilyTheme',
-		agent: AGENT_NEVER.admin,
+		draftTitle: 'app:draft_title_set_family_theme',
+		ai: {
+			agentsOnly: true,
+			thing: 'core.family',
+			description: "Choose the family's default theme",
+		},
 		title: "Choose the family's default theme",
 		input: z.object({ theme: ThemeIdSchema }),
 		output: z.object({ theme: z.string() }),
 		requires: CORE_CAPABILITIES.settingsManage.id,
-		approval: 'never',
+		approval: 'ai',
 		async run(uow, input) {
 			assertKnown(input.theme);
 			const choices = await readChoices(uow.db);
@@ -621,6 +628,7 @@ export function createThemes(deps: ThemesDeps) {
 		draftTitle: 'app:draft_title_set_my_theme',
 		approval: 'ai',
 		ai: {
+			thing: 'core.mySettings',
 			agentsOnly: true,
 			addressToMember: true,
 			direct: true,
@@ -646,12 +654,13 @@ export function createThemes(deps: ThemesDeps) {
 
 	const setDisplayTheme = defineAction({
 		id: 'core.setDisplayTheme',
-		agent: AGENT_NEVER.admin,
+		draftTitle: 'app:draft_title_set_display_theme',
+		ai: { agentsOnly: true, thing: 'core.displays', description: 'Choose the theme of a display' },
 		title: 'Choose the theme of a display',
 		input: z.object({ deviceId: z.string().max(80), theme: ThemeIdSchema.nullable() }),
 		output: z.object({ deviceId: z.string(), theme: z.string().nullable() }),
 		requires: CORE_CAPABILITIES.devicesManage.id,
-		approval: 'never',
+		approval: 'ai',
 		async run(uow, input) {
 			if (input.theme) assertKnown(input.theme);
 			const device = await uow.db
@@ -673,12 +682,17 @@ export function createThemes(deps: ThemesDeps) {
 
 	const setFamilyStyle = defineAction({
 		id: 'core.setFamilyStyle',
-		agent: AGENT_NEVER.admin,
+		draftTitle: 'app:draft_title_set_family_style',
+		ai: {
+			agentsOnly: true,
+			thing: 'core.family',
+			description: "Choose the family's default style",
+		},
 		title: "Choose the family's default style",
 		input: z.object({ style: StyleIdSchema }),
 		output: z.object({ style: StyleIdSchema }),
 		requires: CORE_CAPABILITIES.settingsManage.id,
-		approval: 'never',
+		approval: 'ai',
 		async run(uow, input) {
 			const choices = await readStyleChoices(uow.db);
 			await writeJson(
@@ -705,6 +719,7 @@ export function createThemes(deps: ThemesDeps) {
 		draftTitle: 'app:draft_title_set_my_style',
 		approval: 'ai',
 		ai: {
+			thing: 'core.mySettings',
 			agentsOnly: true,
 			addressToMember: true,
 			direct: true,
@@ -730,12 +745,13 @@ export function createThemes(deps: ThemesDeps) {
 
 	const setDisplayStyle = defineAction({
 		id: 'core.setDisplayStyle',
-		agent: AGENT_NEVER.admin,
+		draftTitle: 'app:draft_title_set_display_style',
+		ai: { agentsOnly: true, thing: 'core.displays', description: 'Choose the style of a display' },
 		title: 'Choose the style of a display',
 		input: z.object({ deviceId: z.string().max(80), style: StyleIdSchema.nullable() }),
 		output: z.object({ deviceId: z.string(), style: StyleIdSchema.nullable() }),
 		requires: CORE_CAPABILITIES.devicesManage.id,
-		approval: 'never',
+		approval: 'ai',
 		async run(uow, input) {
 			const device = await uow.db
 				.withTables<CoreTables>()
@@ -756,12 +772,17 @@ export function createThemes(deps: ThemesDeps) {
 
 	const setFamilyTodayBlocks = defineAction({
 		id: 'core.setFamilyTodayBlocks',
-		agent: AGENT_NEVER.admin,
+		draftTitle: 'app:draft_title_set_family_today_blocks',
+		ai: {
+			agentsOnly: true,
+			thing: 'core.family',
+			description: "Choose what the family's Today shows",
+		},
 		title: "Choose what the family's Today shows",
 		input: z.object({ hidden: HiddenBlocksSchema }),
 		output: z.object({ hidden: z.array(z.string()) }),
 		requires: CORE_CAPABILITIES.settingsManage.id,
-		approval: 'never',
+		approval: 'ai',
 		async run(uow, input) {
 			const hidden = hiddenOf(input.hidden) ?? [];
 			const choices = await readHidden(uow.db);
@@ -784,6 +805,7 @@ export function createThemes(deps: ThemesDeps) {
 		draftTitle: 'app:draft_title_set_my_today_blocks',
 		approval: 'ai',
 		ai: {
+			thing: 'core.mySettings',
 			agentsOnly: true,
 			addressToMember: true,
 			direct: true,
@@ -809,12 +831,17 @@ export function createThemes(deps: ThemesDeps) {
 
 	const setDisplayTodayBlocks = defineAction({
 		id: 'core.setDisplayTodayBlocks',
-		agent: AGENT_NEVER.admin,
+		draftTitle: 'app:draft_title_set_display_today_blocks',
+		ai: {
+			agentsOnly: true,
+			thing: 'core.displays',
+			description: "Choose what a display's Today shows",
+		},
 		title: "Choose what a display's Today shows",
 		input: z.object({ deviceId: z.string().max(80), hidden: HiddenBlocksSchema.nullable() }),
 		output: z.object({ deviceId: z.string(), hidden: z.array(z.string()).nullable() }),
 		requires: CORE_CAPABILITIES.devicesManage.id,
-		approval: 'never',
+		approval: 'ai',
 		async run(uow, input) {
 			const device = await uow.db
 				.withTables<CoreTables>()
@@ -836,12 +863,17 @@ export function createThemes(deps: ThemesDeps) {
 
 	const setDisplayTextSize = defineAction({
 		id: 'core.setDisplayTextSize',
-		agent: AGENT_NEVER.admin,
+		draftTitle: 'app:draft_title_set_display_text_size',
+		ai: {
+			agentsOnly: true,
+			thing: 'core.displays',
+			description: 'Choose the text size of a display',
+		},
 		title: 'Choose the text size of a display',
 		input: z.object({ deviceId: z.string().max(80), size: TextSizeSchema }),
 		output: z.object({ deviceId: z.string(), size: TextSizeSchema }),
 		requires: CORE_CAPABILITIES.devicesManage.id,
-		approval: 'never',
+		approval: 'ai',
 		async run(uow, input) {
 			const device = await uow.db
 				.withTables<CoreTables>()
@@ -862,12 +894,17 @@ export function createThemes(deps: ThemesDeps) {
 
 	const setDisplayPages = defineAction({
 		id: 'core.setDisplayPages',
-		agent: AGENT_NEVER.admin,
+		draftTitle: 'app:draft_title_set_display_pages',
+		ai: {
+			agentsOnly: true,
+			thing: 'core.displays',
+			description: 'Choose the pages a display shows between the turns of Today',
+		},
 		title: 'Choose the pages a display shows between the turns of Today',
 		input: z.object({ deviceId: z.string().max(80), rotation: RotationSchema.nullable() }),
 		output: z.object({ deviceId: z.string(), rotation: RotationSchema.nullable() }),
 		requires: CORE_CAPABILITIES.devicesManage.id,
-		approval: 'never',
+		approval: 'ai',
 		async run(uow, input) {
 			const device = await uow.db
 				.withTables<CoreTables>()
@@ -907,6 +944,8 @@ export function createThemes(deps: ThemesDeps) {
 		readOnly: true,
 		requires: CORE_CAPABILITIES.notificationsReceive.id,
 		ai: {
+			thing: 'core.mySettings',
+			label: 'app:agent_read_my_appearance',
 			agentsOnly: true,
 			description:
 				"The person's own theme, style and hidden Today blocks, the family's defaults, and the themes and styles there are to choose from.",

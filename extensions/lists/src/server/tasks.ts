@@ -1,5 +1,4 @@
 import {
-	AGENT_NEVER,
 	assertActiveMembers,
 	type DuplicateContext,
 	defineAction,
@@ -190,6 +189,8 @@ export const addTask = defineAction({
 		);
 	},
 	ai: {
+		thing: 'lists.tasks',
+		direct: true,
 		description:
 			'Adds a to-do for the family: something a person must do, often by a deadline (pay a fee, sign and return a form, buy a gift, call someone). Use the calendar instead for things that happen at a set time.',
 		guidance:
@@ -220,7 +221,7 @@ export const addTask = defineAction({
 
 export const updateTask = defineAction({
 	id: 'lists.updateTask',
-	agent: AGENT_NEVER.whole,
+	ai: { agentsOnly: true, thing: 'lists.tasks', description: 'Change a task' },
 	expose: api.replaceTask,
 	target: ({ id }) => ({
 		table: 'lists_tasks',
@@ -365,6 +366,8 @@ export const changeTask = defineAction({
 		return Object.fromEntries([...keys].map((k) => [k, values[k] ?? null]));
 	},
 	ai: {
+		thing: 'lists.tasks',
+		direct: true,
 		description:
 			'Changes an existing open task: who does it, its deadline, its title or notes. Send only the fields that change. Find the task with lists.openTasks first; never add a second task for the same thing.',
 		guidance:
@@ -456,6 +459,8 @@ export const completeTask = defineAction({
 		input: { id: task.id, ...(task.completionId && { completionId: task.completionId }) },
 	}),
 	ai: {
+		thing: 'lists.tasks',
+		direct: true,
 		description:
 			'Marks an open task done (a repeating one moves on to its next date). Find it with lists.openTasks first.',
 	},
@@ -499,7 +504,8 @@ export const completeTask = defineAction({
 
 export const reopenTask = defineAction({
 	id: 'lists.reopenTask',
-	agent: AGENT_NEVER.undo,
+	draftTitle: 'lists:draft_title_reopen_task',
+	ai: { agentsOnly: true, thing: 'lists.tasks', description: 'Undo a completion of a task' },
 	expose: api.reopenTask,
 	subject: taskTitle,
 	target: ({ id }) => ({
@@ -572,6 +578,8 @@ export const deleteTask = defineAction({
 	approval: { unless: tasksEdit.id, owner: (ctx, { id }) => ownTaskOf(ctx, id) },
 	undo: ({ id }) => ({ actionId: 'lists.restoreTask', input: { id } }),
 	ai: {
+		thing: 'lists.tasks',
+		direct: true,
 		description:
 			'Deletes a task that is no longer needed (use lists.completeTask when it was done). Find it with lists.openTasks first.',
 	},
@@ -591,7 +599,7 @@ export const deleteTask = defineAction({
 /** Takes back the deletion of a task. */
 export const restoreTask = defineAction({
 	id: 'lists.restoreTask',
-	agent: AGENT_NEVER.undo,
+	ai: { agentsOnly: true, thing: 'lists.tasks', description: 'Bring back a deleted task' },
 	title: 'Bring back a deleted task',
 	draftTitle: 'lists:draft_title_restore_task',
 	input: z.object({ id: TaskIdSchema }),
@@ -659,6 +667,8 @@ export const openTasks = defineAction({
 	readOnly: true,
 	requires: listsView.id,
 	ai: {
+		thing: 'lists.tasks',
+		label: 'lists:agent_read_tasks',
 		description:
 			'Lists the family tasks that are not done yet, soonest due first (undated last). Use it for "which tasks are open", "what do I still have to do" or "what is on the list for Sam" questions.',
 	},

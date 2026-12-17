@@ -131,5 +131,15 @@
 	"draft_approve_remove_meal": "Uit het menu halen",
 	"today_meals_title": "Keuken",
 	"today_block": "Maaltijden",
-	"today_block_hint": "Het menu van vandaag."
+	"today_block_hint": "Het menu van vandaag.",
+	"agent_thing_recipes": "Recepten",
+	"agent_thing_recipes_what": "Recepten en hun foto’s",
+	"agent_thing_mealPlan": "Weekmenu",
+	"agent_thing_mealPlan_what": "Wat er wanneer gekookt wordt",
+	"agent_thing_remove": "Verwijderen",
+	"agent_thing_remove_what": "Kan niet ongedaan worden, vraagt het je altijd",
+	"draft_title_set_recipe_photo": "Een receptfoto instellen",
+	"draft_title_add_ingredients_to_shopping": "Ingrediënten op de boodschappenlijst zetten",
+	"agent_read_recipes": "De recepten zien",
+	"agent_read_meal_plan": "Het maaltijdplan zien"
 }

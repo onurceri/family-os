@@ -1,5 +1,4 @@
 import {
-	AGENT_NEVER,
 	appOf,
 	type DigestItem,
 	type DuplicateContext,
@@ -211,6 +210,8 @@ export const postNote = defineAction({
 	// A note whose last day has passed would never be seen.
 	draftDate: (input) => input.endsOn,
 	ai: {
+		thing: 'board.notes',
+		direct: true,
 		description:
 			'Put a short note on the family board, where everyone sees it (a reminder, a message to the family, something to remember). Use it only when a person asked for something to be shared with the whole family.',
 		guidance:
@@ -309,6 +310,8 @@ export const editNote = defineAction({
 	undo: ({ id, before }) =>
 		before ? { actionId: 'board.editNote', input: { id, ...before } } : null,
 	ai: {
+		thing: 'board.notes',
+		direct: true,
 		agentsOnly: true,
 		description:
 			'Change the text, paper or last day of a note on the family board; what is left out stays.',
@@ -335,7 +338,8 @@ export const editNote = defineAction({
 
 export const removeNote = defineAction({
 	id: 'board.removeNote',
-	agent: AGENT_NEVER.remove,
+	draftTitle: 'board:draft_title_remove_note',
+	ai: { agentsOnly: true, thing: 'board.remove', description: 'Take a note off the family board' },
 	expose: api.removeNote,
 	subject: noteSubject,
 	target: ({ id }) => ({ table: 'board_notes', id, versionColumn: 'version' }),
@@ -343,7 +347,7 @@ export const removeNote = defineAction({
 	input: z.object({ id: NoteIdSchema }),
 	output: z.object({ removed: z.boolean() }),
 	requires: boardView.id,
-	approval: 'never',
+	approval: 'ai',
 	async run(uow, { id }) {
 		const row = await tables(uow.db)
 			.selectFrom('board_notes')
@@ -363,13 +367,18 @@ export const removeNote = defineAction({
 
 export const pinNote = defineAction({
 	id: 'board.pinNote',
-	agent: AGENT_NEVER.layout,
+	draftTitle: 'board:draft_title_pin_note',
+	ai: {
+		agentsOnly: true,
+		thing: 'board.notes',
+		description: 'Pin or unpin a note on the family board',
+	},
 	target: ({ id }) => ({ table: 'board_notes', id, versionColumn: 'version' }),
 	title: 'Pin or unpin a note on the family board',
 	input: z.object({ id: NoteIdSchema, pinned: z.boolean() }),
 	output: z.object({ ok: z.literal(true) }),
 	requires: boardManage.id,
-	approval: 'never',
+	approval: 'ai',
 	async run(uow, { id, pinned }) {
 		const row = await loadNote(uow.db, id);
 		if ((row.pinned === 1) !== pinned) {
@@ -388,13 +397,14 @@ export const pinNote = defineAction({
 
 export const moveNote = defineAction({
 	id: 'board.moveNote',
-	agent: AGENT_NEVER.layout,
+	draftTitle: 'board:draft_title_move_note',
+	ai: { agentsOnly: true, thing: 'board.notes', description: 'Move a note on the family board' },
 	target: ({ id }) => ({ table: 'board_notes', id, versionColumn: 'version' }),
 	title: 'Move a note on the family board',
 	input: MoveNoteSchema,
 	output: z.object({ moved: z.boolean() }),
 	requires: boardView.id,
-	approval: 'never',
+	approval: 'ai',
 	async run(uow, { id, before, after }) {
 		const row = await loadNote(uow.db, id);
 		assertMayChange(uow, row);
@@ -456,12 +466,13 @@ export const MARK_SEEN_MAX = 100;
 
 export const markNotesSeen = defineAction({
 	id: 'board.markNotesSeen',
-	agent: AGENT_NEVER.personal,
+	draftTitle: 'board:draft_title_mark_notes_seen',
+	ai: { agentsOnly: true, thing: 'board.notes', description: 'Mark notes as seen' },
 	title: 'Mark notes as seen',
 	input: z.object({ ids: z.array(NoteIdSchema).min(1).max(MARK_SEEN_MAX) }),
 	output: z.object({ marked: z.number() }),
 	requires: boardView.id,
-	approval: 'never',
+	approval: 'ai',
 	async run(uow, { ids }) {
 		const me = memberId(uow.actor);
 		if (!me) return { marked: 0 };
@@ -499,7 +510,8 @@ export const markNotesSeen = defineAction({
 /** Stores the photo the upload route already put in the file store. */
 export const setNotePhoto = defineAction({
 	id: 'board.setNotePhoto',
-	agent: AGENT_NEVER.file,
+	draftTitle: 'board:draft_title_set_note_photo',
+	ai: { agentsOnly: true, thing: 'board.notes', description: 'Set the photo of a note' },
 	title: 'Set the photo of a note',
 	input: z.object({
 		id: NoteIdSchema,
@@ -509,7 +521,7 @@ export const setNotePhoto = defineAction({
 	}),
 	output: z.object({ previousKey: z.string().nullable() }),
 	requires: boardPost.id,
-	approval: 'never',
+	approval: 'ai',
 	async run(uow, { id, key, type }) {
 		if (!key.startsWith(`board/${id}/`))
 			throw new FamosError('bad_request', 'The photo belongs to another note');
@@ -631,6 +643,8 @@ export const aiListNotes = defineAction({
 	readOnly: true,
 	requires: boardView.id,
 	ai: {
+		thing: 'board.notes',
+		label: 'board:agent_read_notes',
 		description:
 			'Lists the notes on the family board now (pinned first, then in the order the family arranged them, newest first otherwise): what the family has told each other, with who wrote it and the last day it stays up.',
 	},

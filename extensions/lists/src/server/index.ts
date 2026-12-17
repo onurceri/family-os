@@ -52,7 +52,25 @@ export default defineExtension({
 	manifest: pkg.famos,
 	messages: { en, tr, de, es, nl },
 	migrations,
-	ai: { context: [aiContext.id, aiContextTasks.id], kinds: listKinds },
+	ai: {
+		context: [aiContext.id, aiContextTasks.id],
+		kinds: listKinds,
+		grants: [
+			{ id: 'lists.tasks', label: 'lists:agent_thing_tasks', what: 'lists:agent_thing_tasks_what' },
+			{
+				id: 'lists.shopping',
+				label: 'lists:agent_thing_shopping',
+				what: 'lists:agent_thing_shopping_what',
+			},
+			{
+				id: 'lists.remove',
+				label: 'lists:agent_thing_remove',
+				what: 'lists:agent_thing_remove_what',
+				risk: 'high',
+				removes: true,
+			},
+		],
+	},
 	actions: [
 		openTasks,
 		shoppingList,

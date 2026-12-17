@@ -87,5 +87,15 @@
 	"kind_note": "Pinnwandnotiz",
 	"draft_note": "Notiz",
 	"draft_until": "Bleibt bis",
-	"draft_approve_post": "An die Pinnwand hängen"
+	"draft_approve_post": "An die Pinnwand hängen",
+	"agent_thing_notes": "Notizen",
+	"agent_thing_notes_what": "Notizen an der Familienpinnwand",
+	"agent_thing_remove": "Löschen und entfernen",
+	"agent_thing_remove_what": "Lässt sich nicht rückgängig machen, fragt dich jedes Mal",
+	"draft_title_remove_note": "Eine Notiz vom Brett nehmen",
+	"draft_title_pin_note": "Eine Notiz anheften oder lösen",
+	"draft_title_move_note": "Eine Notiz auf dem Brett verschieben",
+	"draft_title_mark_notes_seen": "Notizen als gesehen markieren",
+	"draft_title_set_note_photo": "Das Foto einer Notiz festlegen",
+	"agent_read_notes": "Die Notizen auf dem Brett sehen"
 }

@@ -113,5 +113,13 @@
 	"draft_title_archive_item": "Evdeki eşyayı arşivle",
 	"draft_title_add_service": "Fatura veya abonelik ekle",
 	"draft_title_update_service": "Fatura veya aboneliği değiştir",
-	"draft_title_archive_service": "Fatura veya aboneliği arşivle"
+	"draft_title_archive_service": "Fatura veya aboneliği arşivle",
+	"agent_thing_things": "Evler ve eşyalar",
+	"agent_thing_things_what": "Evler ve içlerindeki eşyalar",
+	"agent_thing_services": "Faturalar ve abonelikler",
+	"agent_thing_services_what": "Elektrik, internet, yayın hizmetleri",
+	"agent_thing_remove": "Silme ve kaldırma",
+	"agent_thing_remove_what": "Geri alınamaz, her seferinde sana sorar",
+	"agent_read_homes": "Evleri gör",
+	"agent_read_things": "Evlerdeki eşyaları gör"
 }

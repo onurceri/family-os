@@ -63,7 +63,36 @@ export default defineExtension({
 	manifest: pkg.famos,
 	messages: { en, tr, de, es, nl },
 	migrations,
-	ai: { index: searchIndex, context: [aiContext.id, aiContextEvents.id], kinds: calendarKinds },
+	ai: {
+		index: searchIndex,
+		context: [aiContext.id, aiContextEvents.id],
+		kinds: calendarKinds,
+		grants: [
+			{
+				id: 'calendar.events',
+				label: 'calendar:agent_thing_events',
+				what: 'calendar:agent_thing_events_what',
+			},
+			{
+				id: 'calendar.tags',
+				label: 'calendar:agent_thing_tags',
+				what: 'calendar:agent_thing_tags_what',
+			},
+			{
+				id: 'calendar.subscriptions',
+				label: 'calendar:agent_thing_subscriptions',
+				what: 'calendar:agent_thing_subscriptions_what',
+				risk: 'high',
+			},
+			{
+				id: 'calendar.remove',
+				label: 'calendar:agent_thing_remove',
+				what: 'calendar:agent_thing_remove_what',
+				risk: 'high',
+				removes: true,
+			},
+		],
+	},
 	actions: [
 		findEvents,
 		calendarDigest,

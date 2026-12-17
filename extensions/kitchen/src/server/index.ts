@@ -39,7 +39,29 @@ export default defineExtension({
 	manifest: pkg.famos,
 	messages: { en, tr, de, es, nl },
 	migrations,
-	ai: { index: searchIndex, kinds: [recipeKind, mealKind, mealOffKind] },
+	ai: {
+		index: searchIndex,
+		kinds: [recipeKind, mealKind, mealOffKind],
+		grants: [
+			{
+				id: 'kitchen.recipes',
+				label: 'kitchen:agent_thing_recipes',
+				what: 'kitchen:agent_thing_recipes_what',
+			},
+			{
+				id: 'kitchen.mealPlan',
+				label: 'kitchen:agent_thing_mealPlan',
+				what: 'kitchen:agent_thing_mealPlan_what',
+			},
+			{
+				id: 'kitchen.remove',
+				label: 'kitchen:agent_thing_remove',
+				what: 'kitchen:agent_thing_remove_what',
+				risk: 'high',
+				removes: true,
+			},
+		],
+	},
 	actions: [
 		createRecipe,
 		updateRecipe,

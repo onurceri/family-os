@@ -1,6 +1,5 @@
 import {
 	type Actor,
-	AGENT_NEVER,
 	BACKUP_RUN_JOB,
 	BackupEncryptionChoiceSchema,
 	BackupEncryptionStatusSchema,
@@ -49,12 +48,17 @@ export function createChannelActions(deps: {
 
 	const runBackup = defineAction({
 		id: 'core.runBackup',
-		agent: AGENT_NEVER.admin,
+		draftTitle: 'app:draft_title_run_backup',
+		ai: {
+			agentsOnly: true,
+			thing: 'core.backups',
+			description: 'Back up now: write a backup and send it to the enabled targets',
+		},
 		title: 'Back up now: write a backup and send it to the enabled targets',
 		input: z.object({}),
 		output: z.object({ queued: z.literal(true) }),
 		requires: CORE_CAPABILITIES.settingsManage.id,
-		approval: 'never',
+		approval: 'ai',
 		async run(uow) {
 			person(uow.actor);
 			// Pressing the button twice queues one backup. The writing is a job on the long lane,
@@ -66,13 +70,19 @@ export function createChannelActions(deps: {
 
 	const setBackupEncryption = defineAction({
 		id: 'core.setBackupEncryption',
-		agent: AGENT_NEVER.admin,
+		draftTitle: 'app:draft_title_set_backup_encryption',
+		ai: {
+			agentsOnly: true,
+			thing: 'core.backups',
+			description:
+				'Choose how backups are encrypted before they leave the server (a passphrase is set apart)',
+		},
 		title:
 			'Choose how backups are encrypted before they leave the server (a passphrase is set apart)',
 		input: BackupEncryptionChoiceSchema,
 		output: BackupEncryptionStatusSchema,
 		requires: CORE_CAPABILITIES.settingsManage.id,
-		approval: 'never',
+		approval: 'ai',
 		target: () => ({ table: 'backup_settings', id: '1' }),
 		async prepare(input, actor) {
 			person(actor);
@@ -88,12 +98,17 @@ export function createChannelActions(deps: {
 
 	const updateBackupTarget = defineAction({
 		id: 'core.updateBackupTarget',
-		agent: AGENT_NEVER.admin,
+		draftTitle: 'app:draft_title_update_backup_target',
+		ai: {
+			agentsOnly: true,
+			thing: 'core.backups',
+			description: 'Rename a backup target, change how many copies it keeps, or pause it',
+		},
 		title: 'Rename a backup target, change how many copies it keeps, or pause it',
 		input: BackupTargetEditSchema.extend({ targetId: TargetId }),
 		output: BackupTargetStatusSchema,
 		requires: CORE_CAPABILITIES.settingsManage.id,
-		approval: 'never',
+		approval: 'ai',
 		target: targetRow,
 		async run(uow, { targetId, ...patch }) {
 			person(uow.actor);
@@ -103,12 +118,17 @@ export function createChannelActions(deps: {
 
 	const deleteBackupTarget = defineAction({
 		id: 'core.deleteBackupTarget',
-		agent: AGENT_NEVER.admin,
+		draftTitle: 'app:draft_title_delete_backup_target',
+		ai: {
+			agentsOnly: true,
+			thing: 'core.backupsRemove',
+			description: 'Remove a backup target (files already uploaded stay where they are)',
+		},
 		title: 'Remove a backup target (files already uploaded stay where they are)',
 		input: z.object({ targetId: TargetId }),
 		output: z.object({ targetId: z.string() }),
 		requires: CORE_CAPABILITIES.settingsManage.id,
-		approval: 'never',
+		approval: 'ai',
 		target: targetRow,
 		async run(uow, { targetId }) {
 			person(uow.actor);
@@ -119,12 +139,17 @@ export function createChannelActions(deps: {
 
 	const disconnectEmail = defineAction({
 		id: 'core.disconnectEmail',
-		agent: AGENT_NEVER.admin,
+		draftTitle: 'app:draft_title_disconnect_email',
+		ai: {
+			agentsOnly: true,
+			thing: 'core.backupsRemove',
+			description: 'Forget the family mailbox and its password (the allowed senders stay)',
+		},
 		title: 'Forget the family mailbox and its password (the allowed senders stay)',
 		input: z.object({}),
 		output: z.object({}),
 		requires: CORE_CAPABILITIES.settingsManage.id,
-		approval: 'never',
+		approval: 'ai',
 		target: () => ({ table: 'email_settings', id: '1' }),
 		async run(uow) {
 			person(uow.actor);
@@ -136,12 +161,18 @@ export function createChannelActions(deps: {
 
 	const addEmailSender = defineAction({
 		id: 'core.addEmailSender',
-		agent: AGENT_NEVER.admin,
+		draftTitle: 'app:draft_title_add_email_sender',
+		ai: {
+			agentsOnly: true,
+			thing: 'core.mail',
+			description:
+				'Let an address mail the Inbox, as one member (replaces the entry of the same address)',
+		},
 		title: 'Let an address mail the Inbox, as one member (replaces the entry of the same address)',
 		input: EmailSenderInputSchema,
 		output: EmailSenderSchema,
 		requires: CORE_CAPABILITIES.settingsManage.id,
-		approval: 'never',
+		approval: 'ai',
 		target: (input) => ({ table: 'email_senders', idColumn: 'address', id: input.address }),
 		async run(uow, input) {
 			person(uow.actor);
@@ -156,12 +187,17 @@ export function createChannelActions(deps: {
 
 	const removeEmailSender = defineAction({
 		id: 'core.removeEmailSender',
-		agent: AGENT_NEVER.admin,
+		draftTitle: 'app:draft_title_remove_email_sender',
+		ai: {
+			agentsOnly: true,
+			thing: 'core.backupsRemove',
+			description: 'Stop accepting mail from an address',
+		},
 		title: 'Stop accepting mail from an address',
 		input: z.object({ address: z.string().trim().toLowerCase().min(1).max(320) }),
 		output: z.object({ address: z.string() }),
 		requires: CORE_CAPABILITIES.settingsManage.id,
-		approval: 'never',
+		approval: 'ai',
 		target: (input) => ({ table: 'email_senders', idColumn: 'address', id: input.address }),
 		async run(uow, { address }) {
 			person(uow.actor);
@@ -173,12 +209,17 @@ export function createChannelActions(deps: {
 
 	const checkEmailNow = defineAction({
 		id: 'core.checkEmailNow',
-		agent: AGENT_NEVER.admin,
+		draftTitle: 'app:draft_title_check_email_now',
+		ai: {
+			agentsOnly: true,
+			thing: 'core.mail',
+			description: 'Check the family mailbox now (the worker does it in the background)',
+		},
 		title: 'Check the family mailbox now (the worker does it in the background)',
 		input: z.object({}),
 		output: z.object({ queued: z.literal(true) }),
 		requires: CORE_CAPABILITIES.settingsManage.id,
-		approval: 'never',
+		approval: 'ai',
 		async run(uow) {
 			person(uow.actor);
 			await uow.enqueue(EMAIL_POLL_JOB, {}, { dedupeKey: EMAIL_POLL_JOB });
@@ -188,13 +229,14 @@ export function createChannelActions(deps: {
 
 	const unlinkTelegram = defineAction({
 		id: 'core.unlinkTelegram',
-		agent: AGENT_NEVER.access,
+		draftTitle: 'app:draft_title_unlink_telegram',
+		ai: { agentsOnly: true, thing: 'core.myRemove', description: 'Unlink my Telegram account' },
 		title: 'Unlink my Telegram account',
 		input: z.object({}),
 		output: z.object({}),
 		// Everyone may end the link of their own account; it changes nothing for anyone else.
 		requires: CORE_CAPABILITIES.notificationsReceive.id,
-		approval: 'never',
+		approval: 'ai',
 		async run(uow) {
 			const actor = person(uow.actor);
 			await deps.telegram.in(uow.db).unlink(actor.memberId);

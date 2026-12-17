@@ -113,5 +113,13 @@
 	"draft_title_archive_item": "Gegenstand in einem Zuhause archivieren",
 	"draft_title_add_service": "Versorgungsvertrag oder Abo hinzufügen",
 	"draft_title_update_service": "Versorgungsvertrag oder Abo ändern",
-	"draft_title_archive_service": "Versorgungsvertrag oder Abo archivieren"
+	"draft_title_archive_service": "Versorgungsvertrag oder Abo archivieren",
+	"agent_thing_things": "Wohnungen und Dinge",
+	"agent_thing_things_what": "Wohnungen und die Dinge darin",
+	"agent_thing_services": "Verträge und Abos",
+	"agent_thing_services_what": "Strom, Internet, Streaming",
+	"agent_thing_remove": "Löschen und entfernen",
+	"agent_thing_remove_what": "Lässt sich nicht rückgängig machen, fragt dich jedes Mal",
+	"agent_read_homes": "Die Wohnungen sehen",
+	"agent_read_things": "Die Dinge in den Wohnungen sehen"
 }

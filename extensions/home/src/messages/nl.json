@@ -113,5 +113,13 @@
 	"draft_title_archive_item": "Een ding in een woning archiveren",
 	"draft_title_add_service": "Een nutsvoorziening of abonnement toevoegen",
 	"draft_title_update_service": "Een nutsvoorziening of abonnement wijzigen",
-	"draft_title_archive_service": "Een nutsvoorziening of abonnement archiveren"
+	"draft_title_archive_service": "Een nutsvoorziening of abonnement archiveren",
+	"agent_thing_things": "Huizen en spullen",
+	"agent_thing_things_what": "Huizen en de spullen erin",
+	"agent_thing_services": "Nutsvoorzieningen en abonnementen",
+	"agent_thing_services_what": "Stroom, internet, streaming",
+	"agent_thing_remove": "Verwijderen",
+	"agent_thing_remove_what": "Kan niet ongedaan worden, vraagt het je altijd",
+	"agent_read_homes": "De woningen zien",
+	"agent_read_things": "De spullen in de woningen zien"
 }

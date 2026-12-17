@@ -174,7 +174,7 @@ describe('setItemControl', () => {
 		expect(await allow(sensor.id, false, false)).toMatchObject({ output: { control: false } });
 	});
 
-	it('cannot be run or suggested by the AI', async () => {
+	it('cannot be run or suggested by the assistant, nor by a key that does not name the setup', async () => {
 		const light = await add('light.ceiling_lights');
 		for (const mode of ['conversation', 'share', 'agent'] as const)
 			await expect(
@@ -183,12 +183,17 @@ describe('setItemControl', () => {
 					mode,
 					source: 'assistant',
 					onBehalfOf: admin.memberId,
+					grants: { '*': 'direct', homeassistant: 'direct' },
 				}),
 			).rejects.toBeTruthy();
 		expect(await k.route('core.listDrafts').call({ actor: admin, query: { limit: 50 } })).toEqual(
 			[],
 		);
-		expect(k.registry.actions.get('homeassistant.setItemControl')?.ai).toBeUndefined();
+		// Only an outside agent whose key names the setup may suggest it.
+		expect(k.registry.actions.get('homeassistant.setItemControl')?.ai).toMatchObject({
+			agentsOnly: true,
+			thing: 'homeassistant.setup',
+		});
 	});
 });
 

@@ -94,5 +94,12 @@
 	"draft_title_update_vehicle": "Change a vehicle",
 	"draft_title_archive_vehicle": "Archive a vehicle",
 	"draft_title_add_log": "Add a service or repair",
-	"draft_title_remove_log": "Remove a service or repair"
+	"draft_title_remove_log": "Remove a service or repair",
+	"agent_thing_vehicles": "Vehicles",
+	"agent_thing_vehicles_what": "Vehicles and their details",
+	"agent_thing_log": "Service log",
+	"agent_thing_log_what": "Services and repairs",
+	"agent_thing_remove": "Delete and remove",
+	"agent_thing_remove_what": "Cannot be undone, always asks you",
+	"agent_read_vehicles": "See the vehicles"
 }

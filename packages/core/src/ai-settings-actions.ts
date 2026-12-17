@@ -1,6 +1,5 @@
 import {
 	type Actor,
-	AGENT_NEVER,
 	type AiSettingsAdmin,
 	defineAction,
 	FamosError,
@@ -40,12 +39,17 @@ export function createAiSettingsActions(deps: { settings: AiSettingsAdmin }) {
 
 	const addAiProvider = defineAction({
 		id: 'core.addAiProvider',
-		agent: AGENT_NEVER.admin,
+		draftTitle: 'app:draft_title_add_ai_provider',
+		ai: {
+			agentsOnly: true,
+			thing: 'core.ai',
+			description: 'Add an AI provider (its key is set apart)',
+		},
 		title: 'Add an AI provider (its key is set apart)',
 		input: ProviderCreateSchema,
 		output: ProviderRecordSchema,
 		requires: CORE_CAPABILITIES.aiManage.id,
-		approval: 'never',
+		approval: 'ai',
 		async run(uow, input) {
 			person(uow.actor);
 			return deps.settings.in(uow.db).createProvider(input);
@@ -54,7 +58,13 @@ export function createAiSettingsActions(deps: { settings: AiSettingsAdmin }) {
 
 	const updateAiProvider = defineAction({
 		id: 'core.updateAiProvider',
-		agent: AGENT_NEVER.admin,
+		draftTitle: 'app:draft_title_update_ai_provider',
+		ai: {
+			agentsOnly: true,
+			thing: 'core.ai',
+			description:
+				'Rename an AI provider or change its address (a new address drops its stored key)',
+		},
 		title: 'Rename an AI provider or change its address (a new address drops its stored key)',
 		input: ProviderEditSchema.extend({ providerId: ProviderId }),
 		output: z.object({
@@ -63,7 +73,7 @@ export function createAiSettingsActions(deps: { settings: AiSettingsAdmin }) {
 			keyDropped: z.boolean(),
 		}),
 		requires: CORE_CAPABILITIES.aiManage.id,
-		approval: 'never',
+		approval: 'ai',
 		target: providerTarget,
 		async run(uow, { providerId, ...patch }) {
 			person(uow.actor);
@@ -75,12 +85,17 @@ export function createAiSettingsActions(deps: { settings: AiSettingsAdmin }) {
 
 	const deleteAiProvider = defineAction({
 		id: 'core.deleteAiProvider',
-		agent: AGENT_NEVER.admin,
+		draftTitle: 'app:draft_title_delete_ai_provider',
+		ai: {
+			agentsOnly: true,
+			thing: 'core.aiRemove',
+			description: 'Remove an AI provider; the jobs that used it become unset',
+		},
 		title: 'Remove an AI provider; the jobs that used it become unset',
 		input: z.object({ providerId: ProviderId }),
 		output: z.object({ providerId: z.string() }),
 		requires: CORE_CAPABILITIES.aiManage.id,
-		approval: 'never',
+		approval: 'ai',
 		target: providerTarget,
 		async run(uow, { providerId }) {
 			person(uow.actor);
@@ -92,12 +107,13 @@ export function createAiSettingsActions(deps: { settings: AiSettingsAdmin }) {
 
 	const setAiRoles = defineAction({
 		id: 'core.setAiRoles',
-		agent: AGENT_NEVER.admin,
+		draftTitle: 'app:draft_title_set_ai_roles',
+		ai: { agentsOnly: true, thing: 'core.ai', description: 'Choose the model for each AI job' },
 		title: 'Choose the model for each AI job',
 		input: RolesSchema,
 		output: RolesSchema,
 		requires: CORE_CAPABILITIES.aiManage.id,
-		approval: 'never',
+		approval: 'ai',
 		async run(uow, input) {
 			person(uow.actor);
 			const roles = await deps.settings.in(uow.db).setRoles(input);
@@ -109,12 +125,17 @@ export function createAiSettingsActions(deps: { settings: AiSettingsAdmin }) {
 
 	const setAiLimits = defineAction({
 		id: 'core.setAiLimits',
-		agent: AGENT_NEVER.admin,
+		draftTitle: 'app:draft_title_set_ai_limits',
+		ai: {
+			agentsOnly: true,
+			thing: 'core.ai',
+			description: 'Set the monthly budget and call limit of the AI',
+		},
 		title: 'Set the monthly budget and call limit of the AI',
 		input: LimitsSchema,
 		output: LimitsSchema,
 		requires: CORE_CAPABILITIES.aiManage.id,
-		approval: 'never',
+		approval: 'ai',
 		async run(uow, input) {
 			person(uow.actor);
 			return deps.settings.in(uow.db).setLimits(input);
@@ -123,12 +144,17 @@ export function createAiSettingsActions(deps: { settings: AiSettingsAdmin }) {
 
 	const setAiPrivacy = defineAction({
 		id: 'core.setAiPrivacy',
-		agent: AGENT_NEVER.admin,
+		draftTitle: 'app:draft_title_set_ai_privacy',
+		ai: {
+			agentsOnly: true,
+			thing: 'core.ai',
+			description: 'Set what the AI may see and how providers must treat it',
+		},
 		title: 'Set what the AI may see and how providers must treat it',
 		input: PrivacySchema,
 		output: PrivacySchema,
 		requires: CORE_CAPABILITIES.aiManage.id,
-		approval: 'never',
+		approval: 'ai',
 		async run(uow, input) {
 			person(uow.actor);
 			return deps.settings.in(uow.db).setPrivacy(input);
@@ -137,12 +163,17 @@ export function createAiSettingsActions(deps: { settings: AiSettingsAdmin }) {
 
 	const setAiSwitches = defineAction({
 		id: 'core.setAiSwitches',
-		agent: AGENT_NEVER.admin,
+		draftTitle: 'app:draft_title_set_ai_switches',
+		ai: {
+			agentsOnly: true,
+			thing: 'core.ai',
+			description: 'Turn the AI, or single AI features, on or off',
+		},
 		title: 'Turn the AI, or single AI features, on or off',
 		input: SwitchesSchema,
 		output: SwitchesSchema,
 		requires: CORE_CAPABILITIES.aiManage.id,
-		approval: 'never',
+		approval: 'ai',
 		async run(uow, input) {
 			person(uow.actor);
 			return deps.settings.in(uow.db).setSwitches(input);

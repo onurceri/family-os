@@ -135,5 +135,15 @@
 	"draft_approve_remove_meal": "Quitar",
 	"today_meals_title": "Cocina",
 	"today_block": "Comidas",
-	"today_block_hint": "El plan de comidas de hoy."
+	"today_block_hint": "El plan de comidas de hoy.",
+	"agent_thing_recipes": "Recetas",
+	"agent_thing_recipes_what": "Recetas y sus fotos",
+	"agent_thing_mealPlan": "Menú",
+	"agent_thing_mealPlan_what": "Qué se cocina y cuándo",
+	"agent_thing_remove": "Borrar y quitar",
+	"agent_thing_remove_what": "No se puede deshacer, siempre te pregunta",
+	"draft_title_set_recipe_photo": "Poner la foto de una receta",
+	"draft_title_add_ingredients_to_shopping": "Poner ingredientes en la lista de la compra",
+	"agent_read_recipes": "Ver las recetas",
+	"agent_read_meal_plan": "Ver el plan de comidas"
 }

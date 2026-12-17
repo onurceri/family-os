@@ -216,5 +216,17 @@
 	"draft_title_clear_bought": "Gekaufte Artikel entfernen",
 	"draft_title_create_shopping_list": "Einkaufsliste erstellen",
 	"draft_title_rename_shopping_list": "Einkaufsliste umbenennen",
-	"draft_title_archive_shopping_list": "Einkaufsliste entfernen"
+	"draft_title_archive_shopping_list": "Einkaufsliste entfernen",
+	"agent_thing_tasks": "Aufgaben",
+	"agent_thing_tasks_what": "Aufgaben, wer sie erledigt, wann",
+	"agent_thing_shopping": "Einkauf",
+	"agent_thing_shopping_what": "Einkaufslisten und Artikel",
+	"agent_thing_remove": "Löschen und entfernen",
+	"agent_thing_remove_what": "Lässt sich nicht rückgängig machen, fragt dich jedes Mal",
+	"draft_title_reopen_task": "Eine Aufgabe wieder öffnen",
+	"draft_title_update_shopping_item": "Einen Einkaufsartikel ändern",
+	"draft_title_restore_shopping_item": "Einen Einkaufsartikel zurücklegen",
+	"draft_title_restore_shopping_items": "Einkaufsartikel zurücklegen",
+	"agent_read_tasks": "Die offenen Aufgaben sehen",
+	"agent_read_shopping": "Die Einkaufslisten sehen"
 }

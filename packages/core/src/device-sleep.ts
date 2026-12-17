@@ -1,11 +1,4 @@
-import {
-	AGENT_NEVER,
-	type DbExecutor,
-	defineAction,
-	defineRoute,
-	FamosError,
-	idSchema,
-} from '@famos/sdk';
+import { type DbExecutor, defineAction, defineRoute, FamosError, idSchema } from '@famos/sdk';
 import { z } from 'zod';
 import { CORE_CAPABILITIES } from './core-capabilities.ts';
 import { deviceSleepChanged, displaySleepChanged } from './core-events.ts';
@@ -50,12 +43,17 @@ export async function sleepOf(db: DbExecutor, deviceId: string): Promise<SleepWi
 
 export const setDeviceSleep = defineAction({
 	id: 'core.setDeviceSleep',
-	agent: AGENT_NEVER.admin,
+	draftTitle: 'app:draft_title_set_device_sleep',
+	ai: {
+		agentsOnly: true,
+		thing: 'core.displays',
+		description: 'Set the hours a screen or a family device goes dark, or turn them off',
+	},
 	title: 'Set the hours a screen or a family device goes dark, or turn them off',
 	input: z.object({ deviceId: idSchema('device'), sleep: SleepWindowSchema.nullable() }),
 	output: z.object({ deviceId: z.string(), sleep: SleepWindowSchema.nullable() }),
 	requires: CORE_CAPABILITIES.devicesManage.id,
-	approval: 'never',
+	approval: 'ai',
 	async run(uow, input) {
 		const table = uow.db.withTables<CoreTables>();
 		const active = new Set(

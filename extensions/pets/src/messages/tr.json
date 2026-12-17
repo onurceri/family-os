@@ -107,5 +107,12 @@
 	"draft_title_archive_pet": "Evcil hayvanı arşivle",
 	"draft_title_add_treatment": "Uygulama ekle",
 	"draft_title_remove_treatment": "Uygulamayı kaldır",
-	"draft_title_undo_treatment": "Uygulama eklemeyi geri al"
+	"draft_title_undo_treatment": "Uygulama eklemeyi geri al",
+	"agent_thing_pets": "Evcil hayvanlar",
+	"agent_thing_pets_what": "Evcil hayvanlar ve bilgileri",
+	"agent_thing_treatments": "Tedaviler",
+	"agent_thing_treatments_what": "Aşılar, ilaçlar, kontroller",
+	"agent_thing_remove": "Silme ve kaldırma",
+	"agent_thing_remove_what": "Geri alınamaz, her seferinde sana sorar",
+	"agent_read_pets": "Evcil hayvanları gör"
 }

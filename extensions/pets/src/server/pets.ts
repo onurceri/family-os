@@ -1,6 +1,5 @@
 import { addPickedObligations, type CompletedObligationSchema } from '@famos/ext-records/contract';
 import {
-	AGENT_NEVER,
 	AiContextSchema,
 	assertActiveMembers,
 	defineAction,
@@ -71,6 +70,8 @@ export const addPet = defineAction({
 	approval: { unless: petsEdit.id },
 	undo: ({ id }) => ({ actionId: 'pets.archivePet', input: { id } }),
 	ai: {
+		thing: 'pets.pets',
+		direct: true,
 		agentsOnly: true,
 		description:
 			'Add a household pet: its name, species and, when known, breed, sex, birth date, vet and who looks after it. Only for a pet the family has; look at the pets first so none is added twice.',
@@ -130,6 +131,8 @@ export const updatePet = defineAction({
 	undo: ({ id, before }) =>
 		before ? { actionId: 'pets.updatePet', input: { id, pet: before } } : null,
 	ai: {
+		thing: 'pets.pets',
+		direct: true,
 		agentsOnly: true,
 		description:
 			'Change a household pet: send every field as it should be afterwards (read the pet first and keep what does not change).',
@@ -157,7 +160,7 @@ export const updatePet = defineAction({
 /** Hides the pet and its obligations and papers (kept, no more reminders). */
 export const archivePet = defineAction({
 	id: 'pets.archivePet',
-	agent: AGENT_NEVER.remove,
+	ai: { agentsOnly: true, thing: 'pets.remove', description: 'Archive a pet' },
 	target: ({ id }) => ({ table: 'pets_pets', id, liveColumn: 'archived_at' }),
 	title: 'Archive a pet',
 	draftTitle: 'pets:draft_title_archive_pet',
@@ -204,6 +207,8 @@ export const addTreatment = defineAction({
 		input: { id, ...(completion && { completion }) },
 	}),
 	ai: {
+		thing: 'pets.treatments',
+		direct: true,
 		description:
 			'Record a treatment given to a household pet from a vet card, a vet receipt or a message: a vaccination, a parasite treatment, a check-up or a medication, with the date and the product. The pet must be one of the household pets.',
 		guidance:
@@ -258,7 +263,7 @@ export const addTreatment = defineAction({
 
 export const removeTreatment = defineAction({
 	id: 'pets.removeTreatment',
-	agent: AGENT_NEVER.remove,
+	ai: { agentsOnly: true, thing: 'pets.remove', description: 'Remove a treatment' },
 	target: ({ id }) => ({ table: 'pets_treatments', id }),
 	title: 'Remove a treatment',
 	draftTitle: 'pets:draft_title_remove_treatment',
@@ -285,7 +290,7 @@ export const removeTreatment = defineAction({
  */
 export const undoTreatment = defineAction({
 	id: 'pets.undoTreatment',
-	agent: AGENT_NEVER.undo,
+	ai: { agentsOnly: true, thing: 'pets.treatments', description: 'Take back adding a treatment' },
 	target: ({ id }) => ({ table: 'pets_treatments', id }),
 	title: 'Take back adding a treatment',
 	draftTitle: 'pets:draft_title_undo_treatment',
@@ -331,6 +336,8 @@ export const aiContext = defineAction({
 	readOnly: true,
 	requires: petsView.id,
 	ai: {
+		thing: 'pets.pets',
+		label: 'pets:agent_read_pets',
 		description:
 			'Lists the household pets: name, species and breed. Use it to find which pet a question is about.',
 	},

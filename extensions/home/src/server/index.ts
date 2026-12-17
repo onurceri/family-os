@@ -28,7 +28,26 @@ export default defineExtension({
 	messages: { en, tr, de, es, nl },
 	migrations,
 	recordIds: ['home', 'home_item', 'home_service'],
-	ai: { context: [aiContext.id, aiContextItems.id], index: searchIndex, kinds: [itemKind] },
+	ai: {
+		context: [aiContext.id, aiContextItems.id],
+		index: searchIndex,
+		kinds: [itemKind],
+		grants: [
+			{ id: 'home.things', label: 'home:agent_thing_things', what: 'home:agent_thing_things_what' },
+			{
+				id: 'home.services',
+				label: 'home:agent_thing_services',
+				what: 'home:agent_thing_services_what',
+			},
+			{
+				id: 'home.remove',
+				label: 'home:agent_thing_remove',
+				what: 'home:agent_thing_remove_what',
+				risk: 'high',
+				removes: true,
+			},
+		],
+	},
 	actions: [
 		addHome,
 		updateHome,

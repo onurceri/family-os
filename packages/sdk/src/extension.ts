@@ -103,9 +103,11 @@ export interface AiExtensionHints {
 	 */
 	kinds?: readonly MentionKindDefinition[];
 	/**
-	 * Parts of the area an agent's key grants one by one (a thermostat, lights, arming the alarm),
-	 * for an area whose actions name one with `ai.grant`. Ids are `<extension id>.<part>`; `label`
-	 * is a catalog key; `risk: 'high'` asks the person to confirm when they grant it.
+	 * The things an agent's key grants one by one (events, tasks, the lights), each to its own
+	 * level. Actions name theirs with `ai.thing`, or per input with `ai.grant`. Ids are
+	 * `<extension id>.<thing>`; `label` and `what` are catalog keys; `risk: 'high'` marks what
+	 * cannot be undone or reaches far: a key opens it only by name, only to suggest, and the
+	 * person confirms it. `group` sorts core's things into the areas a person sees.
 	 */
 	grants?: readonly AgentGrantPart[];
 }
@@ -114,7 +116,16 @@ export interface AiExtensionHints {
 export interface AgentGrantPart {
 	id: string;
 	label: string;
+	what?: string;
 	risk?: 'high';
+	group?: string;
+	/** The area's deleting and removing, which a person opens with one switch. */
+	removes?: boolean;
+	/**
+	 * For a part named per input: the actions (`ai.grant`) that may fall under it, for the list of
+	 * what a key opens.
+	 */
+	actions?: readonly string[];
 }
 
 /** One entity as search reads it: plain text, which core cuts into chunks and embeds. */

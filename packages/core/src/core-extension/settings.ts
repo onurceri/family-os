@@ -15,12 +15,13 @@ export function createSettings(
 ) {
 	const setFeatureEnabled = defineAction({
 		id: 'core.setFeatureEnabled',
-		agent: AGENT_NEVER.admin,
+		draftTitle: 'app:draft_title_set_feature_enabled',
+		ai: { agentsOnly: true, thing: 'core.extensions', description: 'Turn an extension on or off' },
 		title: 'Turn an extension on or off',
 		input: z.object({ extensionId: z.string(), enabled: z.boolean() }),
 		output: z.object({ extensionId: z.string(), enabled: z.boolean() }),
 		requires: CORE_CAPABILITIES.featuresManage.id,
-		approval: 'never',
+		approval: 'ai',
 		async run(uow, input) {
 			if (!deps.extensionIds().includes(input.extensionId))
 				throw new FamosError('bad_request', `Unknown extension "${input.extensionId}"`);
@@ -70,12 +71,17 @@ export function createSettings(
 
 	const updateFamilySettings = defineAction({
 		id: 'core.updateFamilySettings',
-		agent: AGENT_NEVER.admin,
+		draftTitle: 'app:draft_title_update_family_settings',
+		ai: {
+			agentsOnly: true,
+			thing: 'core.family',
+			description: 'Change family settings (time zone, language, region formats)',
+		},
 		title: 'Change family settings (time zone, language, region formats)',
 		input: FamilySettingsSchema.omit({ name: true }).partial(),
 		output: FamilySettingsSchema,
 		requires: CORE_CAPABILITIES.settingsManage.id,
-		approval: 'never',
+		approval: 'ai',
 		async run(uow, input) {
 			if (input.locale) languages.assertKnown(input.locale);
 			const next = { ...(await readFamilySettings(uow.db)), ...input };
@@ -88,12 +94,13 @@ export function createSettings(
 
 	const setFamilyName = defineAction({
 		id: 'core.setFamilyName',
-		agent: AGENT_NEVER.admin,
+		draftTitle: 'app:draft_title_set_family_name',
+		ai: { agentsOnly: true, thing: 'core.family', description: 'Set or clear the family name' },
 		title: 'Set or clear the family name',
 		input: z.object({ name: z.string().trim().max(60) }),
 		output: z.object({ name: z.string().nullable() }),
 		requires: CORE_CAPABILITIES.settingsManage.id,
-		approval: 'never',
+		approval: 'ai',
 		async run(uow, input) {
 			const { name: _old, ...rest } = await readFamilySettings(uow.db);
 			const name = input.name === '' ? null : input.name;

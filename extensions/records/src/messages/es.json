@@ -119,5 +119,14 @@
 	"draft_title_archive_for_record": "Archivar lo que pertenece a un registro",
 	"draft_title_rename_record": "Cambiar el nombre de un registro",
 	"draft_title_update_document": "Cambiar un documento",
-	"draft_title_detach_document": "Quitar un documento de un registro"
+	"draft_title_detach_document": "Quitar un documento de un registro",
+	"agent_thing_duties": "Obligaciones y fechas",
+	"agent_thing_duties_what": "Renovaciones, inspecciones, pagos",
+	"agent_thing_papers": "Documentos",
+	"agent_thing_papers_what": "Documentos archivados en un registro",
+	"agent_thing_remove": "Borrar y quitar",
+	"agent_thing_remove_what": "No se puede deshacer, siempre te pregunta",
+	"draft_title_attach_document": "Adjuntar papeles a un registro",
+	"agent_read_upcoming": "Ver las obligaciones que vencen pronto",
+	"agent_read_due_between": "Ver las obligaciones entre dos días"
 }

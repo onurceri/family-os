@@ -1,6 +1,5 @@
 import {
 	type Actor,
-	AGENT_NEVER,
 	defineAction,
 	defineCapability,
 	defineEvent,
@@ -129,7 +128,8 @@ async function load(uow: UnitOfWork, id: string) {
  */
 export const addItem = defineAction({
 	id: 'inbox.addItem',
-	agent: AGENT_NEVER.quickAdd,
+	draftTitle: 'inbox:draft_title_add_item',
+	ai: { agentsOnly: true, thing: 'inbox.items', description: 'Put something in the Family Inbox' },
 	title: 'Put something in the Family Inbox',
 	input: z
 		.object({
@@ -153,7 +153,7 @@ export const addItem = defineAction({
 		}),
 	output: InboxItemSchema,
 	requires: inboxShare.id,
-	approval: 'never',
+	approval: 'ai',
 	async run(uow, input) {
 		const db = tables(uow.db);
 		if (
@@ -221,12 +221,13 @@ export const addItem = defineAction({
  */
 export const fileItem = defineAction({
 	id: 'inbox.fileItem',
-	agent: AGENT_NEVER.quickAdd,
+	draftTitle: 'inbox:draft_title_file_item',
+	ai: { agentsOnly: true, thing: 'inbox.items', description: 'File an inbox item on a record' },
 	title: 'File an inbox item on a record',
 	input: z.object({ id: InboxItemIdSchema, fileTo: FileToSchema }),
 	output: InboxItemSchema,
 	requires: inboxShare.id,
-	approval: 'never',
+	approval: 'ai',
 	async run(uow, { id, fileTo }) {
 		const row = await load(uow, id);
 		if (!mayHandle(uow.actor, row.created_by)) throw new FamosError('forbidden', 'Not your item');
@@ -255,12 +256,13 @@ export const fileItem = defineAction({
  */
 export const retryItem = defineAction({
 	id: 'inbox.retryItem',
-	agent: AGENT_NEVER.quickAdd,
+	draftTitle: 'inbox:draft_title_retry_item',
+	ai: { agentsOnly: true, thing: 'inbox.items', description: 'Read an inbox item again' },
 	title: 'Read an inbox item again',
 	input: z.object({ id: InboxItemIdSchema }),
 	output: InboxItemSchema,
 	requires: inboxShare.id,
-	approval: 'never',
+	approval: 'ai',
 	async run(uow, { id }) {
 		const row = await load(uow, id);
 		if (!mayHandle(uow.actor, row.created_by)) throw new FamosError('forbidden', 'Not your item');
@@ -298,12 +300,17 @@ export const retryItem = defineAction({
 /** Hides an item from the Inbox and rejects the suggestions still waiting from it. */
 export const dismissItem = defineAction({
 	id: 'inbox.dismissItem',
-	agent: AGENT_NEVER.quickAdd,
+	draftTitle: 'inbox:draft_title_dismiss_item',
+	ai: {
+		agentsOnly: true,
+		thing: 'inbox.items',
+		description: 'Remove an item from the Family Inbox',
+	},
 	title: 'Remove an item from the Family Inbox',
 	input: z.object({ id: InboxItemIdSchema }),
 	output: z.object({ ok: z.literal(true) }),
 	requires: inboxShare.id,
-	approval: 'never',
+	approval: 'ai',
 	async run(uow, { id }) {
 		const row = await load(uow, id);
 		if (!mayHandle(uow.actor, row.created_by)) throw new FamosError('forbidden', 'Not your item');

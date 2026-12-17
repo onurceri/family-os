@@ -23,7 +23,12 @@ describe('agent key grants', () => {
 
 	it('grants a part of an area only by name', () => {
 		expect(levelFor({ '*': 'propose' }, 'lists')).toBe('propose');
-		expect(levelFor({ '*': 'propose', homeassistant: 'direct' }, 'homeassistant.light')).toBe(
+		expect(levelFor({ '*': 'propose', homeassistant: 'direct' }, 'homeassistant.light', true)).toBe(
+			'off',
+		);
+		// An everyday thing goes with its area when the key does not name it.
+		expect(levelFor({ calendar: 'propose' }, 'calendar.events')).toBe('propose');
+		expect(levelFor({ calendar: 'propose', 'calendar.events': 'off' }, 'calendar.events')).toBe(
 			'off',
 		);
 		expect(levelFor({ 'homeassistant.light': 'direct' }, 'homeassistant.light')).toBe('direct');

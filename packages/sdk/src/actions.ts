@@ -344,6 +344,17 @@ export interface ActionAiHints {
 	 * ever covers the input (unlocking a door): the agent is refused, whatever its key says.
 	 */
 	grant?: (ctx: DuplicateContext, input: never) => Promise<string | null>;
+	/**
+	 * The kind of thing this action works on, for an agent's key: one of the extension's
+	 * `ai.grants` (`calendar.events`). A key opens things one by one, each to a level. Left out
+	 * for an action named part by part (`grant`).
+	 */
+	thing?: string;
+	/**
+	 * A read's name in the list of what a key opens (a translation key, `calendar:agent_read_x`);
+	 * a change is named there by its `draftTitle`.
+	 */
+	label?: string;
 }
 
 /** See `ActionDefinition.agent`. */

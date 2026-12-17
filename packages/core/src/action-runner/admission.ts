@@ -33,6 +33,11 @@ export function createAdmission(deps: ActionRunnerDeps) {
 	const env: DecideEnv = {
 		access,
 		critical: criticalCapabilities,
+		highRisk: new Set(
+			registry.extensions.flatMap((e) =>
+				(e.ai?.grants ?? []).filter((part) => part.risk === 'high').map((part) => part.id),
+			),
+		),
 		...(deps.aiAreaAccess && { aiArea: deps.aiAreaAccess }),
 	};
 

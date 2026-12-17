@@ -32,7 +32,29 @@ export default defineExtension({
 	messages: { en, tr, de, es, nl },
 	migrations,
 	recordIds: ['vehicle'],
-	ai: { context: aiContext.id, kinds: [logKind] },
+	ai: {
+		context: aiContext.id,
+		kinds: [logKind],
+		grants: [
+			{
+				id: 'vehicles.vehicles',
+				label: 'vehicles:agent_thing_vehicles',
+				what: 'vehicles:agent_thing_vehicles_what',
+			},
+			{
+				id: 'vehicles.log',
+				label: 'vehicles:agent_thing_log',
+				what: 'vehicles:agent_thing_log_what',
+			},
+			{
+				id: 'vehicles.remove',
+				label: 'vehicles:agent_thing_remove',
+				what: 'vehicles:agent_thing_remove_what',
+				risk: 'high',
+				removes: true,
+			},
+		],
+	},
 	actions: [
 		addVehicle,
 		updateVehicle,

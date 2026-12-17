@@ -87,5 +87,15 @@
 	"kind_note": "Board note",
 	"draft_note": "Note",
 	"draft_until": "Stays until",
-	"draft_approve_post": "Put on the board"
+	"draft_approve_post": "Put on the board",
+	"agent_thing_notes": "Notes",
+	"agent_thing_notes_what": "Notes on the family board",
+	"agent_thing_remove": "Delete and remove",
+	"agent_thing_remove_what": "Cannot be undone, always asks you",
+	"draft_title_remove_note": "Take a note off the board",
+	"draft_title_pin_note": "Pin or unpin a note",
+	"draft_title_move_note": "Move a note on the board",
+	"draft_title_mark_notes_seen": "Mark notes as seen",
+	"draft_title_set_note_photo": "Set the photo of a note",
+	"agent_read_notes": "See the notes on the board"
 }

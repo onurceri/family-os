@@ -131,5 +131,15 @@
 	"draft_approve_remove_meal": "Çıkar",
 	"today_meals_title": "Mutfak",
 	"today_block": "Yemekler",
-	"today_block_hint": "Bugünün yemek planı."
+	"today_block_hint": "Bugünün yemek planı.",
+	"agent_thing_recipes": "Tarifler",
+	"agent_thing_recipes_what": "Tarifler ve fotoğrafları",
+	"agent_thing_mealPlan": "Yemek planı",
+	"agent_thing_mealPlan_what": "Ne zaman ne pişecek",
+	"agent_thing_remove": "Silme ve kaldırma",
+	"agent_thing_remove_what": "Geri alınamaz, her seferinde sana sorar",
+	"draft_title_set_recipe_photo": "Bir tarif fotoğrafı ayarla",
+	"draft_title_add_ingredients_to_shopping": "Malzemeleri alışveriş listesine ekle",
+	"agent_read_recipes": "Tarifleri gör",
+	"agent_read_meal_plan": "Yemek planını gör"
 }

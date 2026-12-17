@@ -1,11 +1,4 @@
-import {
-	AGENT_NEVER,
-	assertActiveMembers,
-	defineAction,
-	FamosError,
-	selfOf,
-	storedAsWhole,
-} from '@famos/sdk';
+import { assertActiveMembers, defineAction, FamosError, selfOf, storedAsWhole } from '@famos/sdk';
 import { addDays, compareDates, fromRRule, toRRule, zoned } from '@famos/time';
 import { z } from 'zod';
 import {
@@ -59,6 +52,8 @@ export const createEvent = defineAction({
 	// Over once its last day has passed; a repeating event still comes again, so it never expires.
 	draftDate: (input) => (input.recurrence ? undefined : (input.endDate ?? input.date)),
 	ai: {
+		thing: 'calendar.events',
+		direct: true,
 		description:
 			'Adds an event to the family calendar: appointments, school trips, classes, visits, deliveries, services. Use for anything that happens at a date (and usually a time).',
 		guidance:
@@ -103,7 +98,7 @@ function storedEventReplace(input: unknown): unknown {
 
 export const updateEvent = defineAction({
 	id: 'calendar.updateEvent',
-	agent: AGENT_NEVER.whole,
+	ai: { agentsOnly: true, thing: 'calendar.events', description: 'Change an event' },
 	expose: api.replaceEvent,
 	target: ({ id }) => ({
 		table: 'calendar_events',
@@ -316,6 +311,8 @@ export const deleteEvent = defineAction({
 		input: occurrence ? { id, occurrence } : { id },
 	}),
 	ai: {
+		thing: 'calendar.events',
+		direct: true,
 		description:
 			'Removes an event from the family calendar. For a repeating event, give `occurrence` to remove only that date; without it the whole series goes. Find the event with calendar.findEvents first.',
 	},
@@ -370,7 +367,11 @@ export const deleteEvent = defineAction({
 /** Takes back a deletion: the whole event, or one skipped date of a repeating event. */
 export const restoreEvent = defineAction({
 	id: 'calendar.restoreEvent',
-	agent: AGENT_NEVER.undo,
+	ai: {
+		agentsOnly: true,
+		thing: 'calendar.events',
+		description: 'Bring back a deleted event, or a skipped date of a repeating event',
+	},
 	title: 'Bring back a deleted event, or a skipped date of a repeating event',
 	draftTitle: 'calendar:draft_title_restore_event',
 	input: z.object({ id: EventIdSchema, occurrence: z.string().optional() }),

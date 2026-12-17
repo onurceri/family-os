@@ -2,18 +2,24 @@ import { contributions } from '#lib/extensions.js';
 import { t, tDynamic } from '#lib/i18n.svelte.js';
 import type { AgentLevel, GrantArea } from './agent-grants.js';
 
-/** The name a person knows an area by: its extension's menu name, or "My own settings". */
-export function areaName(id: string, short = false): string {
-	if (id === 'core') return short ? t('mcp_area_core_short') : t('mcp_area_core');
+/** The name a person knows an area by: its extension's menu name, or a group of core's. */
+export function areaName(id: string, group: string | null = null): string {
+	if (id === 'core') return group ? tDynamic(`app:agent_group_${group}`) : t('mcp_area_core');
 	const key = contributions.extension(id)?.labelKey;
 	return key ? tDynamic(key) : id;
 }
 
-/** An area's or a part's name ("Lights"), from what the server listed. */
-export function grantName(key: string, areas: GrantArea[], short = false): string {
-	if (!key.includes('.')) return areaName(key, short);
-	const part = areas.flatMap((a) => a.parts).find((p) => p.id === key);
-	return part ? tDynamic(part.label) : key;
+/**
+ * What a key's grant names, as a person reads it: "Calendar: Events". A key made before keys
+ * chose things names a whole area ("Calendar").
+ */
+export function grantName(key: string, areas: GrantArea[]): string {
+	for (const area of areas) {
+		const thing = area.things.find((th) => th.id === key);
+		if (thing) return `${areaName(area.id, area.group)}: ${tDynamic(thing.label)}`;
+	}
+	if (!key.includes('.')) return areaName(key);
+	return key;
 }
 
 export const levelName = (level: AgentLevel): string => tDynamic(`app:mcp_level_${level}`);

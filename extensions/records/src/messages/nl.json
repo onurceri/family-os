@@ -111,5 +111,14 @@
 	"draft_title_archive_for_record": "Archiveren wat bij een item hoort",
 	"draft_title_rename_record": "Een item hernoemen",
 	"draft_title_update_document": "Een document wijzigen",
-	"draft_title_detach_document": "Een document van een item verwijderen"
+	"draft_title_detach_document": "Een document van een item verwijderen",
+	"agent_thing_duties": "Verplichtingen en termijnen",
+	"agent_thing_duties_what": "Verlengingen, keuringen, betalingen",
+	"agent_thing_papers": "Papieren",
+	"agent_thing_papers_what": "Documenten bij een dossier",
+	"agent_thing_remove": "Verwijderen",
+	"agent_thing_remove_what": "Kan niet ongedaan worden, vraagt het je altijd",
+	"draft_title_attach_document": "Papieren aan een dossier toevoegen",
+	"agent_read_upcoming": "Binnenkort vervallende verplichtingen zien",
+	"agent_read_due_between": "Verplichtingen tussen twee dagen zien"
 }

@@ -166,9 +166,11 @@ describe('connect', () => {
 			if (!id.startsWith('homeassistant.')) continue;
 			expect(JSON.stringify(action.input.toJSONSchema()), id).not.toContain('token');
 		}
-		for (const id of ['homeassistant.check', 'homeassistant.disconnect']) {
-			expect(k.registry.actions.get(id)?.ai, id).toBeUndefined();
-		}
+		// An outside agent's key may suggest checking or disconnecting; none of it sees the token.
+		expect(k.registry.actions.get('homeassistant.check')?.ai?.thing).toBe('homeassistant.home');
+		expect(k.registry.actions.get('homeassistant.disconnect')?.ai?.thing).toBe(
+			'homeassistant.remove',
+		);
 	});
 
 	it('records itself in the audit log, without the token', async () => {
@@ -644,9 +646,12 @@ describe('who may change what Home Assistant shows and does', () => {
 				expect(action?.approval, id).toBe('ai');
 				expect(action?.ai?.agentsOnly, id).toBe(true);
 				expect(action?.ai?.grant, id).toBeTypeOf('function');
+			} else if (id === 'homeassistant.setAlarm') {
+				// Disarming takes a person: no agent is offered it.
+				expect(action?.agent?.never, id).toBeDefined();
 			} else {
-				expect(action?.approval, id).toBe('never');
-				expect(action?.ai, id).toBeUndefined();
+				expect(action?.ai?.agentsOnly, id).toBe(true);
+				expect(action?.ai?.thing, id).toBeTypeOf('string');
 			}
 		}
 		expect(k.ctx.actions.aiCatalog().filter((a) => a.id.startsWith('homeassistant.'))).toEqual([]);

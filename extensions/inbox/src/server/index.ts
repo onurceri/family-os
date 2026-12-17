@@ -28,7 +28,12 @@ export default defineExtension({
 	manifest: pkg.famos,
 	messages: { en, tr, de, es, nl },
 	migrations,
-	ai: { index: searchIndex },
+	ai: {
+		index: searchIndex,
+		grants: [
+			{ id: 'inbox.items', label: 'inbox:agent_thing_items', what: 'inbox:agent_thing_items_what' },
+		],
+	},
 	actions: [addItem, retryItem, dismissItem, fileItem],
 	routes: [createItem, listItems, getItemFile],
 	jobs: [processItem, sweepJob, removeFilesJob],

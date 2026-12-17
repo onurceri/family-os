@@ -131,7 +131,7 @@ test('an AI app signs in with a family account; a PIN cannot approve it; Revoke 
 
 	// Revoke in Settings ends the access at once.
 	await page.goto('/settings/connected-apps');
-	const signedInRow = page.getByRole('button', { name: /Signed in · .*: Read/ });
+	const signedInRow = page.getByRole('button', { name: /Signed in · .*\(See\)/ });
 	await expect(signedInRow).toContainText('ends if unused for 90 days');
 	await signedInRow.click();
 	await page.getByRole('button', { name: 'Revoke', exact: true }).click();
