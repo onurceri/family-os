@@ -976,6 +976,20 @@ describe('keys that choose their areas', () => {
 		expect(undone.body.status).toBe('undone');
 	});
 
+	it('tells the agent per tool whether a change applies at once or only waits', async () => {
+		const { key } = await owner();
+		const described = async (grants: Record<string, string>) => {
+			const agent = await key(grants);
+			const tools = (await rpc(agent.secret, legacyList)).body.result.tools as {
+				name: string;
+				description: string;
+			}[];
+			return tools.find((t) => t.name === 'core_setMyNextUp')?.description ?? '';
+		};
+		expect(await described({ core: 'direct' })).toContain('may apply this change at once');
+		expect(await described({ core: 'propose' })).toContain('Creates a suggestion');
+	});
+
 	it('only suggests for a key that suggests', async () => {
 		const { key } = await owner();
 		const agent = await key({ core: 'propose' });
