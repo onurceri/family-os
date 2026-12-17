@@ -18,6 +18,7 @@ import { CORE_CAPABILITIES } from './core-capabilities.ts';
 import { deviceChanged } from './core-events.ts';
 import { DeviceSchema, type DeviceService, toDevice } from './devices.ts';
 import type { OAuthService } from './oauth.ts';
+import type { CoreTables } from './tables.ts';
 
 /**
  * What an admin changes about connected apps, AI-app keys, displays and devices. Minting a key
@@ -389,8 +390,35 @@ export function createAdminActions(deps: {
 		},
 	});
 
+	const devicesForAgents = defineAction({
+		id: 'core.devices',
+		title: 'Trusted devices and displays',
+		input: z.object({}),
+		output: z.object({ devices: z.array(DeviceSchema) }),
+		readOnly: true,
+		requires: CORE_CAPABILITIES.devicesManage.id,
+		ai: {
+			agentsOnly: true,
+			thing: 'core.displays',
+			label: 'app:agent_read_devices',
+			description:
+				'Lists the trusted family devices and the displays by name, with what each display may show. Use it to find a display or device before changing or revoking it.',
+		},
+		async run(uow) {
+			const rows = await uow.db
+				.withTables<CoreTables>()
+				.selectFrom('core_devices')
+				.selectAll()
+				.where('revoked_at', 'is', null)
+				.orderBy('created_at')
+				.execute();
+			return { devices: rows.map((row) => toDevice(row, deps.devices().leftOut(row.id))) };
+		},
+	});
+
 	return {
 		actions: [
+			devicesForAgents,
 			createApp,
 			updateApp,
 			pauseApp,

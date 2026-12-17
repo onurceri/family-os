@@ -11,7 +11,14 @@ import { homeDigest } from './digest.ts';
 import { addHome, archiveHome, getHome, listHomes, updateHome } from './homes.ts';
 import { addItem, archiveItem, getItem, listItems, updateItem } from './items.ts';
 import { searchIndex } from './search.ts';
-import { addService, archiveService, getService, listServices, updateService } from './services.ts';
+import {
+	addService,
+	archiveService,
+	getService,
+	listServices,
+	servicesForAgents,
+	updateService,
+} from './services.ts';
 import { homeChanged } from './shared.ts';
 import { migrations } from './store.ts';
 import { itemKind } from './understand.ts';
@@ -49,6 +56,7 @@ export default defineExtension({
 		],
 	},
 	actions: [
+		servicesForAgents,
 		addHome,
 		updateHome,
 		archiveHome,

@@ -101,5 +101,6 @@
 	"agent_thing_log_what": "Wartungen und Reparaturen",
 	"agent_thing_remove": "Löschen und entfernen",
 	"agent_thing_remove_what": "Fragt dich immer zuerst",
-	"agent_read_vehicles": "Die Fahrzeuge sehen"
+	"agent_read_vehicles": "Die Fahrzeuge sehen",
+	"agent_read_logs": "Das Logbuch eines Fahrzeugs sehen"
 }

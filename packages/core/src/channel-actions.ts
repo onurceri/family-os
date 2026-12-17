@@ -245,7 +245,50 @@ export function createChannelActions(deps: {
 		},
 	});
 
+	const backupTargets = defineAction({
+		id: 'core.backupTargets',
+		title: 'The backup targets',
+		input: z.object({}),
+		output: z.object({
+			targets: z.array(
+				BackupTargetStatusSchema.pick({
+					id: true,
+					kind: true,
+					name: true,
+					keep: true,
+					enabled: true,
+					lastRunAt: true,
+					lastResult: true,
+				}),
+			),
+		}),
+		readOnly: true,
+		requires: CORE_CAPABILITIES.settingsManage.id,
+		ai: {
+			agentsOnly: true,
+			thing: 'core.backups',
+			label: 'app:agent_read_backup_targets',
+			description:
+				'Lists where backups go, by name and kind, with whether each is on and how its last backup went, and the id the target tools take. Never an address or a credential.',
+		},
+		async run(uow) {
+			const targets = await deps.backups.in(uow.db).listTargets();
+			return {
+				targets: targets.map(({ id, kind, name, keep, enabled, lastRunAt, lastResult }) => ({
+					id,
+					kind,
+					name,
+					keep,
+					enabled,
+					lastRunAt,
+					lastResult,
+				})),
+			};
+		},
+	});
+
 	return [
+		backupTargets,
 		runBackup,
 		setBackupEncryption,
 		updateBackupTarget,

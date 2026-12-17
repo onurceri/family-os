@@ -585,7 +585,9 @@ export function createKernel(options: KernelOptions): Kernel {
 					!offeredTo(a, catalogOptions.actor, { highRisk: highRiskGrants })
 				)
 					return false;
-				return !catalogOptions?.actor || mayUseAsAi(access, a, catalogOptions.actor);
+				return (
+					!catalogOptions?.actor || mayUseAsAi(access, a, catalogOptions.actor, highRiskGrants)
+				);
 			})
 			.map(([, info]) => info);
 	const readOnly = new Map<string, KyselyPlugin>();

@@ -1,4 +1,5 @@
 import {
+	AGENT_NEVER,
 	defineAction,
 	defineEvent,
 	defineRoute,
@@ -40,13 +41,12 @@ export async function emitDocumentChanged(uow: UnitOfWork, recordId: string, rec
  */
 export const attachDocument = defineAction({
 	id: 'records.attachDocument',
-	draftTitle: 'records:draft_title_attach_document',
-	ai: { agentsOnly: true, thing: 'records.papers', description: 'Attach papers to a record' },
+	agent: AGENT_NEVER.file,
 	title: 'Attach papers to a record',
 	input: AttachDocumentSchema,
 	output: z.array(RecordDocumentSchema),
 	requires: recordsEdit.id,
-	approval: 'ai',
+	approval: 'never',
 	async run(uow, input) {
 		const db = tables(uow.db);
 		const now = uow.clock.now();
@@ -180,6 +180,57 @@ export const listDocuments = defineRoute({
 		const audience = await paperAudience(tables(ctx.db), query.recordId, first.record_kind);
 		if (!mayRead((c) => ctx.access.can(actor, c), audience)) return [];
 		return rows.map(toDocument);
+	},
+});
+
+/**
+ * The papers of a record for an outside agent whose key names them: their names and labels, to
+ * change or detach one. Never what a paper says, nor its file.
+ */
+export const documentsForAgents = defineAction({
+	id: 'records.papers',
+	title: 'The papers attached to a record',
+	input: z.object({
+		recordId: RecordIdSchema.describe(
+			'The record (a vehicle, a pet, a home): its reference from that record’s list',
+		),
+	}),
+	output: z.object({
+		papers: z.array(
+			RecordDocumentSchema.pick({ id: true, name: true, label: true, expiresOn: true }),
+		),
+	}),
+	readOnly: true,
+	requires: recordsView.id,
+	ai: {
+		thing: 'records.papers',
+		label: 'records:agent_read_papers',
+		agentsOnly: true,
+		description:
+			'Lists the papers attached to a household record by file name and label (policy, invoice, card…), never what they say. Use it to find one before changing or detaching it.',
+	},
+	async run(uow, { recordId }) {
+		const rows = await tables(uow.db)
+			.selectFrom('records_documents')
+			.selectAll()
+			.where('record_id', '=', recordId)
+			.where('archived_at', 'is', null)
+			.orderBy('created_at', 'desc')
+			.orderBy('id', 'desc')
+			.limit(200)
+			.execute();
+		const first = rows[0];
+		if (!first) return { papers: [] };
+		const audience = await paperAudience(tables(uow.db), recordId, first.record_kind);
+		if (!mayRead((c) => uow.can(c), audience)) return { papers: [] };
+		return {
+			papers: rows.map(toDocument).map(({ id, name, label, expiresOn }) => ({
+				id,
+				name,
+				label,
+				expiresOn,
+			})),
+		};
 	},
 });
 

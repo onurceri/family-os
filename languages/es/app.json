@@ -1791,7 +1791,6 @@
 	"agent_group_ai": "Ajustes de IA",
 	"agent_group_backups": "Copias y correo",
 	"agent_group_extensions": "Extensiones",
-	"draft_title_set_member_photo": "Poner la foto de un miembro",
 	"draft_title_remove_member_photo": "Quitar la foto de un miembro",
 	"draft_title_set_feature_enabled": "Activar o desactivar una extensión",
 	"draft_title_update_family_settings": "Cambiar los ajustes de la familia",
@@ -1870,5 +1869,8 @@
 	"mcp_grant_confirm_admin": "Esto cambia FamilyOS para toda la familia.",
 	"mcp_grant_confirm_undo": "Algunas de estas acciones no se pueden deshacer una vez hechas.",
 	"mcp_grant_confirm_asks": "La app te pregunta cada vez; no pasa nada hasta que digas que sí.",
-	"mcp_grant_actions_many": "{{count}} acciones"
+	"mcp_grant_actions_many": "{{count}} acciones",
+	"agent_read_devices": "Ver los dispositivos y las pantallas",
+	"agent_read_ai_providers": "Ver los proveedores de IA",
+	"agent_read_backup_targets": "Ver adónde van las copias"
 }

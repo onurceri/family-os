@@ -180,7 +180,30 @@ export function createAiSettingsActions(deps: { settings: AiSettingsAdmin }) {
 		},
 	});
 
+	const aiProviders = defineAction({
+		id: 'core.aiProviders',
+		title: 'The AI providers',
+		input: z.object({}),
+		output: z.object({
+			providers: z.array(ProviderRecordSchema.pick({ id: true, name: true, kind: true })),
+		}),
+		readOnly: true,
+		requires: CORE_CAPABILITIES.aiManage.id,
+		ai: {
+			agentsOnly: true,
+			thing: 'core.ai',
+			label: 'app:agent_read_ai_providers',
+			description:
+				'Lists the AI providers by name and kind, with the id the provider tools take. Never a key or an address.',
+		},
+		async run(uow) {
+			const providers = await deps.settings.in(uow.db).listProviders();
+			return { providers: providers.map(({ id, name, kind }) => ({ id, name, kind })) };
+		},
+	});
+
 	return [
+		aiProviders,
 		addAiProvider,
 		updateAiProvider,
 		deleteAiProvider,

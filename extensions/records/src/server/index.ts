@@ -11,6 +11,7 @@ import {
 	attachDocument,
 	detachDocument,
 	documentChanged,
+	documentsForAgents,
 	getDocumentFile,
 	listDocuments,
 	updateDocument,
@@ -70,6 +71,7 @@ export default defineExtension({
 		],
 	},
 	actions: [
+		documentsForAgents,
 		aiContext,
 		upcoming,
 		recordsDigest,

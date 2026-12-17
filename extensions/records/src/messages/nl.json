@@ -118,7 +118,7 @@
 	"agent_thing_papers_what": "Documenten bij een dossier",
 	"agent_thing_remove": "Verwijderen",
 	"agent_thing_remove_what": "Vraagt het je altijd eerst",
-	"draft_title_attach_document": "Papieren aan een dossier toevoegen",
 	"agent_read_upcoming": "Binnenkort vervallende verplichtingen zien",
-	"agent_read_due_between": "Verplichtingen tussen twee dagen zien"
+	"agent_read_due_between": "Verplichtingen tussen twee dagen zien",
+	"agent_read_papers": "De namen van de papieren zien"
 }

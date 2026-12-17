@@ -114,5 +114,6 @@
 	"agent_thing_treatments_what": "Impfungen, Medikamente, Kontrollen",
 	"agent_thing_remove": "Löschen und entfernen",
 	"agent_thing_remove_what": "Fragt dich immer zuerst",
-	"agent_read_pets": "Die Haustiere sehen"
+	"agent_read_pets": "Die Haustiere sehen",
+	"agent_read_treatments": "Die Behandlungen eines Tiers sehen"
 }

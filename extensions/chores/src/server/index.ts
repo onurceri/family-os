@@ -34,6 +34,7 @@ import {
 	getPointsSettings,
 	pointsChanged,
 	pointsDecidedKind,
+	pointsForAgents,
 	proposePointsJob,
 	requestReward,
 	reversePoints,
@@ -103,6 +104,7 @@ export default defineExtension({
 		creditPoints,
 		reversePoints,
 		requestReward,
+		pointsForAgents,
 	],
 	routes: [
 		listAllChores,

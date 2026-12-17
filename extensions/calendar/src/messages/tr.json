@@ -311,5 +311,6 @@
 	"draft_title_refresh_subscription": "Abone olunan bir takvimi şimdi getir",
 	"draft_title_refresh_all_subscriptions": "Abone olunan tüm takvimleri şimdi getir",
 	"agent_read_events": "Takvimde etkinlik bul",
-	"agent_read_tags": "Etkinliklerin kullandığı etiketleri gör"
+	"agent_read_tags": "Etkinliklerin kullandığı etiketleri gör",
+	"agent_read_links": "Abonelikleri ve gizli adresleri gör"
 }

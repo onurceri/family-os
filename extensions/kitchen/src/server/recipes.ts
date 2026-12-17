@@ -1,4 +1,5 @@
 import {
+	AGENT_NEVER,
 	defineAction,
 	defineRoute,
 	FamosError,
@@ -175,8 +176,7 @@ export const archiveRecipe = defineAction({
 /** Stores the photo the upload route already put in the file store. */
 export const setRecipePhoto = defineAction({
 	id: 'kitchen.setRecipePhoto',
-	draftTitle: 'kitchen:draft_title_set_recipe_photo',
-	ai: { agentsOnly: true, thing: 'kitchen.recipes', description: 'Set a recipe photo' },
+	agent: AGENT_NEVER.file,
 	target: ({ id }) => ({ table: 'kitchen_recipes', id, liveColumn: 'archived_at' }),
 	title: 'Set a recipe photo',
 	input: z.object({
@@ -187,7 +187,7 @@ export const setRecipePhoto = defineAction({
 	}),
 	output: z.object({ previousKey: z.string().nullable() }),
 	requires: kitchenEdit.id,
-	approval: 'ai',
+	approval: 'never',
 	async run(uow, { id, key, type }) {
 		if (!key.startsWith(`kitchen/recipes/${id}/`))
 			throw new FamosError('bad_request', 'The photo belongs to another recipe');

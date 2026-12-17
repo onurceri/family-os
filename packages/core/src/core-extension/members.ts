@@ -218,8 +218,7 @@ export function createMembers(
 	/** Stores the photo the upload route already put in the file store. */
 	const setMemberPhoto = defineAction({
 		id: 'core.setMemberPhoto',
-		draftTitle: 'app:draft_title_set_member_photo',
-		ai: { agentsOnly: true, thing: 'core.family', description: 'Set the photo of a family member' },
+		agent: AGENT_NEVER.file,
 		title: 'Set the photo of a family member',
 		input: z.object({
 			memberId: MemberIdSchema,
@@ -230,7 +229,7 @@ export function createMembers(
 		output: z.object({ previousKey: z.string().nullable() }),
 		// Everyone may set their own; the check in `run` decides about anyone else's.
 		requires: CORE_CAPABILITIES.notificationsReceive.id,
-		approval: 'ai',
+		approval: 'never',
 		async run(uow, { memberId, key, type }) {
 			if (!key.startsWith(photoKeyPrefix(memberId)))
 				throw new FamosError('bad_request', 'The photo belongs to another member');

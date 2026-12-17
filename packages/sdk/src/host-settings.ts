@@ -70,6 +70,8 @@ export type BackupEncryptionChoice = z.infer<typeof BackupEncryptionChoiceSchema
 
 /** The backup settings writes, on the unit of work's own connection (see `AiSettingsAdmin`). */
 export interface BackupSettingsWriter {
+	/** The targets, oldest first, as the settings page sees them. */
+	listTargets(): Promise<BackupTargetStatus[]>;
 	/** Replaces the encryption choice; a passphrase stored before is forgotten. */
 	setEncryption(choice: BackupEncryptionChoice): Promise<BackupEncryptionStatus>;
 	updateTarget(id: string, patch: BackupTargetEdit): Promise<BackupTargetStatus>;

@@ -1764,7 +1764,6 @@
 	"agent_group_ai": "AI ayarları",
 	"agent_group_backups": "Yedekler ve e-posta",
 	"agent_group_extensions": "Eklentiler",
-	"draft_title_set_member_photo": "Bir üyenin fotoğrafını ayarla",
 	"draft_title_remove_member_photo": "Bir üyenin fotoğrafını kaldır",
 	"draft_title_set_feature_enabled": "Bir eklentiyi aç veya kapat",
 	"draft_title_update_family_settings": "Aile ayarlarını değiştir",
@@ -1842,5 +1841,8 @@
 	"mcp_grant_confirm_admin": "Bu, FamilyOS’u bütün aile için değiştirir.",
 	"mcp_grant_confirm_undo": "Bunların bazıları bir kez olduğunda geri alınamaz.",
 	"mcp_grant_confirm_asks": "Uygulama her seferinde sana sorar; sen evet demeden hiçbir şey olmaz.",
-	"mcp_grant_actions_one": "{{count}} eylem"
+	"mcp_grant_actions_one": "{{count}} eylem",
+	"agent_read_devices": "Cihazları ve ekranları gör",
+	"agent_read_ai_providers": "AI sağlayıcılarını gör",
+	"agent_read_backup_targets": "Yedeklerin nereye gittiğini gör"
 }

@@ -1764,7 +1764,6 @@
 	"agent_group_ai": "AI-instellingen",
 	"agent_group_backups": "Back-ups en e-mail",
 	"agent_group_extensions": "Extensies",
-	"draft_title_set_member_photo": "De foto van een lid instellen",
 	"draft_title_remove_member_photo": "De foto van een lid verwijderen",
 	"draft_title_set_feature_enabled": "Een extensie aan- of uitzetten",
 	"draft_title_update_family_settings": "Gezinsinstellingen wijzigen",
@@ -1842,5 +1841,8 @@
 	"mcp_grant_confirm_delete_title": "De app laten verwijderen in {{area}}?",
 	"mcp_grant_confirm_admin": "Dit wijzigt FamilyOS voor het hele gezin.",
 	"mcp_grant_confirm_undo": "Sommige hiervan kunnen niet worden teruggedraaid als ze eenmaal gebeurd zijn.",
-	"mcp_grant_confirm_asks": "De app vraagt het je elke keer; er gebeurt niets tot je ja zegt."
+	"mcp_grant_confirm_asks": "De app vraagt het je elke keer; er gebeurt niets tot je ja zegt.",
+	"agent_read_devices": "De apparaten en schermen zien",
+	"agent_read_ai_providers": "De AI-aanbieders zien",
+	"agent_read_backup_targets": "Zien waar back-ups heen gaan"
 }

@@ -288,5 +288,6 @@
 	"draft_title_set_goal": "Die Belohnung zum Sparen wählen",
 	"draft_title_reverse_points": "Punkte zurücknehmen",
 	"agent_read_chores": "Die Aufgaben sehen und wer dran ist",
-	"agent_read_today": "Die heutigen Aufgaben pro Person sehen"
+	"agent_read_today": "Die heutigen Aufgaben pro Person sehen",
+	"agent_read_points": "Punkte und Belohnungen sehen"
 }

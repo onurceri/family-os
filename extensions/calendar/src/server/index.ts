@@ -5,6 +5,7 @@ import en from '../messages/en.json' with { type: 'json' };
 import es from '../messages/es.json' with { type: 'json' };
 import nl from '../messages/nl.json' with { type: 'json' };
 import tr from '../messages/tr.json' with { type: 'json' };
+import { calendarLinks } from './agent-reads.ts';
 import {
 	calendarEdit,
 	calendarManage,
@@ -107,6 +108,7 @@ export default defineExtension({
 		aiContext,
 		aiContextEvents,
 		revokeFeed,
+		calendarLinks,
 		touchFeed,
 		addSubscription,
 		updateSubscription,

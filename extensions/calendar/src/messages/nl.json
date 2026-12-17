@@ -311,5 +311,6 @@
 	"draft_title_refresh_subscription": "Een geabonneerde agenda nu ophalen",
 	"draft_title_refresh_all_subscriptions": "Alle geabonneerde agenda’s nu ophalen",
 	"agent_read_events": "Afspraken in de agenda vinden",
-	"agent_read_tags": "De labels van afspraken zien"
+	"agent_read_tags": "De labels van afspraken zien",
+	"agent_read_links": "Abonnementen en geheime adressen zien"
 }

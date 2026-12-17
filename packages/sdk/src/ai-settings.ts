@@ -107,6 +107,8 @@ export interface ProviderEdited {
  * key: setting one is a route, outside the runner.
  */
 export interface AiSettingsWriter {
+	/** The providers, oldest first; never a key. */
+	listProviders(): Promise<ProviderRecord[]>;
 	createProvider(input: ProviderCreate): Promise<ProviderRecord>;
 	updateProvider(id: string, patch: ProviderEdit): Promise<ProviderEdited>;
 	/** Removes a provider; roles that used it become unset. */

@@ -48,21 +48,9 @@ export default defineExtension({
 	ai: {
 		grants: [
 			{
-				id: 'ambient.photos',
-				label: 'ambient:agent_thing_photos',
-				what: 'ambient:agent_thing_photos_what',
-			},
-			{
 				id: 'ambient.display',
 				label: 'ambient:agent_thing_display',
 				what: 'ambient:agent_thing_display_what',
-			},
-			{
-				id: 'ambient.remove',
-				label: 'ambient:agent_thing_remove',
-				what: 'ambient:agent_thing_remove_what',
-				risk: 'high',
-				removes: true,
 			},
 		],
 	},

@@ -1017,6 +1017,68 @@ describe('keys that choose their areas', () => {
 		expect(text(refused)).toContain('No agent may do this');
 	});
 
+	it('lists what its changes need, and what only an admin manages only for a key that names it', async () => {
+		const { adminId, cookie, key } = await owner();
+		const act = async (id: string, input: unknown) => {
+			const res = await call('POST', `/api/v1/actions/${id}`, input, cookie);
+			expect(res.body.status, id).toBe('applied');
+			return res.body.output;
+		};
+		await act('core.addAiProvider', {
+			name: 'Home model',
+			kind: 'ollama',
+			baseUrl: 'http://192.168.1.5:11434/v1',
+		});
+		const car = await act('vehicles.addVehicle', { name: 'Family car' });
+		await act('vehicles.addLog', { vehicleId: car.id, kind: 'service', doneOn: '2026-10-01' });
+		const cat = await act('pets.addPet', { name: 'Luna', species: 'cat' });
+		await act('pets.addTreatment', { petId: cat.id, givenOn: '2026-09-01', product: 'Rabies' });
+		await act('chores.setRewardsOn', { on: true });
+		await act('chores.createReward', { title: 'Cinema', points: 50, memberIds: [] });
+
+		const agent = await key({
+			'core.ai': 'propose',
+			'vehicles.vehicles': 'read',
+			'vehicles.log': 'read',
+			'pets.pets': 'read',
+			'pets.treatments': 'read',
+			'chores.points': 'read',
+		});
+		const run = async (name: string, args: unknown = {}) =>
+			text(await rpc(agent.secret, legacyCall(name, args)));
+		expect(await run('core_aiProviders')).toContain('Home model');
+		expect(await run('core_aiProviders')).not.toContain('192.168');
+		expect(await run('chores_points')).toContain('Cinema');
+		const vehicle = /"(vehicle:[0-9a-f]+)"/.exec(await run('vehicles_aiContext'))?.[1];
+		expect(await run('vehicles_logs', { vehicleId: vehicle })).toContain('"kind":"service"');
+		const pet = /"(pet:[0-9a-f]+)"/.exec(await run('pets_aiContext'))?.[1];
+		expect(await run('pets_treatments', { petId: pet })).toContain('Rabies');
+
+		// A member who does not manage the AI reads none of it, whatever their key names.
+		const adultId = await addMember(cookie, 'Sam', 'member');
+		const sams = await runtime.kernel.apiTokens
+			.create(memberActor(adultId, 'member'), {
+				name: 'Agent',
+				scope: 'read_write',
+				grants: { 'core.ai': 'propose' } as never,
+			})
+			.catch(() => null);
+		if (sams)
+			expect(toolNames(await rpc(sams.secret, legacyList))).not.toContain('core_aiProviders');
+		expect(adminId).toBeTruthy();
+	});
+
+	it('puts something in the Inbox for an agent, which makes up no reference for it', async () => {
+		const { key } = await owner();
+		const agent = await key({ 'inbox.items': 'propose' });
+		const res = await rpc(
+			agent.secret,
+			legacyCall('inbox_addItem', { channel: 'text', text: 'Dentist on Monday at 10' }),
+		);
+		expect(text(res)).toContain('"status":"drafted"');
+		expect(toolNames(await rpc(agent.secret, legacyList))).toContain('inbox_items');
+	});
+
 	it('lists the areas a key may open, thing by thing, the person’s own settings among them', async () => {
 		const { cookie } = await owner();
 		const res = await call('GET', '/api/v1/mcp/areas', undefined, cookie);

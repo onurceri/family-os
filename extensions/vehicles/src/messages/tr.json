@@ -101,5 +101,6 @@
 	"agent_thing_log_what": "Bakımlar ve onarımlar",
 	"agent_thing_remove": "Silme ve kaldırma",
 	"agent_thing_remove_what": "Her zaman önce sana sorar",
-	"agent_read_vehicles": "Araçları gör"
+	"agent_read_vehicles": "Araçları gör",
+	"agent_read_logs": "Bir aracın kayıtlarını gör"
 }

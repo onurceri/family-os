@@ -1764,7 +1764,6 @@
 	"agent_group_ai": "KI-Einstellungen",
 	"agent_group_backups": "Sicherungen und E-Mail",
 	"agent_group_extensions": "Erweiterungen",
-	"draft_title_set_member_photo": "Das Foto eines Mitglieds festlegen",
 	"draft_title_remove_member_photo": "Das Foto eines Mitglieds entfernen",
 	"draft_title_set_feature_enabled": "Eine Erweiterung ein- oder ausschalten",
 	"draft_title_update_family_settings": "Familieneinstellungen ändern",
@@ -1842,5 +1841,8 @@
 	"mcp_grant_confirm_delete_title": "Darf die App in {{area}} löschen?",
 	"mcp_grant_confirm_admin": "Das ändert FamilyOS für die ganze Familie.",
 	"mcp_grant_confirm_undo": "Manches davon lässt sich nicht zurücknehmen, wenn es geschehen ist.",
-	"mcp_grant_confirm_asks": "Die App fragt dich jedes Mal; nichts geschieht, bevor du Ja sagst."
+	"mcp_grant_confirm_asks": "Die App fragt dich jedes Mal; nichts geschieht, bevor du Ja sagst.",
+	"agent_read_devices": "Die Geräte und Displays sehen",
+	"agent_read_ai_providers": "Die KI-Anbieter sehen",
+	"agent_read_backup_targets": "Sehen, wohin Backups gehen"
 }

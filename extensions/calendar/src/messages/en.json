@@ -311,5 +311,6 @@
 	"draft_title_refresh_subscription": "Fetch a subscribed calendar now",
 	"draft_title_refresh_all_subscriptions": "Fetch every subscribed calendar now",
 	"agent_read_events": "Find events on the calendar",
-	"agent_read_tags": "See the tags events use"
+	"agent_read_tags": "See the tags events use",
+	"agent_read_links": "See subscriptions and secret addresses"
 }

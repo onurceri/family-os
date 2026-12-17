@@ -162,6 +162,41 @@ export const listServices = defineRoute({
 	},
 });
 
+/** The same for an outside agent whose key opens utilities and subscriptions; no account numbers. */
+export const servicesForAgents = defineAction({
+	id: 'home.services',
+	title: 'The utilities and subscriptions',
+	input: z.object({ homeId: HomeIdSchema.optional().describe('Only those of this home') }),
+	output: z.object({
+		services: z.array(
+			ServiceSchema.pick({ id: true, homeId: true, kind: true, provider: true, dueDay: true }),
+		),
+	}),
+	readOnly: true,
+	requires: homeView.id,
+	ai: {
+		thing: 'home.services',
+		label: 'home:agent_read_services',
+		agentsOnly: true,
+		description:
+			'Lists the utilities and subscriptions of the homes (electricity, internet, streaming…) by kind and provider. Use it to find one before changing or archiving it.',
+	},
+	async run(uow, { homeId }) {
+		let q = tables(uow.db).selectFrom('home_services').selectAll().where('archived_at', 'is', null);
+		if (homeId) q = q.where('home_id', '=', homeId);
+		const rows = await q.orderBy('created_at').orderBy('id').limit(200).execute();
+		return {
+			services: rows.map((row) => ({
+				id: row.id,
+				homeId: row.home_id,
+				kind: row.kind,
+				provider: row.provider,
+				dueDay: row.due_day,
+			})),
+		};
+	},
+});
+
 export const getService = defineRoute({
 	method: 'get',
 	path: '/services/{serviceId}',

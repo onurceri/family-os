@@ -1764,7 +1764,6 @@
 	"agent_group_ai": "AI settings",
 	"agent_group_backups": "Backups and email",
 	"agent_group_extensions": "Extensions",
-	"draft_title_set_member_photo": "Set a member’s photo",
 	"draft_title_remove_member_photo": "Remove a member’s photo",
 	"draft_title_set_feature_enabled": "Turn an extension on or off",
 	"draft_title_update_family_settings": "Change family settings",
@@ -1842,5 +1841,8 @@
 	"mcp_grant_confirm_delete_title": "Let the app delete in {{area}}?",
 	"mcp_grant_confirm_admin": "This changes FamilyOS for the whole family.",
 	"mcp_grant_confirm_undo": "Some of these cannot be undone once they happen.",
-	"mcp_grant_confirm_asks": "The app asks you each time; nothing happens until you say yes."
+	"mcp_grant_confirm_asks": "The app asks you each time; nothing happens until you say yes.",
+	"agent_read_devices": "See the devices and displays",
+	"agent_read_ai_providers": "See the AI providers",
+	"agent_read_backup_targets": "See where backups go"
 }

@@ -1,4 +1,5 @@
 import {
+	AGENT_NEVER,
 	appOf,
 	type DigestItem,
 	type DuplicateContext,
@@ -510,8 +511,7 @@ export const markNotesSeen = defineAction({
 /** Stores the photo the upload route already put in the file store. */
 export const setNotePhoto = defineAction({
 	id: 'board.setNotePhoto',
-	draftTitle: 'board:draft_title_set_note_photo',
-	ai: { agentsOnly: true, thing: 'board.notes', description: 'Set the photo of a note' },
+	agent: AGENT_NEVER.file,
 	title: 'Set the photo of a note',
 	input: z.object({
 		id: NoteIdSchema,
@@ -521,7 +521,7 @@ export const setNotePhoto = defineAction({
 	}),
 	output: z.object({ previousKey: z.string().nullable() }),
 	requires: boardPost.id,
-	approval: 'ai',
+	approval: 'never',
 	async run(uow, { id, key, type }) {
 		if (!key.startsWith(`board/${id}/`))
 			throw new FamosError('bad_request', 'The photo belongs to another note');

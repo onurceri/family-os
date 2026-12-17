@@ -101,5 +101,6 @@
 	"agent_thing_log_what": "Onderhoud en reparaties",
 	"agent_thing_remove": "Verwijderen",
 	"agent_thing_remove_what": "Vraagt het je altijd eerst",
-	"agent_read_vehicles": "De voertuigen zien"
+	"agent_read_vehicles": "De voertuigen zien",
+	"agent_read_logs": "Het logboek van een voertuig zien"
 }

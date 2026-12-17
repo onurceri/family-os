@@ -17,6 +17,7 @@ import {
 	getVehicle,
 	listLogs,
 	listVehicles,
+	logsForAgents,
 	removeLog,
 	updateVehicle,
 	vehicleChanged,
@@ -56,6 +57,7 @@ export default defineExtension({
 		],
 	},
 	actions: [
+		logsForAgents,
 		addVehicle,
 		updateVehicle,
 		archiveVehicle,

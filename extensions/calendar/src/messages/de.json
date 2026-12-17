@@ -311,5 +311,6 @@
 	"draft_title_refresh_subscription": "Einen abonnierten Kalender jetzt abrufen",
 	"draft_title_refresh_all_subscriptions": "Alle abonnierten Kalender jetzt abrufen",
 	"agent_read_events": "Termine im Kalender finden",
-	"agent_read_tags": "Die Tags der Termine sehen"
+	"agent_read_tags": "Die Tags der Termine sehen",
+	"agent_read_links": "Abos und geheime Adressen sehen"
 }

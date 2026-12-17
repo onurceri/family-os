@@ -207,5 +207,6 @@
 	"draft_title_add_item": "Iets in de Inbox zetten",
 	"draft_title_retry_item": "Een inbox-item opnieuw lezen",
 	"draft_title_dismiss_item": "Een inbox-item verwijderen",
-	"draft_title_file_item": "Een inbox-item bij een dossier opbergen"
+	"draft_title_file_item": "Een inbox-item bij een dossier opbergen",
+	"agent_read_items": "Mijn recente inbox-items zien"
 }

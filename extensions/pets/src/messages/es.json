@@ -114,5 +114,6 @@
 	"agent_thing_treatments_what": "Vacunas, medicinas, revisiones",
 	"agent_thing_remove": "Borrar y quitar",
 	"agent_thing_remove_what": "Siempre te pregunta antes",
-	"agent_read_pets": "Ver las mascotas"
+	"agent_read_pets": "Ver las mascotas",
+	"agent_read_treatments": "Ver los tratamientos de una mascota"
 }

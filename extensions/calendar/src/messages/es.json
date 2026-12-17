@@ -327,5 +327,6 @@
 	"draft_title_refresh_subscription": "Actualizar ahora un calendario suscrito",
 	"draft_title_refresh_all_subscriptions": "Actualizar ahora todos los calendarios suscritos",
 	"agent_read_events": "Buscar eventos en el calendario",
-	"agent_read_tags": "Ver las etiquetas de los eventos"
+	"agent_read_tags": "Ver las etiquetas de los eventos",
+	"agent_read_links": "Ver suscripciones y direcciones secretas"
 }

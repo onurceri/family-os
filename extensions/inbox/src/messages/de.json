@@ -207,5 +207,6 @@
 	"draft_title_add_item": "Etwas in den Eingang legen",
 	"draft_title_retry_item": "Ein Eingangselement erneut lesen",
 	"draft_title_dismiss_item": "Ein Eingangselement entfernen",
-	"draft_title_file_item": "Ein Eingangselement einem Eintrag zuordnen"
+	"draft_title_file_item": "Ein Eingangselement einem Eintrag zuordnen",
+	"agent_read_items": "Meine letzten Eingänge sehen"
 }

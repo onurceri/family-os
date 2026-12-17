@@ -207,5 +207,6 @@
 	"draft_title_add_item": "Put something in the Inbox",
 	"draft_title_retry_item": "Read an inbox item again",
 	"draft_title_dismiss_item": "Remove an inbox item",
-	"draft_title_file_item": "File an inbox item on a record"
+	"draft_title_file_item": "File an inbox item on a record",
+	"agent_read_items": "See my recent inbox items"
 }

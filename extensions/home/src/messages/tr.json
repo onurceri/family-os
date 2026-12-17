@@ -121,5 +121,6 @@
 	"agent_thing_remove": "Silme ve kaldırma",
 	"agent_thing_remove_what": "Her zaman önce sana sorar",
 	"agent_read_homes": "Evleri gör",
-	"agent_read_things": "Evlerdeki eşyaları gör"
+	"agent_read_things": "Evlerdeki eşyaları gör",
+	"agent_read_services": "Faturaları ve abonelikleri gör"
 }

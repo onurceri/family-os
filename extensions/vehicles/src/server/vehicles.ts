@@ -362,6 +362,47 @@ export const getVehicle = defineRoute({
 	},
 });
 
+/** The log of a vehicle for an outside agent whose key opens it. */
+export const logsForAgents = defineAction({
+	id: 'vehicles.logs',
+	title: 'The service and repair log of a vehicle',
+	input: z.object({ vehicleId: VehicleIdSchema }),
+	output: z.object({
+		logs: z.array(
+			VehicleLogSchema.pick({ id: true, vehicleId: true, kind: true, doneOn: true, place: true }),
+		),
+	}),
+	readOnly: true,
+	requires: vehiclesView.id,
+	ai: {
+		thing: 'vehicles.log',
+		label: 'vehicles:agent_read_logs',
+		agentsOnly: true,
+		description:
+			'Lists the services, repairs and other work done on a vehicle, newest first. Use it to find an entry before removing it.',
+	},
+	async run(uow, { vehicleId }) {
+		const rows = await tables(uow.db)
+			.selectFrom('vehicles_logs')
+			.selectAll()
+			.where('vehicle_id', '=', vehicleId)
+			.orderBy('done_on', 'desc')
+			.orderBy('created_at', 'desc')
+			.orderBy('id', 'desc')
+			.limit(MAX_CONTEXT)
+			.execute();
+		return {
+			logs: rows.map(toLog).map(({ id, vehicleId, kind, doneOn, place }) => ({
+				id,
+				vehicleId,
+				kind,
+				doneOn,
+				place,
+			})),
+		};
+	},
+});
+
 export const listLogs = defineRoute({
 	method: 'get',
 	path: '/vehicles/{vehicleId}/logs',

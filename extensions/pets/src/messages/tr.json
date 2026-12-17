@@ -114,5 +114,6 @@
 	"agent_thing_treatments_what": "Aşılar, ilaçlar, kontroller",
 	"agent_thing_remove": "Silme ve kaldırma",
 	"agent_thing_remove_what": "Her zaman önce sana sorar",
-	"agent_read_pets": "Evcil hayvanları gör"
+	"agent_read_pets": "Evcil hayvanları gör",
+	"agent_read_treatments": "Bir evcil hayvanın tedavilerini gör"
 }

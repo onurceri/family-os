@@ -399,6 +399,47 @@ export const getPet = defineRoute({
 	},
 });
 
+/** The treatments of a pet for an outside agent whose key opens them. */
+export const treatmentsForAgents = defineAction({
+	id: 'pets.treatments',
+	title: 'The treatments of a pet',
+	input: z.object({ petId: PetIdSchema }),
+	output: z.object({
+		treatments: z.array(
+			PetTreatmentSchema.pick({ id: true, petId: true, kind: true, givenOn: true, product: true }),
+		),
+	}),
+	readOnly: true,
+	requires: petsView.id,
+	ai: {
+		thing: 'pets.treatments',
+		label: 'pets:agent_read_treatments',
+		agentsOnly: true,
+		description:
+			'Lists the vaccinations, parasite treatments, checkups and medication a pet was given, newest first. Use it to find one before removing it or taking it back.',
+	},
+	async run(uow, { petId }) {
+		const rows = await tables(uow.db)
+			.selectFrom('pets_treatments')
+			.selectAll()
+			.where('pet_id', '=', petId)
+			.orderBy('given_on', 'desc')
+			.orderBy('created_at', 'desc')
+			.orderBy('id', 'desc')
+			.limit(MAX_CONTEXT)
+			.execute();
+		return {
+			treatments: rows.map(toTreatment).map(({ id, petId, kind, givenOn, product }) => ({
+				id,
+				petId,
+				kind,
+				givenOn,
+				product,
+			})),
+		};
+	},
+});
+
 export const listTreatments = defineRoute({
 	method: 'get',
 	path: '/pets/{petId}/treatments',

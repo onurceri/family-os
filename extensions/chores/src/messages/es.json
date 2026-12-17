@@ -305,5 +305,6 @@
 	"draft_title_set_goal": "Elegir el premio por el que ahorrar",
 	"draft_title_reverse_points": "Retirar puntos",
 	"agent_read_chores": "Ver las tareas y a quién le toca",
-	"agent_read_today": "Ver las tareas de hoy por persona"
+	"agent_read_today": "Ver las tareas de hoy por persona",
+	"agent_read_points": "Ver los puntos y las recompensas"
 }

@@ -121,5 +121,6 @@
 	"agent_thing_remove": "Delete and remove",
 	"agent_thing_remove_what": "Always asks you first",
 	"agent_read_homes": "See the homes",
-	"agent_read_things": "See the things in the homes"
+	"agent_read_things": "See the things in the homes",
+	"agent_read_services": "See the utilities and subscriptions"
 }

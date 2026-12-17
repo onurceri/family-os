@@ -17,6 +17,7 @@ import {
 	listTreatments,
 	petChanged,
 	removeTreatment,
+	treatmentsForAgents,
 	undoTreatment,
 	updatePet,
 } from './pets.ts';
@@ -53,6 +54,7 @@ export default defineExtension({
 		],
 	},
 	actions: [
+		treatmentsForAgents,
 		addPet,
 		updatePet,
 		archivePet,

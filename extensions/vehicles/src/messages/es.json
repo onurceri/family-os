@@ -101,5 +101,6 @@
 	"agent_thing_log_what": "Revisiones y reparaciones",
 	"agent_thing_remove": "Borrar y quitar",
 	"agent_thing_remove_what": "Siempre te pregunta antes",
-	"agent_read_vehicles": "Ver los vehículos"
+	"agent_read_vehicles": "Ver los vehículos",
+	"agent_read_logs": "Ver el registro de un vehículo"
 }

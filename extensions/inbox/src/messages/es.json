@@ -228,5 +228,6 @@
 	"draft_title_add_item": "Poner algo en la Bandeja",
 	"draft_title_retry_item": "Volver a leer un elemento de la Bandeja",
 	"draft_title_dismiss_item": "Quitar un elemento de la Bandeja",
-	"draft_title_file_item": "Archivar un elemento de la Bandeja en un registro"
+	"draft_title_file_item": "Archivar un elemento de la Bandeja en un registro",
+	"agent_read_items": "Ver mis elementos recientes de la bandeja"
 }

@@ -207,5 +207,6 @@
 	"draft_title_add_item": "Gelen Kutusu’na bir şey ekle",
 	"draft_title_retry_item": "Bir gelen kutusu öğesini yeniden oku",
 	"draft_title_dismiss_item": "Bir gelen kutusu öğesini kaldır",
-	"draft_title_file_item": "Bir gelen kutusu öğesini bir kayda ekle"
+	"draft_title_file_item": "Bir gelen kutusu öğesini bir kayda ekle",
+	"agent_read_items": "Son Inbox öğelerimi gör"
 }

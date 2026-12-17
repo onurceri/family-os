@@ -134,6 +134,14 @@ export function createBackupSettingsAdmin(deps: BackupSettingsDeps): BackupSetti
 		isRecipient,
 		in(db): BackupSettingsWriter {
 			return {
+				async listTargets() {
+					const rows = await backupTables(db)
+						.selectFrom('backup_targets')
+						.selectAll()
+						.orderBy('created_at')
+						.execute();
+					return rows.map((row) => presentTarget(deps.box, row));
+				},
 				async setEncryption(choice) {
 					const status = await writeEncryption(db, deps.clock, choice);
 					log.info({ mode: choice.mode }, 'backup encryption changed');

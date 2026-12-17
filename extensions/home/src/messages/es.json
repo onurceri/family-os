@@ -121,5 +121,6 @@
 	"agent_thing_remove": "Borrar y quitar",
 	"agent_thing_remove_what": "Siempre te pregunta antes",
 	"agent_read_homes": "Ver las viviendas",
-	"agent_read_things": "Ver las cosas de las viviendas"
+	"agent_read_things": "Ver las cosas de las viviendas",
+	"agent_read_services": "Ver los suministros y suscripciones"
 }

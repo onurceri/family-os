@@ -1,8 +1,8 @@
 import { type AccessControl, type Actor, type AnyActionDefinition, FamosError } from '@famos/sdk';
 import { z } from 'zod';
-import { ANONYMOUS, PERSON_ONLY_CAPABILITIES } from './access.ts';
-import { grantRefusal, namesThing } from './agent-grants.ts';
-import { mayUseAsAi } from './ai-tools.ts';
+import { ANONYMOUS } from './access.ts';
+import { grantRefusal } from './agent-grants.ts';
+import { mayUseAsAi, openedByName } from './ai-tools.ts';
 import { CORE_CAPABILITIES } from './core-capabilities.ts';
 import { ownerOf } from './features.ts';
 import { unknownKind } from './unknown-kind.ts';
@@ -154,12 +154,18 @@ function aiAdmission(
 	// The AI is checked like a member: it may read what its capabilities and the area switches
 	// allow, so a locked area refuses it. Its data-changing proposals are not judged here (they
 	// only become drafts, which a person approves; `requires` is checked against the approver).
-	if (def.readOnly && def.requires && !can(def.requires)) {
+	// A high-risk thing an agent's key names reads what the person behind it manages.
+	if (
+		def.readOnly &&
+		def.requires &&
+		!can(def.requires) &&
+		!(adminOpened(def, actor, env) && env.access.memberCan(actor, def.requires))
+	) {
 		return { reason: 'capability', capability: def.requires };
 	}
 	// Acting for a member, it never exceeds them: a change must be one that member could make or
 	// propose, a read one their capabilities allow.
-	if (!mayUseAsAi(env.access, def, actor)) {
+	if (!mayUseAsAi(env.access, def, actor, env.highRisk)) {
 		return { reason: 'ai', ...(def.requires && { capability: def.requires }) };
 	}
 	// What only an admin may do (a critical capability: installing extensions, managing members)
@@ -186,10 +192,7 @@ function aiAdmission(
 
 /** See `aiAdmission`: a high-risk thing named by an agent's key, of no person-only capability. */
 function adminOpened(def: AnyActionDefinition, actor: Actor, env: DecideEnv): boolean {
-	const thing = def.ai?.thing;
-	if (thing === undefined || !env.highRisk?.has(thing)) return false;
-	if (def.requires && PERSON_ONLY_CAPABILITIES.has(def.requires)) return false;
-	return namesThing(def, actor);
+	return openedByName(def, actor, env.highRisk);
 }
 
 /**

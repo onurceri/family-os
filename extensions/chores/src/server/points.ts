@@ -595,6 +595,39 @@ async function loadRewards(db: Parameters<typeof tables>[0]): Promise<Reward[]> 
 	return rows.map(rewardView);
 }
 
+async function pointsOverview(
+	db: Parameters<typeof tables>[0],
+	family: { members(): Promise<readonly { id: string }[]> },
+): Promise<PointsOverview> {
+	if (!(await rewardsOn(db))) return { on: false, collectors: [], rewards: [] };
+	const t = tables(db);
+	const [collectors, sums, rewards, members] = await Promise.all([
+		t.selectFrom('chores_collectors').selectAll().orderBy('added_at').execute(),
+		t
+			.selectFrom('chores_points')
+			.select(['member_id', sql<number>`sum(delta)`.as('n')])
+			.groupBy('member_id')
+			.execute(),
+		loadRewards(db),
+		family.members(),
+	]);
+	const total = new Map(sums.map((s) => [s.member_id, Number(s.n)]));
+	const order = new Map(members.map((m, i) => [m.id, i]));
+	return {
+		on: true,
+		// In the family's member order, never by points.
+		collectors: collectors
+			.filter((c) => order.has(c.member_id))
+			.toSorted((a, b) => (order.get(a.member_id) ?? 0) - (order.get(b.member_id) ?? 0))
+			.map((c) => ({
+				memberId: c.member_id,
+				points: total.get(c.member_id) ?? 0,
+				goalRewardId: c.goal_reward_id,
+			})),
+		rewards,
+	};
+}
+
 export const getPoints = defineRoute({
 	method: 'get',
 	path: '/points',
@@ -602,35 +635,25 @@ export const getPoints = defineRoute({
 	summary: 'Each collector’s points and goal, and the rewards; empty while points are off',
 	requires: choresView.id,
 	response: PointsOverviewSchema,
-	async handle(ctx): Promise<PointsOverview> {
-		if (!(await rewardsOn(ctx.db))) return { on: false, collectors: [], rewards: [] };
-		const t = tables(ctx.db);
-		const [collectors, sums, rewards, members] = await Promise.all([
-			t.selectFrom('chores_collectors').selectAll().orderBy('added_at').execute(),
-			t
-				.selectFrom('chores_points')
-				.select(['member_id', sql<number>`sum(delta)`.as('n')])
-				.groupBy('member_id')
-				.execute(),
-			loadRewards(ctx.db),
-			ctx.family.members(),
-		]);
-		const total = new Map(sums.map((s) => [s.member_id, Number(s.n)]));
-		const order = new Map(members.map((m, i) => [m.id, i]));
-		return {
-			on: true,
-			// In the family's member order, never by points.
-			collectors: collectors
-				.filter((c) => order.has(c.member_id))
-				.toSorted((a, b) => (order.get(a.member_id) ?? 0) - (order.get(b.member_id) ?? 0))
-				.map((c) => ({
-					memberId: c.member_id,
-					points: total.get(c.member_id) ?? 0,
-					goalRewardId: c.goal_reward_id,
-				})),
-			rewards,
-		};
+	handle: (ctx) => pointsOverview(ctx.db, ctx.family),
+});
+
+/** The same for an outside agent whose key opens points and rewards. */
+export const pointsForAgents = defineAction({
+	id: 'chores.points',
+	title: 'Points and rewards',
+	input: z.object({}),
+	output: PointsOverviewSchema,
+	readOnly: true,
+	requires: choresView.id,
+	ai: {
+		thing: 'chores.points',
+		label: 'chores:agent_read_points',
+		agentsOnly: true,
+		description:
+			'Each collector’s points and goal, and the rewards with what they cost. Use it to find a reward before asking for one or changing it; empty while points are off.',
 	},
+	run: (uow) => pointsOverview(uow.db, uow.family),
 });
 
 export const getPointsSettings = defineRoute({

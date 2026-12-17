@@ -5,7 +5,7 @@ Connect an AI agent you already use (Claude, ChatGPT, Claude Code, Hermes Agent,
 > For FamilyOS showing Home Assistant's sensors, see [Home Assistant](home-assistant.md). A script or a program that is not an AI agent is a [connected app](connected-apps.md).
 
 **Good to know**
-- It never has more than you: it sees what you may see, in the areas open to the AI, and only what you open for its key. For each kind of thing (events, tasks, shopping, thermostats) you choose whether it may see it, suggest changes you approve, or make them at once (they can be taken back). Deleting and admin settings are opened one by one and only ever wait for a person's yes. It never sends anything outside, changes who may do what, approves suggestions, or sees passwords and keys.
+- It never has more than you: it sees what you may see, in the areas open to the AI, and only what you open for its key. For each kind of thing (events, tasks, shopping, thermostats) you choose whether it may see it, suggest changes you approve, or make them at once (they can be taken back). Deleting and admin settings are opened one by one and only ever wait for a person's yes. It never sends anything outside, changes who may do what, approves suggestions, or sees passwords and keys. It cannot add photos or papers yet (an agent has no way to send a file), and it never chooses what only you choose, such as what the home may switch or what is shown about where you are.
 - Its memory stays with the agent. Notes kept by the built-in assistant are never shared.
 - Your agent connects to FamilyOS. FamilyOS never calls agents (no agent-to-agent protocol).
 
