@@ -65,7 +65,14 @@ export function grantRefusal(
 	facts: GrantFacts = NO_FACTS,
 ): 'area' | 'ai' | null {
 	if (actor.kind !== 'ai' || actor.grants === undefined) return null;
-	if (ownerOf(def.id) === 'core' && def.readOnly) return null;
+	// Core's own reads (today's date, one's own suggestions, search) go with every key; a read of
+	// one's settings goes with the thing it belongs to.
+	if (
+		ownerOf(def.id) === 'core' &&
+		def.readOnly &&
+		(def.ai?.thing ?? 'core.today') === 'core.today'
+	)
+		return null;
 	const key = part === undefined ? grantKeyOf(def) : part;
 	if (key === undefined) return null;
 	if (key === null) return 'ai';

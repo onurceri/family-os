@@ -43,6 +43,14 @@ describe('agent key grants', () => {
 		expect(grantRefusal(add, agent({ lists: 'propose' }))).toBeNull();
 		// Core's own reads go with every key.
 		expect(grantRefusal(action({ id: 'core.today', readOnly: true }), agent({}))).toBeNull();
+		// A read of one's own settings goes with that thing, not with every key.
+		const appearance = action({
+			id: 'core.myAppearance',
+			readOnly: true,
+			ai: { description: 'x', thing: 'core.mySettings' },
+		});
+		expect(grantRefusal(appearance, agent({}))).toBe('area');
+		expect(grantRefusal(appearance, agent({ 'core.mySettings': 'read' }))).toBeNull();
 	});
 
 	it('applies at once only where the key says so and the action allows it', () => {
