@@ -137,7 +137,7 @@ export async function createServerFor(
 	// finds its part per input (a light, a thermostat) may do either, so it says the result tells.
 	const atOnce = (actionId: string | null): boolean => {
 		const def = actionId ? kernel.registry.actions.get(actionId) : undefined;
-		if (!def || def.ai?.direct !== true) return false;
+		if (def?.ai?.direct !== true) return false;
 		if (def.ai.grant) return anyDirect;
 		return appliesDirectly(def, actor, undefined, { highRisk });
 	};
