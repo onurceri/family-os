@@ -91,7 +91,7 @@
 	"agent_thing_notes": "Notizen",
 	"agent_thing_notes_what": "Notizen an der Familienpinnwand",
 	"agent_thing_remove": "Löschen und entfernen",
-	"agent_thing_remove_what": "Lässt sich nicht rückgängig machen, fragt dich jedes Mal",
+	"agent_thing_remove_what": "Fragt dich immer zuerst",
 	"draft_title_remove_note": "Eine Notiz vom Brett nehmen",
 	"draft_title_pin_note": "Eine Notiz anheften oder lösen",
 	"draft_title_move_note": "Eine Notiz auf dem Brett verschieben",

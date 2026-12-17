@@ -100,6 +100,6 @@
 	"agent_thing_log": "Wartungsheft",
 	"agent_thing_log_what": "Wartungen und Reparaturen",
 	"agent_thing_remove": "Löschen und entfernen",
-	"agent_thing_remove_what": "Lässt sich nicht rückgängig machen, fragt dich jedes Mal",
+	"agent_thing_remove_what": "Fragt dich immer zuerst",
 	"agent_read_vehicles": "Die Fahrzeuge sehen"
 }

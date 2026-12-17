@@ -117,7 +117,7 @@
 	"agent_thing_papers": "Papers",
 	"agent_thing_papers_what": "Documents filed on a record",
 	"agent_thing_remove": "Delete and remove",
-	"agent_thing_remove_what": "Cannot be undone, always asks you",
+	"agent_thing_remove_what": "Always asks you first",
 	"draft_title_attach_document": "Attach papers to a record",
 	"agent_read_upcoming": "See duties that are due soon",
 	"agent_read_due_between": "See duties due between two days"

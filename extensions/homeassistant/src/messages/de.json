@@ -390,7 +390,7 @@
 	"agent_thing_setup": "Einrichtung",
 	"agent_thing_setup_what": "Was FamilyOS zeigt und schalten darf, Telefone für Hinweise",
 	"agent_thing_remove": "Löschen und entfernen",
-	"agent_thing_remove_what": "Lässt sich nicht rückgängig machen, fragt dich jedes Mal",
+	"agent_thing_remove_what": "Fragt dich immer zuerst",
 	"draft_title_check": "Die Home-Assistant-Verbindung prüfen",
 	"draft_title_disconnect": "Home Assistant trennen",
 	"draft_title_add_item": "Ein Home-Assistant-Element zeigen",

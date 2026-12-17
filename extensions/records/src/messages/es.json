@@ -125,7 +125,7 @@
 	"agent_thing_papers": "Documentos",
 	"agent_thing_papers_what": "Documentos archivados en un registro",
 	"agent_thing_remove": "Borrar y quitar",
-	"agent_thing_remove_what": "No se puede deshacer, siempre te pregunta",
+	"agent_thing_remove_what": "Siempre te pregunta antes",
 	"draft_title_attach_document": "Adjuntar papeles a un registro",
 	"agent_read_upcoming": "Ver las obligaciones que vencen pronto",
 	"agent_read_due_between": "Ver las obligaciones entre dos días"

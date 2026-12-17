@@ -317,7 +317,7 @@
 	"agent_thing_subscriptions": "Calendarios suscritos",
 	"agent_thing_subscriptions_what": "Calendarios de direcciones externas",
 	"agent_thing_remove": "Borrar y quitar",
-	"agent_thing_remove_what": "No se puede deshacer, siempre te pregunta",
+	"agent_thing_remove_what": "Siempre te pregunta antes",
 	"draft_title_update_tag": "Cambiar una etiqueta del calendario",
 	"draft_title_delete_tag": "Eliminar una etiqueta del calendario",
 	"draft_title_revoke_feed": "Detener una dirección secreta del calendario",

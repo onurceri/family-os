@@ -301,7 +301,7 @@
 	"agent_thing_subscriptions": "Geabonneerde agenda’s",
 	"agent_thing_subscriptions_what": "Agenda’s van externe adressen",
 	"agent_thing_remove": "Verwijderen",
-	"agent_thing_remove_what": "Kan niet ongedaan worden, vraagt het je altijd",
+	"agent_thing_remove_what": "Vraagt het je altijd eerst",
 	"draft_title_update_tag": "Een agendalabel wijzigen",
 	"draft_title_delete_tag": "Een agendalabel verwijderen",
 	"draft_title_revoke_feed": "Een geheim agenda-adres stoppen",

@@ -578,8 +578,7 @@ export const deleteTask = defineAction({
 	approval: { unless: tasksEdit.id, owner: (ctx, { id }) => ownTaskOf(ctx, id) },
 	undo: ({ id }) => ({ actionId: 'lists.restoreTask', input: { id } }),
 	ai: {
-		thing: 'lists.tasks',
-		direct: true,
+		thing: 'lists.remove',
 		description:
 			'Deletes a task that is no longer needed (use lists.completeTask when it was done). Find it with lists.openTasks first.',
 	},

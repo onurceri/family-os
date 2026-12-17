@@ -107,7 +107,7 @@
 	"agent_thing_display": "Weer en tijden",
 	"agent_thing_display_what": "Wanneer schermen rustig worden, welk weer ze tonen",
 	"agent_thing_remove": "Verwijderen",
-	"agent_thing_remove_what": "Kan niet ongedaan worden, vraagt het je altijd",
+	"agent_thing_remove_what": "Vraagt het je altijd eerst",
 	"draft_title_add_photo": "Een foto aan de schermfoto’s toevoegen",
 	"draft_title_delete_photo": "Een schermfoto verwijderen"
 }

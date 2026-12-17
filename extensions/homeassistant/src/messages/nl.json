@@ -390,7 +390,7 @@
 	"agent_thing_setup": "Instellingen",
 	"agent_thing_setup_what": "Wat FamilyOS toont en mag schakelen, telefoons voor meldingen",
 	"agent_thing_remove": "Verwijderen",
-	"agent_thing_remove_what": "Kan niet ongedaan worden, vraagt het je altijd",
+	"agent_thing_remove_what": "Vraagt het je altijd eerst",
 	"draft_title_check": "De Home Assistant-verbinding controleren",
 	"draft_title_disconnect": "Home Assistant ontkoppelen",
 	"draft_title_add_item": "Een Home Assistant-item tonen",

@@ -117,7 +117,7 @@
 	"agent_thing_papers": "Belgeler",
 	"agent_thing_papers_what": "Bir kayda eklenen belgeler",
 	"agent_thing_remove": "Silme ve kaldırma",
-	"agent_thing_remove_what": "Geri alınamaz, her seferinde sana sorar",
+	"agent_thing_remove_what": "Her zaman önce sana sorar",
 	"draft_title_attach_document": "Bir kayda belge ekle",
 	"agent_read_upcoming": "Yaklaşan yükümlülükleri gör",
 	"agent_read_due_between": "İki gün arasındaki yükümlülükleri gör"

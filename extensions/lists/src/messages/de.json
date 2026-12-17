@@ -222,7 +222,7 @@
 	"agent_thing_shopping": "Einkauf",
 	"agent_thing_shopping_what": "Einkaufslisten und Artikel",
 	"agent_thing_remove": "Löschen und entfernen",
-	"agent_thing_remove_what": "Lässt sich nicht rückgängig machen, fragt dich jedes Mal",
+	"agent_thing_remove_what": "Fragt dich immer zuerst",
 	"draft_title_reopen_task": "Eine Aufgabe wieder öffnen",
 	"draft_title_update_shopping_item": "Einen Einkaufsartikel ändern",
 	"draft_title_restore_shopping_item": "Einen Einkaufsartikel zurücklegen",

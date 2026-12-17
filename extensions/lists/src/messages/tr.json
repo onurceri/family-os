@@ -222,7 +222,7 @@
 	"agent_thing_shopping": "Alışveriş",
 	"agent_thing_shopping_what": "Alışveriş listeleri ve ürünler",
 	"agent_thing_remove": "Silme ve kaldırma",
-	"agent_thing_remove_what": "Geri alınamaz, her seferinde sana sorar",
+	"agent_thing_remove_what": "Her zaman önce sana sorar",
 	"draft_title_reopen_task": "Bir görevi yeniden aç",
 	"draft_title_update_shopping_item": "Bir alışveriş öğesini değiştir",
 	"draft_title_restore_shopping_item": "Bir alışveriş öğesini geri koy",

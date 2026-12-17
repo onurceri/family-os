@@ -91,7 +91,7 @@
 	"agent_thing_notes": "Notlar",
 	"agent_thing_notes_what": "Aile panosundaki notlar",
 	"agent_thing_remove": "Silme ve kaldırma",
-	"agent_thing_remove_what": "Geri alınamaz, her seferinde sana sorar",
+	"agent_thing_remove_what": "Her zaman önce sana sorar",
 	"draft_title_remove_note": "Bir notu panodan kaldır",
 	"draft_title_pin_note": "Bir notu sabitle veya sabitlemeyi kaldır",
 	"draft_title_move_note": "Panodaki bir notu taşı",

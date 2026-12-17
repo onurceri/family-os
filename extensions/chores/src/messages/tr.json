@@ -278,7 +278,7 @@
 	"agent_thing_points": "Puanlar ve ödüller",
 	"agent_thing_points_what": "Puanlar, ödüller ve hedefler",
 	"agent_thing_remove": "Silme ve kaldırma",
-	"agent_thing_remove_what": "Geri alınamaz, her seferinde sana sorar",
+	"agent_thing_remove_what": "Her zaman önce sana sorar",
 	"draft_title_undo_done": "Tamamlanan bir işi geri al",
 	"draft_title_set_rewards_on": "Puan ve ödülleri aç veya kapat",
 	"draft_title_set_collectors": "Kimin puan toplayacağını seç",

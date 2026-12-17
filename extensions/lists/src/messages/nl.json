@@ -222,7 +222,7 @@
 	"agent_thing_shopping": "Boodschappen",
 	"agent_thing_shopping_what": "Boodschappenlijsten en artikelen",
 	"agent_thing_remove": "Verwijderen",
-	"agent_thing_remove_what": "Kan niet ongedaan worden, vraagt het je altijd",
+	"agent_thing_remove_what": "Vraagt het je altijd eerst",
 	"draft_title_reopen_task": "Een taak heropenen",
 	"draft_title_update_shopping_item": "Een boodschap wijzigen",
 	"draft_title_restore_shopping_item": "Een boodschap terugzetten",

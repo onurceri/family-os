@@ -117,7 +117,7 @@
 	"agent_thing_papers": "Unterlagen",
 	"agent_thing_papers_what": "Dokumente, die an einem Eintrag hängen",
 	"agent_thing_remove": "Löschen und entfernen",
-	"agent_thing_remove_what": "Lässt sich nicht rückgängig machen, fragt dich jedes Mal",
+	"agent_thing_remove_what": "Fragt dich immer zuerst",
 	"draft_title_attach_document": "Unterlagen an einen Eintrag anhängen",
 	"agent_read_upcoming": "Bald fällige Pflichten sehen",
 	"agent_read_due_between": "Pflichten zwischen zwei Tagen sehen"

@@ -113,6 +113,6 @@
 	"agent_thing_treatments": "Treatments",
 	"agent_thing_treatments_what": "Vaccines, medicine, check-ups",
 	"agent_thing_remove": "Delete and remove",
-	"agent_thing_remove_what": "Cannot be undone, always asks you",
+	"agent_thing_remove_what": "Always asks you first",
 	"agent_read_pets": "See the pets"
 }

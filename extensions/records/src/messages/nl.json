@@ -117,7 +117,7 @@
 	"agent_thing_papers": "Papieren",
 	"agent_thing_papers_what": "Documenten bij een dossier",
 	"agent_thing_remove": "Verwijderen",
-	"agent_thing_remove_what": "Kan niet ongedaan worden, vraagt het je altijd",
+	"agent_thing_remove_what": "Vraagt het je altijd eerst",
 	"draft_title_attach_document": "Papieren aan een dossier toevoegen",
 	"agent_read_upcoming": "Binnenkort vervallende verplichtingen zien",
 	"agent_read_due_between": "Verplichtingen tussen twee dagen zien"

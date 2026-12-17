@@ -295,7 +295,7 @@
 	"agent_thing_points": "Puntos y premios",
 	"agent_thing_points_what": "Puntos, premios y metas",
 	"agent_thing_remove": "Borrar y quitar",
-	"agent_thing_remove_what": "No se puede deshacer, siempre te pregunta",
+	"agent_thing_remove_what": "Siempre te pregunta antes",
 	"draft_title_undo_done": "Deshacer una tarea hecha",
 	"draft_title_set_rewards_on": "Activar o desactivar puntos y premios",
 	"draft_title_set_collectors": "Elegir quién reúne puntos",

@@ -301,7 +301,7 @@
 	"agent_thing_subscriptions": "Subscribed calendars",
 	"agent_thing_subscriptions_what": "Calendars from outside addresses",
 	"agent_thing_remove": "Delete and remove",
-	"agent_thing_remove_what": "Cannot be undone, always asks you",
+	"agent_thing_remove_what": "Always asks you first",
 	"draft_title_update_tag": "Change a calendar tag",
 	"draft_title_delete_tag": "Delete a calendar tag",
 	"draft_title_revoke_feed": "Stop a secret calendar address",

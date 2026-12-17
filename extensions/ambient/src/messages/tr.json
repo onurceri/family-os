@@ -107,7 +107,7 @@
 	"agent_thing_display": "Hava durumu ve zamanlama",
 	"agent_thing_display_what": "Ekranların ne zaman sakinleştiği, gösterdikleri hava durumu",
 	"agent_thing_remove": "Silme ve kaldırma",
-	"agent_thing_remove_what": "Geri alınamaz, her seferinde sana sorar",
+	"agent_thing_remove_what": "Her zaman önce sana sorar",
 	"draft_title_add_photo": "Ekran fotoğraflarına fotoğraf ekle",
 	"draft_title_delete_photo": "Bir ekran fotoğrafını kaldır"
 }

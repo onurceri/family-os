@@ -301,7 +301,7 @@
 	"agent_thing_subscriptions": "Abonnierte Kalender",
 	"agent_thing_subscriptions_what": "Kalender von externen Adressen",
 	"agent_thing_remove": "Löschen und entfernen",
-	"agent_thing_remove_what": "Lässt sich nicht rückgängig machen, fragt dich jedes Mal",
+	"agent_thing_remove_what": "Fragt dich immer zuerst",
 	"draft_title_update_tag": "Einen Kalender-Tag ändern",
 	"draft_title_delete_tag": "Einen Kalender-Tag löschen",
 	"draft_title_revoke_feed": "Eine geheime Kalenderadresse stoppen",

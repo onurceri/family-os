@@ -119,7 +119,7 @@
 	"agent_thing_services": "Utilities and subscriptions",
 	"agent_thing_services_what": "Electricity, internet, streaming",
 	"agent_thing_remove": "Delete and remove",
-	"agent_thing_remove_what": "Cannot be undone, always asks you",
+	"agent_thing_remove_what": "Always asks you first",
 	"agent_read_homes": "See the homes",
 	"agent_read_things": "See the things in the homes"
 }

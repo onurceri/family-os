@@ -222,7 +222,7 @@
 	"agent_thing_shopping": "Shopping",
 	"agent_thing_shopping_what": "Shopping lists and items",
 	"agent_thing_remove": "Delete and remove",
-	"agent_thing_remove_what": "Cannot be undone, always asks you",
+	"agent_thing_remove_what": "Always asks you first",
 	"draft_title_reopen_task": "Reopen a task",
 	"draft_title_update_shopping_item": "Change a shopping item",
 	"draft_title_restore_shopping_item": "Put a shopping item back",

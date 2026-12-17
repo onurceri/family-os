@@ -91,7 +91,7 @@
 	"agent_thing_notes": "Notes",
 	"agent_thing_notes_what": "Notes on the family board",
 	"agent_thing_remove": "Delete and remove",
-	"agent_thing_remove_what": "Cannot be undone, always asks you",
+	"agent_thing_remove_what": "Always asks you first",
 	"draft_title_remove_note": "Take a note off the board",
 	"draft_title_pin_note": "Pin or unpin a note",
 	"draft_title_move_note": "Move a note on the board",

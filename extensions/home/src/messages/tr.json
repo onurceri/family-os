@@ -119,7 +119,7 @@
 	"agent_thing_services": "Faturalar ve abonelikler",
 	"agent_thing_services_what": "Elektrik, internet, yayın hizmetleri",
 	"agent_thing_remove": "Silme ve kaldırma",
-	"agent_thing_remove_what": "Geri alınamaz, her seferinde sana sorar",
+	"agent_thing_remove_what": "Her zaman önce sana sorar",
 	"agent_read_homes": "Evleri gör",
 	"agent_read_things": "Evlerdeki eşyaları gör"
 }

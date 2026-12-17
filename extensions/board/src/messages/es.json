@@ -96,7 +96,7 @@
 	"agent_thing_notes": "Notas",
 	"agent_thing_notes_what": "Notas del tablón familiar",
 	"agent_thing_remove": "Borrar y quitar",
-	"agent_thing_remove_what": "No se puede deshacer, siempre te pregunta",
+	"agent_thing_remove_what": "Siempre te pregunta antes",
 	"draft_title_remove_note": "Quitar una nota del tablón",
 	"draft_title_pin_note": "Fijar o soltar una nota",
 	"draft_title_move_note": "Mover una nota en el tablón",

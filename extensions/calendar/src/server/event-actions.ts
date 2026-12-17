@@ -311,8 +311,7 @@ export const deleteEvent = defineAction({
 		input: occurrence ? { id, occurrence } : { id },
 	}),
 	ai: {
-		thing: 'calendar.events',
-		direct: true,
+		thing: 'calendar.remove',
 		description:
 			'Removes an event from the family calendar. For a repeating event, give `occurrence` to remove only that date; without it the whole series goes. Find the event with calendar.findEvents first.',
 	},

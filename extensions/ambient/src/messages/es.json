@@ -108,7 +108,7 @@
 	"agent_thing_display": "Tiempo y horarios",
 	"agent_thing_display_what": "Cuándo se calman las pantallas, el tiempo que muestran",
 	"agent_thing_remove": "Borrar y quitar",
-	"agent_thing_remove_what": "No se puede deshacer, siempre te pregunta",
+	"agent_thing_remove_what": "Siempre te pregunta antes",
 	"draft_title_add_photo": "Añadir una foto a las fotos de pantalla",
 	"draft_title_delete_photo": "Quitar una foto de pantalla"
 }

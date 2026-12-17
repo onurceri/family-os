@@ -301,7 +301,7 @@
 	"agent_thing_subscriptions": "Abone olunan takvimler",
 	"agent_thing_subscriptions_what": "Dış adreslerden gelen takvimler",
 	"agent_thing_remove": "Silme ve kaldırma",
-	"agent_thing_remove_what": "Geri alınamaz, her seferinde sana sorar",
+	"agent_thing_remove_what": "Her zaman önce sana sorar",
 	"draft_title_update_tag": "Bir takvim etiketini değiştir",
 	"draft_title_delete_tag": "Bir takvim etiketini sil",
 	"draft_title_revoke_feed": "Gizli bir takvim adresini durdur",

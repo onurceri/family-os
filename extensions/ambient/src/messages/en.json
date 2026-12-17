@@ -107,7 +107,7 @@
 	"agent_thing_display": "Weather and timing",
 	"agent_thing_display_what": "When displays go quiet, the weather they show",
 	"agent_thing_remove": "Delete and remove",
-	"agent_thing_remove_what": "Cannot be undone, always asks you",
+	"agent_thing_remove_what": "Always asks you first",
 	"draft_title_add_photo": "Add a photo to the display photos",
 	"draft_title_delete_photo": "Remove a display photo"
 }

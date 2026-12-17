@@ -137,7 +137,7 @@
 	"agent_thing_mealPlan": "Essensplan",
 	"agent_thing_mealPlan_what": "Was wann gekocht wird",
 	"agent_thing_remove": "Löschen und entfernen",
-	"agent_thing_remove_what": "Lässt sich nicht rückgängig machen, fragt dich jedes Mal",
+	"agent_thing_remove_what": "Fragt dich immer zuerst",
 	"draft_title_set_recipe_photo": "Ein Rezeptfoto festlegen",
 	"draft_title_add_ingredients_to_shopping": "Zutaten auf die Einkaufsliste setzen",
 	"agent_read_recipes": "Die Rezepte sehen",

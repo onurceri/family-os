@@ -357,7 +357,7 @@ export const addShoppingItems = defineAction({
 /** Takes back an add: new items go, merged items return to what they were. */
 export const undoAddShoppingItems = defineAction({
 	id: 'lists.undoAddShoppingItems',
-	ai: { agentsOnly: true, thing: 'lists.shopping', description: 'Take back added shopping items' },
+	ai: { agentsOnly: true, thing: 'lists.remove', description: 'Take back added shopping items' },
 	title: 'Take back added shopping items',
 	draftTitle: 'lists:draft_title_undo_add_shopping_items',
 	requires: shoppingEdit.id,
@@ -549,8 +549,7 @@ export const deleteShoppingItem = defineAction({
 	approval: { unless: shoppingManage.id, owner: (ctx, { id }) => addedByOne(ctx, [id]) },
 	undo: ({ id }) => ({ actionId: 'lists.restoreShoppingItem', input: { id } }),
 	ai: {
-		thing: 'lists.shopping',
-		direct: true,
+		thing: 'lists.remove',
 		description:
 			'Removes an item from a shopping list (not bought, just no longer needed). Find it with lists.shoppingList first; to mark it bought use lists.checkShoppingItem.',
 	},
@@ -610,8 +609,7 @@ export const removeShoppingItems = defineAction({
 	undo: ({ ids }) =>
 		ids.length ? { actionId: 'lists.restoreShoppingItems', input: { ids } } : null,
 	ai: {
-		thing: 'lists.shopping',
-		direct: true,
+		thing: 'lists.remove',
 		description:
 			'Removes several items from the shopping lists at once (not bought, just no longer needed). Find them with lists.shoppingList first and send all their ids in one call.',
 	},

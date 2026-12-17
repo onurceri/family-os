@@ -119,7 +119,7 @@
 	"agent_thing_services": "Suministros y suscripciones",
 	"agent_thing_services_what": "Luz, internet, streaming",
 	"agent_thing_remove": "Borrar y quitar",
-	"agent_thing_remove_what": "No se puede deshacer, siempre te pregunta",
+	"agent_thing_remove_what": "Siempre te pregunta antes",
 	"agent_read_homes": "Ver las viviendas",
 	"agent_read_things": "Ver las cosas de las viviendas"
 }

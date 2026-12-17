@@ -236,7 +236,7 @@
 	"agent_thing_shopping": "Compras",
 	"agent_thing_shopping_what": "Listas de la compra y artículos",
 	"agent_thing_remove": "Borrar y quitar",
-	"agent_thing_remove_what": "No se puede deshacer, siempre te pregunta",
+	"agent_thing_remove_what": "Siempre te pregunta antes",
 	"draft_title_reopen_task": "Reabrir una tarea",
 	"draft_title_update_shopping_item": "Cambiar un artículo de la compra",
 	"draft_title_restore_shopping_item": "Volver a poner un artículo de la compra",

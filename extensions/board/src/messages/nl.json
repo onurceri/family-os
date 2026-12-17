@@ -91,7 +91,7 @@
 	"agent_thing_notes": "Notities",
 	"agent_thing_notes_what": "Notities op het familiebord",
 	"agent_thing_remove": "Verwijderen",
-	"agent_thing_remove_what": "Kan niet ongedaan worden, vraagt het je altijd",
+	"agent_thing_remove_what": "Vraagt het je altijd eerst",
 	"draft_title_remove_note": "Een notitie van het bord halen",
 	"draft_title_pin_note": "Een notitie vastzetten of losmaken",
 	"draft_title_move_note": "Een notitie op het bord verplaatsen",

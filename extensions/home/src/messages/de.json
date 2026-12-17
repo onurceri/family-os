@@ -119,7 +119,7 @@
 	"agent_thing_services": "Verträge und Abos",
 	"agent_thing_services_what": "Strom, Internet, Streaming",
 	"agent_thing_remove": "Löschen und entfernen",
-	"agent_thing_remove_what": "Lässt sich nicht rückgängig machen, fragt dich jedes Mal",
+	"agent_thing_remove_what": "Fragt dich immer zuerst",
 	"agent_read_homes": "Die Wohnungen sehen",
 	"agent_read_things": "Die Dinge in den Wohnungen sehen"
 }

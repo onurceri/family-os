@@ -390,7 +390,7 @@
 	"agent_thing_setup": "Setup",
 	"agent_thing_setup_what": "What FamilyOS shows and may switch, phones for alerts",
 	"agent_thing_remove": "Delete and remove",
-	"agent_thing_remove_what": "Cannot be undone, always asks you",
+	"agent_thing_remove_what": "Always asks you first",
 	"draft_title_check": "Check the Home Assistant connection",
 	"draft_title_disconnect": "Disconnect Home Assistant",
 	"draft_title_add_item": "Show a Home Assistant item",

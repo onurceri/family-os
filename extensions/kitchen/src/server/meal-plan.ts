@@ -208,8 +208,7 @@ export const removeMealPlanEntry = defineAction({
 	approval: { unless: kitchenEdit.id },
 	undo: ({ removed }) => (removed ? { actionId: 'kitchen.addToMealPlan', input: removed } : null),
 	ai: {
-		thing: 'kitchen.mealPlan',
-		direct: true,
+		thing: 'kitchen.remove',
 		description:
 			'Takes a planned meal off the family meal plan. Find it with kitchen.mealPlan first.',
 	},

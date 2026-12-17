@@ -107,7 +107,7 @@
 	"agent_thing_display": "Wetter und Zeiten",
 	"agent_thing_display_what": "Wann Bildschirme ruhig werden, welches Wetter sie zeigen",
 	"agent_thing_remove": "Löschen und entfernen",
-	"agent_thing_remove_what": "Lässt sich nicht rückgängig machen, fragt dich jedes Mal",
+	"agent_thing_remove_what": "Fragt dich immer zuerst",
 	"draft_title_add_photo": "Ein Foto zu den Bildschirmfotos hinzufügen",
 	"draft_title_delete_photo": "Ein Bildschirmfoto entfernen"
 }

@@ -128,7 +128,7 @@ What it may do is chosen per kind of thing when the key is made:
 | **At once** | Only for changes that can be taken back: the change happens right away, is kept in the history and can be undone. |
 
 - A thing marked with a warning (subscribed calendars, points and rewards, papers, Home Assistant's setup) goes at most to **Suggest**, and asks you to confirm when you open it.
-- Each area has one **Delete and remove** switch. It cannot be undone, so it asks to confirm, and every delete waits for your yes.
+- Each area has one **Delete and remove** switch for every delete in it, also the ones that go to the trash. It asks to confirm, and every delete waits for your yes.
 - **My own settings** is an area too: your language, look, Today and notification choices.
 - **Family administration** lists what only admins change: family settings and look, displays and devices, AI settings, backups and email, extensions. An app may only suggest these, and an admin decides each one.
 - **Home Assistant** (when installed) is opened per kind of thing: thermostats, lights, plugs and switches, fans, media players, scenes and scripts, robot vacuums, and arming the alarm (never disarming). Each is off until you choose **Suggest** or **At once**, and you answer for what the app switches. Locks, garage doors and valves are never switched by an app. A key that may arm the alarm lasts at most 30 days.
