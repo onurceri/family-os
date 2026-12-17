@@ -2,8 +2,8 @@ import type { AiSettingsService } from '@famos/adapters/llm-aisdk';
 import { aiTables } from '@famos/adapters/llm-aisdk';
 import {
 	type ApiTokenService,
-	appliesDirectly,
 	type AuthenticatedToken,
+	appliesDirectly,
 	CORE_CAPABILITIES,
 	IDEMPOTENCY_KEY,
 	type Kernel,
