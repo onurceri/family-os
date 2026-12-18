@@ -1,0 +1,48 @@
+{
+	"case": "change a car: the Clio has a new plate",
+	"model": "openrouter / nvidia/nemotron-3.5-super-vl:free",
+	"version": "assistant.understand/1",
+	"promptHash": "03eed1f30a07ae9b",
+	"answers": [
+		{
+			"kind": "object",
+			"feature": "assistant.chat",
+			"output": {
+				"parts": [
+					{
+						"intent": "remember",
+						"quote": "The Clio got a new plate: GH-904-L",
+						"topics": [
+							"vehicles"
+						],
+						"people": [],
+						"about": [
+							"Clio",
+							"new plate",
+							"GH-904-L"
+						]
+					}
+				]
+			}
+		},
+		{
+			"kind": "chat",
+			"feature": "assistant.chat",
+			"text": "Suggested, not added yet: Change details of a vehicle: Clio. It appears once someone in the household approves it.",
+			"toolCalls": [
+				{
+					"name": "vehicles_aiContext",
+					"input": {}
+				},
+				{
+					"name": "vehicles_changeVehicle",
+					"input": {
+						"id": "vehicle:1",
+						"plate": "GH-904-L",
+						"vehicleName": "Clio"
+					}
+				}
+			]
+		}
+	]
+}

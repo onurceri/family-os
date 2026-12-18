@@ -1,0 +1,42 @@
+{
+	"case": "rename: the Hardware store list becomes DIY",
+	"model": "openrouter / nvidia/nemotron-3.5-super-vl:free",
+	"version": "assistant.understand/1",
+	"promptHash": "03eed1f30a07ae9b",
+	"answers": [
+		{
+			"kind": "object",
+			"feature": "assistant.chat",
+			"output": {
+				"parts": [
+					{
+						"intent": "change",
+						"quote": "Rename the Hardware store list to DIY",
+						"topics": [
+							"shopping"
+						],
+						"people": []
+					}
+				]
+			}
+		},
+		{
+			"kind": "chat",
+			"feature": "assistant.chat",
+			"text": "Suggested, not added yet: Rename a shopping list: DIY. It appears once someone in the household approves it.",
+			"toolCalls": [
+				{
+					"name": "lists_shoppingList",
+					"input": {}
+				},
+				{
+					"name": "lists_renameShoppingList",
+					"input": {
+						"id": "shop_list:3",
+						"name": "DIY"
+					}
+				}
+			]
+		}
+	]
+}

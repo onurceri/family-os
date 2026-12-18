@@ -2,7 +2,7 @@
 	"case": "bare weekday: \"Tuesday at 08:00\" said at 10:00 on a Tuesday is next week",
 	"model": "openrouter / nvidia/nemotron-3.5-super-vl:free",
 	"version": "assistant.understand/1",
-	"promptHash": "ea3b50e8f16469eb",
+	"promptHash": "03eed1f30a07ae9b",
 	"answers": [
 		{
 			"kind": "object",
@@ -38,7 +38,7 @@
 		{
 			"kind": "chat",
 			"feature": "assistant.chat",
-			"text": "Suggested, not added yet: Add a task: Put the bins out for Tuesday 13 October. It appears once someone in the household approves it.",
+			"text": "I used Tuesday 13 October 2026 (next week, since 08:00 today has already passed).\n\nSuggested, not added yet: Add a task: Put the bins out for 2026-10-13. It appears once someone in the household approves it.",
 			"toolCalls": [
 				{
 					"name": "lists_addTask",

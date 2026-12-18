@@ -2,7 +2,7 @@
 	"case": "no area: the flat papers when Home is not installed",
 	"model": "openrouter / nvidia/nemotron-3.5-super-vl:free",
 	"version": "assistant.understand/1",
-	"promptHash": "ea3b50e8f16469eb",
+	"promptHash": "03eed1f30a07ae9b",
 	"answers": [
 		{
 			"kind": "object",
@@ -32,14 +32,6 @@
 							"records",
 							"home"
 						],
-						"span": {
-							"said": "this month",
-							"kind": "month",
-							"day": {
-								"text": "this month",
-								"month": 1
-							}
-						},
 						"people": [
 							{
 								"said": "we"
@@ -61,7 +53,7 @@
 		{
 			"kind": "chat",
 			"feature": "assistant.chat",
-			"text": "Home is not installed here. Records show nothing from Tue, Oct 6 to Sat, Oct 31.",
+			"text": "Home is not installed here.",
 			"toolCalls": []
 		}
 	]

@@ -2,7 +2,7 @@
 	"case": "request and question: \"Add milk and what is for dinner tonight?\"",
 	"model": "openrouter / nvidia/nemotron-3.5-super-vl:free",
 	"version": "assistant.understand/1",
-	"promptHash": "ea3b50e8f16469eb",
+	"promptHash": "03eed1f30a07ae9b",
 	"answers": [
 		{
 			"kind": "object",
@@ -45,7 +45,7 @@
 		{
 			"kind": "chat",
 			"feature": "assistant.chat",
-			"text": "I suggested adding Milk to the shopping list. It is waiting for someone in the household to approve it before it is added.",
+			"text": "Suggested, not added yet: Add shopping items: Milk. It appears once someone in the household approves it.",
 			"toolCalls": [
 				{
 					"name": "lists_addShoppingItems",
@@ -53,6 +53,7 @@
 						"items": [
 							{
 								"title": "Milk",
+								"quantity": null,
 								"category": "dairy"
 							}
 						]

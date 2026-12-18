@@ -1,0 +1,60 @@
+{
+	"case": "new pet: \"We adopted a cat called Pixel\" suggests the pet",
+	"model": "openrouter / nvidia/nemotron-3.5-super-vl:free",
+	"version": "assistant.understand/1",
+	"promptHash": "03eed1f30a07ae9b",
+	"answers": [
+		{
+			"kind": "object",
+			"feature": "assistant.chat",
+			"output": {
+				"parts": [
+					{
+						"intent": "change",
+						"quote": "We adopted a cat called Pixel last weekend, can you add her?",
+						"topics": [
+							"pets"
+						],
+						"span": {
+							"said": "last weekend",
+							"kind": "weekend",
+							"day": {
+								"text": "last weekend",
+								"week": "this"
+							}
+						},
+						"people": [
+							{
+								"said": "We"
+							}
+						],
+						"about": [
+							"cat called Pixel"
+						]
+					}
+				]
+			}
+		},
+		{
+			"kind": "chat",
+			"feature": "assistant.chat",
+			"text": "I've suggested adding Pixel the cat to your household pets. It's waiting for approval from someone in the household before it's added.",
+			"toolCalls": [
+				{
+					"name": "pets_aiContext",
+					"input": {}
+				},
+				{
+					"name": "pets_addPet",
+					"input": {
+						"name": "Pixel",
+						"species": "cat",
+						"memberIds": [
+							"member:1"
+						]
+					}
+				}
+			]
+		}
+	]
+}

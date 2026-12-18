@@ -1,0 +1,40 @@
+{
+	"case": "own list: a separate list for the party",
+	"model": "openrouter / nvidia/nemotron-3.5-super-vl:free",
+	"version": "assistant.understand/1",
+	"promptHash": "03eed1f30a07ae9b",
+	"answers": [
+		{
+			"kind": "object",
+			"feature": "assistant.chat",
+			"output": {
+				"parts": [
+					{
+						"intent": "change",
+						"quote": "Make a separate shopping list called Birthday party",
+						"topics": [
+							"shopping"
+						],
+						"people": [],
+						"about": [
+							"Birthday party"
+						]
+					}
+				]
+			}
+		},
+		{
+			"kind": "chat",
+			"feature": "assistant.chat",
+			"text": "I suggested creating a shopping list called Birthday party. It's waiting for someone in the household to approve it before it's added.",
+			"toolCalls": [
+				{
+					"name": "lists_createShoppingList",
+					"input": {
+						"name": "Birthday party"
+					}
+				}
+			]
+		}
+	]
+}

@@ -2,7 +2,7 @@
 	"case": "question and request: \"Do I have anything on Thursday? I also want to remember to pack my football kit\"",
 	"model": "openrouter / nvidia/nemotron-3.5-super-vl:free",
 	"version": "assistant.understand/1",
-	"promptHash": "ea3b50e8f16469eb",
+	"promptHash": "03eed1f30a07ae9b",
 	"answers": [
 		{
 			"kind": "object",
@@ -59,15 +59,15 @@
 		{
 			"kind": "chat",
 			"feature": "assistant.chat",
-			"text": "I suggested adding a task: Pack football kit. It is waiting for someone else in the household to approve it before it is added.",
+			"text": "I suggested adding a task to pack your football kit for Thursday 22 October. It is waiting for someone else in the household to approve it before it is added.",
 			"toolCalls": [
 				{
 					"name": "lists_addTask",
 					"input": {
-						"title": "Pack football kit",
+						"title": "Pack my football kit",
 						"assigneeId": "member:3",
-						"dueDate": null,
-						"notes": null
+						"dueDate": "2026-10-22",
+						"notes": "Remember to pack football kit for Thursday"
 					}
 				}
 			]

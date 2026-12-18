@@ -2,7 +2,7 @@
 	"case": "reminder: the suggestion says the day it is for",
 	"model": "openrouter / nvidia/nemotron-3.5-super-vl:free",
 	"version": "assistant.understand/1",
-	"promptHash": "ea3b50e8f16469eb",
+	"promptHash": "03eed1f30a07ae9b",
 	"answers": [
 		{
 			"kind": "object",
@@ -29,8 +29,7 @@
 							}
 						],
 						"about": [
-							"Pack",
-							"football kit"
+							"Pack my football kit"
 						]
 					}
 				]
@@ -39,18 +38,8 @@
 		{
 			"kind": "chat",
 			"feature": "assistant.chat",
-			"text": "Suggested, not added yet: Add a task: Pack my football kit for Thursday 8 October. It will be added once someone in the household approves it.",
+			"text": "I suggested adding the task \"Pack my football kit\" for Thursday 8 October, assigned to you. It's waiting for someone in the household to approve it before it's added.",
 			"toolCalls": [
-				{
-					"name": "lists_addTask",
-					"input": {
-						"title": "Pack my football kit",
-						"assigneeId": "member:2",
-						"dueDate": "2026-10-08",
-						"dueTime": "None",
-						"notes": "None"
-					}
-				},
 				{
 					"name": "lists_addTask",
 					"input": {

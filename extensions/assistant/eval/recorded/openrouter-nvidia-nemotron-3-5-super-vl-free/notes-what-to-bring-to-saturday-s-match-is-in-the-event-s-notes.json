@@ -2,7 +2,7 @@
 	"case": "notes: what to bring to Saturday's match is in the event's notes",
 	"model": "openrouter / nvidia/nemotron-3.5-super-vl:free",
 	"version": "assistant.understand/1",
-	"promptHash": "ea3b50e8f16469eb",
+	"promptHash": "03eed1f30a07ae9b",
 	"answers": [
 		{
 			"kind": "object",
@@ -39,7 +39,7 @@
 		{
 			"kind": "chat",
 			"feature": "assistant.chat",
-			"text": "For the U13 match at Olimpija on Saturday, bring white shirt, shin pads and water.",
+			"text": "Bring white shirt, shin pads and water to the U13 match, Olimpija on Saturday.",
 			"toolCalls": []
 		}
 	]

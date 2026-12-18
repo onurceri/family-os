@@ -2,7 +2,7 @@
 	"case": "find: \"pick up Noah on Thursday\" is the swimming lesson (known failure: \"no event, no pick-up\")",
 	"model": "openrouter / nvidia/nemotron-3.5-super-vl:free",
 	"version": "assistant.understand/1",
-	"promptHash": "ea3b50e8f16469eb",
+	"promptHash": "03eed1f30a07ae9b",
 	"answers": [
 		{
 			"kind": "object",
@@ -38,7 +38,7 @@
 		{
 			"kind": "chat",
 			"feature": "assistant.chat",
-			"text": "Noah has Dentist checkup and Swimming on Thursday, October 8.",
+			"text": "Noah has Dentist checkup and Swimming on Thursday.",
 			"toolCalls": []
 		}
 	]
