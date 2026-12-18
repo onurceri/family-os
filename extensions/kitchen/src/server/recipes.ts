@@ -1,4 +1,5 @@
 import {
+	AGENT_NEVER,
 	defineAction,
 	defineRoute,
 	FamosError,
@@ -94,6 +95,8 @@ export const createRecipe = defineAction({
 	approval: { unless: kitchenEdit.id },
 	undo: (recipe) => ({ actionId: 'kitchen.archiveRecipe', input: { id: recipe.id } }),
 	ai: {
+		thing: 'kitchen.recipes',
+		direct: true,
 		description:
 			'Save a recipe the family shared (a photo of a recipe, a page, a message with a recipe) so it can be cooked later: title, ingredients and steps.',
 		guidance:
@@ -115,21 +118,33 @@ export const updateRecipe = defineAction({
 	input: UpdateRecipeSchema,
 	// Waiting from when a field left out meant empty (or its default): read that way.
 	storedInput: storedAsWhole(RecipeFieldsSchema, 'recipe'),
-	output: RecipeSchema,
+	output: RecipeSchema.extend({ before: UpdateRecipeSchema.shape.recipe.optional() }),
 	approval: { unless: kitchenEdit.id },
+	undo: ({ id, before }) =>
+		before ? { actionId: 'kitchen.updateRecipe', input: { id, recipe: before } } : null,
+	ai: {
+		thing: 'kitchen.recipes',
+		direct: true,
+		agentsOnly: true,
+		description:
+			'Change a saved recipe: its title, servings, time, ingredients, steps or notes. Give every field.',
+		guidance: 'Read the recipe first and keep everything the person did not ask to change.',
+	},
 	async run(uow, { id, recipe }) {
 		const row = await loadRecipe(uow.db, id);
+		const before = UpdateRecipeSchema.shape.recipe.parse(toRecipe(row));
 		const patch = { ...fieldsOf(recipe), updated_at: uow.clock.now() };
 		await tables(uow.db).updateTable('kitchen_recipes').set(patch).where('id', '=', id).execute();
 		await uow.ai.reindex(RECIPE_KIND, id);
 		uow.emit(kitchenChanged, { area: 'recipes', id });
-		return toRecipe({ ...row, ...patch });
+		return { ...toRecipe({ ...row, ...patch }), before };
 	},
 });
 
 /** Hides a recipe (kept, so meal plan entries that name it still read well). */
 export const archiveRecipe = defineAction({
 	id: 'kitchen.archiveRecipe',
+	ai: { agentsOnly: true, thing: 'kitchen.remove', description: 'Archive a recipe' },
 	target: ({ id }) => ({ table: 'kitchen_recipes', id, liveColumn: 'archived_at' }),
 	title: 'Archive a recipe',
 	draftTitle: 'kitchen:draft_title_archive_recipe',
@@ -161,6 +176,7 @@ export const archiveRecipe = defineAction({
 /** Stores the photo the upload route already put in the file store. */
 export const setRecipePhoto = defineAction({
 	id: 'kitchen.setRecipePhoto',
+	agent: AGENT_NEVER.file,
 	target: ({ id }) => ({ table: 'kitchen_recipes', id, liveColumn: 'archived_at' }),
 	title: 'Set a recipe photo',
 	input: z.object({
@@ -318,6 +334,8 @@ export const aiListRecipes = defineAction({
 	readOnly: true,
 	requires: kitchenView.id,
 	ai: {
+		thing: 'kitchen.recipes',
+		label: 'kitchen:agent_read_recipes',
 		description:
 			'Lists the family recipes by title, optionally those whose title contains a word. Use it to find a recipe to plan or to answer what the family can cook.',
 	},

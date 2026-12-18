@@ -38,6 +38,8 @@ export const today = defineAction({
 	}),
 	readOnly: true,
 	ai: {
+		thing: 'core.today',
+		label: 'app:agent_read_today',
 		description:
 			'Tells today’s date, the weekday, the time of day, the family time zone, the first and last day of this week (the week starts on the family’s first day of the week), and the weekday of each day from a week ago to two weeks ahead. Use it before turning "today", "tomorrow", "this week" or "next Friday" into dates.',
 	},

@@ -38,7 +38,7 @@ describe('the times of the evening count', () => {
 		expect(await read()).toEqual({ leftTodayTimes: ['18:00'] });
 		expect(
 			await applied(k, 'chores.setLeftTodayTimes', { times: ['20:30', '07:00'] }, ayse.actor),
-		).toEqual({ leftTodayTimes: ['07:00', '20:30'] });
+		).toMatchObject({ leftTodayTimes: ['07:00', '20:30'] });
 		expect(await read()).toEqual({ leftTodayTimes: ['07:00', '20:30'] });
 		await applied(k, 'chores.setLeftTodayTimes', { times: ['19:00'] }, ayse.actor);
 		expect(await read()).toEqual({ leftTodayTimes: ['19:00'] });

@@ -11,6 +11,16 @@
 	import { dateTimeFormat } from '#lib/format.svelte.js';
 	import { t, tDynamic } from '#lib/i18n.svelte.js';
 	import { session } from '#lib/session.svelte.js';
+	import AgentGrants from '#lib/agent-grants/AgentGrants.svelte';
+	import {
+		type AgentLevel,
+		cleanGrants,
+		type GrantArea,
+		opensSomething,
+		presetFor,
+		readOnlyAreas,
+		withoutShortLived,
+	} from '#lib/agent-grants/agent-grants.js';
 	import { addressDiffers, type Closed, closedFor, firstScope, scopeChoices } from './outcome.js';
 
 	type Json<P extends keyof paths> = paths[P] extends {
@@ -31,6 +41,17 @@
 	let closed = $state<Closed | null>(null);
 	let areas = $state<string[]>([]);
 	let scope = $state<Scope>('read');
+	/** What the app may do per area: each area as far as the scope goes, until the person narrows it. */
+	let grantAreas = $state<GrantArea[]>([]);
+	let grants = $state<Record<string, AgentLevel>>({});
+	// A read-only connection changes nothing, so its things only read and the home's parts are left out.
+	// An app's access outlives what a high-risk part allows, so those parts are not offered here.
+	const areasFor = (next: Scope) =>
+		next === 'read' ? readOnlyAreas(grantAreas) : withoutShortLived(grantAreas);
+	const shownAreas = $derived(areasFor(scope));
+	function grantsFor(next: Scope) {
+		grants = presetFor(areasFor(next), next);
+	}
 	let busy = $state(false);
 	let leaving = $state<string | null>(null);
 	let error = $state<string | null>(null);
@@ -66,17 +87,23 @@
 		request = found.data;
 		scope = firstScope(found.data.scope);
 		areas = status.data?.areas ?? [];
+		grantAreas = ((await api.GET('/api/v1/mcp/areas')).data?.areas ?? []) as GrantArea[];
+		grantsFor(scope);
 	}
 
 	async function decide(answer: 'approve' | 'deny') {
 		if (!request || busy) return;
+		if (answer === 'approve' && !opensSomething(grants)) {
+			error = t('mcp_grants_none');
+			return;
+		}
 		busy = true;
 		error = null;
 		const result = await runAction(
 			answer === 'approve'
 				? api.POST('/api/v1/oauth/requests/{id}/approve', {
 						params: { path: { id: request.id } },
-						body: { scope },
+						body: { scope, grants: cleanGrants(grants) },
 					})
 				: api.POST('/api/v1/oauth/requests/{id}/deny', {
 						params: { path: { id: request.id } },
@@ -207,7 +234,10 @@
 									label={t('connect_scope_group')}
 									grow
 									value={scope}
-									onchange={(v) => (scope = v as Scope)}
+									onchange={(v) => {
+										scope = v as Scope;
+										grantsFor(scope);
+									}}
 									options={[
 										{ value: 'read', label: t('connect_scope_read') },
 										{ value: 'read_write', label: t('connect_scope_read_write') },
@@ -224,6 +254,12 @@
 							</span>
 						</dd>
 					</div>
+
+					{#if shownAreas.length > 0}
+						<div class="fact" data-testid="connect-grants">
+							<AgentGrants areas={shownAreas} bind:grants />
+						</div>
+					{/if}
 
 					<p class="text-ink-soft text-sm">{t('connect_how_long')}</p>
 				</dl>

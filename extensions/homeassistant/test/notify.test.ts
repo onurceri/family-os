@@ -271,15 +271,24 @@ describe('choosing the phone', () => {
 		expect((await links())[0]).toMatchObject({ notifyService: PHONE });
 	});
 
-	it('cannot be suggested by the AI', async () => {
-		for (const id of ['homeassistant.setNotifyTarget', 'homeassistant.testNotify'])
-			expect(k.registry.actions.get(id)?.ai).toBeUndefined();
+	it('cannot be suggested by the AI unless its key names the setup', async () => {
+		expect(k.registry.actions.get('homeassistant.setNotifyTarget')?.ai?.thing).toBe(
+			'homeassistant.setup',
+		);
+		// A test text takes a person: no agent is offered it.
+		expect(k.registry.actions.get('homeassistant.testNotify')?.agent?.never).toBeDefined();
 		await target(PHONE);
 		await expect(
 			k.runner.invoke(
 				'homeassistant.testNotify',
 				{ memberId: alex.memberId },
-				{ kind: 'ai', mode: 'agent', source: 'assistant', onBehalfOf: admin.memberId },
+				{
+					kind: 'ai',
+					mode: 'agent',
+					source: 'assistant',
+					onBehalfOf: admin.memberId,
+					grants: { homeassistant: 'direct' },
+				},
 			),
 		).rejects.toBeTruthy();
 	});

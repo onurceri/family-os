@@ -88,8 +88,17 @@
 	"today_block": "El tablón",
 	"today_block_hint": "Notas para toda la familia, fijadas en el tablón.",
 	"draft_title_post_note": "Poner una nota en el tablón de la familia",
+	"draft_title_edit_note": "Cambiar una nota del tablón de la familia",
 	"kind_note": "Nota del tablón",
 	"draft_note": "Nota",
 	"draft_until": "Se queda hasta",
-	"draft_approve_post": "Poner en el tablón"
+	"draft_approve_post": "Poner en el tablón",
+	"agent_thing_notes": "Notas",
+	"agent_thing_notes_what": "Notas del tablón familiar",
+	"agent_thing_remove": "Borrar y quitar",
+	"agent_thing_remove_what": "Siempre te pregunta antes",
+	"draft_title_remove_note": "Quitar una nota del tablón",
+	"draft_title_pin_note": "Fijar o soltar una nota",
+	"draft_title_move_note": "Mover una nota en el tablón",
+	"agent_read_notes": "Ver las notas del tablón"
 }

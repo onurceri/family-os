@@ -142,6 +142,12 @@ export const recordsDigest = defineDigest({
  */
 export const dueBetween = defineAction({
 	id: 'records.dueBetween',
+	ai: {
+		agentsOnly: true,
+		thing: 'records.duties',
+		label: 'records:agent_read_due_between',
+		description: 'Duties of some kinds of record due in some days',
+	},
 	title: 'Duties of some kinds of record due in some days',
 	input: z.object({
 		span: DigestInputSchema,

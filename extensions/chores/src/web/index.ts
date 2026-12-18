@@ -10,6 +10,8 @@ import {
 	markDonePresenter,
 	requestRewardPresenter,
 	setAssigneesPresenter,
+	setLeftTodayTimesPresenter,
+	updateChorePresenter,
 } from './presenters.js';
 import { choresBlock, choresToday } from './today.js';
 
@@ -94,6 +96,8 @@ export default defineWebExtension({
 	blocks: [choresBlock],
 	today: [choresToday],
 	drafts: [
+		updateChorePresenter,
+		setLeftTodayTimesPresenter,
 		createChorePresenter,
 		setAssigneesPresenter,
 		markDonePresenter,

@@ -1,7 +1,8 @@
 import { type AccessControl, type Actor, type AnyActionDefinition, FamosError } from '@famos/sdk';
 import { z } from 'zod';
 import { ANONYMOUS } from './access.ts';
-import { mayUseAsAi } from './ai-tools.ts';
+import { grantRefusal } from './agent-grants.ts';
+import { mayUseAsAi, openedByName } from './ai-tools.ts';
 import { CORE_CAPABILITIES } from './core-capabilities.ts';
 import { ownerOf } from './features.ts';
 import { unknownKind } from './unknown-kind.ts';
@@ -64,6 +65,8 @@ export interface DecideEnv {
 	critical: ReadonlySet<string>;
 	/** The AI's access to an extension's area (`off` closes it). */
 	aiArea?: (extensionId: string) => 'off' | 'local' | 'any';
+	/** Things and parts a key opens only by name and only to suggest. */
+	highRisk?: ReadonlySet<string>;
 }
 
 /** The facts about one call; without them the decision is the one for any input. */
@@ -100,6 +103,8 @@ export function admission(def: AnyActionDefinition, actor: Actor, env: DecideEnv
 			if (def.requires && !can(def.requires)) {
 				return { reason: 'capability', capability: def.requires };
 			}
+			// What a key grants part by part (switching in the home) is no app's suggestion.
+			if (def.ai?.grant && appSuggests(actor)) return { reason: 'approval' };
 			return null;
 		case 'ai':
 			return aiAdmission(def, actor, env);
@@ -128,6 +133,19 @@ function aiAdmission(
 	if (def.expose === 'internal' && !def.readOnly) return { reason: 'ai' };
 	// A read-only connection never proposes a change, whichever door built its tool list.
 	if (actor.scope === 'read' && !def.readOnly) return { reason: 'ai' };
+	// What a key grants part by part (switching in the home) only an outside agent whose key
+	// names that part may suggest or do: never the app's own AI, nor one reading shared content.
+	if (def.ai?.grant && (actor.mode !== 'agent' || actor.grants === undefined))
+		return { reason: 'ai' };
+	// What no outside agent ever does, whatever it is asked and whoever made its key. The app's
+	// own AI keeps reading what its digests read for it.
+	if (def.agent?.never !== undefined && actor.mode === 'agent') return { reason: 'ai' };
+	// A change meant only for outside agents is never proposed by the app's own AI, which reaches
+	// it only if a model names it.
+	if (def.ai?.agentsOnly && !def.readOnly && actor.mode !== 'agent') return { reason: 'ai' };
+	// The key of an outside agent opens only the areas its owner chose, each as far as they chose.
+	const granted = grantRefusal(def, actor, undefined, { highRisk: env.highRisk ?? new Set() });
+	if (granted) return { reason: granted };
 	// Meant for a person's own request in the app's conversation: not for an AI reading shared
 	// (untrusted) content, and not for outside agents.
 	if (
@@ -139,18 +157,25 @@ function aiAdmission(
 	// The AI is checked like a member: it may read what its capabilities and the area switches
 	// allow, so a locked area refuses it. Its data-changing proposals are not judged here (they
 	// only become drafts, which a person approves; `requires` is checked against the approver).
-	if (def.readOnly && def.requires && !can(def.requires)) {
+	// A high-risk thing an agent's key names reads what the person behind it manages.
+	if (
+		def.readOnly &&
+		def.requires &&
+		!can(def.requires) &&
+		!(adminOpened(def, actor, env) && env.access.memberCan(actor, def.requires))
+	) {
 		return { reason: 'capability', capability: def.requires };
 	}
 	// Acting for a member, it never exceeds them: a change must be one that member could make or
 	// propose, a read one their capabilities allow.
-	if (!mayUseAsAi(env.access, def, actor)) {
+	if (!mayUseAsAi(env.access, def, actor, env.highRisk)) {
 		return { reason: 'ai', ...(def.requires && { capability: def.requires }) };
 	}
 	// What only an admin may do (a critical capability: installing extensions, managing members)
 	// is a person's own act: the AI never runs it and never proposes it, not even for an admin, so
-	// no draft of it can reach an approver.
-	if (def.requires && env.critical.has(def.requires)) {
+	// no draft of it can reach an approver. The one way past is an outside agent whose key an
+	// admin made naming that high-risk thing itself: it may then suggest, and an admin decides.
+	if (def.requires && env.critical.has(def.requires) && !adminOpened(def, actor, env)) {
 		return { reason: 'critical', capability: def.requires };
 	}
 	// A locked area is closed to the AI whatever its actions declare: no read (even without
@@ -166,6 +191,11 @@ function aiAdmission(
 		return { reason: 'area' };
 	}
 	return null;
+}
+
+/** See `aiAdmission`: a high-risk thing named by an agent's key, of no person-only capability. */
+function adminOpened(def: AnyActionDefinition, actor: Actor, env: DecideEnv): boolean {
+	return openedByName(def, actor, env.highRisk);
 }
 
 /**

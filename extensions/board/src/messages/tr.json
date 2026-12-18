@@ -83,8 +83,17 @@
 	"today_block": "Pano",
 	"today_block_hint": "Panoya asılmış, tüm aile için notlar.",
 	"draft_title_post_note": "Aile panosuna not koy",
+	"draft_title_edit_note": "Aile panosundaki bir notu değiştir",
 	"kind_note": "Pano notu",
 	"draft_note": "Not",
 	"draft_until": "Şu güne kadar kalır",
-	"draft_approve_post": "Panoya as"
+	"draft_approve_post": "Panoya as",
+	"agent_thing_notes": "Notlar",
+	"agent_thing_notes_what": "Aile panosundaki notlar",
+	"agent_thing_remove": "Silme ve kaldırma",
+	"agent_thing_remove_what": "Her zaman önce sana sorar",
+	"draft_title_remove_note": "Bir notu panodan kaldır",
+	"draft_title_pin_note": "Bir notu sabitle veya sabitlemeyi kaldır",
+	"draft_title_move_note": "Panodaki bir notu taşı",
+	"agent_read_notes": "Panodaki notları gör"
 }

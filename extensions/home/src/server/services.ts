@@ -53,6 +53,14 @@ export const addService = defineAction({
 	input: AddServiceSchema,
 	output: ServiceSchema,
 	approval: { unless: homeEdit.id },
+	undo: ({ id }) => ({ actionId: 'home.archiveService', input: { id } }),
+	ai: {
+		thing: 'home.services',
+		direct: true,
+		agentsOnly: true,
+		description: 'Add a utility or subscription (electricity, internet, dues…) to a home.',
+		guidance: 'Only when asked; one service per provider and kind.',
+	},
 	async alreadyThere(ctx, input) {
 		const row = await tables(ctx.db)
 			.selectFrom('home_services')
@@ -85,6 +93,7 @@ export const addService = defineAction({
 
 export const updateService = defineAction({
 	id: 'home.updateService',
+	ai: { agentsOnly: true, thing: 'home.services', description: 'Change a utility or subscription' },
 	target: ({ id }) => ({ table: 'home_services', id, liveColumn: 'archived_at' }),
 	title: 'Change a utility or subscription',
 	draftTitle: 'home:draft_title_update_service',
@@ -114,6 +123,7 @@ export const updateService = defineAction({
 /** Hides the service and its obligations and papers (kept, no more reminders). */
 export const archiveService = defineAction({
 	id: 'home.archiveService',
+	ai: { agentsOnly: true, thing: 'home.remove', description: 'Archive a utility or subscription' },
 	target: ({ id }) => ({ table: 'home_services', id, liveColumn: 'archived_at' }),
 	title: 'Archive a utility or subscription',
 	draftTitle: 'home:draft_title_archive_service',
@@ -149,6 +159,41 @@ export const listServices = defineRoute({
 		return (await q.orderBy('created_at').orderBy('id').execute()).map((row) =>
 			toService(row, ctx.access.can(actor, homeEdit.id)),
 		);
+	},
+});
+
+/** The same for an outside agent whose key opens utilities and subscriptions; no account numbers. */
+export const servicesForAgents = defineAction({
+	id: 'home.services',
+	title: 'The utilities and subscriptions',
+	input: z.object({ homeId: HomeIdSchema.optional().describe('Only those of this home') }),
+	output: z.object({
+		services: z.array(
+			ServiceSchema.pick({ id: true, homeId: true, kind: true, provider: true, dueDay: true }),
+		),
+	}),
+	readOnly: true,
+	requires: homeView.id,
+	ai: {
+		thing: 'home.services',
+		label: 'home:agent_read_services',
+		agentsOnly: true,
+		description:
+			'Lists the utilities and subscriptions of the homes (electricity, internet, streaming…) by kind and provider. Use it to find one before changing or archiving it.',
+	},
+	async run(uow, { homeId }) {
+		let q = tables(uow.db).selectFrom('home_services').selectAll().where('archived_at', 'is', null);
+		if (homeId) q = q.where('home_id', '=', homeId);
+		const rows = await q.orderBy('created_at').orderBy('id').limit(200).execute();
+		return {
+			services: rows.map((row) => ({
+				id: row.id,
+				homeId: row.home_id,
+				kind: row.kind,
+				provider: row.provider,
+				dueDay: row.due_day,
+			})),
+		};
 	},
 });
 

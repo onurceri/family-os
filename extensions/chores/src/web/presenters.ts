@@ -1,5 +1,11 @@
 import { describeRecurrence, formatTime } from '@famos/time';
-import { changed, type DraftPresenter, draftDate, removalPresenter } from '@famos/ui/slots';
+import {
+	changed,
+	changePresenter,
+	type DraftPresenter,
+	draftDate,
+	removalPresenter,
+} from '@famos/ui/slots';
 import { Gift, SquareCheckBig, Star, Users } from '@lucide/svelte';
 import type { CreateChoreInput } from '../contract/index.js';
 
@@ -180,3 +186,31 @@ export const requestRewardPresenter: DraftPresenter<RewardDraft> = {
 	approveLabel: (c) => c.t('chores:give_reward'),
 	appliedLabel: (c) => c.t('chores:draft_reward_given'),
 };
+
+/** A change to a chore an agent suggests: its name, and the day its next turn moves to. */
+export const updateChorePresenter = changePresenter<{
+	chore?: { title?: string; startDate?: string };
+	startDate?: string;
+	onlyThisTurnOn?: string;
+}>({
+	actionId: 'chores.updateChore',
+	kindKey: 'chores:kind_chore',
+	titleKey: 'chores:draft_title_update_chore',
+	icon: SquareCheckBig,
+	name: (input) => input.chore?.title,
+	fields: (input, c) => {
+		const day = input.onlyThisTurnOn ?? input.chore?.startDate ?? input.startDate;
+		return day
+			? [{ label: c.t('chores:draft_due'), value: draftDate(day, c), path: 'chore.startDate' }]
+			: [];
+	},
+});
+
+/** New times for the evening count of open chores. */
+export const setLeftTodayTimesPresenter = changePresenter<{ times?: string[] }>({
+	actionId: 'chores.setLeftTodayTimes',
+	kindKey: 'chores:kind_chore',
+	titleKey: 'chores:draft_title_set_left_today_times',
+	icon: SquareCheckBig,
+	name: (input) => input.times?.join(', '),
+});

@@ -1,5 +1,6 @@
 import {
 	type Actor,
+	AGENT_NEVER,
 	assertActiveMembers,
 	defineAction,
 	defineEvent,
@@ -9,6 +10,7 @@ import {
 	FamosError,
 	isFamosError,
 	type MemberId,
+	memberBehind,
 	selfOf,
 	type UnitOfWork,
 } from '@famos/sdk';
@@ -17,6 +19,7 @@ import { z } from 'zod';
 import {
 	CHORES_REWARDS_APPROVE,
 	CHORES_VIEW,
+	CompletionIdSchema,
 	CreditPointsSchema,
 	CreditResultSchema,
 	DEFAULT_LEFT_TODAY_TIMES,
@@ -65,8 +68,11 @@ export const pointsDecidedKind = defineNotificationKind({
 });
 
 /** Whoever may approve decides what other people earn or get, never their own. */
-const needsApproval = (actor: Actor, input: { memberId: string }, can: (c: string) => boolean) =>
-	!can(CHORES_REWARDS_APPROVE) || selfOf(actor) === input.memberId;
+const needsApproval = (
+	actor: Actor,
+	input: { memberId: string; askFirst?: boolean },
+	can: (c: string) => boolean,
+) => input.askFirst === true || !can(CHORES_REWARDS_APPROVE) || selfOf(actor) === input.memberId;
 
 const ids = (json: string | null): string[] => (json ? (JSON.parse(json) as string[]) : []);
 
@@ -144,11 +150,17 @@ const touch = (uow: UnitOfWork) => uow.emit(choresChanged, {});
 
 export const setRewardsOn = defineAction({
 	id: 'chores.setRewardsOn',
+	draftTitle: 'chores:draft_title_set_rewards_on',
+	ai: {
+		agentsOnly: true,
+		thing: 'chores.points',
+		description: 'Turn points and rewards on or off',
+	},
 	title: 'Turn points and rewards on or off',
 	input: SetRewardsOnSchema,
 	output: SetRewardsOnSchema,
 	requires: choresRewardsManage.id,
-	approval: 'never',
+	approval: 'ai',
 	async run(uow, { on }) {
 		const now = uow.clock.now();
 		await tables(uow.db)
@@ -168,11 +180,13 @@ export const setRewardsOn = defineAction({
 
 export const setCollectors = defineAction({
 	id: 'chores.setCollectors',
+	draftTitle: 'chores:draft_title_set_collectors',
+	ai: { agentsOnly: true, thing: 'chores.points', description: 'Choose who collects points' },
 	title: 'Choose who collects points',
 	input: SetCollectorsSchema,
 	output: SetCollectorsSchema,
 	requires: choresRewardsManage.id,
-	approval: 'never',
+	approval: 'ai',
 	async run(uow, { memberIds }) {
 		await assertActiveMembers(uow, memberIds, 'memberIds');
 		const t = tables(uow.db);
@@ -199,11 +213,13 @@ export const setCollectors = defineAction({
 
 export const createReward = defineAction({
 	id: 'chores.createReward',
+	draftTitle: 'chores:draft_title_create_reward',
+	ai: { agentsOnly: true, thing: 'chores.points', description: 'Add a reward' },
 	title: 'Add a reward',
 	input: RewardDetailsSchema,
 	output: RewardSchema,
 	requires: choresRewardsManage.id,
-	approval: 'never',
+	approval: 'ai',
 	async run(uow, input) {
 		await assertActiveMembers(uow, input.memberIds, 'memberIds');
 		const now = uow.clock.now();
@@ -227,6 +243,8 @@ export const createReward = defineAction({
 
 export const updateReward = defineAction({
 	id: 'chores.updateReward',
+	draftTitle: 'chores:draft_title_update_reward',
+	ai: { agentsOnly: true, thing: 'chores.points', description: 'Change a reward' },
 	target: ({ id }) => ({
 		table: 'chores_rewards',
 		id,
@@ -237,7 +255,7 @@ export const updateReward = defineAction({
 	input: UpdateRewardSchema,
 	output: RewardSchema,
 	requires: choresRewardsManage.id,
-	approval: 'never',
+	approval: 'ai',
 	async run(uow, { id, reward }) {
 		await assertActiveMembers(uow, reward.memberIds, 'memberIds');
 		const t = tables(uow.db);
@@ -272,12 +290,14 @@ export const updateReward = defineAction({
 
 export const archiveReward = defineAction({
 	id: 'chores.archiveReward',
+	draftTitle: 'chores:draft_title_archive_reward',
+	ai: { agentsOnly: true, thing: 'chores.points', description: 'Remove a reward' },
 	target: ({ id }) => ({ table: 'chores_rewards', id, versionColumn: 'version' }),
 	title: 'Remove a reward',
 	input: z.object({ id: RewardIdSchema }),
 	output: OkSchema,
 	requires: choresRewardsManage.id,
-	approval: 'never',
+	approval: 'ai',
 	async run(uow, { id }) {
 		const t = tables(uow.db);
 		const now = uow.clock.now();
@@ -300,6 +320,7 @@ export const archiveReward = defineAction({
 
 export const setPoints = defineAction({
 	id: 'chores.setPoints',
+	ai: { agentsOnly: true, thing: 'chores.points', description: 'Set what a chore earns' },
 	target: ({ id }) => ({
 		table: 'chores_chores',
 		id,
@@ -325,11 +346,18 @@ export const setPoints = defineAction({
 
 export const setGoal = defineAction({
 	id: 'chores.setGoal',
+	draftTitle: 'chores:draft_title_set_goal',
+	ai: {
+		agentsOnly: true,
+		thing: 'chores.points',
+		addressToMember: true,
+		description: 'Choose the reward to save for',
+	},
 	title: 'Choose the reward to save for',
 	input: SetGoalSchema,
 	output: SetGoalSchema,
 	requires: choresUse.id,
-	approval: 'never',
+	approval: 'ai',
 	async run(uow, { rewardId }) {
 		const self = selfOf(uow.actor);
 		if (!self || !(await isCollector(uow.db, self)))
@@ -361,6 +389,8 @@ export const setGoal = defineAction({
 
 export const creditPoints = defineAction({
 	id: 'chores.creditPoints',
+	// Points come from a tick, at the chore's own price; an agent ticks the chore instead.
+	agent: AGENT_NEVER.points,
 	title: 'Give points for a chore',
 	draftTitle: 'chores:draft_title_credit_points',
 	input: CreditPointsSchema,
@@ -432,28 +462,103 @@ export const creditPoints = defineAction({
 /** The undo of an approved credit. */
 export const reversePoints = defineAction({
 	id: 'chores.reversePoints',
+	draftTitle: 'chores:draft_title_reverse_points',
+	ai: { agentsOnly: true, thing: 'chores.points', description: 'Take points back' },
 	title: 'Take points back',
 	input: ReversePointsSchema,
 	output: OkSchema,
 	requires: choresRewardsApprove.id,
-	approval: 'never',
+	approval: 'ai',
 	async run(uow, { completionId }) {
 		await reverseCredit(uow, completionId);
 		return { ok: true as const };
 	},
 });
 
+/** The points an outside agent may take back: each credited tick, with the handle `reversePoints` takes. */
+export const creditedDone = defineAction({
+	id: 'chores.creditedDone',
+	title: 'Points given for chores, for the AI',
+	input: z.object({}),
+	output: z.object({
+		credits: z.array(
+			z.object({
+				completionId: CompletionIdSchema,
+				memberId: MemberIdSchema,
+				title: z.string().describe('The chore the points were for'),
+				points: z.number().int(),
+			}),
+		),
+	}),
+	readOnly: true,
+	requires: choresRewardsApprove.id,
+	ai: {
+		thing: 'chores.points',
+		label: 'chores:agent_read_credited_done',
+		agentsOnly: true,
+		description:
+			'Lists the latest points given for chores, with who got them and the handle reversePoints takes. Use it to find one before taking points back; empty while points are off.',
+	},
+	async run(uow) {
+		if (!(await rewardsOn(uow.db))) return { credits: [] };
+		const t = tables(uow.db);
+		const [earned, reversed] = await Promise.all([
+			t
+				.selectFrom('chores_points')
+				.select(['completion_id', 'member_id', 'title', 'delta'])
+				.where('kind', '=', 'chore')
+				.where('completion_id', 'is not', null)
+				.orderBy('created_at', 'desc')
+				.orderBy('id', 'desc')
+				.limit(MAX_HISTORY_ROWS)
+				.execute(),
+			t
+				.selectFrom('chores_points')
+				.select('completion_id')
+				.where('kind', '=', 'reversal')
+				.where('completion_id', 'is not', null)
+				.execute(),
+		]);
+		const taken = new Set(reversed.map((r) => r.completion_id));
+		return {
+			credits: earned
+				.filter((r) => r.completion_id !== null && !taken.has(r.completion_id))
+				.map((r) => ({
+					completionId: CompletionIdSchema.parse(r.completion_id),
+					memberId: MemberIdSchema.parse(r.member_id),
+					title: r.title,
+					points: r.delta,
+				})),
+		};
+	},
+});
+
 export const requestReward = defineAction({
 	id: 'chores.requestReward',
+	ai: { agentsOnly: true, thing: 'chores.points', description: 'Ask for a reward' },
 	title: 'Ask for a reward',
 	draftTitle: 'chores:draft_title_request_reward',
 	input: RequestRewardSchema,
 	output: RewardResultSchema,
 	requires: choresUse.id,
 	approval: needsApproval,
+	// The price and name are the reward's own when it is asked for, whoever sends them.
+	resolveNames: async (ctx, input) => {
+		const reward = await tables(ctx.db)
+			.selectFrom('chores_rewards')
+			.select(['title', 'points', 'member_ids'])
+			.where('id', '=', input.rewardId)
+			.where('archived_at', 'is', null)
+			.executeTakeFirst();
+		if (!reward) throw new FamosError('not_found', 'That reward is not there');
+		const allowed = reward.member_ids ? (JSON.parse(reward.member_ids) as string[]) : null;
+		if (allowed && !allowed.includes(input.memberId))
+			throw new FamosError('bad_request', 'That reward is not one this person may ask for');
+		return { ...input, title: reward.title, points: reward.points };
+	},
 	async run(uow, input) {
 		await requireOn(uow.db);
-		const asker = selfOf(uow.proposer);
+		const asker = memberBehind(uow.proposer);
 		if (asker !== null && asker !== input.memberId)
 			throw new FamosError('forbidden', 'Ask for your own reward');
 		if (!uow.can(CHORES_REWARDS_APPROVE) || selfOf(uow.actor) === input.memberId)
@@ -512,8 +617,9 @@ export const proposePointsJob = defineJob({
 		tappedBy: z.string(),
 		points: z.number().int(),
 		title: z.string(),
+		askFirst: z.boolean().optional(),
 	}),
-	async handle(ctx, { completionId, memberId, tappedBy, points, title }) {
+	async handle(ctx, { completionId, memberId, tappedBy, points, title, askFirst }) {
 		if (!(await rewardsOn(ctx.db)) || !(await isCollector(ctx.db, memberId))) return;
 		const done = await tables(ctx.db)
 			.selectFrom('chores_completions')
@@ -531,7 +637,14 @@ export const proposePointsJob = defineJob({
 		try {
 			await ctx.actions.invoke(
 				'chores.creditPoints',
-				{ completionId, memberId, points, title, doneAt: done.done_at },
+				{
+					completionId,
+					memberId,
+					points,
+					title,
+					doneAt: done.done_at,
+					...(askFirst && { askFirst }),
+				},
 				actor,
 				{
 					idempotencyKey: `chores.credit:${completionId}`,
@@ -563,6 +676,39 @@ async function loadRewards(db: Parameters<typeof tables>[0]): Promise<Reward[]> 
 	return rows.map(rewardView);
 }
 
+async function pointsOverview(
+	db: Parameters<typeof tables>[0],
+	family: { members(): Promise<readonly { id: string }[]> },
+): Promise<PointsOverview> {
+	if (!(await rewardsOn(db))) return { on: false, collectors: [], rewards: [] };
+	const t = tables(db);
+	const [collectors, sums, rewards, members] = await Promise.all([
+		t.selectFrom('chores_collectors').selectAll().orderBy('added_at').execute(),
+		t
+			.selectFrom('chores_points')
+			.select(['member_id', sql<number>`sum(delta)`.as('n')])
+			.groupBy('member_id')
+			.execute(),
+		loadRewards(db),
+		family.members(),
+	]);
+	const total = new Map(sums.map((s) => [s.member_id, Number(s.n)]));
+	const order = new Map(members.map((m, i) => [m.id, i]));
+	return {
+		on: true,
+		// In the family's member order, never by points.
+		collectors: collectors
+			.filter((c) => order.has(c.member_id))
+			.toSorted((a, b) => (order.get(a.member_id) ?? 0) - (order.get(b.member_id) ?? 0))
+			.map((c) => ({
+				memberId: c.member_id,
+				points: total.get(c.member_id) ?? 0,
+				goalRewardId: c.goal_reward_id,
+			})),
+		rewards,
+	};
+}
+
 export const getPoints = defineRoute({
 	method: 'get',
 	path: '/points',
@@ -570,35 +716,25 @@ export const getPoints = defineRoute({
 	summary: 'Each collector’s points and goal, and the rewards; empty while points are off',
 	requires: choresView.id,
 	response: PointsOverviewSchema,
-	async handle(ctx): Promise<PointsOverview> {
-		if (!(await rewardsOn(ctx.db))) return { on: false, collectors: [], rewards: [] };
-		const t = tables(ctx.db);
-		const [collectors, sums, rewards, members] = await Promise.all([
-			t.selectFrom('chores_collectors').selectAll().orderBy('added_at').execute(),
-			t
-				.selectFrom('chores_points')
-				.select(['member_id', sql<number>`sum(delta)`.as('n')])
-				.groupBy('member_id')
-				.execute(),
-			loadRewards(ctx.db),
-			ctx.family.members(),
-		]);
-		const total = new Map(sums.map((s) => [s.member_id, Number(s.n)]));
-		const order = new Map(members.map((m, i) => [m.id, i]));
-		return {
-			on: true,
-			// In the family's member order, never by points.
-			collectors: collectors
-				.filter((c) => order.has(c.member_id))
-				.toSorted((a, b) => (order.get(a.member_id) ?? 0) - (order.get(b.member_id) ?? 0))
-				.map((c) => ({
-					memberId: c.member_id,
-					points: total.get(c.member_id) ?? 0,
-					goalRewardId: c.goal_reward_id,
-				})),
-			rewards,
-		};
+	handle: (ctx) => pointsOverview(ctx.db, ctx.family),
+});
+
+/** The same for an outside agent whose key opens points and rewards. */
+export const pointsForAgents = defineAction({
+	id: 'chores.points',
+	title: 'Points and rewards',
+	input: z.object({}),
+	output: PointsOverviewSchema,
+	readOnly: true,
+	requires: choresView.id,
+	ai: {
+		thing: 'chores.points',
+		label: 'chores:agent_read_points',
+		agentsOnly: true,
+		description:
+			'Each collector’s points and goal, and the rewards with what they cost. Use it to find a reward before asking for one or changing it; empty while points are off.',
 	},
+	run: (uow) => pointsOverview(uow.db, uow.family),
 });
 
 export const getPointsSettings = defineRoute({

@@ -19,6 +19,7 @@ export {
 	awaitingText,
 	changed,
 	changedValue,
+	changePresenter,
 	type DraftBefore,
 	type DraftEditorProps,
 	type DraftField,

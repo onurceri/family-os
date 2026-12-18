@@ -13,6 +13,7 @@ import {
 	type JobContext,
 	type JobQueue,
 	type Logger,
+	memberBehind,
 	NotificationGroupSchema,
 	type NotificationMessage,
 	type NotifyRequest,
@@ -420,11 +421,18 @@ export function createNotifications(deps: NotificationsDeps) {
 
 	const markRead = defineAction({
 		id: 'core.markNotificationsRead',
+		draftTitle: 'app:draft_title_mark_notifications_read',
+		ai: {
+			agentsOnly: true,
+			thing: 'core.myNotifications',
+			addressToMember: true,
+			description: 'Mark notifications as read',
+		},
 		title: 'Mark notifications as read',
 		input: z.object({ ids: z.array(z.string()).max(500).optional() }),
 		output: z.object({ ok: z.literal(true) }),
 		requires: CORE_CAPABILITIES.notificationsReceive.id,
-		approval: 'never',
+		approval: 'ai',
 		async run(uow, input) {
 			const memberId = requireMember(uow.actor);
 			if (input.ids?.length === 0) return { ok: true as const };
@@ -440,14 +448,56 @@ export function createNotifications(deps: NotificationsDeps) {
 		},
 	});
 
+	const myPreferences = defineAction({
+		id: 'core.myNotificationPreferences',
+		title: 'How I am notified',
+		input: z.object({}),
+		output: NotificationPrefsSchema.extend({
+			available: z
+				.array(z.object({ kind: z.string(), channels: z.array(z.string()) }))
+				.describe('The kinds of notification the person may choose for, with their channels'),
+		}),
+		readOnly: true,
+		requires: CORE_CAPABILITIES.notificationsReceive.id,
+		ai: {
+			thing: 'core.myNotifications',
+			label: 'app:agent_read_my_notifications',
+			agentsOnly: true,
+			description:
+				"The person's notification choices (per kind and channel; a kind not listed follows its defaults), their quiet hours, and the kinds they may choose for.",
+		},
+		async run(uow) {
+			const memberId = memberBehind(uow.actor);
+			if (memberId === null) return { ...EMPTY_PREFS, available: [] };
+			const member = (await uow.family.members()).find((m) => m.id === memberId);
+			const held = deps.access().effective(member?.roleId ?? '');
+			const channels = deps.channels().map((c) => c.id);
+			const available = [...deps.registry().notificationKinds.values()]
+				.filter((kind) => !kind.audience || held.has(kind.audience))
+				.map((kind) => ({ kind: kind.id, channels }));
+			return { ...(await readPrefs(uow.db, memberId)), available };
+		},
+	});
+
 	const setPreferences = defineAction({
 		id: 'core.setNotificationPreferences',
 		title: 'Choose how to be notified',
 		// Kinds are merged per kind (a kind not sent keeps its choice); quiet hours are replaced.
 		input: NotificationPrefsSchema,
-		output: NotificationPrefsSchema,
+		output: NotificationPrefsSchema.extend({ before: NotificationPrefsSchema.optional() }),
 		requires: CORE_CAPABILITIES.notificationsReceive.id,
-		approval: 'never',
+		draftTitle: 'app:draft_title_set_notification_preferences',
+		approval: 'ai',
+		ai: {
+			thing: 'core.myNotifications',
+			agentsOnly: true,
+			addressToMember: true,
+			direct: true,
+			description:
+				'Choose, per kind of notification and per channel, how the person is told, and their quiet hours. Kinds left out keep their choice; quiet hours are replaced (null: none).',
+		},
+		undo: ({ before }) =>
+			before ? { actionId: 'core.setNotificationPreferences', input: before } : null,
 		async run(uow, input) {
 			const memberId = requireMember(uow.actor);
 			const known = deps.registry().notificationKinds;
@@ -466,6 +516,11 @@ export function createNotifications(deps: NotificationsDeps) {
 				kinds: { ...current.kinds, ...input.kinds },
 				quietHours: input.quietHours,
 			};
+			// Each kind sent goes back to what it was; an empty choice follows the kind's defaults.
+			const before: NotificationPrefs = {
+				kinds: Object.fromEntries(Object.keys(input.kinds).map((k) => [k, current.kinds[k] ?? {}])),
+				quietHours: current.quietHours,
+			};
 			const value = JSON.stringify(next);
 			const now = uow.clock.now();
 			await core(uow.db)
@@ -473,7 +528,7 @@ export function createNotifications(deps: NotificationsDeps) {
 				.values({ member_id: memberId, prefs: value, updated_at: now })
 				.onConflict((oc) => oc.column('member_id').doUpdateSet({ prefs: value, updated_at: now }))
 				.execute();
-			return next;
+			return { ...next, before };
 		},
 	});
 
@@ -624,7 +679,7 @@ export function createNotifications(deps: NotificationsDeps) {
 	return {
 		notifier,
 		jobs: [notify, deliver],
-		actions: [markRead, setPreferences],
+		actions: [markRead, setPreferences, myPreferences],
 		routes: [listNotifications, getPreferences],
 	};
 }

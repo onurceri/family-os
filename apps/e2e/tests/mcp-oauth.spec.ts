@@ -61,7 +61,7 @@ test('an AI app signs in with a family account; a PIN cannot approve it; Revoke 
 	await expect(signIn).toBeChecked();
 
 	// Home Assistant is set up first: its client ID and secret are shown once.
-	await page.getByRole('button', { name: 'Connect an AI app' }).click();
+	await page.getByRole('link', { name: 'Connect an AI app' }).click();
 	const sheet = page.getByTestId('connect-app');
 	await sheet.getByRole('button', { name: /Home Assistant \(sign-in\)/ }).click();
 	await sheet.getByLabel('Home Assistant address (optional)').fill(app.origin);
@@ -131,7 +131,9 @@ test('an AI app signs in with a family account; a PIN cannot approve it; Revoke 
 
 	// Revoke in Settings ends the access at once.
 	await page.goto('/settings/connected-apps');
-	await expect(page.getByText(/Signed in · Read only/)).toContainText('ends if unused for 90 days');
+	const signedInRow = page.getByRole('button', { name: /Signed in · .*\(See\)/ });
+	await expect(signedInRow).toContainText('ends if unused for 90 days');
+	await signedInRow.click();
 	await page.getByRole('button', { name: 'Revoke', exact: true }).click();
 	await page.getByRole('button', { name: 'Revoke now' }).click();
 	await expect.poll(async () => (await listTools(family.url, access)).status).toBe(401);

@@ -1,4 +1,5 @@
 import {
+	AGENT_NEVER,
 	assertActiveMembers,
 	defineAction,
 	defineJob,
@@ -124,6 +125,8 @@ async function loadSubscription(db: UnitOfWork['db'], id: string) {
 
 export const addSubscription = defineAction({
 	id: 'calendar.addSubscription',
+	// Its address is a secret: a suggestion would keep it in plain text for every approver.
+	agent: AGENT_NEVER.outside,
 	title: 'Subscribe to an external calendar (read-only)',
 	input: AddSubscriptionInputSchema,
 	output: SubscriptionSchema,
@@ -170,11 +173,22 @@ export const addSubscription = defineAction({
 
 export const updateSubscription = defineAction({
 	id: 'calendar.updateSubscription',
+	draftTitle: 'calendar:draft_title_update_subscription',
+	ai: {
+		agentsOnly: true,
+		thing: 'calendar.subscriptions',
+		description: 'Change an external calendar subscription',
+	},
 	title: 'Change an external calendar subscription',
 	input: UpdateSubscriptionInputSchema,
 	output: SubscriptionSchema,
 	requires: calendarManage.id,
-	approval: 'never',
+	approval: 'ai',
+	// A new address is a secret, which a suggestion would keep in plain text for every approver.
+	refuseProposal: async (_ctx, input) =>
+		input.url === undefined
+			? null
+			: 'A calendar’s address is a secret; the person changes it in FamilyOS.',
 	async run(uow, input) {
 		const current = await loadSubscription(uow.db, input.id);
 		await assertActiveMembers(uow, input.memberIds ?? [], 'memberIds');
@@ -219,11 +233,17 @@ export const updateSubscription = defineAction({
 
 export const removeSubscription = defineAction({
 	id: 'calendar.removeSubscription',
+	draftTitle: 'calendar:draft_title_remove_subscription',
+	ai: {
+		agentsOnly: true,
+		thing: 'calendar.remove',
+		description: 'Remove an external calendar subscription and its events',
+	},
 	title: 'Remove an external calendar subscription and its events',
 	input: z.object({ id: SubscriptionIdSchema }),
 	output: z.object({ ok: z.literal(true) }),
 	requires: calendarManage.id,
-	approval: 'never',
+	approval: 'ai',
 	async run(uow, { id }) {
 		await loadSubscription(uow.db, id);
 		const db = events(uow.db);
@@ -236,11 +256,17 @@ export const removeSubscription = defineAction({
 
 export const refreshSubscription = defineAction({
 	id: 'calendar.refreshSubscription',
+	draftTitle: 'calendar:draft_title_refresh_subscription',
+	ai: {
+		agentsOnly: true,
+		thing: 'calendar.subscriptions',
+		description: 'Fetch an external calendar again now',
+	},
 	title: 'Fetch an external calendar again now',
 	input: z.object({ id: SubscriptionIdSchema }),
 	output: z.object({ ok: z.literal(true) }),
 	requires: calendarManage.id,
-	approval: 'never',
+	approval: 'ai',
 	async run(uow, { id }) {
 		await loadSubscription(uow.db, id);
 		await refreshNow((job, payload, o) => uow.enqueue(job, payload, o), id);
@@ -250,11 +276,17 @@ export const refreshSubscription = defineAction({
 
 export const refreshAllSubscriptions = defineAction({
 	id: 'calendar.refreshAllSubscriptions',
+	draftTitle: 'calendar:draft_title_refresh_all_subscriptions',
+	ai: {
+		agentsOnly: true,
+		thing: 'calendar.subscriptions',
+		description: 'Fetch every external calendar again now',
+	},
 	title: 'Fetch every external calendar again now',
 	input: z.object({}),
 	output: z.object({ count: z.number().int() }),
 	requires: calendarManage.id,
-	approval: 'never',
+	approval: 'ai',
 	async run(uow) {
 		const rows = await events(uow.db)
 			.selectFrom('calendar_subscriptions')

@@ -1,5 +1,6 @@
 import {
 	type Actor,
+	AGENT_NEVER,
 	type DraftAlternative,
 	defineAction,
 	defineJob,
@@ -317,6 +318,7 @@ export function createDrafts(deps: CoreExtensionDeps) {
 	 */
 	const decidableSources = defineAction({
 		id: 'core.decidableSources',
+		agent: AGENT_NEVER.decide,
 		title: 'Which items of a source have a suggestion the member may decide',
 		input: z.object({ sourceKind: z.string().min(1).max(40) }),
 		output: z.object({ sourceIds: z.array(z.string()) }),
@@ -358,6 +360,7 @@ export function createDrafts(deps: CoreExtensionDeps) {
 
 	const editDraft = defineAction({
 		id: 'core.editDraft',
+		agent: AGENT_NEVER.decide,
 		title: 'Save a change to a waiting suggestion',
 		input: z.object({ draftId: idSchema('draft'), input: z.unknown() }),
 		output: z.object({ draftId: z.string(), editedInput: z.unknown() }),

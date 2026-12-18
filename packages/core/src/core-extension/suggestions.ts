@@ -113,6 +113,8 @@ export function createSuggestions(deps: CoreExtensionDeps) {
 		}),
 		readOnly: true,
 		ai: {
+			thing: 'core.today',
+			label: 'app:agent_read_my_suggestions',
 			description:
 				"Lists the suggestions made in this conversation (the changes you proposed here for the person; for a connected app, the ones made through its app key), newest first, with what became of each: waiting, approved, rejected (withdrawn when the person took it back), undone, expired or failed, and who decided it (decidedBy, the person's name; automatic when the household's auto-approval approved it). Suggestions made elsewhere (Quick add, other conversations or apps) are not listed: never present them as made here. Use it when the person asks whether something was approved or added, or what is still waiting.",
 		},

@@ -383,6 +383,20 @@ export function buildRegistry(
 		const topic = action.ai?.digest;
 		if (topic !== undefined) checkDigest(action, topic, owner);
 	}
+	// A thing an action names is one its extension offers keys, so a key can open it.
+	for (const ext of ordered) {
+		const things = new Set((ext.ai?.grants ?? []).map((part) => part.id));
+		for (const action of ext.actions) {
+			const thing = action.ai?.thing;
+			if (thing !== undefined && !things.has(thing))
+				refuse(ext.id, `Action "${action.id}" names thing "${thing}", which its extension lacks`);
+			if (thing !== undefined && action.ai?.grant)
+				refuse(ext.id, `Action "${action.id}" names a thing and a part per input`);
+			// Applying at once is safe only for what an approval can take back.
+			if (action.ai?.direct && !action.undo && !action.readOnly)
+				refuse(ext.id, `Action "${action.id}" may apply at once but declares no undo`);
+		}
+	}
 	// Auto-approval only for ordinary, internal, non-sensitive data changes.
 	for (const ext of ordered) {
 		for (const action of ext.actions) {

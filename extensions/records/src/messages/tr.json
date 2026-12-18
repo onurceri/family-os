@@ -111,5 +111,14 @@
 	"draft_title_archive_for_record": "Bir kayda bağlı olanları arşivle",
 	"draft_title_rename_record": "Kaydı yeniden adlandır",
 	"draft_title_update_document": "Belgeyi değiştir",
-	"draft_title_detach_document": "Belgeyi kayıttan çıkar"
+	"draft_title_detach_document": "Belgeyi kayıttan çıkar",
+	"agent_thing_duties": "Yükümlülükler ve tarihler",
+	"agent_thing_duties_what": "Yenilemeler, muayeneler, ödemeler",
+	"agent_thing_papers": "Belgeler",
+	"agent_thing_papers_what": "Bir kayda eklenen belgeler",
+	"agent_thing_remove": "Silme ve kaldırma",
+	"agent_thing_remove_what": "Her zaman önce sana sorar",
+	"agent_read_upcoming": "Yaklaşan yükümlülükleri gör",
+	"agent_read_due_between": "İki gün arasındaki yükümlülükleri gör",
+	"agent_read_papers": "Bir kaydın belgelerinin adlarını gör"
 }

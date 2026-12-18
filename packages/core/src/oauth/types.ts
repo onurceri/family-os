@@ -1,5 +1,6 @@
 import type {
 	Actor,
+	AgentGrants,
 	Clock,
 	DbExecutor,
 	ExternalHttp,
@@ -105,7 +106,7 @@ export interface OAuthService {
 	approve(
 		actor: Actor,
 		requestId: string,
-		choice?: { scope?: ApiTokenScope },
+		choice?: { scope?: ApiTokenScope; grants?: AgentGrants },
 	): Promise<{ code: string; redirectUri: string; state: string | null; grantId: string }>;
 	deny(actor: Actor, requestId: string): Promise<{ redirectUri: string; state: string | null }>;
 
@@ -164,4 +165,6 @@ export interface OAuthDeps {
 	mcpEnabled: () => Promise<boolean>;
 	/** Queues a notification on `db` (the transaction of the change). */
 	notify: (db: DbExecutor, request: NotifyRequest) => Promise<void>;
+	/** Parts of areas a key grants only for a short time (arming the alarm). */
+	highRiskGrants?: () => ReadonlySet<string>;
 }

@@ -96,5 +96,12 @@
 	"setup_step_action": "Stadt auswählen",
 	"nav_photos_weather": "Fotos und Wetter",
 	"devices_line": "Fotos, Wetter und die Diashow auf Displays haben eine eigene Seite:",
-	"devices_no_photos": "Noch keine Fotos, die Diashow zeigt also nichts. Füge sie hinzu unter"
+	"devices_no_photos": "Noch keine Fotos, die Diashow zeigt also nichts. Füge sie hinzu unter",
+	"draft_title_update_weather": "Das Wetter auf den Displays ändern",
+	"draft_title_update_timing": "Ändern, wann Displays Fotos zeigen",
+	"kind_displays": "Familien-Displays",
+	"draft_idle_minutes": "Fotos nach (Minuten ohne Bedienung)",
+	"draft_slide_seconds": "Jedes Foto bleibt (Sekunden)",
+	"agent_thing_display": "Wetter und Zeiten",
+	"agent_thing_display_what": "Wann Bildschirme ruhig werden, welches Wetter sie zeigen"
 }

@@ -378,6 +378,8 @@ export function createExtensionInstall(deps: ExtensionInstallDeps) {
 
 	const install = defineAction({
 		id: 'core.installExtension',
+		draftTitle: 'app:draft_title_install_extension',
+		ai: { agentsOnly: true, thing: 'core.extensions', description: 'Install an extension' },
 		title: 'Install an extension',
 		description:
 			'Installs a package this server offers (`extensionId`), or one uploaded with core.uploadExtensionPackage (`staged`: its digest).',
@@ -387,7 +389,7 @@ export function createExtensionInstall(deps: ExtensionInstallDeps) {
 		]),
 		output: ChangeOutputSchema,
 		requires: CORE_CAPABILITIES.extensionsManage.id,
-		approval: 'never',
+		approval: 'ai',
 		// Putting a package in place is the action's one effect outside the database. It is
 		// idempotent (a shipped package is already there, a staged one is moved once) and the
 		// installed set commits with it.
@@ -446,11 +448,17 @@ export function createExtensionInstall(deps: ExtensionInstallDeps) {
 
 	const uninstall = defineAction({
 		id: 'core.uninstallExtension',
+		draftTitle: 'app:draft_title_uninstall_extension',
+		ai: {
+			agentsOnly: true,
+			thing: 'core.extensions',
+			description: 'Uninstall an extension (its data is kept)',
+		},
 		title: 'Uninstall an extension (its data is kept)',
 		input: z.object({ extensionId: z.string().max(64) }),
 		output: ChangeOutputSchema,
 		requires: CORE_CAPABILITIES.extensionsManage.id,
-		approval: 'never',
+		approval: 'ai',
 		async run(uow, input) {
 			assertPerson(uow.actor, 'uninstall extensions');
 			const packages = packagesById();
@@ -484,11 +492,13 @@ export function createExtensionInstall(deps: ExtensionInstallDeps) {
 
 	const restart = defineAction({
 		id: 'core.restartServer',
+		draftTitle: 'app:draft_title_restart_server',
+		ai: { agentsOnly: true, thing: 'core.extensions', description: 'Restart the server' },
 		title: 'Restart the server',
 		input: z.object({}),
 		output: z.object({ requestedAt: z.number() }),
 		requires: CORE_CAPABILITIES.extensionsManage.id,
-		approval: 'never',
+		approval: 'ai',
 		async run(uow) {
 			assertPerson(uow.actor, 'restart the server');
 			const at = uow.clock.now();
@@ -540,8 +550,82 @@ export function createExtensionInstall(deps: ExtensionInstallDeps) {
 		},
 	});
 
+	const nameIn = (labels: Record<string, { name: string }>, id: string) =>
+		(labels.en ?? Object.values(labels)[0])?.name ?? id;
+
+	/** What an outside agent needs to name an extension: ids, states and versions, never what one reaches. */
+	const extensionsForAgents = defineAction({
+		id: 'core.extensionPackages',
+		title: 'The extensions installed, available and found online',
+		input: z.object({}),
+		output: z.object({
+			extensions: z.array(
+				z.object({
+					id: z.string(),
+					name: z.string(),
+					version: z.string(),
+					status: z.enum(EXTENSION_STATUS),
+					always: z.boolean(),
+					enabled: z.boolean(),
+				}),
+			),
+			found: z.array(
+				z.object({
+					id: z.string(),
+					name: z.string(),
+					version: z.string().describe('The version `core.downloadExtension` takes'),
+					current: z.string().nullable(),
+				}),
+			),
+			downloaded: z
+				.object({
+					id: z.string(),
+					version: z.string(),
+					digest: z.string().nullable().describe('What `core.installExtension` takes as `staged`'),
+				})
+				.nullable(),
+		}),
+		readOnly: true,
+		requires: CORE_CAPABILITIES.extensionsManage.id,
+		ai: {
+			agentsOnly: true,
+			thing: 'core.extensions',
+			label: 'app:agent_read_extensions',
+			description:
+				'Lists the extensions by id and name with whether each is installed, loaded and on, the ones the last look online found (with the version a download takes) and the package downloaded and ready to install. Use it to find the id an extension tool takes.',
+		},
+		async run(uow) {
+			const { extensions } = await describe(uow.db);
+			const { found, download } = await finder.describe(uow.db);
+			return {
+				extensions: extensions.map((e) => ({
+					id: e.id,
+					name: nameIn(e.labels, e.id),
+					version: e.version,
+					status: e.status,
+					always: e.always,
+					enabled: e.enabled,
+				})),
+				found: found.map((f) => ({
+					id: f.id,
+					name: nameIn(f.labels, f.id),
+					version: f.version,
+					current: f.current,
+				})),
+				downloaded:
+					download && download.status === 'ready'
+						? {
+								id: download.id,
+								version: download.version,
+								digest: download.staged?.digest ?? null,
+							}
+						: null,
+			};
+		},
+	});
+
 	return {
-		actions: [install, uninstall, restart, ...finder.actions],
+		actions: [extensionsForAgents, install, uninstall, restart, ...finder.actions],
 		routes: [list, upload, found],
 		jobs: finder.jobs,
 		events: [extensionsChanged, restartRequested, ...finder.events],

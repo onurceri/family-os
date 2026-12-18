@@ -102,6 +102,30 @@ export interface AiExtensionHints {
 	 * suggestions (`defineMentionKind`). Ids are `<extension id>.<kind>`.
 	 */
 	kinds?: readonly MentionKindDefinition[];
+	/**
+	 * The things an agent's key grants one by one (events, tasks, the lights), each to its own
+	 * level. Actions name theirs with `ai.thing`, or per input with `ai.grant`. Ids are
+	 * `<extension id>.<thing>`; `label` and `what` are catalog keys; `risk: 'high'` marks what
+	 * cannot be undone or reaches far: a key opens it only by name, only to suggest, and the
+	 * person confirms it. `group` sorts core's things into the areas a person sees.
+	 */
+	grants?: readonly AgentGrantPart[];
+}
+
+/** See `AiExtensionHints.grants`. */
+export interface AgentGrantPart {
+	id: string;
+	label: string;
+	what?: string;
+	risk?: 'high';
+	group?: string;
+	/** The area's deleting and removing, which a person opens with one switch. */
+	removes?: boolean;
+	/**
+	 * For a part named per input: the actions (`ai.grant`) that may fall under it, for the list of
+	 * what a key opens.
+	 */
+	actions?: readonly string[];
 }
 
 /** One entity as search reads it: plain text, which core cuts into chunks and embeds. */
@@ -218,5 +242,6 @@ export function defineExtension(definition: {
 	if (ext.conversation) owned('Conversation capability', ext.conversation.requires);
 	for (const kind of Object.keys(ext.ai?.index?.kinds ?? {})) owned('AI index kind', kind);
 	for (const kind of ext.ai?.kinds ?? []) owned('Mention kind', kind.id);
+	for (const part of ext.ai?.grants ?? []) owned('Agent grant', part.id);
 	return ext;
 }

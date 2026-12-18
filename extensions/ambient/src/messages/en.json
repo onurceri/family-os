@@ -96,5 +96,12 @@
 	"setup_step_action": "Choose your city",
 	"nav_photos_weather": "Photos and weather",
 	"devices_line": "Photos, the weather and the slideshow on screens have their own page:",
-	"devices_no_photos": "No photos yet, so the slideshow shows nothing. Add them in"
+	"devices_no_photos": "No photos yet, so the slideshow shows nothing. Add them in",
+	"draft_title_update_weather": "Change the weather on displays",
+	"draft_title_update_timing": "Change when displays show photos",
+	"kind_displays": "Family displays",
+	"draft_idle_minutes": "Photos after (minutes idle)",
+	"draft_slide_seconds": "Each photo stays (seconds)",
+	"agent_thing_display": "Weather and timing",
+	"agent_thing_display_what": "When displays go quiet, the weather they show"
 }

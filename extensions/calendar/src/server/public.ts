@@ -222,6 +222,7 @@ export const api = {
 		params: { eventId: 'id' },
 		summary:
 			'Replace the whole event with what is sent (every field; null for one left empty). Needs `If-Match`',
+		omit: ['label'],
 		describe: {
 			'event.tags': 'Short labels, at most 5; the family’s existing ones are reused by name',
 			occurrence: OCCURRENCE_DOC,

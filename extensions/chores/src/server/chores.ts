@@ -17,10 +17,12 @@ import {
 	ChoreIdSchema,
 	ChoreSchema,
 	type Completion,
+	CompletionIdSchema,
 	CreateChoreSchema,
 	LEAST_DONE_DAYS,
 	MarkDoneResultSchema,
 	MarkDoneSchema,
+	MemberIdSchema,
 	OkSchema,
 	SetAssigneesResultSchema,
 	SetAssigneesSchema,
@@ -112,6 +114,8 @@ export const createChore = defineAction({
 	approval: { unless: choresEdit.id },
 	undo: (chore) => ({ actionId: 'chores.archiveChore', input: { id: chore.id } }),
 	ai: {
+		thing: 'chores.chores',
+		direct: true,
 		description:
 			'Adds a household chore that repeats or is done once (take out the bins, empty the dishwasher, water the plants), with the people who take turns doing it. Use it when the family wants shared housework organised, not for one person’s own to-do (use a task for that).',
 		guidance:
@@ -165,14 +169,34 @@ export const updateChore = defineAction({
 	input: UpdateChoreSchema,
 	// Waiting from when a field left out meant empty (or its default): read that way.
 	storedInput: storedAsWhole(ChoreDetailsSchema, 'chore'),
-	output: ChoreSchema,
+	output: ChoreSchema.extend({
+		before: UpdateChoreSchema.omit({ id: true }).optional(),
+	}),
 	approval: { unless: choresEdit.id },
+	undo: ({ id, before }) =>
+		before ? { actionId: 'chores.updateChore', input: { id, ...before } } : null,
+	ai: {
+		thing: 'chores.chores',
+		direct: true,
+		agentsOnly: true,
+		description:
+			'Change a chore: its title, notes, repeat, start or rotation. Give every field of the chore; onlyThisTurnOn moves just the turn that is up now.',
+		guidance: 'Read the chore first and keep the fields the person did not ask to change.',
+	},
 	async run(uow, { id, chore, onlyThisTurnOn }) {
 		const row = await loadChore(uow.db, id);
 		const now = uow.clock.now();
 		const { timeZone } = await uow.family.settings();
 		const today = todayIn(timeZone, now);
+		const was = UpdateChoreSchema.shape.chore.parse({
+			title: row.title,
+			notes: row.notes,
+			recurrence: row.recurrence ? JSON.parse(row.recurrence) : null,
+			startDate: row.start_date,
+			rotation: row.rotation,
+		});
 		if (onlyThisTurnOn && row.next_due) {
+			const before = { chore: was, onlyThisTurnOn: row.next_due };
 			// Only this turn moves: the repeat and its start stay, the turn after follows them.
 			const { start_date: _start, recurrence: _rule, ...details } = fieldsOf(chore);
 			await tables(uow.db)
@@ -182,7 +206,7 @@ export const updateChore = defineAction({
 				.execute();
 			await scheduleReminder(uow, id);
 			uow.emit(choresChanged, { choreId: id });
-			return choreView(uow.db, await loadChore(uow.db, id), today);
+			return { ...(await choreView(uow.db, await loadChore(uow.db, id), today)), before };
 		}
 		const recurrence = chore.recurrence ?? null;
 		const patch = fieldsOf(chore);
@@ -202,13 +226,15 @@ export const updateChore = defineAction({
 			.execute();
 		await scheduleReminder(uow, id);
 		uow.emit(choresChanged, { choreId: id });
-		return choreView(uow.db, await loadChore(uow.db, id), today);
+		const before = { chore: was };
+		return { ...(await choreView(uow.db, await loadChore(uow.db, id), today)), before };
 	},
 });
 
 /** Hides the chore (its history stays) and stops its reminders. */
 export const archiveChore = defineAction({
 	id: 'chores.archiveChore',
+	ai: { agentsOnly: true, thing: 'chores.remove', description: 'Archive a chore' },
 	target: ({ id }) => ({ table: 'chores_chores', id, versionColumn: 'version' }),
 	title: 'Archive a chore',
 	draftTitle: 'chores:draft_title_archive_chore',
@@ -273,6 +299,8 @@ export const setAssignees = defineAction({
 		input: { id: r.chore.id, memberIds: r.previousAssigneeIds },
 	}),
 	ai: {
+		thing: 'chores.chores',
+		direct: true,
 		description:
 			'Changes who takes turns on an existing household chore, for example to split the chores fairly between the people in the family. Use it when asked to share out, reassign or rebalance chores.',
 		guidance:
@@ -344,6 +372,8 @@ export const markDone = defineAction({
 	undo: ({ completion }) =>
 		completion ? { actionId: 'chores.undoDone', input: { completionId: completion.id } } : null,
 	ai: {
+		thing: 'chores.chores',
+		direct: true,
 		description:
 			'Marks a household chore done for its current due date and hands it to the next person in turn. Find it with chores.listChores first and send its nextDue as dueDate.',
 		guidance: 'Set doneBy to the member who did it when the person says so.',
@@ -436,6 +466,8 @@ export const markDone = defineAction({
 						tappedBy: self ?? doneBy,
 						points: row.points,
 						title: row.title,
+						// A tick an AI suggested earns points only once someone decides them too.
+						...(uow.proposer.kind === 'ai' && { askFirst: true }),
 					},
 					{ dedupeKey: `chores.proposePoints:${completion.id}` },
 				);
@@ -456,6 +488,8 @@ export const markDone = defineAction({
 
 export const undoDone = defineAction({
 	id: 'chores.undoDone',
+	draftTitle: 'chores:draft_title_undo_done',
+	ai: { agentsOnly: true, thing: 'chores.chores', description: 'Undo a completion' },
 	expose: api.undoCompletion,
 	offline: true,
 	title: 'Undo a completion',
@@ -564,6 +598,8 @@ export const listChores = defineAction({
 	readOnly: true,
 	requires: choresView.id,
 	ai: {
+		thing: 'chores.chores',
+		label: 'chores:agent_read_chores',
 		description:
 			'Lists the household chores with whose turn it is and when each is due next, soonest first. Use it for "whose turn is the dishes?", "what chores do I have this week?" or when sharing chores out fairly.',
 	},
@@ -595,6 +631,63 @@ export const listChores = defineAction({
 				repeats: c.recurrence !== null,
 			})),
 			truncated: rows.length > MAX_CHORES,
+		};
+	},
+});
+
+const RECENT_DONE_DAYS = 14;
+const MAX_RECENT_DONE = 40;
+
+/** The completions an outside agent may take back: who did what, and the handle `undoDone` takes. */
+export const recentDone = defineAction({
+	id: 'chores.recentDone',
+	title: 'Recently done chores, for the AI',
+	input: z.object({}),
+	output: z.object({
+		done: z.array(
+			z.object({
+				completionId: CompletionIdSchema,
+				choreTitle: z.string(),
+				doneBy: MemberIdSchema,
+				dueDate: z.string().describe('The due date it completed'),
+				doneAt: z.number(),
+			}),
+		),
+	}),
+	readOnly: true,
+	requires: choresView.id,
+	ai: {
+		thing: 'chores.chores',
+		label: 'chores:agent_read_recent_done',
+		agentsOnly: true,
+		description:
+			'Lists the chores ticked off in the last two weeks, newest first, with who did each and the handle undoDone takes. Use it to find a completion before taking it back.',
+	},
+	async run(uow) {
+		const since = uow.clock.now() - RECENT_DONE_DAYS * DAY_MS;
+		const rows = await tables(uow.db)
+			.selectFrom('chores_completions')
+			.innerJoin('chores_chores', 'chores_chores.id', 'chores_completions.chore_id')
+			.select([
+				'chores_completions.id',
+				'chores_completions.member_id',
+				'chores_completions.due_date',
+				'chores_completions.done_at',
+				'chores_chores.title',
+			])
+			.where('chores_completions.undone_at', 'is', null)
+			.where('chores_completions.done_at', '>=', since)
+			.orderBy('chores_completions.done_at', 'desc')
+			.limit(MAX_RECENT_DONE)
+			.execute();
+		return {
+			done: rows.map((r) => ({
+				completionId: CompletionIdSchema.parse(r.id),
+				choreTitle: r.title,
+				doneBy: MemberIdSchema.parse(r.member_id),
+				dueDate: r.due_date,
+				doneAt: r.done_at,
+			})),
 		};
 	},
 });

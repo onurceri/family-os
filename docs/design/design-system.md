@@ -146,8 +146,8 @@ A page says who may open it with `requires` (a capability), the same as its navi
 | A short pick (date, list, role, a preset's schedule) | Native control or a **menu** | **Half sheet** |
 | Reading an item before editing (an event, a draft, a capture) | Panel in *view* mode with an `Edit` button that swaps to the form | Page or sheet in view mode, `Edit` in its bar |
 | Something that must block (sign out everywhere, restore a backup, delete a role in use, remove a member) | **Dialog** | Dialog (centred, 90 % width) |
-| A flow with more than one thing to do, done once (adding a device, locking the backup copies, connecting an AI app) | **Side panel** with guided steps (§4.7) | **Sheet** with guided steps |
-| A long multi-step setup (mailbox, first run) | Full page in the settings column | Full page |
+| A flow with more than one thing to do, done once (adding a device, locking the backup copies) | **Side panel** with guided steps (§4.7) | **Sheet** with guided steps |
+| A long multi-step setup (mailbox, first run, connecting an AI app) | Full page in the settings column | Full page |
 | Secondary actions on a row (edit, archive, delete, file into, undo) | **`⋯` menu** | **Action sheet** |
 
 Rules:
@@ -194,7 +194,7 @@ Forms: fields 18 px apart; related short fields pair at ≥ 40 rem of container 
 
 One pattern for every flow with more than one thing to do: `Steps` with numbered `Step`s in a side panel (a sheet on phones). The current step is open; the others fold to one line; a done step gets a tick and one line of what was chosen (`summary`, "Code ABCD-EFGH"); a step to come shows only its number and title. At most one filled button, in the open step. With `onselect`, a done step can be reopened until the flow is finished (to fix a mistyped code). `large` is for a screen on the wall: the display's pairing screen shows the same four steps from its side.
 
-Use it when a person must do things in order, possibly on another device, and would otherwise read a long intro above a form: adding a device (*What are you adding?*, then the steps for a screen or a shared tablet or phone), **Lock the copies** in Backups (why, a passphrase with the "written down" tick, what to keep where), **Connect an AI app** in Connected apps (turn on, create a key, copy the settings). Not for an ordinary form (one panel, one Save) or a single confirmation. The texts say what happens, not how it works; a word the family needs later (a "passphrase") is explained once, in the step that first uses it. A first choice that decides the following steps (a screen or a shared device) comes before the steps, as rows that open them.
+Use it when a person must do things in order, possibly on another device, and would otherwise read a long intro above a form: adding a device (*What are you adding?*, then the steps for a screen or a shared tablet or phone), **Lock the copies** in Backups (why, a passphrase with the "written down" tick, what to keep where), **Connect an AI app** in Connected apps (turn on, create a key and choose what it may do, copy the settings; a page of its own under the settings page, since a choice per area needs the room). Not for an ordinary form (one panel, one Save) or a single confirmation. The texts say what happens, not how it works; a word the family needs later (a "passphrase") is explained once, in the step that first uses it. A first choice that decides the following steps (a screen or a shared device) comes before the steps, as rows that open them.
 
 ### 4.8 What you may do
 

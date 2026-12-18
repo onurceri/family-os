@@ -166,9 +166,11 @@ describe('connect', () => {
 			if (!id.startsWith('homeassistant.')) continue;
 			expect(JSON.stringify(action.input.toJSONSchema()), id).not.toContain('token');
 		}
-		for (const id of ['homeassistant.check', 'homeassistant.disconnect']) {
-			expect(k.registry.actions.get(id)?.ai, id).toBeUndefined();
-		}
+		// An outside agent's key may suggest checking or disconnecting; none of it sees the token.
+		expect(k.registry.actions.get('homeassistant.check')?.ai?.thing).toBe('homeassistant.home');
+		expect(k.registry.actions.get('homeassistant.disconnect')?.ai?.thing).toBe(
+			'homeassistant.remove',
+		);
 	});
 
 	it('records itself in the audit log, without the token', async () => {
@@ -599,6 +601,7 @@ describe('who may change what Home Assistant shows and does', () => {
 		['homeassistant.switch', { id: light, operation: 'turn_on' }],
 		['homeassistant.setClimate', { id: light, operation: 'set_temperature', value: 21 }],
 		['homeassistant.setAlarm', { id: light, operation: 'alarm_disarm', code: '1234' }],
+		['homeassistant.armAlarm', { id: light, mode: 'away' }],
 		['homeassistant.linkPerson', { memberId: alex.memberId, personEntity: 'person.other' }],
 		['homeassistant.unlinkPerson', { memberId: alex.memberId }],
 		['homeassistant.setMySharing', { level: 'place', onDisplays: true }],
@@ -620,7 +623,7 @@ describe('who may change what Home Assistant shows and does', () => {
 			expect(k.registry.actions.get(id)?.input.safeParse(input).success, id).toBe(true);
 	});
 
-	it('declares what each action asks for, and none is ever offered to the AI', () => {
+	it('declares what each action asks for, and offers only switching to agents whose key names it', () => {
 		for (const [id] of calls()) {
 			const action = k.registry.actions.get(id);
 			const wanted =
@@ -628,14 +631,35 @@ describe('who may change what Home Assistant shows and does', () => {
 					? 'homeassistant.control'
 					: id === 'homeassistant.setClimate'
 						? 'homeassistant.climate'
-						: id === 'homeassistant.setAlarm'
+						: id === 'homeassistant.setAlarm' || id === 'homeassistant.armAlarm'
 							? 'homeassistant.alarm'
 							: id === 'homeassistant.setMySharing'
 								? 'core.notifications.receive'
 								: 'homeassistant.manage';
 			expect(action?.requires, id).toBe(wanted);
-			expect(action?.approval, id).toBe('never');
-			expect(action?.ai, id).toBeUndefined();
+			const switching = [
+				'homeassistant.switch',
+				'homeassistant.setClimate',
+				'homeassistant.armAlarm',
+			];
+			if (switching.includes(id)) {
+				expect(action?.approval, id).toBe('ai');
+				expect(action?.ai?.agentsOnly, id).toBe(true);
+				expect(action?.ai?.grant, id).toBeTypeOf('function');
+			} else if (
+				[
+					'homeassistant.setAlarm',
+					'homeassistant.setItemControl',
+					'homeassistant.setMySharing',
+					'homeassistant.testNotify',
+				].includes(id)
+			) {
+				// Disarming, what may be switched, one's sharing and a test text take a person.
+				expect(action?.agent?.never, id).toBeDefined();
+			} else {
+				expect(action?.ai?.agentsOnly, id).toBe(true);
+				expect(action?.ai?.thing, id).toBeTypeOf('string');
+			}
 		}
 		expect(k.ctx.actions.aiCatalog().filter((a) => a.id.startsWith('homeassistant.'))).toEqual([]);
 	});

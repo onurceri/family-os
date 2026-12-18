@@ -179,6 +179,11 @@ export type ApiTokensTable = {
 	token_hash: string;
 	/** `read`: read tools only; `read_write`: read tools and draft tools. */
 	scope: 'read' | 'read_write';
+	/**
+	 * JSON `AgentGrants`: what the key allows per area (`m0012_agent_grants`); null for a key made
+	 * before keys chose areas, whose scope then decides for every area.
+	 */
+	grants: string | null;
 	expires_at: number | null;
 	last_used_at: number | null;
 	created_at: number;

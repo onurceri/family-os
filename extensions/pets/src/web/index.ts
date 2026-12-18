@@ -7,6 +7,7 @@ import {
 	addTreatmentPresenter,
 	archivePetPresenter,
 	removeTreatmentPresenter,
+	updatePetPresenter,
 } from './presenters.js';
 
 /**
@@ -55,5 +56,11 @@ export default defineWebExtension({
 			component: () => import('./FileTargetPets.svelte'),
 		},
 	],
-	drafts: [addPetPresenter, addTreatmentPresenter, removeTreatmentPresenter, archivePetPresenter],
+	drafts: [
+		updatePetPresenter,
+		addPetPresenter,
+		addTreatmentPresenter,
+		removeTreatmentPresenter,
+		archivePetPresenter,
+	],
 });

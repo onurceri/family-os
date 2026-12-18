@@ -599,6 +599,13 @@ export const m0011_member_photo: Migration = {
 	},
 };
 
+/** What an agent's key allows per area, chosen by the person who made it (null: its scope decides). */
+export const m0012_agent_grants: Migration = {
+	async up(db) {
+		await db.schema.alterTable('core_api_tokens').addColumn('grants', 'text').execute();
+	},
+};
+
 export const coreMigrations = {
 	'0001_init': m0001_init,
 	'0002_draft_replaced': m0002_draft_replaced,
@@ -611,4 +618,5 @@ export const coreMigrations = {
 	'0009_audit_target': m0009_audit_target,
 	'0010_oauth': m0010_oauth,
 	'0011_member_photo': m0011_member_photo,
+	'0012_agent_grants': m0012_agent_grants,
 };

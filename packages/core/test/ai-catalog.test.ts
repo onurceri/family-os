@@ -107,16 +107,16 @@ it('offers conversation-only actions to the AI in the app conversation, not to a
 		expect(
 			ids({ actor: { kind: 'ai', mode: 'conversation', source: 'assistant', ...member } }),
 		).toContain('things.makeRule');
-		expect(ids({ actor: { kind: 'ai', mode: 'agent', source: 'mcp', ...member } })).toEqual([
-			'things.addThing',
-		]);
+		const agent = ids({ actor: { kind: 'ai', mode: 'agent', source: 'mcp', ...member } });
+		expect(agent).toContain('things.addThing');
+		expect(agent).not.toContain('things.makeRule');
 		expect(ids({ actor: { kind: 'ai', mode: 'share', source: 'inbox' } })).toEqual([
 			'things.addThing',
 		]);
 		// The mode decides, never the name of the source.
-		expect(ids({ actor: { kind: 'ai', mode: 'agent', source: 'assistant', ...member } })).toEqual([
-			'things.addThing',
-		]);
+		expect(ids({ actor: { kind: 'ai', mode: 'agent', source: 'assistant', ...member } })).toEqual(
+			agent,
+		);
 	} finally {
 		await kernel.close();
 	}

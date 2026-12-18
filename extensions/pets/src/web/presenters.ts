@@ -1,4 +1,4 @@
-import { type DraftPresenter, draftDate, removalPresenter } from '@famos/ui/slots';
+import { changePresenter, type DraftPresenter, draftDate, removalPresenter } from '@famos/ui/slots';
 import { PawPrint, Syringe } from '@lucide/svelte';
 import type { AddPetInput, AddTreatmentInput } from '../contract/index.js';
 
@@ -62,4 +62,22 @@ export const archivePetPresenter = removalPresenter({
 	kindKey: 'pets:kind_pet',
 	titleKey: 'pets:draft_title_archive_pet',
 	icon: PawPrint,
+});
+
+/** A change to a pet an agent suggests. */
+export const updatePetPresenter = changePresenter<{
+	pet?: { name?: string; birthDate?: string | null };
+	birthDate?: string;
+}>({
+	actionId: 'pets.updatePet',
+	kindKey: 'pets:kind_pet',
+	titleKey: 'pets:draft_title_update_pet',
+	icon: PawPrint,
+	name: (input) => input.pet?.name,
+	fields: (input, c) => {
+		const day = input.pet?.birthDate ?? input.birthDate;
+		return day
+			? [{ label: c.t('pets:born'), value: draftDate(day, c), path: 'pet.birthDate' }]
+			: [];
+	},
 });

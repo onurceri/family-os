@@ -1,6 +1,14 @@
 export * from './access.ts';
 export * from './action-runner.ts';
 export * from './admin-actions.ts';
+export {
+	appliesDirectly,
+	grantKeyOf,
+	grantRefusal,
+	grantsOf,
+	levelFor,
+	offeredTo,
+} from './agent-grants.ts';
 export * from './ai-areas.ts';
 export * from './ai-settings-actions.ts';
 export { type ApiOperation, describeField, pathParams, publicPath } from './api-operations.ts';

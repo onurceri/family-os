@@ -1,5 +1,7 @@
 import {
 	type Actor,
+	AGENT_NEVER,
+	AgentGrantsSchema,
 	APP_MODES,
 	assertFullSignIn,
 	defineAction,
@@ -16,6 +18,7 @@ import { CORE_CAPABILITIES } from './core-capabilities.ts';
 import { deviceChanged } from './core-events.ts';
 import { DeviceSchema, type DeviceService, toDevice } from './devices.ts';
 import type { OAuthService } from './oauth.ts';
+import type { CoreTables } from './tables.ts';
 
 /**
  * What an admin changes about connected apps, AI-app keys, displays and devices. Minting a key
@@ -77,6 +80,8 @@ export const ApiTokenSchema = z.object({
 	id: z.string(),
 	name: z.string(),
 	scope: z.enum(['read', 'read_write']),
+	/** What it allows per area; null for a key made before keys chose areas (its scope decides). */
+	grants: AgentGrantsSchema.nullable(),
 	expiresAt: z.number().int().nullable(),
 	lastUsedAt: z.number().int().nullable(),
 	createdAt: z.number().int(),
@@ -94,6 +99,7 @@ export const presentApiToken = (
 	id: token.id,
 	name: token.name,
 	scope: token.scope,
+	grants: token.grants,
 	expiresAt: token.expiresAt,
 	lastUsedAt: token.lastUsedAt,
 	createdAt: token.createdAt,
@@ -134,6 +140,7 @@ export function createAdminActions(deps: {
 
 	const createApp = defineAction({
 		id: 'core.createApp',
+		agent: AGENT_NEVER.admin,
 		title: 'Connect an app (Home Assistant, a script) with a role and a mode',
 		input: z.object({
 			name: AppName,
@@ -153,6 +160,7 @@ export function createAdminActions(deps: {
 
 	const updateApp = defineAction({
 		id: 'core.updateApp',
+		agent: AGENT_NEVER.admin,
 		title: 'Change an app’s name, role, mode or the members it may act for',
 		input: z.object({
 			appId: AppId,
@@ -173,6 +181,7 @@ export function createAdminActions(deps: {
 
 	const pauseApp = defineAction({
 		id: 'core.pauseApp',
+		agent: AGENT_NEVER.admin,
 		title: 'Pause an app: its keys stop working until it is resumed',
 		input: AppIdInput,
 		output: AppSchema,
@@ -187,6 +196,7 @@ export function createAdminActions(deps: {
 
 	const resumeApp = defineAction({
 		id: 'core.resumeApp',
+		agent: AGENT_NEVER.admin,
 		title: 'Let a paused app work again',
 		input: AppIdInput,
 		output: AppSchema,
@@ -201,6 +211,7 @@ export function createAdminActions(deps: {
 
 	const revokeApp = defineAction({
 		id: 'core.revokeApp',
+		agent: AGENT_NEVER.admin,
 		title: 'Revoke an app and all its keys at once',
 		input: AppIdInput,
 		output: AppSchema,
@@ -215,6 +226,7 @@ export function createAdminActions(deps: {
 
 	const revokeAppToken = defineAction({
 		id: 'core.revokeAppToken',
+		agent: AGENT_NEVER.admin,
 		title: 'Revoke one key of an app at once',
 		input: z.object({ appId: AppId, tokenId: idSchema('app_token') }),
 		output: AppTokenSchema,
@@ -229,6 +241,7 @@ export function createAdminActions(deps: {
 
 	const revokeApiToken = defineAction({
 		id: 'core.revokeApiToken',
+		agent: AGENT_NEVER.access,
 		title: 'Revoke a key of an AI app at once (your own, or anyone’s with permission to manage AI)',
 		input: z.object({ tokenId: idSchema('api_token') }),
 		output: ApiTokenSchema,
@@ -244,6 +257,7 @@ export function createAdminActions(deps: {
 
 	const setMcpEnabled = defineAction({
 		id: 'core.setMcpEnabled',
+		agent: AGENT_NEVER.admin,
 		title: 'Turn the door for AI apps (MCP) on or off',
 		input: z.object({ enabled: z.boolean() }),
 		output: z.object({ enabled: z.boolean() }),
@@ -263,6 +277,7 @@ export function createAdminActions(deps: {
 
 	const setMcpOAuth = defineAction({
 		id: 'core.setMcpOAuth',
+		agent: AGENT_NEVER.admin,
 		title:
 			'Choose whether AI apps may sign in with a family account, register themselves, or use plain http',
 		input: OAuthSettingsSchema.partial(),
@@ -276,6 +291,7 @@ export function createAdminActions(deps: {
 
 	const deleteOAuthClient = defineAction({
 		id: 'core.deleteOAuthClient',
+		agent: AGENT_NEVER.access,
 		title: 'Remove an app set up to sign in, and end every sign-in it holds',
 		input: z.object({ clientId: idSchema('oauth_client') }),
 		output: z.object({ id: z.string(), name: z.string() }),
@@ -291,11 +307,17 @@ export function createAdminActions(deps: {
 
 	const confirmDisplayPairing = defineAction({
 		id: 'core.confirmDisplayPairing',
+		draftTitle: 'app:draft_title_confirm_display_pairing',
+		ai: {
+			agentsOnly: true,
+			thing: 'core.pairing',
+			description: 'Confirm the code a display shows, name it and choose what it may show',
+		},
 		title: 'Confirm the code a display shows, name it and choose what it may show',
 		input: DisplayGrantSchema.extend({ userCode: z.string().max(20) }),
 		output: z.object({ name: z.string(), pairingId: z.string() }),
 		requires: CORE_CAPABILITIES.devicesManage.id,
-		approval: 'never',
+		approval: 'ai',
 		// The code is looked up first, on its own: a wrong one is counted against every open
 		// pairing, and a refusal inside the transaction would take the count back with it.
 		prepare: ({ userCode, ...grant }, actor) =>
@@ -312,11 +334,17 @@ export function createAdminActions(deps: {
 
 	const updateDisplay = defineAction({
 		id: 'core.updateDisplay',
+		draftTitle: 'app:draft_title_update_display',
+		ai: {
+			agentsOnly: true,
+			thing: 'core.displays',
+			description: 'Rename a display or change what it may show',
+		},
 		title: 'Rename a display or change what it may show',
 		input: DisplayGrantSchema.partial().extend({ deviceId: idSchema('device') }),
 		output: DeviceSchema,
 		requires: CORE_CAPABILITIES.devicesManage.id,
-		approval: 'never',
+		approval: 'ai',
 		target: (input) => ({ table: 'core_devices', id: input.deviceId }),
 		async run(uow, { deviceId, ...patch }) {
 			const row = await deps.devices().updateDisplayIn(uow.db, person(uow.actor), deviceId, patch);
@@ -328,11 +356,18 @@ export function createAdminActions(deps: {
 
 	const revokeDevice = defineAction({
 		id: 'core.revokeDevice',
+		draftTitle: 'app:draft_title_revoke_device',
+		ai: {
+			agentsOnly: true,
+			thing: 'core.pairing',
+			description:
+				'Revoke a trusted device or a display (stops profile picker and PIN sign-in on it)',
+		},
 		title: 'Revoke a trusted device or a display (stops profile picker and PIN sign-in on it)',
 		input: z.object({ deviceId: idSchema('device') }),
 		output: DeviceSchema,
 		requires: CORE_CAPABILITIES.devicesManage.id,
-		approval: 'never',
+		approval: 'ai',
 		target: (input) => ({ table: 'core_devices', id: input.deviceId }),
 		async run(uow, { deviceId }) {
 			const row = await deps.devices().revokeIn(uow.db, person(uow.actor), deviceId);
@@ -355,8 +390,35 @@ export function createAdminActions(deps: {
 		},
 	});
 
+	const devicesForAgents = defineAction({
+		id: 'core.devices',
+		title: 'Trusted devices and displays',
+		input: z.object({}),
+		output: z.object({ devices: z.array(DeviceSchema) }),
+		readOnly: true,
+		requires: CORE_CAPABILITIES.devicesManage.id,
+		ai: {
+			agentsOnly: true,
+			thing: 'core.displays',
+			label: 'app:agent_read_devices',
+			description:
+				'Lists the trusted family devices and the displays by name, with what each display may show. Use it to find a display or device before changing or revoking it.',
+		},
+		async run(uow) {
+			const rows = await uow.db
+				.withTables<CoreTables>()
+				.selectFrom('core_devices')
+				.selectAll()
+				.where('revoked_at', 'is', null)
+				.orderBy('created_at')
+				.execute();
+			return { devices: rows.map((row) => toDevice(row, deps.devices().leftOut(row.id))) };
+		},
+	});
+
 	return {
 		actions: [
+			devicesForAgents,
 			createApp,
 			updateApp,
 			pauseApp,

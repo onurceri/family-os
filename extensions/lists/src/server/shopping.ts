@@ -1,4 +1,5 @@
 import {
+	AGENT_NEVER,
 	type DuplicateContext,
 	defineAction,
 	defineCapability,
@@ -235,6 +236,8 @@ export const addShoppingItems = defineAction({
 		return keys.some((key) => found.has(key)) ? 'some' : false;
 	},
 	ai: {
+		thing: 'lists.shopping',
+		direct: true,
 		description:
 			'Adds things to buy to a family shopping list (groceries, household supplies, things someone needs for school).',
 		guidance:
@@ -355,6 +358,7 @@ export const addShoppingItems = defineAction({
 /** Takes back an add: new items go, merged items return to what they were. */
 export const undoAddShoppingItems = defineAction({
 	id: 'lists.undoAddShoppingItems',
+	agent: AGENT_NEVER.undo,
 	title: 'Take back added shopping items',
 	draftTitle: 'lists:draft_title_undo_add_shopping_items',
 	requires: shoppingEdit.id,
@@ -422,6 +426,8 @@ export const undoAddShoppingItems = defineAction({
 
 export const updateShoppingItem = defineAction({
 	id: 'lists.updateShoppingItem',
+	draftTitle: 'lists:draft_title_update_shopping_item',
+	ai: { agentsOnly: true, thing: 'lists.shopping', description: 'Change a shopping item' },
 	expose: api.patchShoppingItem,
 	subject: itemTitle,
 	target: ({ id }) => ({
@@ -503,6 +509,8 @@ export const checkShoppingItem = defineAction({
 		input: { id: item.id, done: item.doneAt === null },
 	}),
 	ai: {
+		thing: 'lists.shopping',
+		direct: true,
 		description:
 			'Ticks off a shopping item as bought (done true), or puts it back on the list (done false). Find it with lists.shoppingList first.',
 	},
@@ -542,6 +550,7 @@ export const deleteShoppingItem = defineAction({
 	approval: { unless: shoppingManage.id, owner: (ctx, { id }) => addedByOne(ctx, [id]) },
 	undo: ({ id }) => ({ actionId: 'lists.restoreShoppingItem', input: { id } }),
 	ai: {
+		thing: 'lists.remove',
 		description:
 			'Removes an item from a shopping list (not bought, just no longer needed). Find it with lists.shoppingList first; to mark it bought use lists.checkShoppingItem.',
 	},
@@ -561,6 +570,12 @@ export const deleteShoppingItem = defineAction({
 /** Takes back the removal of a shopping item. */
 export const restoreShoppingItem = defineAction({
 	id: 'lists.restoreShoppingItem',
+	draftTitle: 'lists:draft_title_restore_shopping_item',
+	ai: {
+		agentsOnly: true,
+		thing: 'lists.shopping',
+		description: 'Put a removed shopping item back',
+	},
 	title: 'Put a removed shopping item back',
 	requires: shoppingEdit.id,
 	input: z.object({ id: ShoppingItemIdSchema }),
@@ -595,6 +610,7 @@ export const removeShoppingItems = defineAction({
 	undo: ({ ids }) =>
 		ids.length ? { actionId: 'lists.restoreShoppingItems', input: { ids } } : null,
 	ai: {
+		thing: 'lists.remove',
 		description:
 			'Removes several items from the shopping lists at once (not bought, just no longer needed). Find them with lists.shoppingList first and send all their ids in one call.',
 	},
@@ -625,6 +641,8 @@ export const removeShoppingItems = defineAction({
 /** Takes back `lists.removeShoppingItems`. */
 export const restoreShoppingItems = defineAction({
 	id: 'lists.restoreShoppingItems',
+	draftTitle: 'lists:draft_title_restore_shopping_items',
+	ai: { agentsOnly: true, thing: 'lists.shopping', description: 'Put removed shopping items back' },
 	title: 'Put removed shopping items back',
 	requires: shoppingEdit.id,
 	input: z.object({ ids: z.array(ShoppingItemIdSchema).min(1).max(50) }),
@@ -654,6 +672,7 @@ export const restoreShoppingItems = defineAction({
 
 export const clearBought = defineAction({
 	id: 'lists.clearBought',
+	ai: { agentsOnly: true, thing: 'lists.remove', description: 'Clear the bought items of a list' },
 	title: 'Clear the bought items of a list',
 	draftTitle: 'lists:draft_title_clear_bought',
 	requires: shoppingEdit.id,
@@ -703,6 +722,14 @@ export const createShoppingList = defineAction({
 	input: z.object({ name: ListNameSchema }),
 	output: ShoppingListSchema,
 	approval: { unless: shoppingManage.id },
+	undo: ({ id }) => ({ actionId: 'lists.archiveShoppingList', input: { id } }),
+	ai: {
+		thing: 'lists.shopping',
+		direct: true,
+		agentsOnly: true,
+		description: 'Make a new shopping list (for another shop or an occasion).',
+		guidance: 'Only when asked for a separate list; most things go on the existing list.',
+	},
 	async run(uow, { name }) {
 		await assertNameFree(uow, name);
 		const db = tables(uow.db);
@@ -733,10 +760,20 @@ export const renameShoppingList = defineAction({
 	title: 'Rename a shopping list',
 	draftTitle: 'lists:draft_title_rename_shopping_list',
 	input: z.object({ id: ShoppingListIdSchema, name: ListNameSchema }),
-	output: z.object({ ok: z.literal(true) }),
+	output: z.object({
+		ok: z.literal(true),
+		before: z.object({ id: z.string(), name: z.string() }).optional(),
+	}),
 	approval: { unless: shoppingManage.id },
+	undo: ({ before }) => (before ? { actionId: 'lists.renameShoppingList', input: before } : null),
+	ai: {
+		thing: 'lists.shopping',
+		direct: true,
+		agentsOnly: true,
+		description: 'Rename a shopping list.',
+	},
 	async run(uow, { id, name }) {
-		await activeList(uow, id);
+		const list = await activeList(uow, id);
 		await assertNameFree(uow, name, id);
 		await tables(uow.db)
 			.updateTable('lists_shopping_lists')
@@ -744,12 +781,13 @@ export const renameShoppingList = defineAction({
 			.where('id', '=', id)
 			.execute();
 		uow.emit(shoppingChanged, { listId: id });
-		return { ok: true as const };
+		return { ok: true as const, before: { id, name: list.name } };
 	},
 });
 
 export const archiveShoppingList = defineAction({
 	id: 'lists.archiveShoppingList',
+	ai: { agentsOnly: true, thing: 'lists.remove', description: 'Remove a shopping list' },
 	title: 'Remove a shopping list',
 	draftTitle: 'lists:draft_title_archive_shopping_list',
 	input: z.object({ id: ShoppingListIdSchema }),
@@ -820,6 +858,8 @@ export const shoppingList = defineAction({
 	readOnly: true,
 	requires: listsView.id,
 	ai: {
+		thing: 'lists.shopping',
+		label: 'lists:agent_read_shopping',
 		description:
 			'Shows the family shopping lists (each with its id, the way to name a list when adding items): what is still to buy (in store-section order), then what was bought in the last 7 days (bought true). Use it for "is there milk on the list / what do we need" questions. To find one item, pass `text` (lists can be long). An item that is bought is not to buy now; match the name the person used to a listed title by its words, and if none fits, say it is not on the list.',
 	},

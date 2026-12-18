@@ -216,5 +216,17 @@
 	"draft_title_clear_bought": "Clear the bought items",
 	"draft_title_create_shopping_list": "Create a shopping list",
 	"draft_title_rename_shopping_list": "Rename a shopping list",
-	"draft_title_archive_shopping_list": "Remove a shopping list"
+	"draft_title_archive_shopping_list": "Remove a shopping list",
+	"agent_thing_tasks": "Tasks",
+	"agent_thing_tasks_what": "Tasks, who does them, when",
+	"agent_thing_shopping": "Shopping",
+	"agent_thing_shopping_what": "Shopping lists and items",
+	"agent_thing_remove": "Delete and remove",
+	"agent_thing_remove_what": "Always asks you first",
+	"draft_title_reopen_task": "Reopen a task",
+	"draft_title_update_shopping_item": "Change a shopping item",
+	"draft_title_restore_shopping_item": "Put a shopping item back",
+	"draft_title_restore_shopping_items": "Put shopping items back",
+	"agent_read_tasks": "See the open tasks",
+	"agent_read_shopping": "See the shopping lists"
 }

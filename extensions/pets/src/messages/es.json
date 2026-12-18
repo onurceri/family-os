@@ -107,5 +107,13 @@
 	"draft_title_archive_pet": "Archivar una mascota",
 	"draft_title_add_treatment": "Añadir un tratamiento",
 	"draft_title_remove_treatment": "Eliminar un tratamiento",
-	"draft_title_undo_treatment": "Deshacer añadir un tratamiento"
+	"draft_title_undo_treatment": "Deshacer añadir un tratamiento",
+	"agent_thing_pets": "Mascotas",
+	"agent_thing_pets_what": "Mascotas y sus datos",
+	"agent_thing_treatments": "Tratamientos",
+	"agent_thing_treatments_what": "Vacunas, medicinas, revisiones",
+	"agent_thing_remove": "Borrar y quitar",
+	"agent_thing_remove_what": "Siempre te pregunta antes",
+	"agent_read_pets": "Ver las mascotas",
+	"agent_read_treatments": "Ver los tratamientos de una mascota"
 }

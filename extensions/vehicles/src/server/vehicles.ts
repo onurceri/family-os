@@ -65,6 +65,15 @@ export const addVehicle = defineAction({
 	input: AddVehicleSchema,
 	output: VehicleSchema,
 	approval: { unless: vehiclesEdit.id },
+	undo: ({ id }) => ({ actionId: 'vehicles.archiveVehicle', input: { id } }),
+	ai: {
+		thing: 'vehicles.vehicles',
+		direct: true,
+		agentsOnly: true,
+		description:
+			'Add a household vehicle: its name and, when known, plate, make, model, year and who drives it. Only for a vehicle the family has; look at the vehicles first so none is added twice.',
+		guidance: 'memberIds are references of the people who drive it. Leave obligations out.',
+	},
 	async alreadyThere(ctx, input) {
 		const row = await tables(ctx.db)
 			.selectFrom('vehicles_vehicles')
@@ -116,10 +125,21 @@ export const updateVehicle = defineAction({
 	input: UpdateVehicleSchema,
 	// Waiting from when a field left out meant empty (or its default): read that way.
 	storedInput: storedAsWhole(VehicleFieldsSchema, 'vehicle'),
-	output: VehicleSchema,
+	output: VehicleSchema.extend({ before: UpdateVehicleSchema.shape.vehicle.optional() }),
 	approval: { unless: vehiclesEdit.id },
+	undo: ({ id, before }) =>
+		before ? { actionId: 'vehicles.updateVehicle', input: { id, vehicle: before } } : null,
+	ai: {
+		thing: 'vehicles.vehicles',
+		direct: true,
+		agentsOnly: true,
+		description:
+			'Change a household vehicle: send every field as it should be afterwards (read the vehicle first and keep what does not change).',
+		guidance: 'id is the vehicle’s reference. memberIds are references of the people who drive it.',
+	},
 	async run(uow, { id, vehicle }) {
 		const row = await load(uow, id);
+		const before = UpdateVehicleSchema.shape.vehicle.parse(toVehicle(row));
 		await assertActiveMembers(uow, vehicle.memberIds, 'memberIds');
 		const patch = { ...fieldsOf(vehicle), updated_at: uow.clock.now() };
 		await tables(uow.db).updateTable('vehicles_vehicles').set(patch).where('id', '=', id).execute();
@@ -132,13 +152,14 @@ export const updateVehicle = defineAction({
 			});
 		}
 		uow.emit(vehicleChanged, { vehicleId: id });
-		return toVehicle({ ...row, ...patch });
+		return { ...toVehicle({ ...row, ...patch }), before };
 	},
 });
 
 /** Hides the vehicle and its obligations and papers (kept, no more reminders). */
 export const archiveVehicle = defineAction({
 	id: 'vehicles.archiveVehicle',
+	ai: { agentsOnly: true, thing: 'vehicles.remove', description: 'Archive a vehicle' },
 	target: ({ id }) => ({ table: 'vehicles_vehicles', id, liveColumn: 'archived_at' }),
 	title: 'Archive a vehicle',
 	draftTitle: 'vehicles:draft_title_archive_vehicle',
@@ -183,6 +204,8 @@ export const addLog = defineAction({
 	},
 	undo: (log) => ({ actionId: 'vehicles.removeLog', input: { id: log.id } }),
 	ai: {
+		thing: 'vehicles.log',
+		direct: true,
 		description:
 			'Record a service or repair of a household vehicle from an invoice, a service receipt or a message: the date, the place and what was done. The vehicle must be one of the household vehicles.',
 		guidance:
@@ -219,6 +242,11 @@ export const addLog = defineAction({
 
 export const removeLog = defineAction({
 	id: 'vehicles.removeLog',
+	ai: {
+		agentsOnly: true,
+		thing: 'vehicles.remove',
+		description: 'Remove a service or repair entry',
+	},
 	target: ({ id }) => ({ table: 'vehicles_logs', id }),
 	title: 'Remove a service or repair entry',
 	draftTitle: 'vehicles:draft_title_remove_log',
@@ -260,6 +288,8 @@ export const aiContext = defineAction({
 	readOnly: true,
 	requires: vehiclesView.id,
 	ai: {
+		thing: 'vehicles.vehicles',
+		label: 'vehicles:agent_read_vehicles',
 		description:
 			'Lists the household vehicles: name, plate, make, model, year and fuel. Use it to find which vehicle a question is about.',
 	},
@@ -329,6 +359,47 @@ export const getVehicle = defineRoute({
 			.executeTakeFirst();
 		if (!row) throw new FamosError('not_found', 'Vehicle not found');
 		return toVehicle(row);
+	},
+});
+
+/** The log of a vehicle for an outside agent whose key opens it. */
+export const logsForAgents = defineAction({
+	id: 'vehicles.logs',
+	title: 'The service and repair log of a vehicle',
+	input: z.object({ vehicleId: VehicleIdSchema }),
+	output: z.object({
+		logs: z.array(
+			VehicleLogSchema.pick({ id: true, vehicleId: true, kind: true, doneOn: true, place: true }),
+		),
+	}),
+	readOnly: true,
+	requires: vehiclesView.id,
+	ai: {
+		thing: 'vehicles.log',
+		label: 'vehicles:agent_read_logs',
+		agentsOnly: true,
+		description:
+			'Lists the services, repairs and other work done on a vehicle, newest first. Use it to find an entry before removing it.',
+	},
+	async run(uow, { vehicleId }) {
+		const rows = await tables(uow.db)
+			.selectFrom('vehicles_logs')
+			.selectAll()
+			.where('vehicle_id', '=', vehicleId)
+			.orderBy('done_on', 'desc')
+			.orderBy('created_at', 'desc')
+			.orderBy('id', 'desc')
+			.limit(MAX_CONTEXT)
+			.execute();
+		return {
+			logs: rows.map(toLog).map(({ id, vehicleId, kind, doneOn, place }) => ({
+				id,
+				vehicleId,
+				kind,
+				doneOn,
+				place,
+			})),
+		};
 	},
 });
 

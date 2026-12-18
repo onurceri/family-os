@@ -173,6 +173,8 @@ export function createLanguages(deps: LanguagesDeps) {
 
 	const install = defineAction({
 		id: 'core.installLanguagePack',
+		draftTitle: 'app:draft_title_install_language_pack',
+		ai: { agentsOnly: true, thing: 'core.packs', description: 'Install or update a language pack' },
 		title: 'Install or update a language pack',
 		input: z.object({
 			pack: PackInputSchema,
@@ -192,7 +194,7 @@ export function createLanguages(deps: LanguagesDeps) {
 			moreProblems: z.number().int(),
 		}),
 		requires: CORE_CAPABILITIES.settingsManage.id,
-		approval: 'never',
+		approval: 'ai',
 		// Writing the pack's files is the action's one effect outside the database. It is idempotent
 		// (the same pack gives the same folder) and the install record below commits with it.
 		async run(uow, input) {
@@ -211,11 +213,13 @@ export function createLanguages(deps: LanguagesDeps) {
 
 	const remove = defineAction({
 		id: 'core.removeLanguagePack',
+		draftTitle: 'app:draft_title_remove_language_pack',
+		ai: { agentsOnly: true, thing: 'core.packs', description: 'Remove an installed language pack' },
 		title: 'Remove an installed language pack',
 		input: z.object({ code: LanguageCodeSchema }),
 		output: z.object({ code: z.string() }),
 		requires: CORE_CAPABILITIES.settingsManage.id,
-		approval: 'never',
+		approval: 'ai',
 		async run(uow, input) {
 			const installed = await readJson<InstalledMap>(uow.db, KEY, {});
 			if (!installed[input.code]) throw new FamosError('not_found', 'That pack is not installed');
@@ -241,6 +245,69 @@ export function createLanguages(deps: LanguagesDeps) {
 		},
 	});
 
+	/** Every language the person or the family may choose, for an agent: the code the choice takes. */
+	const languagesForAgents = defineAction({
+		id: 'core.languages',
+		title: 'The languages FamilyOS can speak',
+		input: z.object({}),
+		output: z.object({
+			languages: z.array(LanguageSchema.pick({ code: true, name: true, nativeName: true })),
+		}),
+		readOnly: true,
+		requires: CORE_CAPABILITIES.notificationsReceive.id,
+		ai: {
+			agentsOnly: true,
+			thing: 'core.mySettings',
+			label: 'app:agent_read_languages',
+			description:
+				'Lists the languages FamilyOS can speak (built in and installed), by code, English name and own name. Use it to find the code a language choice takes.',
+		},
+		async run() {
+			return {
+				languages: deps
+					.languages()
+					.list()
+					.map(({ code, name, nativeName }) => ({ code, name, nativeName })),
+			};
+		},
+	});
+
+	/** The packs an admin added, which are the ones that can be removed, for an agent. */
+	const installedPacks = defineAction({
+		id: 'core.installedLanguagePacks',
+		title: 'The installed language packs',
+		input: z.object({}),
+		output: z.object({
+			packs: z.array(
+				LanguageSchema.pick({ code: true, name: true, version: true, overridesBundled: true }),
+			),
+		}),
+		readOnly: true,
+		requires: CORE_CAPABILITIES.settingsManage.id,
+		ai: {
+			agentsOnly: true,
+			thing: 'core.packs',
+			label: 'app:agent_read_language_packs',
+			description:
+				'Lists the language packs an admin installed, by code and name, with whether each replaces a bundled one. Use it to find the code a pack tool takes before removing a pack.',
+		},
+		async run(uow) {
+			const installed = await readJson<InstalledMap>(uow.db, KEY, {});
+			return {
+				packs: deps
+					.languages()
+					.list()
+					.filter((l) => installed[l.code])
+					.map(({ code, name, version, overridesBundled }) => ({
+						code,
+						name,
+						version,
+						overridesBundled,
+					})),
+			};
+		},
+	});
+
 	const { fetchState, installFromUrl, fetchPack } = createPackInstaller({
 		key: FETCH_KEY,
 		job: FETCH_JOB,
@@ -249,6 +316,7 @@ export function createLanguages(deps: LanguagesDeps) {
 		maxBytes: MAX_PACK_URL_BYTES,
 		actionId: 'core.installLanguagePackFromUrl',
 		actionTitle: 'Install a language pack from an address',
+		draftTitle: 'app:draft_title_install_language_pack_url',
 		actor: 'core.languages',
 		route: {
 			path: '/languages/fetch',
@@ -259,7 +327,7 @@ export function createLanguages(deps: LanguagesDeps) {
 	});
 
 	return {
-		actions: [install, remove, installFromUrl],
+		actions: [languagesForAgents, installedPacks, install, remove, installFromUrl],
 		routes: [list, fetchState, catalogs],
 		jobs: [fetchPack],
 		events: [languagesChanged, familySettingsChanged],

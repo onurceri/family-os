@@ -1,16 +1,19 @@
 {
-	"sdk": "0.8.52",
+	"sdk": "0.8.53",
 	"svelte": "5.57",
 	"zod": "4",
 	"kysely": "0.29",
 	"exports": {
 		"@famos/sdk": [
+			"AGENT_LEVELS",
+			"AGENT_NEVER",
 			"AI_AREA_ACCESS",
 			"AI_MODES",
 			"AI_SCOPES",
 			"ANY_MEMBER",
 			"APP_MODES",
 			"ActorSchema",
+			"AgentGrantsSchema",
 			"AiContextSchema",
 			"ApiDateSchema",
 			"ApiInstantSchema",
@@ -296,6 +299,7 @@
 			"SETTINGS_SECTIONS",
 			"askedBy",
 			"awaitingText",
+			"changePresenter",
 			"changed",
 			"changedValue",
 			"defineWebExtension",

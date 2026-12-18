@@ -113,7 +113,7 @@ The row on Today and on this page then has a switch (lights, switches, fans, hum
 
 **Good to know**
 - Needs the role permission **Switch things through Home Assistant**: admins at first; give it under **Settings → Family → Roles**. Others see values, no switches.
-- Family displays, the assistant and connected AI apps ([MCP](mcp.md)) never switch anything and cannot suggest it.
+- Family displays and the assistant never switch anything and cannot suggest it. A connected AI app ([MCP](mcp.md)) switches only the kinds of things its key was given (lights, plugs and switches, fans, media players, scenes, robot vacuums), as a suggestion or at once, never a lock, a garage door or a valve.
 - The token can do more than FamilyOS allows: Home Assistant has no partial tokens, so it can switch and unlock everything its user can. Keep it safe and the user non-administrator.
 - **Switched lately** (same page) lists the last 10: "Tom turned on Living room light", "Mara ran Movie night", "Tom unlocked Front door"; failures read "Could not switch Living room light" with who asked. Entries keep the name the thing had then, survive rename and removal, are kept about 3 months and are visible to everyone who can open the page. A display not allowed names says "Someone". A switchable thing also shows its own last 5.
 - On failure the person sees "Could not switch …". **Token refused**: new token, **Change**. Thing gone from Home Assistant: remove or re-pick it. No answer: FamilyOS retries once, then gives up; it never switches later.
@@ -149,7 +149,7 @@ On Today the row reads as before (**Heating · 20.5° → 22° ›**); tap it fo
 
 **Good to know**
 - Needs the role permission **Set thermostats through Home Assistant**: admins and members at first, not children or guests; give it under **Settings → Family → Roles**. A child who has it stays within the family's range too.
-- Family displays, the assistant, connected AI apps ([MCP](mcp.md)) and connected apps never set a thermostat.
+- Family displays, the assistant and connected apps never set a thermostat. A connected AI app ([MCP](mcp.md)) may, when its key was given thermostats.
 - **Switched lately** says, for example, "Tom set Living room to 22°".
 
 ### Alarm panels
@@ -172,7 +172,7 @@ On Today the row reads as before (**Armed, away ›**); tap it for its sheet:
 - The code goes straight to Home Assistant, which checks it. FamilyOS never keeps, logs or shows it: it is sealed in the one request that sends it and gone after.
 - A wrong code says **Home Assistant did not accept the code** and how many tries are left. After 5 wrong codes in a row FamilyOS sends no code to that alarm for 5 minutes, and says when to try again; the alarm's own keypad still works.
 - An order that waited more than a minute (FamilyOS was busy or Home Assistant did not answer) is not sent late.
-- Family displays, the assistant, connected AI apps ([MCP](mcp.md)) and connected apps never arm or disarm an alarm, and FamilyOS never triggers one.
+- Family displays, the assistant and connected apps never arm or disarm an alarm, and FamilyOS never triggers one. A connected AI app ([MCP](mcp.md)) whose key was given **Arming the alarm** may arm it (without a code), never disarm it; such a key lasts at most 30 days.
 - **Switched lately** says "Tom disarmed Alarm" or "Tom armed Alarm (Away)", and only to those who may see whether the alarm is on.
 
 ### Who is home

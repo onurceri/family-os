@@ -26,10 +26,14 @@ describe('the extensions', () => {
 		expect(naming).toEqual([]);
 	});
 
-	// AGENTS.md rule 8: what the AI may propose can be taken back after it was approved.
+	// AGENTS.md rule 8: what the assistant and Quick add may propose can be taken back after it
+	// was approved. An action only an agent's key reaches (agentsOnly) may lack an undo: it is then
+	// never applied at once, and the person approving it sees that it stays.
 	it('declare undo for every data-changing action the AI may propose', () => {
 		const missing = extensions.flatMap((ext) =>
-			ext.actions.filter((a) => a.ai && !a.readOnly && !a.external && !a.undo).map((a) => a.id),
+			ext.actions
+				.filter((a) => a.ai && !a.ai.agentsOnly && !a.readOnly && !a.external && !a.undo)
+				.map((a) => a.id),
 		);
 		expect(missing).toEqual([]);
 	});

@@ -216,5 +216,17 @@
 	"draft_title_clear_bought": "Gekochte boodschappen wissen",
 	"draft_title_create_shopping_list": "Een boodschappenlijst maken",
 	"draft_title_rename_shopping_list": "Een boodschappenlijst hernoemen",
-	"draft_title_archive_shopping_list": "Een boodschappenlijst verwijderen"
+	"draft_title_archive_shopping_list": "Een boodschappenlijst verwijderen",
+	"agent_thing_tasks": "Taken",
+	"agent_thing_tasks_what": "Taken, wie ze doet, wanneer",
+	"agent_thing_shopping": "Boodschappen",
+	"agent_thing_shopping_what": "Boodschappenlijsten en artikelen",
+	"agent_thing_remove": "Verwijderen",
+	"agent_thing_remove_what": "Vraagt het je altijd eerst",
+	"draft_title_reopen_task": "Een taak heropenen",
+	"draft_title_update_shopping_item": "Een boodschap wijzigen",
+	"draft_title_restore_shopping_item": "Een boodschap terugzetten",
+	"draft_title_restore_shopping_items": "Boodschappen terugzetten",
+	"agent_read_tasks": "De open taken zien",
+	"agent_read_shopping": "De boodschappenlijsten zien"
 }

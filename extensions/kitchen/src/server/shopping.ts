@@ -55,6 +55,12 @@ async function openItems(
  */
 export const addIngredientsToShopping = defineAction({
 	id: 'kitchen.addIngredientsToShopping',
+	draftTitle: 'kitchen:draft_title_add_ingredients_to_shopping',
+	ai: {
+		agentsOnly: true,
+		thing: 'kitchen.mealPlan',
+		description: 'Put ingredients on the shopping list',
+	},
 	title: 'Put ingredients on the shopping list',
 	input: AddToShoppingSchema,
 	output: z.object({
@@ -76,7 +82,7 @@ export const addIngredientsToShopping = defineAction({
 	// The lists action decides who may add and whether a draft is needed; here the person only
 	// has to see the recipe.
 	requires: kitchenView.id,
-	approval: 'never',
+	approval: 'ai',
 	async run(uow, { recipeId, lines, listId }) {
 		const recipe = await loadRecipe(uow.db, recipeId);
 		const { locale } = await uow.family.settings();

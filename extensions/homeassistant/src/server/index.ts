@@ -30,7 +30,15 @@ import {
 	testConnection,
 } from './connection.ts';
 import { getSwitchHistory } from './history.ts';
-import { addItem, listItems, moveItem, removeItem, renameItem, setItemControl } from './items.ts';
+import {
+	addItem,
+	listItems,
+	moveItem,
+	readHome,
+	removeItem,
+	renameItem,
+	setItemControl,
+} from './items.ts';
 import {
 	getNotifyTargets,
 	homeassistantChannel,
@@ -47,7 +55,7 @@ import {
 	unlinkPerson,
 } from './people.ts';
 import { migrations } from './store.ts';
-import { setClimate, switchItem, switchJob } from './switch.ts';
+import { armAlarm, setClimate, switchItem, switchJob } from './switch.ts';
 import { getEntities, getPersons, getValues } from './values.ts';
 
 /**
@@ -73,6 +81,8 @@ export default defineExtension({
 		switchItem,
 		setClimate,
 		setAlarm,
+		armAlarm,
+		readHome,
 		linkPerson,
 		unlinkPerson,
 		setMySharing,
@@ -104,6 +114,70 @@ export default defineExtension({
 		switchFailed,
 		switchesChanged,
 	],
+	// What an agent's key may switch, kind by kind; none of it unless a person named it.
+	ai: {
+		grants: [
+			{
+				id: 'homeassistant.home',
+				label: 'homeassistant:agent_thing_home',
+				what: 'homeassistant:agent_thing_home_what',
+			},
+			{
+				id: 'homeassistant.setup',
+				label: 'homeassistant:agent_thing_setup',
+				what: 'homeassistant:agent_thing_setup_what',
+				risk: 'high',
+			},
+			{
+				id: 'homeassistant.remove',
+				label: 'homeassistant:agent_thing_remove',
+				what: 'homeassistant:agent_thing_remove_what',
+				risk: 'high',
+				removes: true,
+			},
+			{
+				id: 'homeassistant.climate',
+				label: 'homeassistant:grant_climate',
+				actions: ['homeassistant.setClimate'],
+			},
+			{
+				id: 'homeassistant.light',
+				label: 'homeassistant:grant_light',
+				actions: ['homeassistant.switch'],
+			},
+			{
+				id: 'homeassistant.switch',
+				label: 'homeassistant:grant_switch',
+				actions: ['homeassistant.switch'],
+			},
+			{
+				id: 'homeassistant.fan',
+				label: 'homeassistant:grant_fan',
+				actions: ['homeassistant.switch'],
+			},
+			{
+				id: 'homeassistant.media',
+				label: 'homeassistant:grant_media',
+				actions: ['homeassistant.switch'],
+			},
+			{
+				id: 'homeassistant.scene',
+				label: 'homeassistant:grant_scene',
+				actions: ['homeassistant.switch'],
+			},
+			{
+				id: 'homeassistant.vacuum',
+				label: 'homeassistant:grant_vacuum',
+				actions: ['homeassistant.switch'],
+			},
+			{
+				id: 'homeassistant.alarmArm',
+				label: 'homeassistant:grant_alarm_arm',
+				risk: 'high',
+				actions: ['homeassistant.armAlarm'],
+			},
+		],
+	},
 	capabilities: [
 		homeassistantView,
 		homeassistantPresence,

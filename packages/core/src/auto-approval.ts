@@ -1,5 +1,6 @@
 import {
 	type Actor,
+	AGENT_NEVER,
 	type DbExecutor,
 	defineAction,
 	defineJob,
@@ -229,6 +230,7 @@ export function createAutoApproval(deps: AutoApprovalDeps) {
 
 	const setAutoApproval = defineAction({
 		id: 'core.setAutoApproval',
+		agent: AGENT_NEVER.admin,
 		title: 'Turn auto-approval on or off for an action',
 		description:
 			'Drafts the AI proposed for people who hold the capability are approved at once, as the person who turns this on. Null turns it off.',

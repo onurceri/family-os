@@ -1,4 +1,11 @@
-import { BUILT_IN_ROLES, defineAction, defineRoute, FamosError, idSchema } from '@famos/sdk';
+import {
+	AGENT_NEVER,
+	BUILT_IN_ROLES,
+	defineAction,
+	defineRoute,
+	FamosError,
+	idSchema,
+} from '@famos/sdk';
 import { z } from 'zod';
 import { CORE_CAPABILITIES } from '../core-capabilities.ts';
 import { roleChanged } from '../core-events.ts';
@@ -49,6 +56,7 @@ export function createRoles(deps: CoreExtensionDeps) {
 
 	const createRole = defineAction({
 		id: 'core.createRole',
+		agent: AGENT_NEVER.admin,
 		title: 'Create a role from a built-in one',
 		input: RoleInputSchema,
 		output: z.object({ id: z.string() }),
@@ -76,6 +84,7 @@ export function createRoles(deps: CoreExtensionDeps) {
 
 	const updateRole = defineAction({
 		id: 'core.updateRole',
+		agent: AGENT_NEVER.admin,
 		title: 'Rename a custom role or change its capabilities',
 		input: z.object({
 			id: idSchema('role'),
@@ -109,6 +118,7 @@ export function createRoles(deps: CoreExtensionDeps) {
 
 	const deleteRole = defineAction({
 		id: 'core.deleteRole',
+		agent: AGENT_NEVER.admin,
 		title: 'Delete a custom role nobody has',
 		input: z.object({ id: idSchema('role') }),
 		output: z.object({ ok: z.literal(true) }),

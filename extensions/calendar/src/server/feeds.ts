@@ -96,11 +96,17 @@ export const createFeed = defineRoute({
 
 export const revokeFeed = defineAction({
 	id: 'calendar.revokeFeed',
+	draftTitle: 'calendar:draft_title_revoke_feed',
+	ai: {
+		agentsOnly: true,
+		thing: 'calendar.remove',
+		description: 'Stop a secret calendar address from working',
+	},
 	title: 'Stop a secret calendar address from working',
 	input: z.object({ id: FeedIdSchema }),
 	output: z.object({ ok: z.literal(true) }),
 	requires: calendarView.id,
-	approval: 'never',
+	approval: 'ai',
 	async run(uow, { id }) {
 		const row = await events(uow.db)
 			.selectFrom('calendar_feeds')

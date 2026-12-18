@@ -1,4 +1,4 @@
-import { type DraftPresenter, draftDate } from '@famos/ui/slots';
+import { changePresenter, type DraftPresenter, draftDate } from '@famos/ui/slots';
 import { CalendarClock } from '@lucide/svelte';
 import type { AddObligationInput } from '../contract/index.js';
 
@@ -42,3 +42,27 @@ export const completeObligationPresenter: DraftPresenter<CompleteInput> = {
 	],
 	approveLabel: (c) => c.t('records:mark_done'),
 };
+
+/** A change to something that needs doing, as an agent suggests it: its new due date. */
+export const updateObligationPresenter = changePresenter<{
+	obligation?: { title?: string; dueDate?: string };
+	dueDate?: string;
+}>({
+	actionId: 'records.updateObligation',
+	kindKey: 'records:kind_obligation',
+	titleKey: 'records:draft_title_update_obligation',
+	icon: CalendarClock,
+	name: (input) => input.obligation?.title,
+	fields: (input, c) => {
+		const day = input.obligation?.dueDate ?? input.dueDate;
+		return day
+			? [
+					{
+						label: c.t('records:field_due_date'),
+						value: draftDate(day, c),
+						path: 'obligation.dueDate',
+					},
+				]
+			: [];
+	},
+});

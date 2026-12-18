@@ -200,11 +200,17 @@ export const saveConnection = defineRoute({
 
 export const check = defineAction({
 	id: 'homeassistant.check',
+	draftTitle: 'homeassistant:draft_title_check',
+	ai: {
+		agentsOnly: true,
+		thing: 'homeassistant.home',
+		description: 'Check the connection to Home Assistant again',
+	},
 	title: 'Check the connection to Home Assistant again',
 	input: z.object({}),
 	output: ConnectionSchema,
 	requires: homeassistantManage.id,
-	approval: 'never',
+	approval: 'ai',
 	async run(uow) {
 		const current = await load(uow.db);
 		if (!current) throw new FamosError('not_found', 'Home Assistant is not connected');
@@ -226,11 +232,17 @@ export const check = defineAction({
 
 export const disconnect = defineAction({
 	id: 'homeassistant.disconnect',
+	draftTitle: 'homeassistant:draft_title_disconnect',
+	ai: {
+		agentsOnly: true,
+		thing: 'homeassistant.remove',
+		description: 'Disconnect from Home Assistant and forget the token',
+	},
 	title: 'Disconnect from Home Assistant and forget the token',
 	input: z.object({}),
 	output: z.object({ ok: z.literal(true) }),
 	requires: homeassistantManage.id,
-	approval: 'never',
+	approval: 'ai',
 	async run(uow) {
 		await tables(uow.db).deleteFrom('homeassistant_connection').execute();
 		uow.emit(connectionChanged, {});

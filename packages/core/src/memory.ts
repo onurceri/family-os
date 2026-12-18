@@ -1,5 +1,6 @@
 import {
 	type Actor,
+	AGENT_NEVER,
 	defineAction,
 	defineRoute,
 	FamosError,
@@ -110,6 +111,7 @@ export function createMemory() {
 
 	const updateMemory = defineAction({
 		id: 'core.updateMemory',
+		agent: AGENT_NEVER.assistant,
 		title: 'Change a memory',
 		input: z.object({ id: MemoryIdSchema, text: MemoryTextSchema }),
 		output: MemorySchema,
@@ -133,6 +135,7 @@ export function createMemory() {
 
 	const deleteMemory = defineAction({
 		id: 'core.deleteMemory',
+		agent: AGENT_NEVER.assistant,
 		title: 'Forget a memory',
 		input: z.object({ id: MemoryIdSchema }),
 		output: z.object({ ok: z.literal(true) }),
@@ -159,6 +162,7 @@ export function createMemory() {
 	 */
 	const recallMemories = defineAction({
 		id: 'core.recallMemories',
+		agent: AGENT_NEVER.assistant,
 		title: "Read the signed-in member's memories",
 		input: z.object({ limit: z.number().int().min(1).max(MEMORY_MAX_COUNT).default(30) }),
 		output: z.array(MemorySchema),

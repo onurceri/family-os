@@ -8,9 +8,11 @@ import {
 	changeTaskPresenter,
 	checkShoppingItemPresenter,
 	completeTaskPresenter,
+	createShoppingListPresenter,
 	deleteShoppingItemPresenter,
 	deleteShoppingItemsPresenter,
 	deleteTaskPresenter,
+	renameShoppingListPresenter,
 	updateTaskPresenter,
 } from './presenters.js';
 import { tasksTimeline } from './timeline.js';
@@ -124,6 +126,8 @@ export default defineWebExtension({
 	],
 	timeline: [tasksTimeline],
 	drafts: [
+		createShoppingListPresenter,
+		renameShoppingListPresenter,
 		addTaskPresenter,
 		addShoppingItemsPresenter,
 		changeTaskPresenter,

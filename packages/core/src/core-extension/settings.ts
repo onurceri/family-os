@@ -1,4 +1,4 @@
-import { AI_AREA_ACCESS, defineAction, defineRoute, FamosError } from '@famos/sdk';
+import { AGENT_NEVER, AI_AREA_ACCESS, defineAction, defineRoute, FamosError } from '@famos/sdk';
 import { z } from 'zod';
 import { readAiAreas, writeAiAreas } from '../ai-areas.ts';
 import { CORE_CAPABILITIES } from '../core-capabilities.ts';
@@ -15,11 +15,13 @@ export function createSettings(
 ) {
 	const setFeatureEnabled = defineAction({
 		id: 'core.setFeatureEnabled',
+		draftTitle: 'app:draft_title_set_feature_enabled',
+		ai: { agentsOnly: true, thing: 'core.extensions', description: 'Turn an extension on or off' },
 		title: 'Turn an extension on or off',
 		input: z.object({ extensionId: z.string(), enabled: z.boolean() }),
 		output: z.object({ extensionId: z.string(), enabled: z.boolean() }),
 		requires: CORE_CAPABILITIES.featuresManage.id,
-		approval: 'never',
+		approval: 'ai',
 		async run(uow, input) {
 			if (!deps.extensionIds().includes(input.extensionId))
 				throw new FamosError('bad_request', `Unknown extension "${input.extensionId}"`);
@@ -35,8 +37,36 @@ export function createSettings(
 		},
 	});
 
+	const featureStates = defineAction({
+		id: 'core.featureStates',
+		title: 'Which extensions are on',
+		input: z.object({}),
+		output: z.object({
+			extensions: z.array(z.object({ extensionId: z.string(), enabled: z.boolean() })),
+		}),
+		readOnly: true,
+		requires: CORE_CAPABILITIES.featuresManage.id,
+		ai: {
+			agentsOnly: true,
+			thing: 'core.extensions',
+			label: 'app:agent_read_feature_states',
+			description:
+				'Lists the extensions that can be turned on or off, by id, with whether each is on now. Use it to find the id the on/off tool takes.',
+		},
+		async run(uow) {
+			const disabled = new Set(await readDisabled(uow.db));
+			return {
+				extensions: deps
+					.extensionIds()
+					.filter((id) => id !== 'core')
+					.map((extensionId) => ({ extensionId, enabled: !disabled.has(extensionId) })),
+			};
+		},
+	});
+
 	const setAiAreaAccess = defineAction({
 		id: 'core.setAiAreaAccess',
+		agent: AGENT_NEVER.admin,
 		title: 'Choose how far the AI may use an area',
 		input: z.object({
 			extensionId: z.string(),
@@ -68,11 +98,17 @@ export function createSettings(
 
 	const updateFamilySettings = defineAction({
 		id: 'core.updateFamilySettings',
+		draftTitle: 'app:draft_title_update_family_settings',
+		ai: {
+			agentsOnly: true,
+			thing: 'core.family',
+			description: 'Change family settings (time zone, language, region formats)',
+		},
 		title: 'Change family settings (time zone, language, region formats)',
 		input: FamilySettingsSchema.omit({ name: true }).partial(),
 		output: FamilySettingsSchema,
 		requires: CORE_CAPABILITIES.settingsManage.id,
-		approval: 'never',
+		approval: 'ai',
 		async run(uow, input) {
 			if (input.locale) languages.assertKnown(input.locale);
 			const next = { ...(await readFamilySettings(uow.db)), ...input };
@@ -85,11 +121,13 @@ export function createSettings(
 
 	const setFamilyName = defineAction({
 		id: 'core.setFamilyName',
+		draftTitle: 'app:draft_title_set_family_name',
+		ai: { agentsOnly: true, thing: 'core.family', description: 'Set or clear the family name' },
 		title: 'Set or clear the family name',
 		input: z.object({ name: z.string().trim().max(60) }),
 		output: z.object({ name: z.string().nullable() }),
 		requires: CORE_CAPABILITIES.settingsManage.id,
-		approval: 'never',
+		approval: 'ai',
 		async run(uow, input) {
 			const { name: _old, ...rest } = await readFamilySettings(uow.db);
 			const name = input.name === '' ? null : input.name;
@@ -177,6 +215,7 @@ export function createSettings(
 	});
 
 	return {
+		featureStates,
 		setFeatureEnabled,
 		setAiAreaAccess,
 		updateFamilySettings,

@@ -105,7 +105,8 @@ describe('who may set a thermostat', () => {
 				code: 'forbidden',
 			});
 		expect(await jobs()).toEqual([]);
-		expect(k.registry.actions.get('homeassistant.setClimate')?.ai).toBeUndefined();
+		// Only an outside agent whose key names thermostats is offered it.
+		expect(k.registry.actions.get('homeassistant.setClimate')?.ai?.agentsOnly).toBe(true);
 	});
 
 	it('is not the permission to switch, and switching cannot set a thermostat', async () => {

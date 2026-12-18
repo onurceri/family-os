@@ -1,4 +1,5 @@
 import {
+	type DuplicateContext,
 	defineAction,
 	defineJob,
 	FamosError,
@@ -10,7 +11,9 @@ import {
 } from '@famos/sdk';
 import { z } from 'zod';
 import {
+	ALARM_MODES,
 	chosenOf,
+	controlDomain,
 	EntityIdSchema,
 	ItemIdSchema,
 	isAlarm,
@@ -28,8 +31,10 @@ import {
 	serviceFor,
 	withinRange,
 } from '../contract/index.ts';
+import { AGENT_PARTS } from './agent-parts.ts';
 import { noteRightCode, noteWrongCode, triesOf } from './alarm-tries.ts';
 import {
+	homeassistantAlarm,
 	homeassistantClimate,
 	homeassistantControl,
 	switchesChanged,
@@ -48,9 +53,30 @@ import { forgetValues, request } from './values.ts';
  * (a call to Home Assistant changes something outside, so it happens in a job, after the commit);
  * the job calls the one service the table names for the item's domain and the operation. The
  * address is built from the table, never from the input, and the body holds the entity plus the
- * one field `SERVICE_DATA` allows for that operation, nothing else. Displays cannot run actions and the AI
- * may neither run nor suggest this one, so only a person who holds the capability switches.
+ * one field `SERVICE_DATA` allows for that operation, nothing else. Displays cannot run actions. An
+ * agent switches only the kinds of things its key names (a person chose each when making the key),
+ * as a suggestion or at once, as they chose; locks, covers and valves never.
  */
+
+/** What an agent's key must grant for this item, or null when no key may switch it. */
+async function agentPart(ctx: DuplicateContext, id: string): Promise<string | null> {
+	const row = await tables(ctx.db)
+		.selectFrom('homeassistant_items')
+		.select('entity_id')
+		.where('id', '=', id)
+		.executeTakeFirst();
+	const domain = row ? controlDomain(row.entity_id) : null;
+	return (domain && AGENT_PARTS[domain]) ?? null;
+}
+
+/** What turns a switch back, where one operation simply undoes another. */
+const INVERSE: Partial<Record<Operation, Operation>> = {
+	turn_on: 'turn_off',
+	turn_off: 'turn_on',
+	media_play: 'media_pause',
+	media_pause: 'media_play',
+	start: 'return_to_base',
+};
 
 /** Taps on the same thing within this long are one switch. */
 const DOUBLE_TAP_MS = 3_000;
@@ -113,12 +139,28 @@ export async function enqueueSwitch(
 export const switchItem = defineAction({
 	id: 'homeassistant.switch',
 	title: 'Switch something through Home Assistant',
+	draftTitle: 'homeassistant:draft_title_switch',
 	input: SwitchInputSchema,
-	output: z.object({ ok: z.literal(true) }),
+	output: z.object({
+		ok: z.literal(true),
+		id: z.string().optional(),
+		operation: OperationSchema.optional(),
+	}),
 	requires: homeassistantControl.id,
-	approval: 'never',
-	// Switching a light or a lock is a person's own act, never something suggested to them.
-	refuseProposal: async () => 'Only a person can switch things in the home.',
+	approval: 'ai',
+	undo: ({ id, operation }) => {
+		const back = operation && INVERSE[operation];
+		return id && back ? { actionId: 'homeassistant.switch', input: { id, operation: back } } : null;
+	},
+	ai: {
+		agentsOnly: true,
+		direct: true,
+		grant: (ctx, input: { id: string }) => agentPart(ctx, input.id),
+		description:
+			'Switch something the family allowed in the home: turn a light, plug, fan or media player on or off, set a speed or volume, run a scene, start or send home a vacuum.',
+		guidance:
+			'Use homeassistant.readHome first to find the item and what may be done to it. Only what the person asked for; never locks, covers or valves.',
+	},
 	async run(uow, input) {
 		const row = await findItem(uow, input.id);
 		if (!mayControl(row))
@@ -136,7 +178,10 @@ export const switchItem = defineAction({
 		if ((input.level === undefined) === (input.operation === 'set_percentage'))
 			throw new FamosError('bad_request', 'A speed comes with its level, and nothing else does');
 		await enqueueSwitch(uow, row, input);
-		return { ok: true as const };
+		// Only an operation this item can be switched back from offers an undo (a scene has none).
+		const back = INVERSE[input.operation];
+		const undoable = back !== undefined && serviceFor(row.entity_id, back) !== null;
+		return { ok: true as const, id: row.id, ...(undoable && { operation: input.operation }) };
 	},
 });
 
@@ -147,11 +192,21 @@ export const switchItem = defineAction({
 export const setClimate = defineAction({
 	id: 'homeassistant.setClimate',
 	title: 'Set a thermostat through Home Assistant',
+	draftTitle: 'homeassistant:draft_title_set_climate',
 	input: SetClimateInputSchema,
 	output: z.object({ ok: z.literal(true) }),
 	requires: homeassistantClimate.id,
-	approval: 'never',
-	refuseProposal: async () => 'Only a person can set a thermostat in the home.',
+	approval: 'ai',
+	// Home Assistant keeps no earlier setting to go back to; the person sets it again.
+	undo: () => null,
+	ai: {
+		agentsOnly: true,
+		direct: true,
+		grant: (ctx, input: { id: string }) => agentPart(ctx, input.id),
+		description:
+			"Set a thermostat the family allowed: its mode, its target temperature (within the family's range) or its preset.",
+		guidance: 'Read the thermostat with homeassistant.readHome first; change only what was asked.',
+	},
 	async run(uow, input) {
 		// A connected app, even one acting for a member, never sets a thermostat through FamilyOS.
 		if (!personPresent(uow.actor))
@@ -165,6 +220,46 @@ export const setClimate = defineAction({
 		if (input.operation === 'set_temperature' && !withinRange(rangeOf(row), input.value as number))
 			throw new FamosError('bad_request', 'That temperature is outside what the family allows');
 		await enqueueSwitch(uow, row, input);
+		return { ok: true as const };
+	},
+});
+
+export const ArmAlarmInputSchema = z.object({
+	id: ItemIdSchema,
+	mode: z.enum(ALARM_MODES).describe('How to arm it: home, away, night, vacation or custom_bypass'),
+});
+
+/**
+ * Arming an alarm that needs no code to arm, for an agent whose key grants it. No code is ever
+ * taken or sent: an alarm that wants one refuses in Home Assistant, and disarming stays a person's.
+ */
+export const armAlarm = defineAction({
+	id: 'homeassistant.armAlarm',
+	title: 'Arm an alarm through Home Assistant',
+	draftTitle: 'homeassistant:draft_title_arm_alarm',
+	input: ArmAlarmInputSchema,
+	output: z.object({ ok: z.literal(true) }),
+	requires: homeassistantAlarm.id,
+	approval: 'ai',
+	// Disarming takes the code, which only a person types.
+	undo: () => null,
+	ai: {
+		agentsOnly: true,
+		direct: true,
+		grant: (ctx, input: { id: string }) => agentPart(ctx, input.id),
+		description:
+			'Arm an alarm the family allowed, in a mode it supports, when it needs no code to arm. Nobody can disarm through an agent.',
+		guidance: 'Only when the person asked to arm it.',
+	},
+	async run(uow, input) {
+		const row = await findItem(uow, input.id);
+		if (!isAlarm(row.entity_id)) throw new FamosError('bad_request', 'This is not an alarm');
+		if (!mayControl(row))
+			throw new FamosError('forbidden', 'This alarm may not be armed from FamilyOS');
+		const tries = await triesOf(uow.db, row.id, uow.clock.now());
+		if (tries.waitUntil !== null)
+			throw new FamosError('limit_reached', 'Too many wrong codes; try again later', tries);
+		await enqueueSwitch(uow, row, { operation: `alarm_arm_${input.mode}` });
 		return { ok: true as const };
 	},
 });

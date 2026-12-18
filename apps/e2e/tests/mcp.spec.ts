@@ -35,10 +35,20 @@ test('a member connects an AI app with an app key and the app uses it; the call 
 	await expect(page.getByRole('switch', { name: /^Allow AI apps/ })).toBeChecked();
 	await expect(page.getByTestId('mcp-off')).toHaveCount(0);
 
-	// Connect an AI app: AI apps are on, so the sheet opens at "Create a key for the app".
-	await page.getByRole('button', { name: 'Connect an AI app' }).click();
+	// Connect an AI app: AI apps are on, so the page opens at "Create a key for the app".
+	await page.getByRole('link', { name: 'Connect an AI app' }).click();
 	const sheet = page.getByTestId('connect-app');
 	await sheet.getByLabel('Name', { exact: true }).fill('Claude Desktop');
+	// Every area starts off: without one the key is refused, so the person opens what the app needs.
+	await sheet.getByRole('button', { name: 'Create app key' }).click();
+	await expect(sheet.getByText('Open at least one area for the app.')).toBeVisible();
+	// An area opens to its kinds of things; on a phone each is a row with its level, and a tap
+	// picks from a sheet.
+	await sheet.getByTestId('grant-calendar').locator('summary').click();
+	await sheet.getByRole('button', { name: 'Events: Off' }).click();
+	await page.getByRole('button', { name: 'See', exact: true }).click();
+	await expect(sheet.getByRole('button', { name: 'Events: See' })).toBeVisible();
+	await expect(sheet.getByTestId('grant-summary')).toContainText('Calendar: Events');
 	await sheet.getByRole('button', { name: 'Create app key' }).click();
 	const secret = (await sheet.getByTestId('mcp-secret').textContent()) ?? '';
 	expect(secret).toMatch(/^famos_/);
@@ -47,7 +57,10 @@ test('a member connects an AI app with an app key and the app uses it; the call 
 	await expect(sheet.getByTestId('mcp-settings')).toContainText(`Bearer ${secret}`);
 	await sheet.getByRole('button', { name: 'I have copied it' }).click();
 	await expect(sheet).toHaveCount(0);
-	await expect(page.getByText('Claude Desktop', { exact: false }).first()).toBeVisible();
+	// Back on the list, the key's row says what it opens.
+	await expect(
+		page.getByRole('button', { name: /Claude Desktop.*Calendar: Events \(See\)/ }),
+	).toBeVisible();
 
 	// Without the key nothing works; with it, the tools list and a read tool answer.
 	expect((await rpc(family.url, 'famos_wrong', 'tools/list')).status).toBe(401);
@@ -55,8 +68,9 @@ test('a member connects an AI app with an app key and the app uses it; the call 
 	expect(list.status).toBe(200);
 	const names = list.body.result.tools.map((t: { name: string }) => t.name);
 	expect(names).toContain('calendar_findEvents');
-	// A read-only key has no tools that suggest changes.
+	// A key that only reads the calendar has no tools that suggest changes, nor other areas.
 	expect(names).not.toContain('calendar_createEvent');
+	expect(names.some((n: string) => n.startsWith('lists_'))).toBe(false);
 	const found = await rpc(family.url, secret, 'tools/call', {
 		name: 'calendar_findEvents',
 		arguments: { from: '2026-10-01', to: '2026-10-31' },
@@ -71,6 +85,8 @@ test('a member connects an AI app with an app key and the app uses it; the call 
 
 	// Revoking ends it at once.
 	await page.goto('/connections');
+	await page.getByRole('button', { name: /Claude Desktop/ }).click();
+	await expect(page.getByTestId('key-panel')).toContainText('Calendar');
 	await page.getByRole('button', { name: 'Revoke', exact: true }).click();
 	await page.getByRole('button', { name: 'Revoke now' }).click();
 	await expect.poll(async () => (await rpc(family.url, secret, 'tools/list')).status).toBe(401);

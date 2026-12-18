@@ -30,11 +30,17 @@ export async function slideshowOn(db: DbExecutor, deviceId: string): Promise<boo
 
 export const setDeviceSlideshow = defineAction({
 	id: 'core.setDeviceSlideshow',
+	draftTitle: 'app:draft_title_set_device_slideshow',
+	ai: {
+		agentsOnly: true,
+		thing: 'core.displays',
+		description: 'Turn the photos a family device shows when nobody is using it on or off',
+	},
 	title: 'Turn the photos a family device shows when nobody is using it on or off',
 	input: z.object({ deviceId: idSchema('device'), on: z.boolean() }),
 	output: z.object({ deviceId: z.string(), on: z.boolean() }),
 	requires: CORE_CAPABILITIES.devicesManage.id,
-	approval: 'never',
+	approval: 'ai',
 	async run(uow, input) {
 		const table = uow.db.withTables<CoreTables>();
 		const active = new Set(

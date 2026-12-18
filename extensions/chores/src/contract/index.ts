@@ -248,6 +248,8 @@ export const CreditPointsSchema = z.object({
 	title: z.string().trim().min(1).max(120),
 	/** When it was ticked, shown beside the points that wait. */
 	doneAt: z.number().int().optional(),
+	/** The tick came through an AI: the points wait for a person's own decision, whoever ticked. */
+	askFirst: z.boolean().optional(),
 });
 export type CreditPointsInput = z.infer<typeof CreditPointsSchema>;
 

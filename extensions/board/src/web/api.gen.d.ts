@@ -845,6 +845,13 @@ export interface operations {
                             seenBy: string[];
                             /** @enum {boolean} */
                             ok: true;
+                            before?: {
+                                /** @description The note, in the family's own words (at most 500 characters); line breaks are kept */
+                                text?: string;
+                                /** @enum {string} */
+                                paper?: "note-1" | "note-2" | "note-3" | "note-4" | "note-5";
+                                endsOn?: string | null;
+                            };
                         };
                     } | {
                         /** @enum {string} */

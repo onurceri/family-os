@@ -236,11 +236,17 @@ export function createExtensionFind(deps: ExtensionFindDeps) {
 
 	const find = defineAction({
 		id: 'core.findExtensions',
+		draftTitle: 'app:draft_title_find_extensions',
+		ai: {
+			agentsOnly: true,
+			thing: 'core.extensions',
+			description: 'Look for more extensions in the official index',
+		},
 		title: 'Look for more extensions in the official index',
 		input: z.object({}),
 		output: z.object({ queued: z.literal(true) }),
 		requires: CORE_CAPABILITIES.extensionsManage.id,
-		approval: 'never',
+		approval: 'ai',
 		async run(uow) {
 			deps.assertPerson(uow.actor, 'look for extensions');
 			if (!deps.packages().findPackages)
@@ -257,11 +263,17 @@ export function createExtensionFind(deps: ExtensionFindDeps) {
 
 	const setUpdateCheck = defineAction({
 		id: 'core.setExtensionUpdateCheck',
+		draftTitle: 'app:draft_title_set_extension_update_check',
+		ai: {
+			agentsOnly: true,
+			thing: 'core.extensions',
+			description: 'Switch the weekly look for extension updates on or off',
+		},
 		title: 'Switch the weekly look for extension updates on or off',
 		input: z.object({ weekly: z.boolean() }),
 		output: z.object({ weekly: z.boolean() }),
 		requires: CORE_CAPABILITIES.extensionsManage.id,
-		approval: 'never',
+		approval: 'ai',
 		async run(uow, input) {
 			deps.assertPerson(uow.actor, 'change how FamilyOS looks for extension updates');
 			if (input.weekly && !deps.packages().findPackages)
@@ -292,6 +304,12 @@ export function createExtensionFind(deps: ExtensionFindDeps) {
 
 	const download = defineAction({
 		id: 'core.downloadExtension',
+		draftTitle: 'app:draft_title_download_extension',
+		ai: {
+			agentsOnly: true,
+			thing: 'core.extensions',
+			description: 'Download an extension the official index lists, to install it',
+		},
 		title: 'Download an extension the official index lists, to install it',
 		input: z.object({
 			extensionId: z.string().max(64),
@@ -299,7 +317,7 @@ export function createExtensionFind(deps: ExtensionFindDeps) {
 		}),
 		output: z.object({ queued: z.literal(true) }),
 		requires: CORE_CAPABILITIES.extensionsManage.id,
-		approval: 'never',
+		approval: 'ai',
 		async run(uow, input) {
 			deps.assertPerson(uow.actor, 'download extensions');
 			if (!deps.packages().download)

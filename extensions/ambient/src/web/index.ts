@@ -2,6 +2,7 @@ import { defineWebExtension } from '@famos/ui/slots';
 import { Images } from '@lucide/svelte';
 import pkg from '../../package.json' with { type: 'json' };
 import en from '../messages/en.json' with { type: 'json' };
+import { updateTimingPresenter, updateWeatherPresenter } from './presenters.js';
 import { photoFacet, placeStep, SETTINGS_PATH, weatherFacet } from './today.js';
 
 /**
@@ -14,6 +15,7 @@ import { photoFacet, placeStep, SETTINGS_PATH, weatherFacet } from './today.js';
 export default defineWebExtension({
 	manifest: pkg.famos,
 	messages: en,
+	drafts: [updateTimingPresenter, updateWeatherPresenter],
 	labelKey: 'ambient:feature_name',
 	descriptionKey: 'ambient:feature_description',
 	nav: [

@@ -216,5 +216,17 @@
 	"draft_title_clear_bought": "Alınan öğeleri temizle",
 	"draft_title_create_shopping_list": "Alışveriş listesi oluştur",
 	"draft_title_rename_shopping_list": "Alışveriş listesini yeniden adlandır",
-	"draft_title_archive_shopping_list": "Alışveriş listesini kaldır"
+	"draft_title_archive_shopping_list": "Alışveriş listesini kaldır",
+	"agent_thing_tasks": "Görevler",
+	"agent_thing_tasks_what": "Görevler, kimin yapacağı, ne zaman",
+	"agent_thing_shopping": "Alışveriş",
+	"agent_thing_shopping_what": "Alışveriş listeleri ve ürünler",
+	"agent_thing_remove": "Silme ve kaldırma",
+	"agent_thing_remove_what": "Her zaman önce sana sorar",
+	"draft_title_reopen_task": "Bir görevi yeniden aç",
+	"draft_title_update_shopping_item": "Bir alışveriş öğesini değiştir",
+	"draft_title_restore_shopping_item": "Bir alışveriş öğesini geri koy",
+	"draft_title_restore_shopping_items": "Alışveriş öğelerini geri koy",
+	"agent_read_tasks": "Açık görevleri gör",
+	"agent_read_shopping": "Alışveriş listelerini gör"
 }

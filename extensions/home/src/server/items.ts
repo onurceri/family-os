@@ -130,6 +130,8 @@ export const addItem = defineAction({
 	approval: { unless: homeEdit.id },
 	undo: (item) => ({ actionId: 'home.archiveItem', input: { id: item.id } }),
 	ai: {
+		thing: 'home.things',
+		direct: true,
 		description:
 			'Add something the household owns (an appliance, electronics, furniture) to a home from a receipt, an invoice or a warranty card: what was bought, its brand and model, the purchase date and when the warranty ends. If the thing is already listed in the home, use home.updateItem instead.',
 		guidance:
@@ -229,6 +231,8 @@ export const updateItem = defineAction({
 	},
 	undo: ({ id, before }) => ({ actionId: 'home.updateItem', input: { id, ...before } }),
 	ai: {
+		thing: 'home.things',
+		direct: true,
 		description:
 			'Change what is known about a thing already listed in a home, for example when the warranty was extended or its model or purchase date is now known.',
 		guidance:
@@ -283,6 +287,7 @@ export const updateItem = defineAction({
 /** Hides the thing and its obligations and papers (kept, no more reminders). */
 export const archiveItem = defineAction({
 	id: 'home.archiveItem',
+	ai: { agentsOnly: true, thing: 'home.remove', description: 'Archive a thing' },
 	target: ({ id }) => ({ table: 'home_items', id, liveColumn: 'archived_at' }),
 	title: 'Archive a thing',
 	draftTitle: 'home:draft_title_archive_item',

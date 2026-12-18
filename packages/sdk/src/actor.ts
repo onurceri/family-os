@@ -18,6 +18,19 @@ export type AiMode = (typeof AI_MODES)[number];
 export const AI_SCOPES = ['read', 'read_write'] as const;
 export type AiScope = (typeof AI_SCOPES)[number];
 
+/**
+ * What an agent's key lets it do in one area: nothing, read, suggest changes a person approves,
+ * or apply changes at once (where the action allows it; otherwise they are suggested).
+ */
+export const AGENT_LEVELS = ['off', 'read', 'propose', 'direct'] as const;
+export type AgentLevel = (typeof AGENT_LEVELS)[number];
+/** Per area (an extension id, or one of its parts such as `homeassistant.climate`), what a key grants. */
+export type AgentGrants = Readonly<Record<string, AgentLevel>>;
+export const AgentGrantsSchema = z.record(
+	z.string().regex(/^[a-z][a-z0-9]*(\.[a-z][a-zA-Z0-9]*)?$/),
+	z.enum(AGENT_LEVELS),
+);
+
 /** What a connected app's changes do: they apply as its role allows, or only wait for approval. */
 export const APP_MODES = ['apply', 'suggest'] as const;
 export type AppMode = (typeof APP_MODES)[number];
@@ -55,7 +68,8 @@ export type Actor =
 	 * which decides whether data of local-only areas may reach it. `sourceId`: the conversation it
 	 * works in (a thread, an app key of an MCP client), so it can tell its own suggestions from the
 	 * person's others. `scope`: the limit of the connection it works through (an MCP token); `read`
-	 * refuses every action that changes something, whatever the door offered.
+	 * refuses every action that changes something, whatever the door offered. `grants`: what the
+	 * key allows per area, chosen by the person who made it; an area it does not name is closed.
 	 */
 	| {
 			kind: 'ai';
@@ -66,6 +80,7 @@ export type Actor =
 			roleId?: RoleId;
 			local?: boolean;
 			scope?: AiScope;
+			grants?: AgentGrants;
 	  }
 	| { kind: 'system'; source: string }
 	/**
@@ -97,6 +112,7 @@ export const ActorSchema: z.ZodType<Actor> = z.discriminatedUnion('kind', [
 		roleId: z.string().optional(),
 		local: z.boolean().optional(),
 		scope: z.enum(AI_SCOPES).optional(),
+		grants: AgentGrantsSchema.optional(),
 	}),
 	z.object({ kind: z.literal('system'), source: z.string() }),
 	z.object({

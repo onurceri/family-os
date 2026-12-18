@@ -61,11 +61,17 @@ async function loadTag(db: UnitOfWork['db'], name: string) {
 
 export const updateTag = defineAction({
 	id: 'calendar.updateTag',
+	draftTitle: 'calendar:draft_title_update_tag',
+	ai: {
+		agentsOnly: true,
+		thing: 'calendar.tags',
+		description: 'Rename or recolour a calendar tag',
+	},
 	title: 'Rename or recolour a calendar tag',
 	input: UpdateTagInputSchema,
 	output: TagSchema,
 	requires: calendarEdit.id,
-	approval: 'never',
+	approval: 'ai',
 	async run(uow, input) {
 		const current = await loadTag(uow.db, input.name);
 		const t = events(uow.db);
@@ -115,11 +121,17 @@ export const updateTag = defineAction({
 
 export const deleteTag = defineAction({
 	id: 'calendar.deleteTag',
+	draftTitle: 'calendar:draft_title_delete_tag',
+	ai: {
+		agentsOnly: true,
+		thing: 'calendar.remove',
+		description: 'Delete a calendar tag from the list and from every event',
+	},
 	title: 'Delete a calendar tag from the list and from every event',
 	input: DeleteTagInputSchema,
 	output: z.object({ ok: z.literal(true) }),
 	requires: calendarEdit.id,
-	approval: 'never',
+	approval: 'ai',
 	async run(uow, { name }) {
 		const current = await loadTag(uow.db, name);
 		await rewriteEvents(uow, current.key, null);
@@ -159,6 +171,8 @@ export const aiContext = defineAction({
 	readOnly: true,
 	requires: calendarView.id,
 	ai: {
+		thing: 'calendar.events',
+		label: 'calendar:agent_read_tags',
 		description: 'Lists the tags the family already uses on calendar events.',
 	},
 	async run(uow) {

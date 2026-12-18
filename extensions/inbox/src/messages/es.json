@@ -222,5 +222,12 @@
 	"files_refused_one": "No se pudo añadir {{count}} archivo. Sirven fotos, PDF, notas de voz y archivos de texto, hasta {{max}} a la vez.",
 	"files_refused_other": "No se pudieron añadir {{count}} archivos. Sirven fotos, PDF, notas de voz y archivos de texto, hasta {{max}} a la vez.",
 	"files_refused_many": "No se pudieron añadir {{count}} archivos. Sirven fotos, PDF, notas de voz y archivos de texto, hasta {{max}} a la vez.",
-	"share_load_failed": "No se pudo leer lo que se compartió."
+	"share_load_failed": "No se pudo leer lo que se compartió.",
+	"agent_thing_items": "Elementos compartidos",
+	"agent_thing_items_what": "Lo que se compartió en Añadir rápido",
+	"draft_title_add_item": "Poner algo en la Bandeja",
+	"draft_title_retry_item": "Volver a leer un elemento de la Bandeja",
+	"draft_title_dismiss_item": "Quitar un elemento de la Bandeja",
+	"draft_title_file_item": "Archivar un elemento de la Bandeja en un registro",
+	"agent_read_items": "Ver mis elementos recientes de la bandeja"
 }

@@ -899,6 +899,390 @@ describe('tools', () => {
 	});
 });
 
+describe('keys that choose their areas', () => {
+	async function owner() {
+		const { adminId, cookie } = await setup();
+		await enable(cookie);
+		const key = (grants: Record<string, string>) =>
+			runtime.kernel.apiTokens.create(memberActor(adminId, 'admin'), {
+				name: 'Agent',
+				scope: Object.values(grants).some((l) => l === 'propose' || l === 'direct')
+					? 'read_write'
+					: 'read',
+				grants: grants as never,
+			});
+		return { adminId, cookie, key };
+	}
+	const text = (res: { body: { result: { content: { text: string }[] } } }) =>
+		res.body.result.content[0]?.text ?? '';
+	/** The JSON inside a tool result, which comes wrapped as data. */
+	const data = (res: { body: { result: { content: { text: string }[] } } }) => {
+		const raw = text(res);
+		return JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1));
+	};
+
+	it('offers only the areas the key opens, each as far as it goes', async () => {
+		const { key } = await owner();
+		const reader = await key({ calendar: 'read' });
+		const names = toolNames(await rpc(reader.secret, legacyList));
+		expect(names).toContain('calendar_findEvents');
+		expect(names).not.toContain('calendar_createEvent');
+		expect(names.some((n) => n.startsWith('lists_'))).toBe(false);
+		// Core's own reads go with every key, and so do the two discovery tools.
+		expect(names).toEqual(expect.arrayContaining(['core_today', 'famos_findActions', 'famos_run']));
+
+		const suggester = await key({ calendar: 'propose', lists: 'read' });
+		const more = toolNames(await rpc(suggester.secret, legacyList));
+		expect(more).toContain('calendar_createEvent');
+		expect(more.some((n) => n.startsWith('lists_') && n.includes('add'))).toBe(false);
+		const refused = await rpc(
+			suggester.secret,
+			legacyCall('lists_addShoppingItems', { items: [{ title: 'Milk' }] }),
+		);
+		expect(JSON.stringify(refused.body)).not.toContain('"status":"drafted"');
+	});
+
+	it('refuses a key that grants more than its scope, every area at once, or the alarm for long', async () => {
+		const { adminId } = await owner();
+		const make = (grants: Record<string, string>, scope: 'read' | 'read_write', days = 90) =>
+			runtime.kernel.apiTokens.create(memberActor(adminId, 'admin'), {
+				name: 'Agent',
+				scope,
+				grants: grants as never,
+				expiresInDays: days,
+			});
+		await expect(make({ calendar: 'propose' }, 'read')).rejects.toThrow();
+		await expect(make({ '*': 'read' }, 'read')).rejects.toThrow();
+		await expect(make({ 'homeassistant.alarmArm': 'direct' }, 'read_write', 90)).rejects.toThrow();
+		await expect(
+			make({ 'homeassistant.alarmArm': 'direct' }, 'read_write', 30),
+		).resolves.toBeTruthy();
+	});
+
+	it('applies a change at once for a key that does so, as the owner’s approved suggestion they can take back', async () => {
+		const { key, cookie } = await owner();
+		const agent = await key({ core: 'direct' });
+		const res = await rpc(agent.secret, legacyCall('core_setMyNextUp', { mode: 'me' }));
+		expect(data(res)).toMatchObject({ status: 'applied', added: true });
+		const drafts = (await runtime.handle.db
+			.selectFrom('core_drafts' as never)
+			.selectAll()
+			.execute()) as unknown as { id: string; status: string; action_id: string }[];
+		expect(drafts).toEqual([
+			expect.objectContaining({ status: 'applied', action_id: 'core.setMyNextUp' }),
+		]);
+		const undone = await call('POST', `/api/v1/core/drafts/${drafts[0]?.id}/undo`, {}, cookie);
+		expect(undone.status).toBeLessThan(300);
+		expect(undone.body.status).toBe('undone');
+	});
+
+	it('tells the agent per tool whether a change applies at once or only waits', async () => {
+		const { key } = await owner();
+		const described = async (grants: Record<string, string>) => {
+			const agent = await key(grants);
+			const tools = (await rpc(agent.secret, legacyList)).body.result.tools as {
+				name: string;
+				description: string;
+			}[];
+			return tools.find((t) => t.name === 'core_setMyNextUp')?.description ?? '';
+		};
+		expect(await described({ core: 'direct' })).toContain('may apply this change at once');
+		expect(await described({ core: 'propose' })).toContain('Creates a suggestion');
+	});
+
+	it('only suggests for a key that suggests', async () => {
+		const { key } = await owner();
+		const agent = await key({ core: 'propose' });
+		const res = await rpc(agent.secret, legacyCall('core_setMyNextUp', { mode: 'me' }));
+		expect(text(res)).toContain('"status":"drafted"');
+	});
+
+	it('finds what it may do, says what no agent may, and runs a tool by name', async () => {
+		const { key } = await owner();
+		const agent = await key({ calendar: 'propose', board: 'propose' });
+		const found = data(await rpc(agent.secret, legacyCall('famos_findActions', { area: 'board' })));
+		expect(found.tools.map((t: { name: string }) => t.name)).toContain('board_postNote');
+		// Taking a note off is opened only by a key that names it.
+		expect(found.tools.map((t: { name: string }) => t.name)).not.toContain('board_removeNote');
+		const core = data(await rpc(agent.secret, legacyCall('famos_findActions', { area: 'core' })));
+		expect(core.notForAgents).toEqual(
+			expect.arrayContaining([expect.objectContaining({ why: expect.any(String) })]),
+		);
+		const ran = await rpc(agent.secret, legacyCall('famos_run', { tool: 'core_today', input: {} }));
+		expect(text(ran)).toContain('timeZone');
+		const refused = await rpc(
+			agent.secret,
+			legacyCall('famos_run', { tool: 'core_createMember', input: {} }),
+		);
+		expect(text(refused)).toContain('No agent may do this');
+	});
+
+	it('lists what its changes need, and what only an admin manages only for a key that names it', async () => {
+		const { adminId, cookie, key } = await owner();
+		const act = async (id: string, input: unknown) => {
+			const res = await call('POST', `/api/v1/actions/${id}`, input, cookie);
+			expect(res.body.status, id).toBe('applied');
+			return res.body.output;
+		};
+		await act('core.addAiProvider', {
+			name: 'Home model',
+			kind: 'ollama',
+			baseUrl: 'http://192.168.1.5:11434/v1',
+		});
+		const car = await act('vehicles.addVehicle', { name: 'Family car' });
+		await act('vehicles.addLog', { vehicleId: car.id, kind: 'service', doneOn: '2026-10-01' });
+		const cat = await act('pets.addPet', { name: 'Luna', species: 'cat' });
+		await act('pets.addTreatment', { petId: cat.id, givenOn: '2026-09-01', product: 'Rabies' });
+		await act('chores.setRewardsOn', { on: true });
+		await act('chores.createReward', { title: 'Cinema', points: 50, memberIds: [] });
+
+		const agent = await key({
+			'core.ai': 'propose',
+			'vehicles.vehicles': 'read',
+			'vehicles.log': 'read',
+			'pets.pets': 'read',
+			'pets.treatments': 'read',
+			'chores.points': 'read',
+		});
+		const run = async (name: string, args: unknown = {}) =>
+			text(await rpc(agent.secret, legacyCall(name, args)));
+		expect(await run('core_aiProviders')).toContain('Home model');
+		expect(await run('core_aiProviders')).not.toContain('192.168');
+		expect(await run('chores_points')).toContain('Cinema');
+		const vehicle = /"(vehicle:[0-9a-f]+)"/.exec(await run('vehicles_aiContext'))?.[1];
+		expect(await run('vehicles_logs', { vehicleId: vehicle })).toContain('"kind":"service"');
+		const pet = /"(pet:[0-9a-f]+)"/.exec(await run('pets_aiContext'))?.[1];
+		expect(await run('pets_treatments', { petId: pet })).toContain('Rabies');
+
+		// A member who does not manage the AI reads none of it, whatever their key names.
+		const adultId = await addMember(cookie, 'Sam', 'member');
+		const sams = await runtime.kernel.apiTokens
+			.create(memberActor(adultId, 'member'), {
+				name: 'Agent',
+				scope: 'read_write',
+				grants: { 'core.ai': 'propose' } as never,
+			})
+			.catch(() => null);
+		if (sams)
+			expect(toolNames(await rpc(sams.secret, legacyList))).not.toContain('core_aiProviders');
+		expect(adminId).toBeTruthy();
+	});
+
+	it('gives the references its admin changes take, only to a key that names the thing and an owner who manages it', async () => {
+		const { adminId, cookie, key } = await owner();
+		const act = async (id: string, input: unknown) => {
+			const res = await call('POST', `/api/v1/actions/${id}`, input, cookie);
+			expect(res.body.status, id).toBe('applied');
+			return res.body.output;
+		};
+		await act('core.addEmailSender', { address: 'grandma@example.com', memberId: adminId });
+		await act('core.installThemePack', {
+			pack: {
+				manifest: { id: 'sand', name: 'Sand', version: '1.0.0', famos: '>=0.1.0' },
+				tokens: {
+					day: {
+						wall: '#f4ecd8',
+						surface: '#fffaf0',
+						idle: '#e8dcc0',
+						'ink-soft': '#4a4030',
+						ink: '#1a1408',
+					},
+					night: {
+						wall: '#16130c',
+						surface: '#221e14',
+						idle: '#1c1810',
+						'ink-soft': '#c9c0a8',
+						ink: '#f6efdc',
+					},
+				},
+			},
+		});
+		await act('core.installLanguagePack', {
+			pack: {
+				manifest: {
+					code: 'xx',
+					name: 'Testish',
+					nativeName: 'Testisch',
+					version: '1.0.0',
+					famos: '>=0.1.0',
+				},
+				catalogs: { app: { nav_more: 'Mehr-test' } },
+			},
+		});
+		const chore = await act('chores.createChore', {
+			title: 'Dishes',
+			startDate: '2026-10-19',
+			recurrence: { freq: 'daily', interval: 1 },
+			assigneeIds: [adminId],
+		});
+		await act('chores.markDone', { id: chore.id, dueDate: '2026-10-19' });
+
+		const agent = await key({
+			'core.backupsRemove': 'propose',
+			'core.packs': 'propose',
+			'core.extensions': 'propose',
+			'core.ai': 'propose',
+			'chores.chores': 'read',
+			'chores.points': 'read',
+		});
+		const run = async (name: string, args: unknown = {}) =>
+			text(await rpc(agent.secret, legacyCall(name, args)));
+		const senders = await run('core_emailSenders');
+		expect(senders).toContain('grandma@example.com');
+		expect(senders).toMatch(/"member:[0-9a-f]+"/);
+		expect(senders).not.toContain(adminId);
+		expect(await run('core_installedThemePacks')).toContain('"id":"sand"');
+		expect(await run('core_installedLanguagePacks')).toContain('"code":"xx"');
+		const extensions = await run('core_featureStates');
+		expect(extensions).toContain('"extensionId":"calendar"');
+		expect(extensions).not.toContain('"extensionId":"core"');
+		expect(await run('core_extensionPackages')).toContain('"id":"calendar"');
+		expect(await run('core_aiSettings')).toContain('"switches":{"enabled":true');
+		expect(await run('chores_recentDone')).toMatch(/"chore_done:[0-9a-f]+"/);
+		expect(await run('chores_creditedDone')).toContain('chores.creditedDone');
+
+		// A key that does not name the thing is not offered the read, nor is a member who lacks `requires`.
+		const names = toolNames(await rpc(agent.secret, legacyList));
+		const narrow = await key({ 'core.backups': 'propose', 'chores.chores': 'read' });
+		const narrowNames = toolNames(await rpc(narrow.secret, legacyList));
+		expect(narrowNames).not.toContain('core_emailSenders');
+		expect(narrowNames).not.toContain('chores_creditedDone');
+		expect(narrowNames).toContain('chores_recentDone');
+		const samId = await addMember(cookie, 'Sam', 'member');
+		const sams = await runtime.kernel.apiTokens
+			.create(memberActor(samId, 'member'), {
+				name: 'Agent',
+				scope: 'read_write',
+				grants: {
+					'core.backupsRemove': 'propose',
+					'core.packs': 'propose',
+					'core.extensions': 'propose',
+					'core.ai': 'propose',
+				} as never,
+			})
+			.catch(() => null);
+		expect(sams).toBeTruthy();
+		if (sams) {
+			const theirs = toolNames(await rpc(sams.secret, legacyList));
+			for (const name of [
+				'core_emailSenders',
+				'core_installedThemePacks',
+				'core_installedLanguagePacks',
+				'core_featureStates',
+				'core_extensionPackages',
+				'core_aiSettings',
+			])
+				expect(theirs, name).not.toContain(name);
+		}
+		for (const name of ['core_emailSenders', 'core_extensionPackages', 'chores_recentDone'])
+			expect(names).toContain(name);
+	});
+
+	it('checks an approved suggestion as a direct change, and never keeps a calendar address in one', async () => {
+		const { adminId, key } = await owner();
+		const agent = await key({
+			'core.pairing': 'propose',
+			'core.mail': 'propose',
+			'calendar.subscriptions': 'propose',
+		});
+		const run = async (name: string, args: unknown = {}) =>
+			text(await rpc(agent.secret, legacyCall(name, args)));
+		// A pairing code is looked up before the change, on approval as on a direct run.
+		expect(
+			await run('core_confirmDisplayPairing', {
+				userCode: 'WRONG-CODE',
+				name: 'Hall',
+				capabilities: [],
+				showNames: false,
+			}),
+		).toContain('"status":"drafted"');
+		const drafts = (await runtime.handle.db
+			.selectFrom('core_drafts' as never)
+			.selectAll()
+			.execute()) as unknown as { id: string; action_id: string }[];
+		const draft = drafts.find((d) => d.action_id === 'core.confirmDisplayPairing');
+		await expect(
+			runtime.kernel.runner.approveDraft(draft?.id ?? '', memberActor(adminId, 'admin')),
+		).rejects.toBeTruthy();
+		// Which key protects the backups is never an agent's choice.
+		expect(toolNames(await rpc(agent.secret, legacyList))).not.toContain(
+			'core_setBackupEncryption',
+		);
+
+		// A new address to accept mail from is a suggestion, though no row names it yet.
+		const member = /"(member:[0-9a-f]+)"/.exec(await run('family_listPeople'))?.[1];
+		expect(
+			await run('core_addEmailSender', { address: 'grandma@example.com', memberId: member }),
+		).toContain('"status":"drafted"');
+
+		const tools = toolNames(await rpc(agent.secret, legacyList));
+		expect(tools).not.toContain('calendar_addSubscription');
+		expect(tools).toContain('calendar_updateSubscription');
+		expect(
+			await run('calendar_updateSubscription', {
+				id: 'cal_sub:0000000000',
+				url: 'https://calendar.example.com/private-secret/basic.ics',
+			}),
+		).not.toContain('"status":"drafted"');
+		const kept = (await runtime.handle.db
+			.selectFrom('core_drafts' as never)
+			.selectAll()
+			.execute()) as unknown as { input: string }[];
+		expect(kept.some((d) => d.input.includes('private-secret'))).toBe(false);
+	});
+
+	it('lists the languages a person may choose for a key that opens their own settings', async () => {
+		const { key } = await owner();
+		const agent = await key({ 'core.mySettings': 'read' });
+		const res = text(await rpc(agent.secret, legacyCall('core_languages', {})));
+		expect(res).toContain('"code":"en"');
+		const other = await key({ 'calendar.events': 'read' });
+		expect(toolNames(await rpc(other.secret, legacyList))).not.toContain('core_languages');
+	});
+
+	it('puts something in the Inbox for an agent, which makes up no reference for it', async () => {
+		const { key } = await owner();
+		const agent = await key({ 'inbox.items': 'propose' });
+		const res = await rpc(
+			agent.secret,
+			legacyCall('inbox_addItem', { channel: 'text', text: 'Dentist on Monday at 10' }),
+		);
+		expect(text(res)).toContain('"status":"drafted"');
+		expect(toolNames(await rpc(agent.secret, legacyList))).toContain('inbox_items');
+	});
+
+	it('lists the areas a key may open, thing by thing, the person’s own settings among them', async () => {
+		const { cookie } = await owner();
+		const res = await call('GET', '/api/v1/mcp/areas', undefined, cookie);
+		type Thing = { id: string; risk: string | null; removes: boolean; changes: unknown[] };
+		const areas = res.body.areas as {
+			id: string;
+			group: string | null;
+			admin: boolean;
+			things: Thing[];
+		}[];
+		expect(areas.map((a) => a.id)).toEqual(expect.arrayContaining(['core', 'calendar', 'lists']));
+		const calendar = areas.find((a) => a.id === 'calendar');
+		expect(calendar?.things.map((t) => t.id)).toEqual(
+			expect.arrayContaining(['calendar.events', 'calendar.remove']),
+		);
+		expect(calendar?.things.find((t) => t.id === 'calendar.remove')).toMatchObject({
+			risk: 'high',
+			removes: true,
+		});
+		// What only admins change is listed apart; one's own settings are not among it.
+		expect(areas.find((a) => a.group === 'backups')?.admin).toBe(true);
+		expect(areas.find((a) => a.group === 'me')?.admin).toBe(false);
+		const home = areas.find((a) => a.id === 'homeassistant');
+		if (home)
+			expect(home.things).toEqual(
+				expect.arrayContaining([
+					expect.objectContaining({ id: 'homeassistant.alarmArm', risk: 'high', part: true }),
+				]),
+			);
+	});
+});
+
 describe('protocol', () => {
 	it('talks the current protocol through the official client, and discovers the server', async () => {
 		const { adminId, cookie } = await setup();

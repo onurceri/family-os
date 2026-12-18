@@ -174,7 +174,7 @@ describe('setItemControl', () => {
 		expect(await allow(sensor.id, false, false)).toMatchObject({ output: { control: false } });
 	});
 
-	it('cannot be run or suggested by the AI', async () => {
+	it('cannot be run or suggested by the assistant, nor by a key that does not name the setup', async () => {
 		const light = await add('light.ceiling_lights');
 		for (const mode of ['conversation', 'share', 'agent'] as const)
 			await expect(
@@ -183,12 +183,14 @@ describe('setItemControl', () => {
 					mode,
 					source: 'assistant',
 					onBehalfOf: admin.memberId,
+					grants: { '*': 'direct', homeassistant: 'direct' },
 				}),
 			).rejects.toBeTruthy();
 		expect(await k.route('core.listDrafts').call({ actor: admin, query: { limit: 50 } })).toEqual(
 			[],
 		);
-		expect(k.registry.actions.get('homeassistant.setItemControl')?.ai).toBeUndefined();
+		// No agent is offered it either.
+		expect(k.registry.actions.get('homeassistant.setItemControl')?.agent?.never).toBeDefined();
 	});
 });
 
@@ -250,7 +252,8 @@ describe('switch', () => {
 		expect(await k.route('core.listDrafts').call({ actor: admin, query: { limit: 50 } })).toEqual(
 			[],
 		);
-		expect(k.registry.actions.get('homeassistant.switch')?.ai).toBeUndefined();
+		// Only an outside agent whose key names the kind of thing is offered it.
+		expect(k.registry.actions.get('homeassistant.switch')?.ai?.agentsOnly).toBe(true);
 	});
 });
 
@@ -524,7 +527,7 @@ describe('an app that only suggests', () => {
 		];
 		for (const [id, input] of calls)
 			await expect(k.runner.invoke(id, input, suggesting), id).rejects.toMatchObject({
-				code: 'conflict',
+				code: id === 'homeassistant.switch' ? 'forbidden' : 'conflict',
 			});
 
 		expect((await drafts()).rows).toEqual([]);
@@ -553,6 +556,18 @@ describe('what a switch sets', () => {
 		return item;
 	}
 	beforeEach(connect);
+
+	it('offers an undo only where the item can be switched back', async () => {
+		const def = k.registry.actions.get('homeassistant.switch');
+		const lamp = await allowed('light.lamp');
+		const scene = await allowed('scene.evening');
+		const lit = await set(lamp.id, 'turn_on');
+		const ran = await set(scene.id, 'turn_on');
+		expect(lit.status === 'applied' && def?.undo?.(lit.output)).toMatchObject({
+			input: { id: lamp.id, operation: 'turn_off' },
+		});
+		expect(ran.status === 'applied' && def?.undo?.(ran.output)).toBeNull();
+	});
 
 	it.each([
 		['light.lamp', 'turn_on', 60, '/api/services/light/turn_on', { brightness_pct: 60 }, '60'],

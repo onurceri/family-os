@@ -115,11 +115,12 @@ describe('uploading a member photo', () => {
 				source: 'mcp',
 				onBehalfOf: member.id as MemberId,
 				roleId: 'admin',
+				grants: { '*': 'propose' },
 			},
 			{ ...actor, via: { appId: 'app_1', appRoleId: 'admin', mode: 'apply' } },
 		];
 		for (const who of actors) expect(await code(upload(member.id, who))).toBe('forbidden');
-		// The AI only ever leaves a draft (a person decides it later); no other way applies the change.
+		// An outside agent's key opens removing a photo only by naming it; none of these applies it.
 		await upload(member.id, actor);
 		const key = (await photoRow(member.id)).photo;
 		const outcomes: string[] = [];
@@ -132,7 +133,7 @@ describe('uploading a member photo', () => {
 				outcomes.push((error as { code: string }).code);
 			}
 		}
-		expect(outcomes).toEqual(['forbidden', 'forbidden', 'drafted', 'forbidden']);
+		expect(outcomes).toEqual(['forbidden', 'forbidden', 'forbidden', 'forbidden']);
 		expect((await photoRow(member.id)).photo).toBe(key);
 	});
 

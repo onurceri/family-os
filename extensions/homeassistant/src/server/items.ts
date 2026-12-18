@@ -14,7 +14,8 @@ import {
 	RenameItemInputSchema,
 	SetItemControlInputSchema,
 } from '../contract/index.ts';
-import { homeassistantManage, itemsChanged } from './capabilities.ts';
+import { agentOperations } from './agent-parts.ts';
+import { homeassistantManage, homeassistantView, itemsChanged } from './capabilities.ts';
 import { type HomeAssistantTables, tables } from './store.ts';
 
 /**
@@ -74,11 +75,17 @@ export async function findItem(uow: UnitOfWork, id: string): Promise<Row> {
 
 export const addItem = defineAction({
 	id: 'homeassistant.addItem',
+	draftTitle: 'homeassistant:draft_title_add_item',
+	ai: {
+		agentsOnly: true,
+		thing: 'homeassistant.setup',
+		description: 'Show a Home Assistant sensor',
+	},
 	title: 'Show a Home Assistant sensor',
 	input: AddItemInputSchema,
 	output: ItemSchema,
 	requires: homeassistantManage.id,
-	approval: 'never',
+	approval: 'ai',
 	async run(uow, input) {
 		const rows = await loadItems(uow.db);
 		if (rows.length >= MAX_ITEMS)
@@ -107,11 +114,17 @@ export const addItem = defineAction({
 
 export const renameItem = defineAction({
 	id: 'homeassistant.renameItem',
+	draftTitle: 'homeassistant:draft_title_rename_item',
+	ai: {
+		agentsOnly: true,
+		thing: 'homeassistant.setup',
+		description: 'Rename a Home Assistant sensor shown',
+	},
 	title: 'Rename a Home Assistant sensor shown',
 	input: RenameItemInputSchema,
 	output: ItemSchema,
 	requires: homeassistantManage.id,
-	approval: 'never',
+	approval: 'ai',
 	async run(uow, input) {
 		const row = await findItem(uow, input.id);
 		const updated = { ...row, label: input.label, updated_at: uow.clock.now() };
@@ -127,6 +140,7 @@ export const renameItem = defineAction({
 
 export const setItemControl = defineAction({
 	id: 'homeassistant.setItemControl',
+	agent: { never: 'Only a person can choose what may be switched from FamilyOS.' },
 	title: 'Choose whether a Home Assistant item can be switched from FamilyOS',
 	input: SetItemControlInputSchema,
 	output: ItemSchema,
@@ -168,11 +182,17 @@ export const setItemControl = defineAction({
 
 export const removeItem = defineAction({
 	id: 'homeassistant.removeItem',
+	draftTitle: 'homeassistant:draft_title_remove_item',
+	ai: {
+		agentsOnly: true,
+		thing: 'homeassistant.setup',
+		description: 'Stop showing a Home Assistant sensor',
+	},
 	title: 'Stop showing a Home Assistant sensor',
 	input: RemoveItemInputSchema,
 	output: z.object({ ok: z.literal(true) }),
 	requires: homeassistantManage.id,
-	approval: 'never',
+	approval: 'ai',
 	async run(uow, input) {
 		const row = await findItem(uow, input.id);
 		await tables(uow.db).deleteFrom('homeassistant_items').where('id', '=', row.id).execute();
@@ -187,11 +207,17 @@ export const removeItem = defineAction({
 
 export const moveItem = defineAction({
 	id: 'homeassistant.moveItem',
+	draftTitle: 'homeassistant:draft_title_move_item',
+	ai: {
+		agentsOnly: true,
+		thing: 'homeassistant.home',
+		description: 'Move a Home Assistant sensor in the list',
+	},
 	title: 'Move a Home Assistant sensor in the list',
 	input: MoveItemInputSchema,
 	output: ItemListSchema,
 	requires: homeassistantManage.id,
-	approval: 'never',
+	approval: 'ai',
 	async run(uow, input) {
 		const row = await findItem(uow, input.id);
 		const ids = (await loadItems(uow.db)).map((r) => r.id).filter((id) => id !== row.id);
@@ -211,5 +237,54 @@ export const listItems = defineRoute({
 	response: ItemListSchema,
 	async handle(ctx) {
 		return { items: (await loadItems(ctx.db)).map(toItem) };
+	},
+});
+
+/**
+ * What an outside agent may know of the home: the things the family shows, by name, and what may
+ * be done to each from FamilyOS. Never who is home, and no live values (those come from Home
+ * Assistant through the app's own pages).
+ */
+export const readHome = defineAction({
+	id: 'homeassistant.readHome',
+	title: 'The things the family shows from Home Assistant, and what may be done to them',
+	input: z.object({}),
+	output: z.object({
+		items: z.array(
+			z.object({
+				id: z.string(),
+				label: z.string(),
+				kind: z
+					.string()
+					.describe('The kind of thing: light, switch, climate, alarm_control_panel…'),
+				canSwitch: z.boolean(),
+				operations: z.array(z.string()),
+				range: z.object({ low: z.number(), high: z.number() }).nullable(),
+			}),
+		),
+	}),
+	readOnly: true,
+	requires: homeassistantView.id,
+	ai: {
+		thing: 'homeassistant.home',
+		label: 'homeassistant:agent_read_home',
+		agentsOnly: true,
+		description:
+			'Lists the things in the home the family shows in FamilyOS (lights, plugs, thermostats, the alarm…), with the handle to switch each, whether it may be switched from FamilyOS, what may be done to it and a thermostat’s allowed range.',
+	},
+	async run(uow) {
+		const rows = await loadItems(uow.db);
+		return {
+			items: rows
+				.filter((row) => !/^(person|device_tracker|zone)\./.test(row.entity_id))
+				.map((row) => ({
+					id: row.id,
+					label: row.label,
+					kind: row.entity_id.slice(0, row.entity_id.indexOf('.')),
+					canSwitch: mayControl(row),
+					operations: mayControl(row) ? agentOperations(row.entity_id) : [],
+					range: rangeOf(row),
+				})),
+		};
 	},
 });

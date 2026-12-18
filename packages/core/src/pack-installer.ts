@@ -48,6 +48,8 @@ export interface PackInstallerOptions {
 	/** The action that queues the fetch. */
 	actionId: string;
 	actionTitle: string;
+	/** The translated title of a draft of it. */
+	draftTitle: string;
 	/** The caller the job installs as. */
 	actor: string;
 	route: { path: string; operationId: string; summary: string };
@@ -81,11 +83,13 @@ export function createPackInstaller(options: PackInstallerOptions) {
 
 	const installFromUrl = defineAction({
 		id: options.actionId,
+		ai: { agentsOnly: true, thing: 'core.packs', description: options.actionTitle },
 		title: options.actionTitle,
+		draftTitle: options.draftTitle,
 		input: z.object({ url: z.url().max(2000) }),
 		output: z.object({ queued: z.literal(true) }),
 		requires: CORE_CAPABILITIES.settingsManage.id,
-		approval: 'never',
+		approval: 'ai',
 		async run(uow, input) {
 			if (new URL(input.url).protocol !== 'https:')
 				throw new FamosError('bad_request', 'Only https addresses are allowed');

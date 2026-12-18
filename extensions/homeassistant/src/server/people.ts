@@ -64,11 +64,17 @@ const findPerson = (db: UnitOfWork['db'], memberId: string) =>
 
 export const linkPerson = defineAction({
 	id: 'homeassistant.linkPerson',
+	draftTitle: 'homeassistant:draft_title_link_person',
+	ai: {
+		agentsOnly: true,
+		thing: 'homeassistant.setup',
+		description: 'Link a member to a Home Assistant person',
+	},
 	title: 'Link a member to a Home Assistant person',
 	input: LinkPersonInputSchema,
 	output: PersonLinkSchema,
 	requires: homeassistantManage.id,
-	approval: 'never',
+	approval: 'ai',
 	async run(uow, input) {
 		const members = await uow.family.members();
 		if (!members.some((m) => m.id === input.memberId))
@@ -113,11 +119,17 @@ export const linkPerson = defineAction({
 
 export const unlinkPerson = defineAction({
 	id: 'homeassistant.unlinkPerson',
+	draftTitle: 'homeassistant:draft_title_unlink_person',
+	ai: {
+		agentsOnly: true,
+		thing: 'homeassistant.setup',
+		description: 'Unlink a member from their Home Assistant person',
+	},
 	title: 'Unlink a member from their Home Assistant person',
 	input: UnlinkPersonInputSchema,
 	output: z.object({ ok: z.literal(true) }),
 	requires: homeassistantManage.id,
-	approval: 'never',
+	approval: 'ai',
 	async run(uow, input) {
 		const done = await tables(uow.db)
 			.deleteFrom('homeassistant_people')
@@ -130,6 +142,7 @@ export const unlinkPerson = defineAction({
 
 export const setMySharing = defineAction({
 	id: 'homeassistant.setMySharing',
+	agent: { never: 'Only the person can choose what is shown about where they are.' },
 	title: 'Choose what FamilyOS shows about where I am',
 	input: SetMySharingInputSchema,
 	output: MySharingSchema,

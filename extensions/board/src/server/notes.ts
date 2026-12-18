@@ -1,4 +1,5 @@
 import {
+	AGENT_NEVER,
 	appOf,
 	type DigestItem,
 	type DuplicateContext,
@@ -210,6 +211,8 @@ export const postNote = defineAction({
 	// A note whose last day has passed would never be seen.
 	draftDate: (input) => input.endsOn,
 	ai: {
+		thing: 'board.notes',
+		direct: true,
 		description:
 			'Put a short note on the family board, where everyone sees it (a reminder, a message to the family, something to remember). Use it only when a person asked for something to be shared with the whole family.',
 		guidance:
@@ -294,16 +297,32 @@ export const editNote = defineAction({
 	id: 'board.editNote',
 	target: ({ id }) => ({ table: 'board_notes', id, versionColumn: 'version' }),
 	title: 'Change a note on the family board',
+	draftTitle: 'board:draft_title_edit_note',
 	expose: api.editNote,
 	subject: noteSubject,
 	input: EditNoteSchema,
 	// `ok` is what callers have always read; the note as it is now follows.
-	output: BoardNoteSchema.extend({ ok: z.literal(true) }),
+	output: BoardNoteSchema.extend({
+		ok: z.literal(true),
+		before: EditNoteSchema.omit({ id: true }).optional(),
+	}),
 	requires: boardView.id,
-	approval: 'never',
+	approval: 'ai',
+	undo: ({ id, before }) =>
+		before ? { actionId: 'board.editNote', input: { id, ...before } } : null,
+	ai: {
+		thing: 'board.notes',
+		direct: true,
+		agentsOnly: true,
+		description:
+			'Change the text, paper or last day of a note on the family board; what is left out stays.',
+		guidance: 'Only a note its author or a board manager may change; read the board first.',
+	},
 	async run(uow, { id, text, paper, endsOn }) {
 		const row = await loadNote(uow.db, id);
 		assertMayChange(uow, row);
+		const [was] = await notesById(uow, [id]);
+		const before = was && { text: was.text, paper: was.paper, endsOn: was.endsOn };
 		const now = uow.clock.now();
 		const patch: Partial<NoteRow> = { updated_at: now };
 		if (text !== undefined) patch.text = text;
@@ -314,12 +333,14 @@ export const editNote = defineAction({
 		uow.emit(boardChanged, { noteId: id });
 		// Read again: the write moved the note's version on.
 		const [changed] = await notesById(uow, [id]);
-		return { ok: true as const, ...(changed as BoardNote) };
+		return { ok: true as const, ...(changed as BoardNote), ...(before && { before }) };
 	},
 });
 
 export const removeNote = defineAction({
 	id: 'board.removeNote',
+	draftTitle: 'board:draft_title_remove_note',
+	ai: { agentsOnly: true, thing: 'board.remove', description: 'Take a note off the family board' },
 	expose: api.removeNote,
 	subject: noteSubject,
 	target: ({ id }) => ({ table: 'board_notes', id, versionColumn: 'version' }),
@@ -327,7 +348,7 @@ export const removeNote = defineAction({
 	input: z.object({ id: NoteIdSchema }),
 	output: z.object({ removed: z.boolean() }),
 	requires: boardView.id,
-	approval: 'never',
+	approval: 'ai',
 	async run(uow, { id }) {
 		const row = await tables(uow.db)
 			.selectFrom('board_notes')
@@ -347,12 +368,18 @@ export const removeNote = defineAction({
 
 export const pinNote = defineAction({
 	id: 'board.pinNote',
+	draftTitle: 'board:draft_title_pin_note',
+	ai: {
+		agentsOnly: true,
+		thing: 'board.notes',
+		description: 'Pin or unpin a note on the family board',
+	},
 	target: ({ id }) => ({ table: 'board_notes', id, versionColumn: 'version' }),
 	title: 'Pin or unpin a note on the family board',
 	input: z.object({ id: NoteIdSchema, pinned: z.boolean() }),
 	output: z.object({ ok: z.literal(true) }),
 	requires: boardManage.id,
-	approval: 'never',
+	approval: 'ai',
 	async run(uow, { id, pinned }) {
 		const row = await loadNote(uow.db, id);
 		if ((row.pinned === 1) !== pinned) {
@@ -371,12 +398,14 @@ export const pinNote = defineAction({
 
 export const moveNote = defineAction({
 	id: 'board.moveNote',
+	draftTitle: 'board:draft_title_move_note',
+	ai: { agentsOnly: true, thing: 'board.notes', description: 'Move a note on the family board' },
 	target: ({ id }) => ({ table: 'board_notes', id, versionColumn: 'version' }),
 	title: 'Move a note on the family board',
 	input: MoveNoteSchema,
 	output: z.object({ moved: z.boolean() }),
 	requires: boardView.id,
-	approval: 'never',
+	approval: 'ai',
 	async run(uow, { id, before, after }) {
 		const row = await loadNote(uow.db, id);
 		assertMayChange(uow, row);
@@ -438,6 +467,8 @@ export const MARK_SEEN_MAX = 100;
 
 export const markNotesSeen = defineAction({
 	id: 'board.markNotesSeen',
+	// The board marks notes seen when the person looks at it; a suggestion would mark the approver's.
+	agent: { never: 'Notes are marked seen when the person looks at the board.' },
 	title: 'Mark notes as seen',
 	input: z.object({ ids: z.array(NoteIdSchema).min(1).max(MARK_SEEN_MAX) }),
 	output: z.object({ marked: z.number() }),
@@ -480,6 +511,7 @@ export const markNotesSeen = defineAction({
 /** Stores the photo the upload route already put in the file store. */
 export const setNotePhoto = defineAction({
 	id: 'board.setNotePhoto',
+	agent: AGENT_NEVER.file,
 	title: 'Set the photo of a note',
 	input: z.object({
 		id: NoteIdSchema,
@@ -611,6 +643,8 @@ export const aiListNotes = defineAction({
 	readOnly: true,
 	requires: boardView.id,
 	ai: {
+		thing: 'board.notes',
+		label: 'board:agent_read_notes',
 		description:
 			'Lists the notes on the family board now (pinned first, then in the order the family arranged them, newest first otherwise): what the family has told each other, with who wrote it and the last day it stays up.',
 	},

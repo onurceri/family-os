@@ -1,5 +1,10 @@
 import { describeRecurrence } from '@famos/time';
-import { type DraftPresenter, draftDate, type PresenterContext } from '@famos/ui/slots';
+import {
+	changePresenter,
+	type DraftPresenter,
+	draftDate,
+	type PresenterContext,
+} from '@famos/ui/slots';
 import { ListChecks, ShoppingCart } from '@lucide/svelte';
 import type { AddShoppingItemsInput, TaskInput } from '../contract/index.js';
 import { loadItems, loadLists } from './data.js';
@@ -202,3 +207,21 @@ export const deleteShoppingItemsPresenter: DraftPresenter<{ ids: readonly string
 	fields: () => [],
 	approveLabel: (c) => c.t('lists:draft_approve_delete'),
 };
+
+/** A new shopping list an agent suggests. */
+export const createShoppingListPresenter = changePresenter<{ name?: string }>({
+	actionId: 'lists.createShoppingList',
+	kindKey: 'lists:kind_shopping',
+	titleKey: 'lists:draft_title_create_shopping_list',
+	icon: ShoppingCart,
+	name: (input) => input.name,
+});
+
+/** A new name for a shopping list. */
+export const renameShoppingListPresenter = changePresenter<{ name?: string }>({
+	actionId: 'lists.renameShoppingList',
+	kindKey: 'lists:kind_shopping',
+	titleKey: 'lists:draft_title_rename_shopping_list',
+	icon: ShoppingCart,
+	name: (input) => input.name,
+});

@@ -41,8 +41,13 @@ export function createActionRunner(deps: ActionRunnerDeps): ActionRunner {
 		...labels,
 		...waiting,
 	};
-	const { invoke } = createInvoke(deps, parts);
-	const { editDraft, approveDraft, rejectDraft, replaceDraft } = createApproval(deps, parts);
+	const approval = createApproval(deps, parts);
+	const { invoke } = createInvoke(deps, {
+		...parts,
+		approveAsOwner: (draftId, owner) =>
+			approval.approveDraft(draftId, owner, undefined, { auto: true }),
+	});
+	const { editDraft, approveDraft, rejectDraft, replaceDraft } = approval;
 	const { undoStep, undoDraft, suggestedAgain, suggestAgain } = createUndo(deps, parts);
 	const { check, decisionsFor } = admission;
 	const { unitOfWork } = units;

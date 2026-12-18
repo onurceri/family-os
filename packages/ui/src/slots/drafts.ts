@@ -195,6 +195,35 @@ export function removalPresenter(options: {
 }
 
 /**
+ * A change an agent suggests to a thing that is already there (a home, a recipe, a setting): the
+ * action's own title and the thing's name, then the rows the extension picks. For changes whose
+ * fields need no form of their own on the card.
+ */
+export function changePresenter<I extends object>(options: {
+	actionId: string;
+	/** The card's kind, already a namespaced key (`home:kind_home`). */
+	kindKey: string;
+	/** The action's `draftTitle` key. */
+	titleKey: string;
+	icon?: Component;
+	/** The thing's name read from the input, when the stored label is missing. */
+	name?: (input: I) => string | null | undefined;
+	fields?: (input: I, c: PresenterContext) => DraftField[];
+}): DraftPresenter<I & { label?: string }> {
+	return {
+		actionId: options.actionId,
+		kind: (c) => c.t(options.kindKey),
+		...(options.icon ? { icon: options.icon } : {}),
+		title: (input, c) => {
+			const action = c.t(options.titleKey);
+			const label = (input.label ?? options.name?.(input) ?? '').trim();
+			return label ? `${action} · ${label}` : action;
+		},
+		fields: (input, c) => options.fields?.(input, c) ?? [],
+	};
+}
+
+/**
  * What a mark beside a thing says while a change to it waits for approval: "Waiting for approval"
  * (to the person who asked) or "Suggested by Leo" (to one who may decide it, `by`), followed by
  * what the change makes of it, from the presenter of its action ("Due: Tue 20 Oct"). Each row gives
