@@ -306,5 +306,7 @@
 	"draft_title_reverse_points": "Retirar puntos",
 	"agent_read_chores": "Ver las tareas y a quién le toca",
 	"agent_read_today": "Ver las tareas de hoy por persona",
-	"agent_read_points": "Ver los puntos y las recompensas"
+	"agent_read_points": "Ver los puntos y las recompensas",
+	"agent_read_recent_done": "Ver lo que se marcó como hecho últimamente",
+	"agent_read_credited_done": "Ver los puntos dados por las tareas"
 }

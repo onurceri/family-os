@@ -289,5 +289,7 @@
 	"draft_title_reverse_points": "Puanları geri al",
 	"agent_read_chores": "İşleri ve sıranın kimde olduğunu gör",
 	"agent_read_today": "Bugünün işlerini kişi kişi gör",
-	"agent_read_points": "Puanları ve ödülleri gör"
+	"agent_read_points": "Puanları ve ödülleri gör",
+	"agent_read_recent_done": "Son tamamlanan işleri gör",
+	"agent_read_credited_done": "İşler için verilen puanları gör"
 }

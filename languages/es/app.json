@@ -1872,5 +1872,11 @@
 	"mcp_grant_actions_many": "{{count}} acciones",
 	"agent_read_devices": "Ver los dispositivos y las pantallas",
 	"agent_read_ai_providers": "Ver los proveedores de IA",
-	"agent_read_backup_targets": "Ver adónde van las copias"
+	"agent_read_backup_targets": "Ver adónde van las copias",
+	"agent_read_email_senders": "Ver quién puede escribir a la bandeja de entrada",
+	"agent_read_theme_packs": "Ver los paquetes de tema instalados",
+	"agent_read_language_packs": "Ver los paquetes de idioma instalados",
+	"agent_read_extensions": "Ver las extensiones y cuáles están activas",
+	"agent_read_feature_states": "Ver qué extensiones están activadas",
+	"agent_read_ai_settings": "Ver los ajustes de la IA"
 }

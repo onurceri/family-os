@@ -109,6 +109,8 @@ export interface ProviderEdited {
 export interface AiSettingsWriter {
 	/** The providers, oldest first; never a key. */
 	listProviders(): Promise<ProviderRecord[]>;
+	/** What is chosen now (roles, limits, privacy, switches); never a key. */
+	current(): Promise<{ roles: Roles; limits: Limits; privacy: Privacy; switches: Switches }>;
 	createProvider(input: ProviderCreate): Promise<ProviderRecord>;
 	updateProvider(id: string, patch: ProviderEdit): Promise<ProviderEdited>;
 	/** Removes a provider; roles that used it become unset. */

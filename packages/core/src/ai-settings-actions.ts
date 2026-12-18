@@ -202,8 +202,33 @@ export function createAiSettingsActions(deps: { settings: AiSettingsAdmin }) {
 		},
 	});
 
+	const aiSettings = defineAction({
+		id: 'core.aiSettings',
+		title: 'The AI settings',
+		input: z.object({}),
+		output: z.object({
+			roles: RolesSchema,
+			limits: LimitsSchema,
+			privacy: PrivacySchema,
+			switches: SwitchesSchema,
+		}),
+		readOnly: true,
+		requires: CORE_CAPABILITIES.aiManage.id,
+		ai: {
+			agentsOnly: true,
+			thing: 'core.ai',
+			label: 'app:agent_read_ai_settings',
+			description:
+				'Shows which model does each AI job (by provider id and model name), the monthly limits, what the AI may see, and whether the AI and single features are on. A change to the models or the switches replaces all of them, so read this first. Never a key or an address.',
+		},
+		async run(uow) {
+			return deps.settings.in(uow.db).current();
+		},
+	});
+
 	return [
 		aiProviders,
+		aiSettings,
 		addAiProvider,
 		updateAiProvider,
 		deleteAiProvider,

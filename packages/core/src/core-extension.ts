@@ -218,6 +218,7 @@ export function createCoreExtension(deps: CoreExtensionDeps) {
 			people.archiveMember,
 			people.setMemberPhoto,
 			people.removeMemberPhoto,
+			settings.featureStates,
 			settings.setFeatureEnabled,
 			settings.setAiAreaAccess,
 			settings.updateFamilySettings,

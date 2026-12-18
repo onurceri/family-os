@@ -350,6 +350,10 @@ export function createAiSettings(deps: AiSettingsDeps) {
 				.execute();
 			return rows.map(toRecord);
 		},
+		async current() {
+			const [r, l, p, w] = await Promise.all([roles(), limits(), privacy(), switches()]);
+			return { roles: r, limits: l, privacy: p, switches: w };
+		},
 		async createProvider(input) {
 			return toRecord(await insertProvider(input));
 		},

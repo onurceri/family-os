@@ -289,5 +289,7 @@
 	"draft_title_reverse_points": "Punten terugnemen",
 	"agent_read_chores": "De klussen zien en wie aan de beurt is",
 	"agent_read_today": "De klussen van vandaag per persoon zien",
-	"agent_read_points": "Punten en beloningen zien"
+	"agent_read_points": "Punten en beloningen zien",
+	"agent_read_recent_done": "Zien wat er onlangs is afgevinkt",
+	"agent_read_credited_done": "De punten voor klussen zien"
 }

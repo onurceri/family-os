@@ -1844,5 +1844,11 @@
 	"mcp_grant_actions_one": "{{count}} eylem",
 	"agent_read_devices": "Cihazları ve ekranları gör",
 	"agent_read_ai_providers": "AI sağlayıcılarını gör",
-	"agent_read_backup_targets": "Yedeklerin nereye gittiğini gör"
+	"agent_read_backup_targets": "Yedeklerin nereye gittiğini gör",
+	"agent_read_email_senders": "Gelen kutusuna kimin e-posta atabildiğini gör",
+	"agent_read_theme_packs": "Kurulu tema paketlerini gör",
+	"agent_read_language_packs": "Kurulu dil paketlerini gör",
+	"agent_read_extensions": "Eklentileri ve hangilerinin açık olduğunu gör",
+	"agent_read_feature_states": "Hangi eklentilerin açık olduğunu gör",
+	"agent_read_ai_settings": "Yapay zekâ ayarlarını gör"
 }

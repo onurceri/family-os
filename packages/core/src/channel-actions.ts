@@ -18,6 +18,7 @@ import {
 import { z } from 'zod';
 import { CORE_CAPABILITIES } from './core-capabilities.ts';
 import { emailStatusChanged, telegramLinkChanged } from './core-events.ts';
+import { MemberIdSchema } from './core-extension/member-rows.ts';
 
 /**
  * What an admin chooses about backups and the family mailbox, and a member's Telegram link:
@@ -297,8 +298,43 @@ export function createChannelActions(deps: {
 		},
 	});
 
+	const emailSenders = defineAction({
+		id: 'core.emailSenders',
+		title: 'Who may mail the Inbox',
+		input: z.object({}),
+		output: z.object({
+			senders: z.array(
+				z.object({
+					address: z.string(),
+					memberId: MemberIdSchema,
+					label: z.string().nullable(),
+				}),
+			),
+		}),
+		readOnly: true,
+		requires: CORE_CAPABILITIES.settingsManage.id,
+		ai: {
+			agentsOnly: true,
+			thing: 'core.backupsRemove',
+			label: 'app:agent_read_email_senders',
+			description:
+				'Lists the addresses allowed to mail the Inbox, with the member each acts as and its label, and the address the sender tools take. Never the mailbox or its password.',
+		},
+		async run(uow) {
+			const senders = await deps.email.in(uow.db).listSenders();
+			return {
+				senders: senders.map(({ address, memberId, label }) => ({
+					address,
+					memberId: MemberIdSchema.parse(memberId),
+					label,
+				})),
+			};
+		},
+	});
+
 	return [
 		backupTargets,
+		emailSenders,
 		runBackup,
 		setBackupEncryption,
 		updateBackupTarget,

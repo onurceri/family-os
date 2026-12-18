@@ -104,6 +104,8 @@ export type EmailSenderInput = z.infer<typeof EmailSenderInputSchema>;
 export interface EmailSettingsWriter {
 	/** Forgets the mailbox, its password and the mail seen; the allowed senders stay. */
 	disconnect(): Promise<void>;
+	/** Who may mail the Inbox, by address. */
+	listSenders(): Promise<EmailSender[]>;
 	addSender(input: EmailSenderInput): Promise<EmailSender>;
 	removeSender(address: string): Promise<void>;
 }

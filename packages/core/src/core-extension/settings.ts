@@ -37,6 +37,33 @@ export function createSettings(
 		},
 	});
 
+	const featureStates = defineAction({
+		id: 'core.featureStates',
+		title: 'Which extensions are on',
+		input: z.object({}),
+		output: z.object({
+			extensions: z.array(z.object({ extensionId: z.string(), enabled: z.boolean() })),
+		}),
+		readOnly: true,
+		requires: CORE_CAPABILITIES.featuresManage.id,
+		ai: {
+			agentsOnly: true,
+			thing: 'core.extensions',
+			label: 'app:agent_read_feature_states',
+			description:
+				'Lists the extensions that can be turned on or off, by id, with whether each is on now. Use it to find the id the on/off tool takes.',
+		},
+		async run(uow) {
+			const disabled = new Set(await readDisabled(uow.db));
+			return {
+				extensions: deps
+					.extensionIds()
+					.filter((id) => id !== 'core')
+					.map((extensionId) => ({ extensionId, enabled: !disabled.has(extensionId) })),
+			};
+		},
+	});
+
 	const setAiAreaAccess = defineAction({
 		id: 'core.setAiAreaAccess',
 		agent: AGENT_NEVER.admin,
@@ -188,6 +215,7 @@ export function createSettings(
 	});
 
 	return {
+		featureStates,
 		setFeatureEnabled,
 		setAiAreaAccess,
 		updateFamilySettings,

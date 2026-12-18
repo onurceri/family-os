@@ -1844,5 +1844,11 @@
 	"mcp_grant_confirm_asks": "The app asks you each time; nothing happens until you say yes.",
 	"agent_read_devices": "See the devices and displays",
 	"agent_read_ai_providers": "See the AI providers",
-	"agent_read_backup_targets": "See where backups go"
+	"agent_read_backup_targets": "See where backups go",
+	"agent_read_email_senders": "See who may mail the Inbox",
+	"agent_read_theme_packs": "See the installed theme packs",
+	"agent_read_language_packs": "See the installed language packs",
+	"agent_read_extensions": "See the extensions and which are on",
+	"agent_read_feature_states": "See which extensions are on",
+	"agent_read_ai_settings": "See the AI settings"
 }

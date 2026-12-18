@@ -1068,6 +1068,116 @@ describe('keys that choose their areas', () => {
 		expect(adminId).toBeTruthy();
 	});
 
+	it('gives the references its admin changes take, only to a key that names the thing and an owner who manages it', async () => {
+		const { adminId, cookie, key } = await owner();
+		const act = async (id: string, input: unknown) => {
+			const res = await call('POST', `/api/v1/actions/${id}`, input, cookie);
+			expect(res.body.status, id).toBe('applied');
+			return res.body.output;
+		};
+		await act('core.addEmailSender', { address: 'grandma@example.com', memberId: adminId });
+		await act('core.installThemePack', {
+			pack: {
+				manifest: { id: 'sand', name: 'Sand', version: '1.0.0', famos: '>=0.1.0' },
+				tokens: {
+					day: {
+						wall: '#f4ecd8',
+						surface: '#fffaf0',
+						idle: '#e8dcc0',
+						'ink-soft': '#4a4030',
+						ink: '#1a1408',
+					},
+					night: {
+						wall: '#16130c',
+						surface: '#221e14',
+						idle: '#1c1810',
+						'ink-soft': '#c9c0a8',
+						ink: '#f6efdc',
+					},
+				},
+			},
+		});
+		await act('core.installLanguagePack', {
+			pack: {
+				manifest: {
+					code: 'xx',
+					name: 'Testish',
+					nativeName: 'Testisch',
+					version: '1.0.0',
+					famos: '>=0.1.0',
+				},
+				catalogs: { app: { nav_more: 'Mehr-test' } },
+			},
+		});
+		const chore = await act('chores.createChore', {
+			title: 'Dishes',
+			startDate: '2026-10-19',
+			recurrence: { freq: 'daily', interval: 1 },
+			assigneeIds: [adminId],
+		});
+		await act('chores.markDone', { id: chore.id, dueDate: '2026-10-19' });
+
+		const agent = await key({
+			'core.backupsRemove': 'propose',
+			'core.packs': 'propose',
+			'core.extensions': 'propose',
+			'core.ai': 'propose',
+			'chores.chores': 'read',
+			'chores.points': 'read',
+		});
+		const run = async (name: string, args: unknown = {}) =>
+			text(await rpc(agent.secret, legacyCall(name, args)));
+		const senders = await run('core_emailSenders');
+		expect(senders).toContain('grandma@example.com');
+		expect(senders).toMatch(/"member:[0-9a-f]+"/);
+		expect(senders).not.toContain(adminId);
+		expect(await run('core_installedThemePacks')).toContain('"id":"sand"');
+		expect(await run('core_installedLanguagePacks')).toContain('"code":"xx"');
+		const extensions = await run('core_featureStates');
+		expect(extensions).toContain('"extensionId":"calendar"');
+		expect(extensions).not.toContain('"extensionId":"core"');
+		expect(await run('core_extensionPackages')).toContain('"id":"calendar"');
+		expect(await run('core_aiSettings')).toContain('"switches":{"enabled":true');
+		expect(await run('chores_recentDone')).toMatch(/"chore_done:[0-9a-f]+"/);
+		expect(await run('chores_creditedDone')).toContain('chores.creditedDone');
+
+		// A key that does not name the thing is not offered the read, nor is a member who lacks `requires`.
+		const names = toolNames(await rpc(agent.secret, legacyList));
+		const narrow = await key({ 'core.backups': 'propose', 'chores.chores': 'read' });
+		const narrowNames = toolNames(await rpc(narrow.secret, legacyList));
+		expect(narrowNames).not.toContain('core_emailSenders');
+		expect(narrowNames).not.toContain('chores_creditedDone');
+		expect(narrowNames).toContain('chores_recentDone');
+		const samId = await addMember(cookie, 'Sam', 'member');
+		const sams = await runtime.kernel.apiTokens
+			.create(memberActor(samId, 'member'), {
+				name: 'Agent',
+				scope: 'read_write',
+				grants: {
+					'core.backupsRemove': 'propose',
+					'core.packs': 'propose',
+					'core.extensions': 'propose',
+					'core.ai': 'propose',
+				} as never,
+			})
+			.catch(() => null);
+		expect(sams).toBeTruthy();
+		if (sams) {
+			const theirs = toolNames(await rpc(sams.secret, legacyList));
+			for (const name of [
+				'core_emailSenders',
+				'core_installedThemePacks',
+				'core_installedLanguagePacks',
+				'core_featureStates',
+				'core_extensionPackages',
+				'core_aiSettings',
+			])
+				expect(theirs, name).not.toContain(name);
+		}
+		for (const name of ['core_emailSenders', 'core_extensionPackages', 'chores_recentDone'])
+			expect(names).toContain(name);
+	});
+
 	it('checks an approved suggestion as a direct change, and never keeps a calendar address in one', async () => {
 		const { adminId, key } = await owner();
 		const agent = await key({

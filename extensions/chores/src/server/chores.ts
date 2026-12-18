@@ -17,10 +17,12 @@ import {
 	ChoreIdSchema,
 	ChoreSchema,
 	type Completion,
+	CompletionIdSchema,
 	CreateChoreSchema,
 	LEAST_DONE_DAYS,
 	MarkDoneResultSchema,
 	MarkDoneSchema,
+	MemberIdSchema,
 	OkSchema,
 	SetAssigneesResultSchema,
 	SetAssigneesSchema,
@@ -629,6 +631,63 @@ export const listChores = defineAction({
 				repeats: c.recurrence !== null,
 			})),
 			truncated: rows.length > MAX_CHORES,
+		};
+	},
+});
+
+const RECENT_DONE_DAYS = 14;
+const MAX_RECENT_DONE = 40;
+
+/** The completions an outside agent may take back: who did what, and the handle `undoDone` takes. */
+export const recentDone = defineAction({
+	id: 'chores.recentDone',
+	title: 'Recently done chores, for the AI',
+	input: z.object({}),
+	output: z.object({
+		done: z.array(
+			z.object({
+				completionId: CompletionIdSchema,
+				choreTitle: z.string(),
+				doneBy: MemberIdSchema,
+				dueDate: z.string().describe('The due date it completed'),
+				doneAt: z.number(),
+			}),
+		),
+	}),
+	readOnly: true,
+	requires: choresView.id,
+	ai: {
+		thing: 'chores.chores',
+		label: 'chores:agent_read_recent_done',
+		agentsOnly: true,
+		description:
+			'Lists the chores ticked off in the last two weeks, newest first, with who did each and the handle undoDone takes. Use it to find a completion before taking it back.',
+	},
+	async run(uow) {
+		const since = uow.clock.now() - RECENT_DONE_DAYS * DAY_MS;
+		const rows = await tables(uow.db)
+			.selectFrom('chores_completions')
+			.innerJoin('chores_chores', 'chores_chores.id', 'chores_completions.chore_id')
+			.select([
+				'chores_completions.id',
+				'chores_completions.member_id',
+				'chores_completions.due_date',
+				'chores_completions.done_at',
+				'chores_chores.title',
+			])
+			.where('chores_completions.undone_at', 'is', null)
+			.where('chores_completions.done_at', '>=', since)
+			.orderBy('chores_completions.done_at', 'desc')
+			.limit(MAX_RECENT_DONE)
+			.execute();
+		return {
+			done: rows.map((r) => ({
+				completionId: CompletionIdSchema.parse(r.id),
+				choreTitle: r.title,
+				doneBy: MemberIdSchema.parse(r.member_id),
+				dueDate: r.due_date,
+				doneAt: r.done_at,
+			})),
 		};
 	},
 });

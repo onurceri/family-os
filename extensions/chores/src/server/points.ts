@@ -19,6 +19,7 @@ import { z } from 'zod';
 import {
 	CHORES_REWARDS_APPROVE,
 	CHORES_VIEW,
+	CompletionIdSchema,
 	CreditPointsSchema,
 	CreditResultSchema,
 	DEFAULT_LEFT_TODAY_TIMES,
@@ -471,6 +472,64 @@ export const reversePoints = defineAction({
 	async run(uow, { completionId }) {
 		await reverseCredit(uow, completionId);
 		return { ok: true as const };
+	},
+});
+
+/** The points an outside agent may take back: each credited tick, with the handle `reversePoints` takes. */
+export const creditedDone = defineAction({
+	id: 'chores.creditedDone',
+	title: 'Points given for chores, for the AI',
+	input: z.object({}),
+	output: z.object({
+		credits: z.array(
+			z.object({
+				completionId: CompletionIdSchema,
+				memberId: MemberIdSchema,
+				title: z.string().describe('The chore the points were for'),
+				points: z.number().int(),
+			}),
+		),
+	}),
+	readOnly: true,
+	requires: choresRewardsApprove.id,
+	ai: {
+		thing: 'chores.points',
+		label: 'chores:agent_read_credited_done',
+		agentsOnly: true,
+		description:
+			'Lists the latest points given for chores, with who got them and the handle reversePoints takes. Use it to find one before taking points back; empty while points are off.',
+	},
+	async run(uow) {
+		if (!(await rewardsOn(uow.db))) return { credits: [] };
+		const t = tables(uow.db);
+		const [earned, reversed] = await Promise.all([
+			t
+				.selectFrom('chores_points')
+				.select(['completion_id', 'member_id', 'title', 'delta'])
+				.where('kind', '=', 'chore')
+				.where('completion_id', 'is not', null)
+				.orderBy('created_at', 'desc')
+				.orderBy('id', 'desc')
+				.limit(MAX_HISTORY_ROWS)
+				.execute(),
+			t
+				.selectFrom('chores_points')
+				.select('completion_id')
+				.where('kind', '=', 'reversal')
+				.where('completion_id', 'is not', null)
+				.execute(),
+		]);
+		const taken = new Set(reversed.map((r) => r.completion_id));
+		return {
+			credits: earned
+				.filter((r) => r.completion_id !== null && !taken.has(r.completion_id))
+				.map((r) => ({
+					completionId: CompletionIdSchema.parse(r.completion_id),
+					memberId: MemberIdSchema.parse(r.member_id),
+					title: r.title,
+					points: r.delta,
+				})),
+		};
 	},
 });
 

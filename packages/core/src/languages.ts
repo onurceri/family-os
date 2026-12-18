@@ -245,6 +245,42 @@ export function createLanguages(deps: LanguagesDeps) {
 		},
 	});
 
+	/** The packs an admin added, which are the ones that can be removed, for an agent. */
+	const installedPacks = defineAction({
+		id: 'core.installedLanguagePacks',
+		title: 'The installed language packs',
+		input: z.object({}),
+		output: z.object({
+			packs: z.array(
+				LanguageSchema.pick({ code: true, name: true, version: true, overridesBundled: true }),
+			),
+		}),
+		readOnly: true,
+		requires: CORE_CAPABILITIES.settingsManage.id,
+		ai: {
+			agentsOnly: true,
+			thing: 'core.packs',
+			label: 'app:agent_read_language_packs',
+			description:
+				'Lists the language packs an admin installed, by code and name, with whether each replaces a bundled one. Use it to find the code a pack tool takes before removing a pack.',
+		},
+		async run(uow) {
+			const installed = await readJson<InstalledMap>(uow.db, KEY, {});
+			return {
+				packs: deps
+					.languages()
+					.list()
+					.filter((l) => installed[l.code])
+					.map(({ code, name, version, overridesBundled }) => ({
+						code,
+						name,
+						version,
+						overridesBundled,
+					})),
+			};
+		},
+	});
+
 	const { fetchState, installFromUrl, fetchPack } = createPackInstaller({
 		key: FETCH_KEY,
 		job: FETCH_JOB,
@@ -264,7 +300,7 @@ export function createLanguages(deps: LanguagesDeps) {
 	});
 
 	return {
-		actions: [install, remove, installFromUrl],
+		actions: [installedPacks, install, remove, installFromUrl],
 		routes: [list, fetchState, catalogs],
 		jobs: [fetchPack],
 		events: [languagesChanged, familySettingsChanged],

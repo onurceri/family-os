@@ -289,5 +289,7 @@
 	"draft_title_reverse_points": "Punkte zurücknehmen",
 	"agent_read_chores": "Die Aufgaben sehen und wer dran ist",
 	"agent_read_today": "Die heutigen Aufgaben pro Person sehen",
-	"agent_read_points": "Punkte und Belohnungen sehen"
+	"agent_read_points": "Punkte und Belohnungen sehen",
+	"agent_read_recent_done": "Sehen, was zuletzt erledigt wurde",
+	"agent_read_credited_done": "Die für Aufgaben vergebenen Punkte sehen"
 }

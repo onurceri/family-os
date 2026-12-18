@@ -36,6 +36,15 @@ export async function saveSender(
 	return { address, memberId: input.memberId, label: input.label ?? null };
 }
 
+export async function listSenders(db: DbExecutor): Promise<EmailSender[]> {
+	const rows = await emailTables(db)
+		.selectFrom('email_senders')
+		.selectAll()
+		.orderBy('address')
+		.execute();
+	return rows.map((r) => ({ address: r.address, memberId: r.member_id, label: r.label }));
+}
+
 export async function deleteSender(db: DbExecutor, address: string): Promise<void> {
 	await emailTables(db)
 		.deleteFrom('email_senders')
@@ -51,6 +60,7 @@ export function createEmailSettingsAdmin(deps: { clock: Clock }): EmailSettingsA
 	return {
 		in: (db) => ({
 			disconnect: () => disconnectMailbox(db),
+			listSenders: () => listSenders(db),
 			addSender: (input) => saveSender(db, deps.clock, input),
 			removeSender: (address) => deleteSender(db, address),
 		}),

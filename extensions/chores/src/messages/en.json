@@ -289,5 +289,7 @@
 	"draft_title_reverse_points": "Take points back",
 	"agent_read_chores": "See the chores and whose turn it is",
 	"agent_read_today": "See today’s chores per person",
-	"agent_read_points": "See points and rewards"
+	"agent_read_points": "See points and rewards",
+	"agent_read_recent_done": "See what was ticked off lately",
+	"agent_read_credited_done": "See the points given for chores"
 }

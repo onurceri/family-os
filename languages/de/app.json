@@ -1844,5 +1844,11 @@
 	"mcp_grant_confirm_asks": "Die App fragt dich jedes Mal; nichts geschieht, bevor du Ja sagst.",
 	"agent_read_devices": "Die Geräte und Displays sehen",
 	"agent_read_ai_providers": "Die KI-Anbieter sehen",
-	"agent_read_backup_targets": "Sehen, wohin Backups gehen"
+	"agent_read_backup_targets": "Sehen, wohin Backups gehen",
+	"agent_read_email_senders": "Sehen, wer dem Posteingang mailen darf",
+	"agent_read_theme_packs": "Die installierten Designpakete sehen",
+	"agent_read_language_packs": "Die installierten Sprachpakete sehen",
+	"agent_read_extensions": "Die Erweiterungen und welche aktiv sind sehen",
+	"agent_read_feature_states": "Sehen, welche Erweiterungen eingeschaltet sind",
+	"agent_read_ai_settings": "Die KI-Einstellungen sehen"
 }

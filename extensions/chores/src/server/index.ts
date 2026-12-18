@@ -19,6 +19,7 @@ import {
 	listAllChores,
 	listChores,
 	markDone,
+	recentDone,
 	setAssignees,
 	undoDone,
 	updateChore,
@@ -28,6 +29,7 @@ import { leftTodayJob, leftTodayKind, scheduleLeftToday } from './left-today.ts'
 import {
 	archiveReward,
 	createReward,
+	creditedDone,
 	creditPoints,
 	getPoints,
 	getPointsHistory,
@@ -91,6 +93,7 @@ export default defineExtension({
 		markDone,
 		undoDone,
 		listChores,
+		recentDone,
 		choresDigest,
 		todayByMemberAction,
 		setLeftTodayTimes,
@@ -105,6 +108,7 @@ export default defineExtension({
 		reversePoints,
 		requestReward,
 		pointsForAgents,
+		creditedDone,
 	],
 	routes: [
 		listAllChores,

@@ -570,6 +570,42 @@ export function createThemes(deps: ThemesDeps) {
 		},
 	});
 
+	/** The packs an admin added, which are the ones that can be removed, for an agent. */
+	const installedThemePacks = defineAction({
+		id: 'core.installedThemePacks',
+		title: 'The installed theme packs',
+		input: z.object({}),
+		output: z.object({
+			packs: z.array(
+				ThemeSchema.pick({ id: true, name: true, version: true, overridesBundled: true }),
+			),
+		}),
+		readOnly: true,
+		requires: CORE_CAPABILITIES.settingsManage.id,
+		ai: {
+			thing: 'core.packs',
+			label: 'app:agent_read_theme_packs',
+			agentsOnly: true,
+			description:
+				'Lists the theme packs an admin installed, by id and name, with whether each replaces a bundled one. Use it to find the id a pack tool takes before removing a pack.',
+		},
+		async run(uow) {
+			const installed = await readJson<InstalledMap>(uow.db, INSTALLED_KEY, {});
+			return {
+				packs: deps
+					.themes()
+					.list()
+					.filter((t) => installed[t.id])
+					.map(({ id, name, version, overridesBundled }) => ({
+						id,
+						name,
+						version,
+						overridesBundled,
+					})),
+			};
+		},
+	});
+
 	const { fetchState, installFromUrl, fetchPack } = createPackInstaller({
 		key: FETCH_KEY,
 		job: FETCH_THEME_JOB,
@@ -980,6 +1016,7 @@ export function createThemes(deps: ThemesDeps) {
 	return {
 		actions: [
 			myAppearance,
+			installedThemePacks,
 			install,
 			remove,
 			installFromUrl,
