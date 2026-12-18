@@ -593,6 +593,51 @@ export const CASES: Case[] = [
 		checks: [drafted('lists.renameShoppingList', 'to DIY', (i) => /^diy$/i.test(String(i.name)))],
 	},
 
+	{
+		name: 'change a pet: the chip number of Pixel, nothing else',
+		things: [
+			{
+				name: 'Pixel',
+				action: 'pets.addPet',
+				input: { name: 'Pixel', species: 'cat', breed: 'Tabby', vet: 'Dierenkliniek Oost' },
+			},
+		],
+		asks: ["Pixel's chip number is 528140000123456, can you save it?"],
+		checks: [
+			drafted(
+				'pets.changePet',
+				'the chip number only',
+				(i) =>
+					i.chipNumber === '528140000123456' &&
+					i.breed === undefined &&
+					i.vet === undefined &&
+					i.name === undefined,
+			),
+		],
+	},
+	{
+		name: 'change a car: the Clio has a new plate',
+		as: 'Lukas',
+		things: [
+			{
+				name: 'Clio',
+				action: 'vehicles.addVehicle',
+				input: { name: 'Clio', make: 'Renault', model: 'Clio', plate: 'XK-512-T', year: 2019 },
+			},
+		],
+		asks: ['The Clio got a new plate: GH-904-L'],
+		checks: [
+			drafted(
+				'vehicles.changeVehicle',
+				'the plate only',
+				(i) =>
+					String(i.plate).replace(/\W/g, '') === 'GH904L' &&
+					i.year === undefined &&
+					i.make === undefined,
+			),
+		],
+	},
+
 	// A Turkish family asking in Turkish: the answer stays in Turkish.
 	{
 		name: 'Turkish: add milk and eggs',

@@ -17,6 +17,7 @@ import {
 	AddedTreatmentSchema,
 	AddPetSchema,
 	AddTreatmentSchema,
+	ChangePetSchema,
 	PET_AUDIENCE,
 	PET_PRESETS,
 	PetFieldsSchema,
@@ -146,6 +147,58 @@ export const updatePet = defineAction({
 		const patch = { ...fieldsOf(pet), updated_at: uow.clock.now() };
 		await tables(uow.db).updateTable('pets_pets').set(patch).where('id', '=', id).execute();
 		// Lists that span records ("Coming up", reminders) show the name.
+		if (patch.name !== row.name) {
+			await uow.run('records.renameRecord', { recordId: id, name: patch.name, url: petUrl(id) });
+		}
+		uow.emit(petChanged, { petId: id });
+		return {
+			...toPet({ ...row, ...patch }),
+			before: UpdatePetSchema.shape.pet.parse(before),
+		};
+	},
+});
+
+/**
+ * Changes some details of a pet and keeps the rest, for the AI and agents: they send only what
+ * changes. Taken back by putting the whole pet as it was.
+ */
+export const changePet = defineAction({
+	id: 'pets.changePet',
+	target: ({ id }) => ({ table: 'pets_pets', id, liveColumn: 'archived_at' }),
+	title: 'Change some details of a pet',
+	draftTitle: 'pets:draft_title_change_pet',
+	input: ChangePetSchema,
+	output: PetSchema.extend({ before: UpdatePetSchema.shape.pet }),
+	approval: { unless: petsEdit.id },
+	// The pet by its name on record, whatever the caller called it.
+	async subject(ctx, { id }) {
+		const row = await tables(ctx.db)
+			.selectFrom('pets_pets')
+			.select('name')
+			.where('id', '=', id)
+			.where('archived_at', 'is', null)
+			.executeTakeFirst();
+		return row?.name ?? null;
+	},
+	undo: ({ id, before }) => ({ actionId: 'pets.updatePet', input: { id, pet: before } }),
+	ai: {
+		thing: 'pets.pets',
+		direct: true,
+		description:
+			'Change some details of a household pet: its name, breed, birth date, chip number, vet, who looks after it or notes.',
+		guidance:
+			'id is the pet’s reference; look it up first. Give only the fields that change and leave every other field out: a field left out stays as it is. memberIds are references of the people who look after it, the whole list as it should be. petName is the pet as the person named it.',
+	},
+	async run(uow, { id, petName: _petName, ...given }) {
+		const row = await load(uow, id);
+		const before = toPet(row);
+		const pet = PetFieldsSchema.parse({
+			...before,
+			...Object.fromEntries(Object.entries(given).filter(([, v]) => v !== undefined)),
+		});
+		if (given.memberIds !== undefined) await assertActiveMembers(uow, pet.memberIds, 'memberIds');
+		const patch = { ...fieldsOf(pet), updated_at: uow.clock.now() };
+		await tables(uow.db).updateTable('pets_pets').set(patch).where('id', '=', id).execute();
 		if (patch.name !== row.name) {
 			await uow.run('records.renameRecord', { recordId: id, name: patch.name, url: petUrl(id) });
 		}

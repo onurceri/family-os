@@ -3,6 +3,7 @@ import { defineAction, defineRoute, FamosError, storedAsWhole } from '@famos/sdk
 import { z } from 'zod';
 import {
 	AddHomeSchema,
+	ChangeHomeSchema,
 	HOME_AUDIENCE,
 	HOME_KIND,
 	HOME_PRESETS,
@@ -105,6 +106,53 @@ export const updateHome = defineAction({
 		const patch = { ...fieldsOf(home), updated_at: uow.clock.now() };
 		await tables(uow.db).updateTable('home_homes').set(patch).where('id', '=', id).execute();
 		// Lists that span records ("Coming up", reminders) show the name.
+		if (patch.name !== row.name) {
+			await uow.run('records.renameRecord', { recordId: id, name: patch.name, url: homeUrl(id) });
+		}
+		uow.emit(homeChanged, { homeId: id });
+		return { ...toHome({ ...row, ...patch }), before };
+	},
+});
+
+/**
+ * Changes some details of a home and keeps the rest, for the AI and agents: they send only what
+ * changes. Taken back by putting the whole home as it was.
+ */
+export const changeHome = defineAction({
+	id: 'home.changeHome',
+	target: ({ id }) => ({ table: 'home_homes', id, liveColumn: 'archived_at' }),
+	title: 'Change some details of a home',
+	draftTitle: 'home:draft_title_change_home',
+	input: ChangeHomeSchema,
+	output: HomeSchema.extend({ before: UpdateHomeSchema.shape.home }),
+	approval: { unless: homeEdit.id },
+	// The home by its name on record, whatever the caller called it.
+	async subject(ctx, { id }) {
+		const row = await tables(ctx.db)
+			.selectFrom('home_homes')
+			.select('name')
+			.where('id', '=', id)
+			.where('archived_at', 'is', null)
+			.executeTakeFirst();
+		return row?.name ?? null;
+	},
+	undo: ({ id, before }) => ({ actionId: 'home.updateHome', input: { id, home: before } }),
+	ai: {
+		thing: 'home.things',
+		direct: true,
+		description: 'Change some details of a home: its name, address, tenure or notes.',
+		guidance:
+			'id is the home’s reference; look it up first. Give only the fields that change and leave every other field out: a field left out stays as it is. homeName is the home as the person named it.',
+	},
+	async run(uow, { id, homeName: _homeName, ...given }) {
+		const row = await loadHome(uow, id);
+		const before = UpdateHomeSchema.shape.home.parse(toHome(row));
+		const home = HomeFieldsSchema.parse({
+			...before,
+			...Object.fromEntries(Object.entries(given).filter(([, v]) => v !== undefined)),
+		});
+		const patch = { ...fieldsOf(home), updated_at: uow.clock.now() };
+		await tables(uow.db).updateTable('home_homes').set(patch).where('id', '=', id).execute();
 		if (patch.name !== row.name) {
 			await uow.run('records.renameRecord', { recordId: id, name: patch.name, url: homeUrl(id) });
 		}

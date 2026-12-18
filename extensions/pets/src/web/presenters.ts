@@ -81,3 +81,16 @@ export const updatePetPresenter = changePresenter<{
 			: [];
 	},
 });
+
+/** A change to some details of a pet the assistant or an agent suggests. */
+export const changePetPresenter = changePresenter<{ name?: string; birthDate?: string | null }>({
+	actionId: 'pets.changePet',
+	kindKey: 'pets:kind_pet',
+	titleKey: 'pets:draft_title_change_pet',
+	icon: PawPrint,
+	name: (input) => input.name,
+	fields: (input, c) =>
+		input.birthDate
+			? [{ label: c.t('pets:born'), value: draftDate(input.birthDate, c), path: 'birthDate' }]
+			: [],
+});

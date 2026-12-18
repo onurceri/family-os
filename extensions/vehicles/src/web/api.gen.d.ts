@@ -106,6 +106,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/actions/vehicles.changeVehicle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Change some details of a vehicle */
+        post: operations["vehicles.changeVehicle"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/actions/vehicles.archiveVehicle": {
         parameters: {
             query?: never;
@@ -1031,6 +1048,193 @@ export interface operations {
                             createdAt: number;
                             updatedAt: number;
                             before?: {
+                                /** @description What the family calls it, e.g. "Family car" */
+                                name: string;
+                                plate: string;
+                                make: string;
+                                model: string;
+                                year: number | null;
+                                /** @enum {string} */
+                                fuel: "petrol" | "diesel" | "hybrid" | "electric" | "lpg" | "other";
+                                vin: string | null;
+                                /** @description Who drives or owns it */
+                                memberIds: string[];
+                                notes: string | null;
+                            };
+                        };
+                    } | {
+                        /** @enum {string} */
+                        status: "drafted";
+                        draftId: string;
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                            /** @enum {string} */
+                            reason?: "capability" | "approval" | "display" | "sign_in" | "ai" | "critical" | "area";
+                            capability?: string;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The Idempotency-Key was used for a different action */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Limit reached */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "vehicles.changeVehicle": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Makes the call safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same action returns the first result without running it again (response header `Idempotent-Replayed: true`); for another action it is refused with 422. Keys are kept 7 days. */
+                "idempotency-key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    id: string;
+                    /** @description What the family calls it, e.g. "Family car" */
+                    name?: string;
+                    plate?: string;
+                    make?: string;
+                    model?: string;
+                    year?: number | null;
+                    /** @enum {string} */
+                    fuel?: "petrol" | "diesel" | "hybrid" | "electric" | "lpg" | "other";
+                    vin?: string | null;
+                    /** @description Who drives or owns it */
+                    memberIds?: string[];
+                    notes?: string | null;
+                    /** @description The vehicle as the person named it, e.g. "the Yaris"; only shown to the reviewer */
+                    vehicleName?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Applied, or stored as a draft for approval */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "applied";
+                        output: {
+                            id: string;
+                            name: string;
+                            plate: string;
+                            make: string;
+                            model: string;
+                            year: number | null;
+                            /** @enum {string} */
+                            fuel: "petrol" | "diesel" | "hybrid" | "electric" | "lpg" | "other";
+                            vin: string | null;
+                            memberIds: string[];
+                            notes: string | null;
+                            createdAt: number;
+                            updatedAt: number;
+                            before: {
                                 /** @description What the family calls it, e.g. "Family car" */
                                 name: string;
                                 plate: string;

@@ -6,6 +6,7 @@ import {
 	addPetPresenter,
 	addTreatmentPresenter,
 	archivePetPresenter,
+	changePetPresenter,
 	removeTreatmentPresenter,
 	updatePetPresenter,
 } from './presenters.js';
@@ -58,6 +59,7 @@ export default defineWebExtension({
 	],
 	drafts: [
 		updatePetPresenter,
+		changePetPresenter,
 		addPetPresenter,
 		addTreatmentPresenter,
 		removeTreatmentPresenter,

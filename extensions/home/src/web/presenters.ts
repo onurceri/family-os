@@ -125,6 +125,15 @@ export const updateHomePresenter = changePresenter<{ home?: { name?: string } }>
 	name: (input) => input.home?.name,
 });
 
+/** A change to some details of a home the assistant or an agent suggests. */
+export const changeHomePresenter = changePresenter<{ name?: string }>({
+	actionId: 'home.changeHome',
+	kindKey: 'home:kind_home',
+	titleKey: 'home:draft_title_change_home',
+	icon: House,
+	name: (input) => input.name,
+});
+
 /** A utility or subscription an agent suggests adding to a home. */
 export const addServicePresenter = changePresenter<{ provider?: string }>({
 	actionId: 'home.addService',

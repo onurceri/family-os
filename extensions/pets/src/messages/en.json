@@ -103,6 +103,7 @@
 	"archive_do": "Archive",
 	"treatment_add_first": "Add the first one",
 	"draft_title_add_pet": "Add a pet",
+	"draft_title_change_pet": "Change details of a pet",
 	"draft_title_update_pet": "Change a pet",
 	"draft_title_archive_pet": "Archive a pet",
 	"draft_title_add_treatment": "Add a treatment",

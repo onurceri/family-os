@@ -62,3 +62,12 @@ export const updateVehiclePresenter = changePresenter<{ vehicle?: { name?: strin
 	icon: Car,
 	name: (input) => input.vehicle?.name,
 });
+
+/** A change to some details of a vehicle the assistant or an agent suggests. */
+export const changeVehiclePresenter = changePresenter<{ name?: string }>({
+	actionId: 'vehicles.changeVehicle',
+	kindKey: 'vehicles:kind_vehicle',
+	titleKey: 'vehicles:draft_title_change_vehicle',
+	icon: Car,
+	name: (input) => input.name,
+});

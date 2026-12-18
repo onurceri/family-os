@@ -6,6 +6,7 @@ import {
 	addLogPresenter,
 	addVehiclePresenter,
 	archiveVehiclePresenter,
+	changeVehiclePresenter,
 	removeLogPresenter,
 	updateVehiclePresenter,
 } from './presenters.js';
@@ -58,6 +59,7 @@ export default defineWebExtension({
 	],
 	drafts: [
 		updateVehiclePresenter,
+		changeVehiclePresenter,
 		addVehiclePresenter,
 		addLogPresenter,
 		removeLogPresenter,

@@ -464,14 +464,14 @@ describe('who may change what', () => {
 		}
 	});
 
-	it('offers adding and completing to the AI, and nothing else', () => {
+	it('offers adding, changing and completing to the AI, and nothing else', () => {
 		expect(
 			k.ctx.actions
 				.aiCatalog()
 				.filter((a) => a.id.startsWith('records.'))
 				.map((a) => a.id)
 				.sort(),
-		).toEqual(['records.addObligation', 'records.completeObligation']);
+		).toEqual(['records.addObligation', 'records.completeObligation', 'records.updateObligation']);
 	});
 });
 

@@ -9,6 +9,7 @@ import {
 	archiveHomePresenter,
 	archiveItemPresenter,
 	archiveServicePresenter,
+	changeHomePresenter,
 	updateHomePresenter,
 	updateItemPresenter,
 } from './presenters.js';
@@ -74,6 +75,7 @@ export default defineWebExtension({
 	],
 	drafts: [
 		updateHomePresenter,
+		changeHomePresenter,
 		addServicePresenter,
 		addHomePresenter,
 		addItemPresenter,

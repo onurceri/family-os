@@ -7,6 +7,7 @@ Needs the permission **Ask the assistant**: Admins, Members and Supervised by de
 - **Look up** what you may see: calendar, tasks, shopping lists and more.
 - **Find by meaning** when [Search](search.md) is set up.
 - **Suggest changes**: "add milk and bread to the shopping list" gives a suggestion under the answer; nothing changes until someone approves.
+  Beyond the calendar, tasks and shopping it also suggests a new shopping list or a new name for one, a new pet, vehicle, home or utility, a changed detail of a pet, vehicle or home ("Pixel's chip number is …", "the Clio has a new plate"), a changed household duty or board note, and when the evening count of open chores is sent.
 
 Try: "What's on the calendar this week?", "Which tasks are still open?", "What is on the shopping list?"
 

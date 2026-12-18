@@ -78,6 +78,11 @@ export interface Case {
 	shopping?: Record<string, SeedItem[]>;
 	/** Open tasks: a title, or a task with a due date and an assignee. */
 	tasks?: (string | SeedTask)[];
+	/**
+	 * Other things the household keeps (a pet, a car, a home), each made by its action as the
+	 * system and named by `name` for the checks.
+	 */
+	things?: { name: string; action: string; input: Record<string, unknown> }[];
 	/** Extensions shipped with FamilyOS that this household has not installed. */
 	notInstalled?: string[];
 	/** How far the AI may use an area, for the areas this case changes. */
@@ -215,6 +220,13 @@ export async function seed(k: TestKernel, c: Case): Promise<Household> {
 			`task ${title}`,
 		);
 		seeded[title] = made.id;
+	}
+	for (const thing of c.things ?? []) {
+		const made = applied<{ id: string }>(
+			await k.runner.invoke(thing.action, thing.input, system),
+			`${thing.action} ${thing.name}`,
+		);
+		seeded[thing.name] = made.id;
 	}
 	for (const [n, draft] of (c.drafts ?? []).entries()) {
 		const by: Actor =

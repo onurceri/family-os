@@ -14,6 +14,7 @@ import { z } from 'zod';
 import {
 	AddLogSchema,
 	AddVehicleSchema,
+	ChangeVehicleSchema,
 	RECORD_KIND,
 	UpdateVehicleSchema,
 	VEHICLE_AUDIENCE,
@@ -143,6 +144,63 @@ export const updateVehicle = defineAction({
 		const patch = { ...fieldsOf(vehicle), updated_at: uow.clock.now() };
 		await tables(uow.db).updateTable('vehicles_vehicles').set(patch).where('id', '=', id).execute();
 		// Lists that span records ("Coming up", reminders) show the name.
+		if (patch.name !== row.name) {
+			await uow.run('records.renameRecord', {
+				recordId: id,
+				name: patch.name,
+				url: vehicleUrl(id),
+			});
+		}
+		uow.emit(vehicleChanged, { vehicleId: id });
+		return { ...toVehicle({ ...row, ...patch }), before };
+	},
+});
+
+/**
+ * Changes some details of a vehicle and keeps the rest, for the AI and agents: they send only
+ * what changes. Taken back by putting the whole vehicle as it was.
+ */
+export const changeVehicle = defineAction({
+	id: 'vehicles.changeVehicle',
+	target: ({ id }) => ({ table: 'vehicles_vehicles', id, liveColumn: 'archived_at' }),
+	title: 'Change some details of a vehicle',
+	draftTitle: 'vehicles:draft_title_change_vehicle',
+	input: ChangeVehicleSchema,
+	output: VehicleSchema.extend({ before: UpdateVehicleSchema.shape.vehicle }),
+	approval: { unless: vehiclesEdit.id },
+	// The vehicle by its name on record, whatever the caller called it.
+	async subject(ctx, { id }) {
+		const row = await tables(ctx.db)
+			.selectFrom('vehicles_vehicles')
+			.select('name')
+			.where('id', '=', id)
+			.where('archived_at', 'is', null)
+			.executeTakeFirst();
+		return row?.name ?? null;
+	},
+	undo: ({ id, before }) => ({
+		actionId: 'vehicles.updateVehicle',
+		input: { id, vehicle: before },
+	}),
+	ai: {
+		thing: 'vehicles.vehicles',
+		direct: true,
+		description:
+			'Change some details of a household vehicle: its name, plate, make, model, year, fuel, VIN, who drives it or notes.',
+		guidance:
+			'id is the vehicle’s reference; look it up first. Give only the fields that change and leave every other field out: a field left out stays as it is. memberIds are references of the people who drive it, the whole list as it should be. vehicleName is the vehicle as the person named it.',
+	},
+	async run(uow, { id, vehicleName: _vehicleName, ...given }) {
+		const row = await load(uow, id);
+		const before = UpdateVehicleSchema.shape.vehicle.parse(toVehicle(row));
+		const vehicle = VehicleFieldsSchema.parse({
+			...before,
+			...Object.fromEntries(Object.entries(given).filter(([, v]) => v !== undefined)),
+		});
+		if (given.memberIds !== undefined)
+			await assertActiveMembers(uow, vehicle.memberIds, 'memberIds');
+		const patch = { ...fieldsOf(vehicle), updated_at: uow.clock.now() };
+		await tables(uow.db).updateTable('vehicles_vehicles').set(patch).where('id', '=', id).execute();
 		if (patch.name !== row.name) {
 			await uow.run('records.renameRecord', {
 				recordId: id,

@@ -533,12 +533,11 @@ describe('clean-up when a photo cannot be deleted', () => {
 });
 
 describe('AI', () => {
-	it('offers posting as a proposal and reading the board as a tool, in its own area', () => {
+	it('offers posting and editing as a proposal and reading the board as a tool, in its own area', () => {
 		expect(k.ctx.actions.aiCatalog().map((a) => a.id)).toEqual(
-			expect.arrayContaining(['board.postNote']),
+			expect.arrayContaining(['board.postNote', 'board.editNote']),
 		);
 		for (const id of [
-			'board.editNote',
 			'board.removeNote',
 			'board.pinNote',
 			'board.moveNote',
