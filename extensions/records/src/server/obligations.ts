@@ -202,7 +202,6 @@ export const updateObligation = defineAction({
 	ai: {
 		thing: 'records.duties',
 		direct: true,
-		agentsOnly: true,
 		description:
 			'Change a duty of a record (a renewal, a service, an inspection): its title, due date, repeat, lead time, who does it or notes. Fields left out stay.',
 		guidance: 'Read the duty first; move the due date only when the person said so.',

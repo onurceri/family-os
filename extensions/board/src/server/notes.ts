@@ -313,7 +313,6 @@ export const editNote = defineAction({
 	ai: {
 		thing: 'board.notes',
 		direct: true,
-		agentsOnly: true,
 		description:
 			'Change the text, paper or last day of a note on the family board; what is left out stays.',
 		guidance: 'Only a note its author or a board manager may change; read the board first.',

@@ -57,7 +57,6 @@ export const addService = defineAction({
 	ai: {
 		thing: 'home.services',
 		direct: true,
-		agentsOnly: true,
 		description: 'Add a utility or subscription (electricity, internet, dues…) to a home.',
 		guidance: 'Only when asked; one service per provider and kind.',
 	},
@@ -162,7 +161,7 @@ export const listServices = defineRoute({
 	},
 });
 
-/** The same for an outside agent whose key opens utilities and subscriptions; no account numbers. */
+/** The same for the AI (the assistant, or an agent whose key opens them); no account numbers. */
 export const servicesForAgents = defineAction({
 	id: 'home.services',
 	title: 'The utilities and subscriptions',
@@ -177,7 +176,6 @@ export const servicesForAgents = defineAction({
 	ai: {
 		thing: 'home.services',
 		label: 'home:agent_read_services',
-		agentsOnly: true,
 		description:
 			'Lists the utilities and subscriptions of the homes (electricity, internet, streaming…) by kind and provider. Use it to find one before changing or archiving it.',
 	},

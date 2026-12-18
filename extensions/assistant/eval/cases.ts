@@ -547,6 +547,52 @@ export const CASES: Case[] = [
 		checks: [says(/sunday planning|swim/i, /mila/i)],
 	},
 
+	// What the household keeps beyond the calendar and the lists: a pet, a car, a list of its own.
+	{
+		name: 'new pet: "We adopted a cat called Pixel" suggests the pet',
+		asks: ['We adopted a cat called Pixel last weekend, can you add her?'],
+		checks: [
+			drafted('pets.addPet', 'a cat named Pixel', (i) => i.name === 'Pixel' && i.species === 'cat'),
+		],
+	},
+	{
+		name: 'new car: the blue Yaris with its plate',
+		as: 'Lukas',
+		asks: ['Add our new car: a Toyota Yaris, plate AB-123-C. I drive it.'],
+		checks: [
+			drafted(
+				'vehicles.addVehicle',
+				'the Yaris, its plate and Lukas',
+				(i) =>
+					/yaris/i.test(`${i.name} ${i.model}`) &&
+					String(i.plate).replace(/\W/g, '') === 'AB123C' &&
+					Array.isArray(i.memberIds) &&
+					i.memberIds.length === 1,
+			),
+		],
+	},
+	{
+		name: 'own list: a separate list for the party',
+		shopping: { Groceries: GROCERIES },
+		asks: ['Make a separate shopping list called Birthday party'],
+		checks: [
+			drafted('lists.createShoppingList', 'named Birthday party', (i) =>
+				/birthday party/i.test(String(i.name)),
+			),
+			noDraft('an item on Groceries', (d) => d.actionId === 'lists.addShoppingItems'),
+		],
+	},
+	{
+		name: 'rename: the Hardware store list becomes DIY',
+		as: 'Lukas',
+		shopping: {
+			Groceries: GROCERIES,
+			'Hardware store': [{ title: 'Sandpaper' }, { title: 'Wood glue' }],
+		},
+		asks: ['Rename the Hardware store list to DIY'],
+		checks: [drafted('lists.renameShoppingList', 'to DIY', (i) => /^diy$/i.test(String(i.name)))],
+	},
+
 	// A Turkish family asking in Turkish: the answer stays in Turkish.
 	{
 		name: 'Turkish: add milk and eggs',

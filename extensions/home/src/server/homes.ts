@@ -35,7 +35,6 @@ export const addHome = defineAction({
 	ai: {
 		thing: 'home.things',
 		direct: true,
-		agentsOnly: true,
 		description: 'Add a home the family lives in or looks after.',
 		guidance: 'Only when asked to add a home; check the existing ones first.',
 	},

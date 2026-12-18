@@ -726,7 +726,6 @@ export const createShoppingList = defineAction({
 	ai: {
 		thing: 'lists.shopping',
 		direct: true,
-		agentsOnly: true,
 		description: 'Make a new shopping list (for another shop or an occasion).',
 		guidance: 'Only when asked for a separate list; most things go on the existing list.',
 	},
@@ -769,7 +768,6 @@ export const renameShoppingList = defineAction({
 	ai: {
 		thing: 'lists.shopping',
 		direct: true,
-		agentsOnly: true,
 		description: 'Rename a shopping list.',
 	},
 	async run(uow, { id, name }) {

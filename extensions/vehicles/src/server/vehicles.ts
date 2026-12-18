@@ -69,7 +69,6 @@ export const addVehicle = defineAction({
 	ai: {
 		thing: 'vehicles.vehicles',
 		direct: true,
-		agentsOnly: true,
 		description:
 			'Add a household vehicle: its name and, when known, plate, make, model, year and who drives it. Only for a vehicle the family has; look at the vehicles first so none is added twice.',
 		guidance: 'memberIds are references of the people who drive it. Leave obligations out.',
@@ -362,7 +361,7 @@ export const getVehicle = defineRoute({
 	},
 });
 
-/** The log of a vehicle for an outside agent whose key opens it. */
+/** The log of a vehicle for the AI (the assistant, or an agent whose key opens it). */
 export const logsForAgents = defineAction({
 	id: 'vehicles.logs',
 	title: 'The service and repair log of a vehicle',
@@ -377,7 +376,6 @@ export const logsForAgents = defineAction({
 	ai: {
 		thing: 'vehicles.log',
 		label: 'vehicles:agent_read_logs',
-		agentsOnly: true,
 		description:
 			'Lists the services, repairs and other work done on a vehicle, newest first. Use it to find an entry before removing it.',
 	},

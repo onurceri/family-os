@@ -4,7 +4,7 @@ import { choresEdit, choresView } from './capabilities.ts';
 import { scheduleLeftToday } from './left-today.ts';
 import { loadLeftTodayTimes, SETTINGS_ROW, tables } from './store.ts';
 
-/** Offered only to agents, as a suggestion for someone who edits chores. */
+/** Offered to the AI, as a suggestion for someone who edits chores. */
 export const setLeftTodayTimes = defineAction({
 	id: 'chores.setLeftTodayTimes',
 	title: 'Set the times of the evening count of open chores',
@@ -17,7 +17,6 @@ export const setLeftTodayTimes = defineAction({
 	ai: {
 		thing: 'chores.chores',
 		direct: true,
-		agentsOnly: true,
 		description:
 			'Set when the evening count of open chores is sent (times of day, HH:MM, family time zone).',
 	},

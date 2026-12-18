@@ -73,7 +73,6 @@ export const addPet = defineAction({
 	ai: {
 		thing: 'pets.pets',
 		direct: true,
-		agentsOnly: true,
 		description:
 			'Add a household pet: its name, species and, when known, breed, sex, birth date, vet and who looks after it. Only for a pet the family has; look at the pets first so none is added twice.',
 		guidance:
@@ -400,7 +399,7 @@ export const getPet = defineRoute({
 	},
 });
 
-/** The treatments of a pet for an outside agent whose key opens them. */
+/** The treatments of a pet for the AI (the assistant, or an agent whose key opens them). */
 export const treatmentsForAgents = defineAction({
 	id: 'pets.treatments',
 	title: 'The treatments of a pet',
@@ -415,7 +414,6 @@ export const treatmentsForAgents = defineAction({
 	ai: {
 		thing: 'pets.treatments',
 		label: 'pets:agent_read_treatments',
-		agentsOnly: true,
 		description:
 			'Lists the vaccinations, parasite treatments, checkups and medication a pet was given, newest first. Use it to find one before removing it or taking it back.',
 	},
