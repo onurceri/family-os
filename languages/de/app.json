@@ -1848,6 +1848,7 @@
 	"agent_read_email_senders": "Sehen, wer dem Posteingang mailen darf",
 	"agent_read_theme_packs": "Die installierten Designpakete sehen",
 	"agent_read_language_packs": "Die installierten Sprachpakete sehen",
+	"agent_read_languages": "Die Sprachen sehen, die FamilyOS spricht",
 	"agent_read_extensions": "Die Erweiterungen und welche aktiv sind sehen",
 	"agent_read_feature_states": "Sehen, welche Erweiterungen eingeschaltet sind",
 	"agent_read_ai_settings": "Die KI-Einstellungen sehen"

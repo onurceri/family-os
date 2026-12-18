@@ -1231,6 +1231,15 @@ describe('keys that choose their areas', () => {
 		expect(kept.some((d) => d.input.includes('private-secret'))).toBe(false);
 	});
 
+	it('lists the languages a person may choose for a key that opens their own settings', async () => {
+		const { key } = await owner();
+		const agent = await key({ 'core.mySettings': 'read' });
+		const res = text(await rpc(agent.secret, legacyCall('core_languages', {})));
+		expect(res).toContain('"code":"en"');
+		const other = await key({ 'calendar.events': 'read' });
+		expect(toolNames(await rpc(other.secret, legacyList))).not.toContain('core_languages');
+	});
+
 	it('puts something in the Inbox for an agent, which makes up no reference for it', async () => {
 		const { key } = await owner();
 		const agent = await key({ 'inbox.items': 'propose' });

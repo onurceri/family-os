@@ -1848,6 +1848,7 @@
 	"agent_read_email_senders": "Gelen kutusuna kimin e-posta atabildiğini gör",
 	"agent_read_theme_packs": "Kurulu tema paketlerini gör",
 	"agent_read_language_packs": "Kurulu dil paketlerini gör",
+	"agent_read_languages": "FamilyOS’un konuşabildiği dilleri gör",
 	"agent_read_extensions": "Eklentileri ve hangilerinin açık olduğunu gör",
 	"agent_read_feature_states": "Hangi eklentilerin açık olduğunu gör",
 	"agent_read_ai_settings": "Yapay zekâ ayarlarını gör"

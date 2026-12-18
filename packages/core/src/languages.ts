@@ -245,6 +245,33 @@ export function createLanguages(deps: LanguagesDeps) {
 		},
 	});
 
+	/** Every language the person or the family may choose, for an agent: the code the choice takes. */
+	const languagesForAgents = defineAction({
+		id: 'core.languages',
+		title: 'The languages FamilyOS can speak',
+		input: z.object({}),
+		output: z.object({
+			languages: z.array(LanguageSchema.pick({ code: true, name: true, nativeName: true })),
+		}),
+		readOnly: true,
+		requires: CORE_CAPABILITIES.notificationsReceive.id,
+		ai: {
+			agentsOnly: true,
+			thing: 'core.mySettings',
+			label: 'app:agent_read_languages',
+			description:
+				'Lists the languages FamilyOS can speak (built in and installed), by code, English name and own name. Use it to find the code a language choice takes.',
+		},
+		async run() {
+			return {
+				languages: deps
+					.languages()
+					.list()
+					.map(({ code, name, nativeName }) => ({ code, name, nativeName })),
+			};
+		},
+	});
+
 	/** The packs an admin added, which are the ones that can be removed, for an agent. */
 	const installedPacks = defineAction({
 		id: 'core.installedLanguagePacks',
@@ -300,7 +327,7 @@ export function createLanguages(deps: LanguagesDeps) {
 	});
 
 	return {
-		actions: [installedPacks, install, remove, installFromUrl],
+		actions: [languagesForAgents, installedPacks, install, remove, installFromUrl],
 		routes: [list, fetchState, catalogs],
 		jobs: [fetchPack],
 		events: [languagesChanged, familySettingsChanged],

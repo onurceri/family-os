@@ -1876,6 +1876,7 @@
 	"agent_read_email_senders": "Ver quién puede escribir a la bandeja de entrada",
 	"agent_read_theme_packs": "Ver los paquetes de tema instalados",
 	"agent_read_language_packs": "Ver los paquetes de idioma instalados",
+	"agent_read_languages": "Ver los idiomas que habla FamilyOS",
 	"agent_read_extensions": "Ver las extensiones y cuáles están activas",
 	"agent_read_feature_states": "Ver qué extensiones están activadas",
 	"agent_read_ai_settings": "Ver los ajustes de la IA"

@@ -1848,6 +1848,7 @@
 	"agent_read_email_senders": "See who may mail the Inbox",
 	"agent_read_theme_packs": "See the installed theme packs",
 	"agent_read_language_packs": "See the installed language packs",
+	"agent_read_languages": "See the languages FamilyOS can speak",
 	"agent_read_extensions": "See the extensions and which are on",
 	"agent_read_feature_states": "See which extensions are on",
 	"agent_read_ai_settings": "See the AI settings"

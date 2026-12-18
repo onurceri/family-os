@@ -1848,6 +1848,7 @@
 	"agent_read_email_senders": "Zien wie de Inbox mag mailen",
 	"agent_read_theme_packs": "De geïnstalleerde themapakketten zien",
 	"agent_read_language_packs": "De geïnstalleerde taalpakketten zien",
+	"agent_read_languages": "De talen zien die FamilyOS spreekt",
 	"agent_read_extensions": "De extensies zien en welke aan staan",
 	"agent_read_feature_states": "Zien welke extensies aan staan",
 	"agent_read_ai_settings": "De AI-instellingen zien"
