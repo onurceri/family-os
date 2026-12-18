@@ -276,6 +276,11 @@ export interface ActionTarget {
 	/** A column that is set once the row is archived or deleted (`archived_at`). */
 	liveColumn?: string;
 	/**
+	 * The action writes the row when it is not there (a settings row written the first time, an
+	 * address added or replaced), so a missing row never makes a suggestion about it gone.
+	 */
+	mayBeNew?: boolean;
+	/**
 	 * An integer column that counts every write of the row (starts at 0, a trigger bumps it).
 	 * A caller that names the version it read (`ifMatch`) is refused with `precondition_failed`
 	 * when the row has moved on.

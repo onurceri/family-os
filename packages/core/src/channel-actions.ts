@@ -83,7 +83,8 @@ export function createChannelActions(deps: {
 		output: BackupEncryptionStatusSchema,
 		requires: CORE_CAPABILITIES.settingsManage.id,
 		approval: 'ai',
-		target: () => ({ table: 'backup_settings', id: '1' }),
+		// The row is written the first time; a family that never chose has none yet.
+		target: () => ({ table: 'backup_settings', id: '1', mayBeNew: true }),
 		async prepare(input, actor) {
 			person(actor);
 			if (input.mode === 'recipient' && !(await deps.backups.isRecipient(input.recipient)))
@@ -173,7 +174,13 @@ export function createChannelActions(deps: {
 		output: EmailSenderSchema,
 		requires: CORE_CAPABILITIES.settingsManage.id,
 		approval: 'ai',
-		target: (input) => ({ table: 'email_senders', idColumn: 'address', id: input.address }),
+		// It adds an address as often as it replaces one.
+		target: (input) => ({
+			table: 'email_senders',
+			idColumn: 'address',
+			id: input.address,
+			mayBeNew: true,
+		}),
 		async run(uow, input) {
 			person(uow.actor);
 			// Mail from this address acts as that member's share, so it must be someone in the family.
@@ -230,7 +237,12 @@ export function createChannelActions(deps: {
 	const unlinkTelegram = defineAction({
 		id: 'core.unlinkTelegram',
 		draftTitle: 'app:draft_title_unlink_telegram',
-		ai: { agentsOnly: true, thing: 'core.myRemove', description: 'Unlink my Telegram account' },
+		ai: {
+			agentsOnly: true,
+			thing: 'core.myRemove',
+			addressToMember: true,
+			description: 'Unlink my Telegram account',
+		},
 		title: 'Unlink my Telegram account',
 		input: z.object({}),
 		output: z.object({}),

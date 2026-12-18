@@ -143,6 +143,7 @@ describe('nulls from a model', () => {
 				task: { title: 'Pay', notes: null },
 				listId: null,
 				tags: [{ name: 'a', color: null }],
+				location: null,
 			},
 			draftTitle: 'Change a task',
 			schema: schemaOf(
@@ -150,6 +151,8 @@ describe('nulls from a model', () => {
 					task: z.object({ title: z.string(), notes: z.string().nullable() }),
 					listId: idSchema('shop_list').optional(),
 					tags: z.array(z.object({ name: z.string(), color: z.string().nullable() })),
+					// A field it may leave out: a null here means "leave it", not "clear it".
+					location: z.string().nullable().optional(),
 				}),
 			),
 		});

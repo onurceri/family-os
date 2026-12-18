@@ -344,7 +344,12 @@ export const setPoints = defineAction({
 export const setGoal = defineAction({
 	id: 'chores.setGoal',
 	draftTitle: 'chores:draft_title_set_goal',
-	ai: { agentsOnly: true, thing: 'chores.points', description: 'Choose the reward to save for' },
+	ai: {
+		agentsOnly: true,
+		thing: 'chores.points',
+		addressToMember: true,
+		description: 'Choose the reward to save for',
+	},
 	title: 'Choose the reward to save for',
 	input: SetGoalSchema,
 	output: SetGoalSchema,

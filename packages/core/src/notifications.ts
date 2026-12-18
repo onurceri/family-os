@@ -425,6 +425,7 @@ export function createNotifications(deps: NotificationsDeps) {
 		ai: {
 			agentsOnly: true,
 			thing: 'core.myNotifications',
+			addressToMember: true,
 			description: 'Mark notifications as read',
 		},
 		title: 'Mark notifications as read',

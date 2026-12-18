@@ -305,7 +305,6 @@
 	"draft_title_update_tag": "Einen Kalender-Tag ändern",
 	"draft_title_delete_tag": "Einen Kalender-Tag löschen",
 	"draft_title_revoke_feed": "Eine geheime Kalenderadresse stoppen",
-	"draft_title_add_subscription": "Einen Kalender abonnieren",
 	"draft_title_update_subscription": "Einen abonnierten Kalender ändern",
 	"draft_title_remove_subscription": "Einen abonnierten Kalender entfernen",
 	"draft_title_refresh_subscription": "Einen abonnierten Kalender jetzt abrufen",

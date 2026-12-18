@@ -321,7 +321,6 @@
 	"draft_title_update_tag": "Cambiar una etiqueta del calendario",
 	"draft_title_delete_tag": "Eliminar una etiqueta del calendario",
 	"draft_title_revoke_feed": "Detener una dirección secreta del calendario",
-	"draft_title_add_subscription": "Suscribirse a un calendario",
 	"draft_title_update_subscription": "Cambiar un calendario suscrito",
 	"draft_title_remove_subscription": "Quitar un calendario suscrito",
 	"draft_title_refresh_subscription": "Actualizar ahora un calendario suscrito",

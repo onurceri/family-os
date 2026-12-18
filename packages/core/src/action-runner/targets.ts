@@ -104,7 +104,7 @@ export function createTargets(deps: ActionRunnerDeps, { readContext }: Admission
 		if (!def.target) return false;
 		try {
 			const target = def.target(input);
-			if (!target) return false;
+			if (!target || target.mayBeNew) return false;
 			const tables = deps.views
 				.db(ownerOf(def.id), deps.db)
 				.withTables<Record<string, RowWithId>>();

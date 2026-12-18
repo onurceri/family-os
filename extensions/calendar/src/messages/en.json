@@ -305,7 +305,6 @@
 	"draft_title_update_tag": "Change a calendar tag",
 	"draft_title_delete_tag": "Delete a calendar tag",
 	"draft_title_revoke_feed": "Stop a secret calendar address",
-	"draft_title_add_subscription": "Subscribe to a calendar",
 	"draft_title_update_subscription": "Change a subscribed calendar",
 	"draft_title_remove_subscription": "Remove a subscribed calendar",
 	"draft_title_refresh_subscription": "Fetch a subscribed calendar now",

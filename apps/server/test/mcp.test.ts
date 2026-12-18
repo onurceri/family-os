@@ -1068,6 +1068,49 @@ describe('keys that choose their areas', () => {
 		expect(adminId).toBeTruthy();
 	});
 
+	it('checks an approved suggestion as a direct change, and never keeps a calendar address in one', async () => {
+		const { adminId, key } = await owner();
+		const agent = await key({
+			'core.backups': 'propose',
+			'core.mail': 'propose',
+			'calendar.subscriptions': 'propose',
+		});
+		const run = async (name: string, args: unknown = {}) =>
+			text(await rpc(agent.secret, legacyCall(name, args)));
+		expect(
+			await run('core_setBackupEncryption', { mode: 'recipient', recipient: 'not-an-age-key' }),
+		).toContain('"status":"drafted"');
+		const drafts = (await runtime.handle.db
+			.selectFrom('core_drafts' as never)
+			.selectAll()
+			.execute()) as unknown as { id: string; action_id: string }[];
+		const draft = drafts.find((d) => d.action_id === 'core.setBackupEncryption');
+		await expect(
+			runtime.kernel.runner.approveDraft(draft?.id ?? '', memberActor(adminId, 'admin')),
+		).rejects.toMatchObject({ code: 'bad_request' });
+
+		// A new address to accept mail from is a suggestion, though no row names it yet.
+		const member = /"(member:[0-9a-f]+)"/.exec(await run('family_listPeople'))?.[1];
+		expect(
+			await run('core_addEmailSender', { address: 'grandma@example.com', memberId: member }),
+		).toContain('"status":"drafted"');
+
+		const tools = toolNames(await rpc(agent.secret, legacyList));
+		expect(tools).not.toContain('calendar_addSubscription');
+		expect(tools).toContain('calendar_updateSubscription');
+		expect(
+			await run('calendar_updateSubscription', {
+				id: 'cal_sub:0000000000',
+				url: 'https://calendar.example.com/private-secret/basic.ics',
+			}),
+		).not.toContain('"status":"drafted"');
+		const kept = (await runtime.handle.db
+			.selectFrom('core_drafts' as never)
+			.selectAll()
+			.execute()) as unknown as { input: string }[];
+		expect(kept.some((d) => d.input.includes('private-secret'))).toBe(false);
+	});
+
 	it('puts something in the Inbox for an agent, which makes up no reference for it', async () => {
 		const { key } = await owner();
 		const agent = await key({ 'inbox.items': 'propose' });

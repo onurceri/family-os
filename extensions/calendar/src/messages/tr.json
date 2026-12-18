@@ -305,7 +305,6 @@
 	"draft_title_update_tag": "Bir takvim etiketini değiştir",
 	"draft_title_delete_tag": "Bir takvim etiketini sil",
 	"draft_title_revoke_feed": "Gizli bir takvim adresini durdur",
-	"draft_title_add_subscription": "Bir takvime abone ol",
 	"draft_title_update_subscription": "Abone olunan bir takvimi değiştir",
 	"draft_title_remove_subscription": "Abone olunan bir takvimi kaldır",
 	"draft_title_refresh_subscription": "Abone olunan bir takvimi şimdi getir",

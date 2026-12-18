@@ -223,9 +223,9 @@ function takesNull(node: unknown): boolean {
 }
 
 /**
- * Puts back the nulls `repairInput` left out where the schema takes null. Models often send null
- * for a field they mean to leave out, which repair forgives; but a field that must be given and
- * may be empty (a whole record's `notes: null`) needs its null.
+ * Puts back the nulls `repairInput` left out where the schema requires the field and takes null.
+ * Models often send null for a field they mean to leave out, which repair forgives; but a field
+ * that must be given and may be empty (a whole record's `notes: null`) needs its null.
  */
 function keepNulls(original: unknown, repaired: unknown, schema: unknown): unknown {
 	if (Array.isArray(original) && Array.isArray(repaired)) {
@@ -245,11 +245,16 @@ function keepNulls(original: unknown, repaired: unknown, schema: unknown): unkno
 			{},
 			...branches(schema).map((o) => (o.properties as JsonSchema | undefined) ?? {}),
 		) as JsonSchema;
+		// Only where the field must be given: in a change of some fields, a null the model sends
+		// for one it leaves alone would otherwise clear it.
+		const required = new Set(
+			branches(schema).flatMap((o) => (Array.isArray(o.required) ? (o.required as string[]) : [])),
+		);
 		const out: Record<string, unknown> = { ...(repaired as Record<string, unknown>) };
 		for (const [key, v] of Object.entries(original)) {
 			const sub = properties[key];
 			if (v === null) {
-				if (takesNull(sub)) out[key] = null;
+				if (required.has(key) && takesNull(sub)) out[key] = null;
 			} else if (key in out) out[key] = keepNulls(v, out[key], sub);
 		}
 		return out;

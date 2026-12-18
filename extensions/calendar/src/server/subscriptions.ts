@@ -1,4 +1,5 @@
 import {
+	AGENT_NEVER,
 	assertActiveMembers,
 	defineAction,
 	defineJob,
@@ -124,17 +125,13 @@ async function loadSubscription(db: UnitOfWork['db'], id: string) {
 
 export const addSubscription = defineAction({
 	id: 'calendar.addSubscription',
-	draftTitle: 'calendar:draft_title_add_subscription',
-	ai: {
-		agentsOnly: true,
-		thing: 'calendar.subscriptions',
-		description: 'Subscribe to an external calendar (read-only)',
-	},
+	// Its address is a secret: a suggestion would keep it in plain text for every approver.
+	agent: AGENT_NEVER.outside,
 	title: 'Subscribe to an external calendar (read-only)',
 	input: AddSubscriptionInputSchema,
 	output: SubscriptionSchema,
 	requires: calendarManage.id,
-	approval: 'ai',
+	approval: 'never',
 	async run(uow, input) {
 		const host = feedHost(input.url, input.allowLocal);
 		if (!host) throw new FamosError('bad_request', BAD_ADDRESS);
@@ -187,6 +184,11 @@ export const updateSubscription = defineAction({
 	output: SubscriptionSchema,
 	requires: calendarManage.id,
 	approval: 'ai',
+	// A new address is a secret, which a suggestion would keep in plain text for every approver.
+	refuseProposal: async (_ctx, input) =>
+		input.url === undefined
+			? null
+			: 'A calendar’s address is a secret; the person changes it in FamilyOS.',
 	async run(uow, input) {
 		const current = await loadSubscription(uow.db, input.id);
 		await assertActiveMembers(uow, input.memberIds ?? [], 'memberIds');
