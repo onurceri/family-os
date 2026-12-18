@@ -382,5 +382,21 @@
 	"grant_alarm_arm": "Het alarm inschakelen (nooit uitschakelen)",
 	"kind_home_thing": "Huis",
 	"draft_operation": "Wat het doet",
-	"draft_value": "Instellen op"
+	"draft_value": "Instellen op",
+	"agent_thing_home": "Wat er thuis aan staat",
+	"agent_thing_home_what": "Wat aan staat, de temperaturen, de stand van het alarm",
+	"agent_thing_setup": "Instellingen",
+	"agent_thing_setup_what": "Wat FamilyOS toont en mag schakelen, telefoons voor meldingen",
+	"agent_thing_remove": "Verwijderen",
+	"agent_thing_remove_what": "Vraagt het je altijd eerst",
+	"draft_title_check": "De Home Assistant-verbinding controleren",
+	"draft_title_disconnect": "Home Assistant ontkoppelen",
+	"draft_title_add_item": "Een Home Assistant-item tonen",
+	"draft_title_rename_item": "Een Home Assistant-item hernoemen",
+	"draft_title_remove_item": "Een Home Assistant-item niet meer tonen",
+	"draft_title_move_item": "Een Home Assistant-item verplaatsen",
+	"draft_title_link_person": "Een lid aan een Home Assistant-persoon koppelen",
+	"draft_title_unlink_person": "Een lid van Home Assistant ontkoppelen",
+	"draft_title_set_notify_target": "De telefoon van een lid voor berichten kiezen",
+	"agent_read_home": "Zien wat er thuis aan en uit staat"
 }

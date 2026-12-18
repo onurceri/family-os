@@ -124,6 +124,8 @@ export const findEvents = defineAction({
 	readOnly: true,
 	requires: calendarView.id,
 	ai: {
+		thing: 'calendar.events',
+		label: 'calendar:agent_read_events',
 		description:
 			'Finds what is on the family calendar between two dates (inclusive), repeating events expanded and subscribed calendars included, in time order. Events of today say whether they are past, happening now or upcoming. To find one thing, give a short `text` from its title. Use it for "what is on this week / on Saturday / is the dentist booked" questions.',
 		guidance:

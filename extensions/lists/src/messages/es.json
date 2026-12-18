@@ -230,5 +230,17 @@
 	"draft_title_clear_bought": "Vaciar los artículos comprados",
 	"draft_title_create_shopping_list": "Crear una lista de la compra",
 	"draft_title_rename_shopping_list": "Renombrar una lista de la compra",
-	"draft_title_archive_shopping_list": "Quitar una lista de la compra"
+	"draft_title_archive_shopping_list": "Quitar una lista de la compra",
+	"agent_thing_tasks": "Tareas",
+	"agent_thing_tasks_what": "Tareas, quién las hace, cuándo",
+	"agent_thing_shopping": "Compras",
+	"agent_thing_shopping_what": "Listas de la compra y artículos",
+	"agent_thing_remove": "Borrar y quitar",
+	"agent_thing_remove_what": "Siempre te pregunta antes",
+	"draft_title_reopen_task": "Reabrir una tarea",
+	"draft_title_update_shopping_item": "Cambiar un artículo de la compra",
+	"draft_title_restore_shopping_item": "Volver a poner un artículo de la compra",
+	"draft_title_restore_shopping_items": "Volver a poner artículos de la compra",
+	"agent_read_tasks": "Ver las tareas pendientes",
+	"agent_read_shopping": "Ver las listas de la compra"
 }

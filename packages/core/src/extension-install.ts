@@ -1,6 +1,5 @@
 import {
 	type Actor,
-	AGENT_NEVER,
 	type DbExecutor,
 	defineAction,
 	defineEvent,
@@ -379,7 +378,8 @@ export function createExtensionInstall(deps: ExtensionInstallDeps) {
 
 	const install = defineAction({
 		id: 'core.installExtension',
-		agent: AGENT_NEVER.admin,
+		draftTitle: 'app:draft_title_install_extension',
+		ai: { agentsOnly: true, thing: 'core.extensions', description: 'Install an extension' },
 		title: 'Install an extension',
 		description:
 			'Installs a package this server offers (`extensionId`), or one uploaded with core.uploadExtensionPackage (`staged`: its digest).',
@@ -389,7 +389,7 @@ export function createExtensionInstall(deps: ExtensionInstallDeps) {
 		]),
 		output: ChangeOutputSchema,
 		requires: CORE_CAPABILITIES.extensionsManage.id,
-		approval: 'never',
+		approval: 'ai',
 		// Putting a package in place is the action's one effect outside the database. It is
 		// idempotent (a shipped package is already there, a staged one is moved once) and the
 		// installed set commits with it.
@@ -448,12 +448,17 @@ export function createExtensionInstall(deps: ExtensionInstallDeps) {
 
 	const uninstall = defineAction({
 		id: 'core.uninstallExtension',
-		agent: AGENT_NEVER.admin,
+		draftTitle: 'app:draft_title_uninstall_extension',
+		ai: {
+			agentsOnly: true,
+			thing: 'core.extensions',
+			description: 'Uninstall an extension (its data is kept)',
+		},
 		title: 'Uninstall an extension (its data is kept)',
 		input: z.object({ extensionId: z.string().max(64) }),
 		output: ChangeOutputSchema,
 		requires: CORE_CAPABILITIES.extensionsManage.id,
-		approval: 'never',
+		approval: 'ai',
 		async run(uow, input) {
 			assertPerson(uow.actor, 'uninstall extensions');
 			const packages = packagesById();
@@ -487,12 +492,13 @@ export function createExtensionInstall(deps: ExtensionInstallDeps) {
 
 	const restart = defineAction({
 		id: 'core.restartServer',
-		agent: AGENT_NEVER.admin,
+		draftTitle: 'app:draft_title_restart_server',
+		ai: { agentsOnly: true, thing: 'core.extensions', description: 'Restart the server' },
 		title: 'Restart the server',
 		input: z.object({}),
 		output: z.object({ requestedAt: z.number() }),
 		requires: CORE_CAPABILITIES.extensionsManage.id,
-		approval: 'never',
+		approval: 'ai',
 		async run(uow) {
 			assertPerson(uow.actor, 'restart the server');
 			const at = uow.clock.now();

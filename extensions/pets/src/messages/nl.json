@@ -107,5 +107,13 @@
 	"draft_title_archive_pet": "Een huisdier archiveren",
 	"draft_title_add_treatment": "Een behandeling toevoegen",
 	"draft_title_remove_treatment": "Een behandeling verwijderen",
-	"draft_title_undo_treatment": "Toegevoegde behandeling terugdraaien"
+	"draft_title_undo_treatment": "Toegevoegde behandeling terugdraaien",
+	"agent_thing_pets": "Huisdieren",
+	"agent_thing_pets_what": "Huisdieren en hun gegevens",
+	"agent_thing_treatments": "Behandelingen",
+	"agent_thing_treatments_what": "Vaccinaties, medicijnen, controles",
+	"agent_thing_remove": "Verwijderen",
+	"agent_thing_remove_what": "Vraagt het je altijd eerst",
+	"agent_read_pets": "De huisdieren zien",
+	"agent_read_treatments": "De behandelingen van een huisdier zien"
 }

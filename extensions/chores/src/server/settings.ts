@@ -15,6 +15,8 @@ export const setLeftTodayTimes = defineAction({
 	approval: 'ai',
 	undo: ({ before }) => (before ? { actionId: 'chores.setLeftTodayTimes', input: before } : null),
 	ai: {
+		thing: 'chores.chores',
+		direct: true,
 		agentsOnly: true,
 		description:
 			'Set when the evening count of open chores is sent (times of day, HH:MM, family time zone).',

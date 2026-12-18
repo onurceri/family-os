@@ -99,7 +99,7 @@ export const deleteFileJob = defineJob({
 
 export const deletePhoto = defineAction({
 	id: 'ambient.deletePhoto',
-	agent: AGENT_NEVER.remove,
+	agent: { never: 'It needs to see the photo; a person removes it in FamilyOS.' },
 	title: 'Remove a photo from the display photos',
 	input: z.object({ id: PhotoIdSchema }),
 	output: z.object({ removed: z.boolean() }),

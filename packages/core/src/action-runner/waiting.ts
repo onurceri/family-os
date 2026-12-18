@@ -113,7 +113,7 @@ export function createWaiting(
 			} catch {
 				// An input stored by another version may not fit today's shape: it is not judged.
 			}
-			if (!target) continue;
+			if (!target || target.mayBeNew) continue;
 			const extension = ownerOf(def.id);
 			const idColumn = target.idColumn ?? 'id';
 			const key = `${extension}:${target.table}:${idColumn}:${target.liveColumn ?? ''}`;

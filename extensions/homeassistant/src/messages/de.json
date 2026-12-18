@@ -382,5 +382,21 @@
 	"grant_alarm_arm": "Alarmanlage scharf schalten (nie entschärfen)",
 	"kind_home_thing": "Zuhause",
 	"draft_operation": "Was es tut",
-	"draft_value": "Einstellen auf"
+	"draft_value": "Einstellen auf",
+	"agent_thing_home": "Was zu Hause läuft",
+	"agent_thing_home_what": "Was an ist, Temperaturen, Zustand der Alarmanlage",
+	"agent_thing_setup": "Einrichtung",
+	"agent_thing_setup_what": "Was FamilyOS zeigt und schalten darf, Telefone für Hinweise",
+	"agent_thing_remove": "Löschen und entfernen",
+	"agent_thing_remove_what": "Fragt dich immer zuerst",
+	"draft_title_check": "Die Home-Assistant-Verbindung prüfen",
+	"draft_title_disconnect": "Home Assistant trennen",
+	"draft_title_add_item": "Ein Home-Assistant-Element zeigen",
+	"draft_title_rename_item": "Ein Home-Assistant-Element umbenennen",
+	"draft_title_remove_item": "Ein Home-Assistant-Element nicht mehr zeigen",
+	"draft_title_move_item": "Ein Home-Assistant-Element verschieben",
+	"draft_title_link_person": "Ein Mitglied mit einer Home-Assistant-Person verknüpfen",
+	"draft_title_unlink_person": "Ein Mitglied von Home Assistant trennen",
+	"draft_title_set_notify_target": "Das Telefon eines Mitglieds für Nachrichten wählen",
+	"agent_read_home": "Sehen, was zu Hause an und aus ist"
 }

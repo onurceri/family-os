@@ -1,5 +1,5 @@
 import { type AddObligationInput, scheduleOf } from '@famos/ext-records/contract';
-import { AGENT_NEVER, defineAction, defineRoute, FamosError, storedAsWhole } from '@famos/sdk';
+import { defineAction, defineRoute, FamosError, storedAsWhole } from '@famos/sdk';
 import { z } from 'zod';
 import {
 	AddHomeSchema,
@@ -33,6 +33,8 @@ export const addHome = defineAction({
 	approval: { unless: homeEdit.id },
 	undo: ({ id }) => ({ actionId: 'home.archiveHome', input: { id } }),
 	ai: {
+		thing: 'home.things',
+		direct: true,
 		agentsOnly: true,
 		description: 'Add a home the family lives in or looks after.',
 		guidance: 'Only when asked to add a home; check the existing ones first.',
@@ -92,6 +94,8 @@ export const updateHome = defineAction({
 	undo: ({ id, before }) =>
 		before ? { actionId: 'home.updateHome', input: { id, home: before } } : null,
 	ai: {
+		thing: 'home.things',
+		direct: true,
 		agentsOnly: true,
 		description: "Change a home's name, address, tenure or notes. Give every field.",
 		guidance: 'Read the home first and keep the fields the person did not ask to change.',
@@ -116,7 +120,7 @@ export const updateHome = defineAction({
  */
 export const archiveHome = defineAction({
 	id: 'home.archiveHome',
-	agent: AGENT_NEVER.remove,
+	ai: { agentsOnly: true, thing: 'home.remove', description: 'Archive a home' },
 	target: ({ id }) => ({ table: 'home_homes', id, liveColumn: 'archived_at' }),
 	title: 'Archive a home',
 	draftTitle: 'home:draft_title_archive_home',

@@ -1,6 +1,5 @@
 import {
 	type Actor,
-	AGENT_NEVER,
 	defineAction,
 	defineCapability,
 	defineEvent,
@@ -10,6 +9,7 @@ import {
 	FileResponseSchema,
 	isFamosError,
 	MalformedImageError,
+	memberBehind,
 	personPresent,
 	type ShareTarget,
 	STRIPPED_TYPES,
@@ -129,11 +129,13 @@ async function load(uow: UnitOfWork, id: string) {
  */
 export const addItem = defineAction({
 	id: 'inbox.addItem',
-	agent: AGENT_NEVER.quickAdd,
+	draftTitle: 'inbox:draft_title_add_item',
+	ai: { agentsOnly: true, thing: 'inbox.items', description: 'Put something in the Family Inbox' },
 	title: 'Put something in the Family Inbox',
 	input: z
 		.object({
-			id: InboxItemIdSchema,
+			/** Given by the app, which stores the files under it first; made here when left out. */
+			id: InboxItemIdSchema.optional(),
 			channel: ChannelSchema,
 			title: z.string().trim().max(300).optional(),
 			text: z.string().trim().max(20_000).optional(),
@@ -148,17 +150,16 @@ export const addItem = defineAction({
 		.refine((v) => !v.fileTo || v.files.length > 0, {
 			message: 'There is nothing to file: add a photo or a document',
 		})
-		.refine((v) => v.files.every((f) => f.key.startsWith(`inbox/${v.id}/`)), {
+		.refine((v) => v.files.every((f) => v.id && f.key.startsWith(`inbox/${v.id}/`)), {
 			message: 'Files must belong to this item',
 		}),
 	output: InboxItemSchema,
 	requires: inboxShare.id,
-	approval: 'never',
+	approval: 'ai',
 	async run(uow, input) {
 		const db = tables(uow.db);
-		if (
-			await db.selectFrom('inbox_items').select('id').where('id', '=', input.id).executeTakeFirst()
-		) {
+		const id = input.id ?? uow.ids.next('inbox_item');
+		if (await db.selectFrom('inbox_items').select('id').where('id', '=', id).executeTakeFirst()) {
 			throw new FamosError('conflict', 'This inbox item already exists');
 		}
 		const now = uow.clock.now();
@@ -173,7 +174,7 @@ export const addItem = defineAction({
 			files.reduce((sum, f) => sum + f.size, 0),
 		);
 		const row = {
-			id: input.id,
+			id,
 			channel: input.channel,
 			title: input.title || null,
 			text: input.text || null,
@@ -201,16 +202,12 @@ export const addItem = defineAction({
 		await db.insertInto('inbox_items').values(row).execute();
 		if (input.fileTo) {
 			// Filed by hand: no job, so no model ever reads it.
-			await fileOnRecord(uow, input.id, files, input.fileTo);
+			await fileOnRecord(uow, id, files, input.fileTo);
 		} else {
-			await uow.enqueue(
-				PROCESS_JOB,
-				{ itemId: input.id },
-				{ dedupeKey: `${PROCESS_JOB}:${input.id}:0` },
-			);
+			await uow.enqueue(PROCESS_JOB, { itemId: id }, { dedupeKey: `${PROCESS_JOB}:${id}:0` });
 		}
-		await uow.ai.reindex(ITEM_KIND, input.id);
-		uow.emit(itemChanged, { itemId: input.id, memberId: row.created_by });
+		await uow.ai.reindex(ITEM_KIND, id);
+		uow.emit(itemChanged, { itemId: id, memberId: row.created_by });
 		return toItem(row);
 	},
 });
@@ -221,12 +218,13 @@ export const addItem = defineAction({
  */
 export const fileItem = defineAction({
 	id: 'inbox.fileItem',
-	agent: AGENT_NEVER.quickAdd,
+	draftTitle: 'inbox:draft_title_file_item',
+	ai: { agentsOnly: true, thing: 'inbox.items', description: 'File an inbox item on a record' },
 	title: 'File an inbox item on a record',
 	input: z.object({ id: InboxItemIdSchema, fileTo: FileToSchema }),
 	output: InboxItemSchema,
 	requires: inboxShare.id,
-	approval: 'never',
+	approval: 'ai',
 	async run(uow, { id, fileTo }) {
 		const row = await load(uow, id);
 		if (!mayHandle(uow.actor, row.created_by)) throw new FamosError('forbidden', 'Not your item');
@@ -255,12 +253,13 @@ export const fileItem = defineAction({
  */
 export const retryItem = defineAction({
 	id: 'inbox.retryItem',
-	agent: AGENT_NEVER.quickAdd,
+	draftTitle: 'inbox:draft_title_retry_item',
+	ai: { agentsOnly: true, thing: 'inbox.items', description: 'Read an inbox item again' },
 	title: 'Read an inbox item again',
 	input: z.object({ id: InboxItemIdSchema }),
 	output: InboxItemSchema,
 	requires: inboxShare.id,
-	approval: 'never',
+	approval: 'ai',
 	async run(uow, { id }) {
 		const row = await load(uow, id);
 		if (!mayHandle(uow.actor, row.created_by)) throw new FamosError('forbidden', 'Not your item');
@@ -298,12 +297,17 @@ export const retryItem = defineAction({
 /** Hides an item from the Inbox and rejects the suggestions still waiting from it. */
 export const dismissItem = defineAction({
 	id: 'inbox.dismissItem',
-	agent: AGENT_NEVER.quickAdd,
+	draftTitle: 'inbox:draft_title_dismiss_item',
+	ai: {
+		agentsOnly: true,
+		thing: 'inbox.items',
+		description: 'Remove an item from the Family Inbox',
+	},
 	title: 'Remove an item from the Family Inbox',
 	input: z.object({ id: InboxItemIdSchema }),
 	output: z.object({ ok: z.literal(true) }),
 	requires: inboxShare.id,
-	approval: 'never',
+	approval: 'ai',
 	async run(uow, { id }) {
 		const row = await load(uow, id);
 		if (!mayHandle(uow.actor, row.created_by)) throw new FamosError('forbidden', 'Not your item');
@@ -472,6 +476,50 @@ export const listItems = defineRoute({
 			.where('id', 'in', older)
 			.execute();
 		return [...recent, ...waiting].toSorted((a, b) => b.created_at - a.created_at).map(toItem);
+	},
+});
+
+/**
+ * The person's own recent items for an outside agent whose key opens the Inbox: enough to retry,
+ * dismiss or file one. Never what an item says: shared content is not passed on to another AI.
+ */
+export const itemsForAgents = defineAction({
+	id: 'inbox.items',
+	title: 'My recent inbox items',
+	input: z.object({}),
+	output: z.object({
+		items: z.array(
+			InboxItemSchema.pick({ id: true, title: true, summary: true, status: true, channel: true }),
+		),
+	}),
+	readOnly: true,
+	ai: {
+		thing: 'inbox.items',
+		label: 'inbox:agent_read_items',
+		agentsOnly: true,
+		description:
+			'Lists the person’s own recent Family Inbox items, newest first, by title or a short label and their state (received, read, failed, filed…). Use it to find one before trying it again, dismissing or filing it.',
+	},
+	async run(uow) {
+		const mine = memberBehind(uow.actor);
+		if (mine === null) return { items: [] };
+		const rows = await tables(uow.db)
+			.selectFrom('inbox_items')
+			.selectAll()
+			.where('status', '!=', 'dismissed')
+			.where('created_by', '=', mine)
+			.orderBy('created_at', 'desc')
+			.limit(30)
+			.execute();
+		return {
+			items: rows.map(toItem).map(({ id, title, summary, status, channel }) => ({
+				id,
+				title,
+				summary,
+				status,
+				channel,
+			})),
+		};
 	},
 });
 

@@ -272,5 +272,22 @@
 	"draft_has": "Heeft",
 	"draft_has_value_one": "heeft {{count}} punt",
 	"draft_has_value_other": "heeft {{count}} punten",
-	"history_declined": "Niet goedgekeurd door {{name}}"
+	"history_declined": "Niet goedgekeurd door {{name}}",
+	"agent_thing_chores": "Klusjes",
+	"agent_thing_chores_what": "Klusjes, wie ze doet, gedaan of niet",
+	"agent_thing_points": "Punten en beloningen",
+	"agent_thing_points_what": "Punten, beloningen en doelen",
+	"agent_thing_remove": "Verwijderen",
+	"agent_thing_remove_what": "Vraagt het je altijd eerst",
+	"draft_title_undo_done": "Een afgeronde klus terugdraaien",
+	"draft_title_set_rewards_on": "Punten en beloningen aan- of uitzetten",
+	"draft_title_set_collectors": "Kiezen wie punten spaart",
+	"draft_title_create_reward": "Een beloning toevoegen",
+	"draft_title_update_reward": "Een beloning wijzigen",
+	"draft_title_archive_reward": "Een beloning verwijderen",
+	"draft_title_set_goal": "De beloning kiezen om voor te sparen",
+	"draft_title_reverse_points": "Punten terugnemen",
+	"agent_read_chores": "De klussen zien en wie aan de beurt is",
+	"agent_read_today": "De klussen van vandaag per persoon zien",
+	"agent_read_points": "Punten en beloningen zien"
 }

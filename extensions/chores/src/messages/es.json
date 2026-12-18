@@ -289,5 +289,22 @@
 	"draft_has_value_one": "tiene {{count}} punto",
 	"draft_has_value_many": "tiene {{count}} de puntos",
 	"draft_has_value_other": "tiene {{count}} puntos",
-	"history_declined": "No aprobado por {{name}}"
+	"history_declined": "No aprobado por {{name}}",
+	"agent_thing_chores": "Tareas de casa",
+	"agent_thing_chores_what": "Tareas de casa, quién las hace, hechas o no",
+	"agent_thing_points": "Puntos y premios",
+	"agent_thing_points_what": "Puntos, premios y metas",
+	"agent_thing_remove": "Borrar y quitar",
+	"agent_thing_remove_what": "Siempre te pregunta antes",
+	"draft_title_undo_done": "Deshacer una tarea hecha",
+	"draft_title_set_rewards_on": "Activar o desactivar puntos y premios",
+	"draft_title_set_collectors": "Elegir quién reúne puntos",
+	"draft_title_create_reward": "Añadir un premio",
+	"draft_title_update_reward": "Cambiar un premio",
+	"draft_title_archive_reward": "Quitar un premio",
+	"draft_title_set_goal": "Elegir el premio por el que ahorrar",
+	"draft_title_reverse_points": "Retirar puntos",
+	"agent_read_chores": "Ver las tareas y a quién le toca",
+	"agent_read_today": "Ver las tareas de hoy por persona",
+	"agent_read_points": "Ver los puntos y las recompensas"
 }

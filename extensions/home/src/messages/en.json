@@ -113,5 +113,14 @@
 	"draft_title_archive_item": "Archive a thing in a home",
 	"draft_title_add_service": "Add a utility or subscription",
 	"draft_title_update_service": "Change a utility or subscription",
-	"draft_title_archive_service": "Archive a utility or subscription"
+	"draft_title_archive_service": "Archive a utility or subscription",
+	"agent_thing_things": "Homes and things",
+	"agent_thing_things_what": "Homes and the things in them",
+	"agent_thing_services": "Utilities and subscriptions",
+	"agent_thing_services_what": "Electricity, internet, streaming",
+	"agent_thing_remove": "Delete and remove",
+	"agent_thing_remove_what": "Always asks you first",
+	"agent_read_homes": "See the homes",
+	"agent_read_things": "See the things in the homes",
+	"agent_read_services": "See the utilities and subscriptions"
 }

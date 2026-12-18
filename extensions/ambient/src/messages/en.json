@@ -101,5 +101,7 @@
 	"draft_title_update_timing": "Change when displays show photos",
 	"kind_displays": "Family displays",
 	"draft_idle_minutes": "Photos after (minutes idle)",
-	"draft_slide_seconds": "Each photo stays (seconds)"
+	"draft_slide_seconds": "Each photo stays (seconds)",
+	"agent_thing_display": "Weather and timing",
+	"agent_thing_display_what": "When displays go quiet, the weather they show"
 }

@@ -118,6 +118,8 @@ export function createApproval(
 			throw new FamosError('conflict', 'Draft is expired');
 		// What the household's own setting approved is no news to the person behind it.
 		const told = options.auto ? null : await decidedNotice(draft, def, approverId, 'approved');
+		// What a direct run checks or looks up before its transaction, an approval does too.
+		const prepared = def.prepare ? await def.prepare(input, approver) : undefined;
 
 		try {
 			await unitOfWork(
@@ -179,7 +181,7 @@ export function createApproval(
 						return;
 					}
 
-					const output = await apply(uow, view, def, input, draftId);
+					const output = await apply(uow, view, def, input, draftId, prepared);
 					await uow.db
 						.withTables<CoreTables>()
 						.updateTable('core_drafts')

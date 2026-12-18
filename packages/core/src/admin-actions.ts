@@ -18,6 +18,7 @@ import { CORE_CAPABILITIES } from './core-capabilities.ts';
 import { deviceChanged } from './core-events.ts';
 import { DeviceSchema, type DeviceService, toDevice } from './devices.ts';
 import type { OAuthService } from './oauth.ts';
+import type { CoreTables } from './tables.ts';
 
 /**
  * What an admin changes about connected apps, AI-app keys, displays and devices. Minting a key
@@ -306,12 +307,17 @@ export function createAdminActions(deps: {
 
 	const confirmDisplayPairing = defineAction({
 		id: 'core.confirmDisplayPairing',
-		agent: AGENT_NEVER.admin,
+		draftTitle: 'app:draft_title_confirm_display_pairing',
+		ai: {
+			agentsOnly: true,
+			thing: 'core.pairing',
+			description: 'Confirm the code a display shows, name it and choose what it may show',
+		},
 		title: 'Confirm the code a display shows, name it and choose what it may show',
 		input: DisplayGrantSchema.extend({ userCode: z.string().max(20) }),
 		output: z.object({ name: z.string(), pairingId: z.string() }),
 		requires: CORE_CAPABILITIES.devicesManage.id,
-		approval: 'never',
+		approval: 'ai',
 		// The code is looked up first, on its own: a wrong one is counted against every open
 		// pairing, and a refusal inside the transaction would take the count back with it.
 		prepare: ({ userCode, ...grant }, actor) =>
@@ -328,12 +334,17 @@ export function createAdminActions(deps: {
 
 	const updateDisplay = defineAction({
 		id: 'core.updateDisplay',
-		agent: AGENT_NEVER.admin,
+		draftTitle: 'app:draft_title_update_display',
+		ai: {
+			agentsOnly: true,
+			thing: 'core.displays',
+			description: 'Rename a display or change what it may show',
+		},
 		title: 'Rename a display or change what it may show',
 		input: DisplayGrantSchema.partial().extend({ deviceId: idSchema('device') }),
 		output: DeviceSchema,
 		requires: CORE_CAPABILITIES.devicesManage.id,
-		approval: 'never',
+		approval: 'ai',
 		target: (input) => ({ table: 'core_devices', id: input.deviceId }),
 		async run(uow, { deviceId, ...patch }) {
 			const row = await deps.devices().updateDisplayIn(uow.db, person(uow.actor), deviceId, patch);
@@ -345,12 +356,18 @@ export function createAdminActions(deps: {
 
 	const revokeDevice = defineAction({
 		id: 'core.revokeDevice',
-		agent: AGENT_NEVER.admin,
+		draftTitle: 'app:draft_title_revoke_device',
+		ai: {
+			agentsOnly: true,
+			thing: 'core.pairing',
+			description:
+				'Revoke a trusted device or a display (stops profile picker and PIN sign-in on it)',
+		},
 		title: 'Revoke a trusted device or a display (stops profile picker and PIN sign-in on it)',
 		input: z.object({ deviceId: idSchema('device') }),
 		output: DeviceSchema,
 		requires: CORE_CAPABILITIES.devicesManage.id,
-		approval: 'never',
+		approval: 'ai',
 		target: (input) => ({ table: 'core_devices', id: input.deviceId }),
 		async run(uow, { deviceId }) {
 			const row = await deps.devices().revokeIn(uow.db, person(uow.actor), deviceId);
@@ -373,8 +390,35 @@ export function createAdminActions(deps: {
 		},
 	});
 
+	const devicesForAgents = defineAction({
+		id: 'core.devices',
+		title: 'Trusted devices and displays',
+		input: z.object({}),
+		output: z.object({ devices: z.array(DeviceSchema) }),
+		readOnly: true,
+		requires: CORE_CAPABILITIES.devicesManage.id,
+		ai: {
+			agentsOnly: true,
+			thing: 'core.displays',
+			label: 'app:agent_read_devices',
+			description:
+				'Lists the trusted family devices and the displays by name, with what each display may show. Use it to find a display or device before changing or revoking it.',
+		},
+		async run(uow) {
+			const rows = await uow.db
+				.withTables<CoreTables>()
+				.selectFrom('core_devices')
+				.selectAll()
+				.where('revoked_at', 'is', null)
+				.orderBy('created_at')
+				.execute();
+			return { devices: rows.map((row) => toDevice(row, deps.devices().leftOut(row.id))) };
+		},
+	});
+
 	return {
 		actions: [
+			devicesForAgents,
 			createApp,
 			updateApp,
 			pauseApp,

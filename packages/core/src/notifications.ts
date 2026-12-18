@@ -1,6 +1,5 @@
 import {
 	type Actor,
-	AGENT_NEVER,
 	type Clock,
 	type DbExecutor,
 	defineAction,
@@ -422,12 +421,18 @@ export function createNotifications(deps: NotificationsDeps) {
 
 	const markRead = defineAction({
 		id: 'core.markNotificationsRead',
-		agent: AGENT_NEVER.personal,
+		draftTitle: 'app:draft_title_mark_notifications_read',
+		ai: {
+			agentsOnly: true,
+			thing: 'core.myNotifications',
+			addressToMember: true,
+			description: 'Mark notifications as read',
+		},
 		title: 'Mark notifications as read',
 		input: z.object({ ids: z.array(z.string()).max(500).optional() }),
 		output: z.object({ ok: z.literal(true) }),
 		requires: CORE_CAPABILITIES.notificationsReceive.id,
-		approval: 'never',
+		approval: 'ai',
 		async run(uow, input) {
 			const memberId = requireMember(uow.actor);
 			if (input.ids?.length === 0) return { ok: true as const };
@@ -455,6 +460,8 @@ export function createNotifications(deps: NotificationsDeps) {
 		readOnly: true,
 		requires: CORE_CAPABILITIES.notificationsReceive.id,
 		ai: {
+			thing: 'core.myNotifications',
+			label: 'app:agent_read_my_notifications',
 			agentsOnly: true,
 			description:
 				"The person's notification choices (per kind and channel; a kind not listed follows its defaults), their quiet hours, and the kinds they may choose for.",
@@ -482,6 +489,7 @@ export function createNotifications(deps: NotificationsDeps) {
 		draftTitle: 'app:draft_title_set_notification_preferences',
 		approval: 'ai',
 		ai: {
+			thing: 'core.myNotifications',
 			agentsOnly: true,
 			addressToMember: true,
 			direct: true,

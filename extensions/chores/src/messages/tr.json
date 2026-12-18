@@ -272,5 +272,22 @@
 	"draft_has": "Puanı",
 	"draft_has_value_one": "{{count}} puanı var",
 	"draft_has_value_other": "{{count}} puanı var",
-	"history_declined": "{{name}} onaylamadı"
+	"history_declined": "{{name}} onaylamadı",
+	"agent_thing_chores": "Ev işleri",
+	"agent_thing_chores_what": "Ev işleri, kimin yapacağı, yapıldı mı",
+	"agent_thing_points": "Puanlar ve ödüller",
+	"agent_thing_points_what": "Puanlar, ödüller ve hedefler",
+	"agent_thing_remove": "Silme ve kaldırma",
+	"agent_thing_remove_what": "Her zaman önce sana sorar",
+	"draft_title_undo_done": "Tamamlanan bir işi geri al",
+	"draft_title_set_rewards_on": "Puan ve ödülleri aç veya kapat",
+	"draft_title_set_collectors": "Kimin puan toplayacağını seç",
+	"draft_title_create_reward": "Bir ödül ekle",
+	"draft_title_update_reward": "Bir ödülü değiştir",
+	"draft_title_archive_reward": "Bir ödülü kaldır",
+	"draft_title_set_goal": "Biriktirilecek ödülü seç",
+	"draft_title_reverse_points": "Puanları geri al",
+	"agent_read_chores": "İşleri ve sıranın kimde olduğunu gör",
+	"agent_read_today": "Bugünün işlerini kişi kişi gör",
+	"agent_read_points": "Puanları ve ödülleri gör"
 }

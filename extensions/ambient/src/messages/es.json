@@ -102,5 +102,7 @@
 	"draft_title_update_timing": "Cambiar cuándo las pantallas muestran fotos",
 	"kind_displays": "Pantallas de la familia",
 	"draft_idle_minutes": "Fotos tras (minutos sin uso)",
-	"draft_slide_seconds": "Cada foto se queda (segundos)"
+	"draft_slide_seconds": "Cada foto se queda (segundos)",
+	"agent_thing_display": "Tiempo y horarios",
+	"agent_thing_display_what": "Cuándo se calman las pantallas, el tiempo que muestran"
 }

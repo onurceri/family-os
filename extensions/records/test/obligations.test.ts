@@ -775,17 +775,30 @@ describe('changes by people without records.edit', () => {
 
 	it('lets the AI propose a change to an obligation, never apply it', async () => {
 		const o = await add({ title: 'Car insurance' });
-		const ai = { kind: 'ai', mode: 'agent', source: 'mcp' } as never;
+		const ai = {
+			kind: 'ai',
+			mode: 'agent',
+			source: 'mcp',
+			grants: { records: 'propose' },
+		} as never;
 		const change = await k.runner.invoke(
 			'records.updateObligation',
 			{ id: o.id, obligation: { title: 'X', dueDate: '2026-12-01', leadDays: 20 } },
 			ai,
 		);
 		expect(change.status).toBe('drafted');
-		// Removing stays with people: an outside agent may not even suggest it.
+		// Removing is opened only by a key that names it.
 		await expect(
 			k.runner.invoke('records.removeObligation', { id: o.id }, ai),
 		).rejects.toMatchObject({ code: 'forbidden' });
+		const remover = {
+			kind: 'ai',
+			mode: 'agent',
+			source: 'mcp',
+			grants: { records: 'direct', 'records.remove': 'propose' },
+		} as never;
+		const removal = await k.runner.invoke('records.removeObligation', { id: o.id }, remover);
+		expect(removal.status).toBe('drafted');
 		expect((await open())[0]?.title).toBe('Car insurance');
 	});
 });

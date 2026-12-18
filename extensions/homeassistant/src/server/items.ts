@@ -1,4 +1,4 @@
-import { AGENT_NEVER, defineAction, defineRoute, FamosError, type UnitOfWork } from '@famos/sdk';
+import { defineAction, defineRoute, FamosError, type UnitOfWork } from '@famos/sdk';
 import { z } from 'zod';
 import {
 	AddItemInputSchema,
@@ -74,12 +74,17 @@ export async function findItem(uow: UnitOfWork, id: string): Promise<Row> {
 
 export const addItem = defineAction({
 	id: 'homeassistant.addItem',
-	agent: AGENT_NEVER.homeSetup,
+	draftTitle: 'homeassistant:draft_title_add_item',
+	ai: {
+		agentsOnly: true,
+		thing: 'homeassistant.setup',
+		description: 'Show a Home Assistant sensor',
+	},
 	title: 'Show a Home Assistant sensor',
 	input: AddItemInputSchema,
 	output: ItemSchema,
 	requires: homeassistantManage.id,
-	approval: 'never',
+	approval: 'ai',
 	async run(uow, input) {
 		const rows = await loadItems(uow.db);
 		if (rows.length >= MAX_ITEMS)
@@ -108,12 +113,17 @@ export const addItem = defineAction({
 
 export const renameItem = defineAction({
 	id: 'homeassistant.renameItem',
-	agent: AGENT_NEVER.homeSetup,
+	draftTitle: 'homeassistant:draft_title_rename_item',
+	ai: {
+		agentsOnly: true,
+		thing: 'homeassistant.setup',
+		description: 'Rename a Home Assistant sensor shown',
+	},
 	title: 'Rename a Home Assistant sensor shown',
 	input: RenameItemInputSchema,
 	output: ItemSchema,
 	requires: homeassistantManage.id,
-	approval: 'never',
+	approval: 'ai',
 	async run(uow, input) {
 		const row = await findItem(uow, input.id);
 		const updated = { ...row, label: input.label, updated_at: uow.clock.now() };
@@ -129,7 +139,7 @@ export const renameItem = defineAction({
 
 export const setItemControl = defineAction({
 	id: 'homeassistant.setItemControl',
-	agent: AGENT_NEVER.homeSetup,
+	agent: { never: 'Only a person can choose what may be switched from FamilyOS.' },
 	title: 'Choose whether a Home Assistant item can be switched from FamilyOS',
 	input: SetItemControlInputSchema,
 	output: ItemSchema,
@@ -171,12 +181,17 @@ export const setItemControl = defineAction({
 
 export const removeItem = defineAction({
 	id: 'homeassistant.removeItem',
-	agent: AGENT_NEVER.homeSetup,
+	draftTitle: 'homeassistant:draft_title_remove_item',
+	ai: {
+		agentsOnly: true,
+		thing: 'homeassistant.setup',
+		description: 'Stop showing a Home Assistant sensor',
+	},
 	title: 'Stop showing a Home Assistant sensor',
 	input: RemoveItemInputSchema,
 	output: z.object({ ok: z.literal(true) }),
 	requires: homeassistantManage.id,
-	approval: 'never',
+	approval: 'ai',
 	async run(uow, input) {
 		const row = await findItem(uow, input.id);
 		await tables(uow.db).deleteFrom('homeassistant_items').where('id', '=', row.id).execute();
@@ -191,12 +206,17 @@ export const removeItem = defineAction({
 
 export const moveItem = defineAction({
 	id: 'homeassistant.moveItem',
-	agent: AGENT_NEVER.layout,
+	draftTitle: 'homeassistant:draft_title_move_item',
+	ai: {
+		agentsOnly: true,
+		thing: 'homeassistant.home',
+		description: 'Move a Home Assistant sensor in the list',
+	},
 	title: 'Move a Home Assistant sensor in the list',
 	input: MoveItemInputSchema,
 	output: ItemListSchema,
 	requires: homeassistantManage.id,
-	approval: 'never',
+	approval: 'ai',
 	async run(uow, input) {
 		const row = await findItem(uow, input.id);
 		const ids = (await loadItems(uow.db)).map((r) => r.id).filter((id) => id !== row.id);
@@ -245,6 +265,8 @@ export const readHome = defineAction({
 	readOnly: true,
 	requires: homeassistantView.id,
 	ai: {
+		thing: 'homeassistant.home',
+		label: 'homeassistant:agent_read_home',
 		agentsOnly: true,
 		description:
 			'Lists the things in the home the family shows in FamilyOS (lights, plugs, thermostats, the alarm…), with the handle to switch each, whether it may be switched from FamilyOS, what may be done to it and a thermostat’s allowed range.',

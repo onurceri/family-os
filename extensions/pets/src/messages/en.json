@@ -107,5 +107,13 @@
 	"draft_title_archive_pet": "Archive a pet",
 	"draft_title_add_treatment": "Add a treatment",
 	"draft_title_remove_treatment": "Remove a treatment",
-	"draft_title_undo_treatment": "Take back adding a treatment"
+	"draft_title_undo_treatment": "Take back adding a treatment",
+	"agent_thing_pets": "Pets",
+	"agent_thing_pets_what": "Pets and their details",
+	"agent_thing_treatments": "Treatments",
+	"agent_thing_treatments_what": "Vaccines, medicine, check-ups",
+	"agent_thing_remove": "Delete and remove",
+	"agent_thing_remove_what": "Always asks you first",
+	"agent_read_pets": "See the pets",
+	"agent_read_treatments": "See a pet’s treatments"
 }

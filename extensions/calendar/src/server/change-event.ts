@@ -1,4 +1,4 @@
-import { AGENT_NEVER, assertActiveMembers, defineAction, FamosError } from '@famos/sdk';
+import { assertActiveMembers, defineAction, FamosError } from '@famos/sdk';
 import { addDays, daysBetween, IsoDateSchema, IsoTimeSchema } from '@famos/time';
 import { z } from 'zod';
 import {
@@ -135,6 +135,8 @@ export const changeEvent = defineAction({
 	// Moving an event to a day that has passed means nothing; other changes do not expire.
 	draftDate: (input) => input.endDate ?? input.date,
 	ai: {
+		thing: 'calendar.events',
+		direct: true,
 		description:
 			'Changes an existing family event: its time, date, place, title, notes, tags or who goes. Send only the fields that change. Find the event with calendar.findEvents first; never add a second event for the same thing.',
 		guidance:
@@ -259,7 +261,11 @@ export const changeEvent = defineAction({
 /** Takes back moving one date of a repeating event: the one-off event goes, the date returns. */
 export const putOccurrenceBack = defineAction({
 	id: 'calendar.putOccurrenceBack',
-	agent: AGENT_NEVER.undo,
+	ai: {
+		agentsOnly: true,
+		thing: 'calendar.events',
+		description: 'Put one date of a repeating event back',
+	},
 	title: 'Put one date of a repeating event back',
 	draftTitle: 'calendar:draft_title_put_occurrence_back',
 	input: z.object({

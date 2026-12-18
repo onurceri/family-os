@@ -255,7 +255,7 @@ export function createKernel(options: KernelOptions): Kernel {
 		ids: options.ids,
 		access: () => access,
 		authenticateOAuth: (secret) => oauth.authenticateAccess(secret),
-		highRiskGrants: () => highRiskGrants,
+		highRiskGrants: () => shortLivedGrants,
 	});
 	const apps = createAppService({
 		db: options.db,
@@ -274,7 +274,7 @@ export function createKernel(options: KernelOptions): Kernel {
 		http: options.http,
 		mcpEnabled: () => apiTokens.isEnabled(),
 		notify: (db, request) => notifications.notifier.enqueue(db, request),
-		highRiskGrants: () => highRiskGrants,
+		highRiskGrants: () => shortLivedGrants,
 	});
 	let runner: ActionRunner | undefined;
 	const features = createFeatures();
@@ -393,10 +393,14 @@ export function createKernel(options: KernelOptions): Kernel {
 		},
 	});
 	const registry = buildLeavingOutRefused(core, options, refused);
-	const highRiskGrants: ReadonlySet<string> = new Set(
-		registry.extensions.flatMap((e) =>
-			(e.ai?.grants ?? []).filter((part) => part.risk === 'high').map((part) => part.id),
-		),
+	const highRisk = registry.extensions.flatMap((e) =>
+		(e.ai?.grants ?? []).filter((part) => part.risk === 'high'),
+	);
+	const highRiskGrants: ReadonlySet<string> = new Set(highRisk.map((part) => part.id));
+	// A high-risk part (arming the alarm) may apply at once, so a key that opens it is short-lived;
+	// a high-risk thing only ever suggests.
+	const shortLivedGrants: ReadonlySet<string> = new Set(
+		highRisk.filter((part) => part.actions !== undefined).map((part) => part.id),
 	);
 	const access = createAccess(
 		registry.capabilities,
@@ -576,8 +580,14 @@ export function createKernel(options: KernelOptions): Kernel {
 				if (area === 'off' || (area === 'local' && catalogOptions?.local !== true)) return false;
 				if (a.ai?.agentsOnly && !(forMember?.kind === 'ai' && forMember.mode === 'agent'))
 					return false;
-				if (catalogOptions?.actor && !offeredTo(a, catalogOptions.actor)) return false;
-				return !catalogOptions?.actor || mayUseAsAi(access, a, catalogOptions.actor);
+				if (
+					catalogOptions?.actor &&
+					!offeredTo(a, catalogOptions.actor, { highRisk: highRiskGrants })
+				)
+					return false;
+				return (
+					!catalogOptions?.actor || mayUseAsAi(access, a, catalogOptions.actor, highRiskGrants)
+				);
 			})
 			.map(([, info]) => info);
 	const readOnly = new Map<string, KyselyPlugin>();

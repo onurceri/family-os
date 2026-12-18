@@ -94,5 +94,13 @@
 	"draft_title_update_vehicle": "Een voertuig wijzigen",
 	"draft_title_archive_vehicle": "Een voertuig archiveren",
 	"draft_title_add_log": "Onderhoud of reparatie toevoegen",
-	"draft_title_remove_log": "Onderhoud of reparatie verwijderen"
+	"draft_title_remove_log": "Onderhoud of reparatie verwijderen",
+	"agent_thing_vehicles": "Voertuigen",
+	"agent_thing_vehicles_what": "Voertuigen en hun gegevens",
+	"agent_thing_log": "Onderhoudslog",
+	"agent_thing_log_what": "Onderhoud en reparaties",
+	"agent_thing_remove": "Verwijderen",
+	"agent_thing_remove_what": "Vraagt het je altijd eerst",
+	"agent_read_vehicles": "De voertuigen zien",
+	"agent_read_logs": "Het logboek van een voertuig zien"
 }

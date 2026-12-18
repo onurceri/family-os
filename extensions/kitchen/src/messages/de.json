@@ -131,5 +131,14 @@
 	"draft_approve_remove_meal": "Entfernen",
 	"today_meals_title": "Küche",
 	"today_block": "Mahlzeiten",
-	"today_block_hint": "Der heutige Speiseplan."
+	"today_block_hint": "Der heutige Speiseplan.",
+	"agent_thing_recipes": "Rezepte",
+	"agent_thing_recipes_what": "Rezepte und ihre Fotos",
+	"agent_thing_mealPlan": "Essensplan",
+	"agent_thing_mealPlan_what": "Was wann gekocht wird",
+	"agent_thing_remove": "Löschen und entfernen",
+	"agent_thing_remove_what": "Fragt dich immer zuerst",
+	"draft_title_add_ingredients_to_shopping": "Zutaten auf die Einkaufsliste setzen",
+	"agent_read_recipes": "Die Rezepte sehen",
+	"agent_read_meal_plan": "Den Essensplan sehen"
 }

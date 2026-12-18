@@ -95,6 +95,8 @@ export const createRecipe = defineAction({
 	approval: { unless: kitchenEdit.id },
 	undo: (recipe) => ({ actionId: 'kitchen.archiveRecipe', input: { id: recipe.id } }),
 	ai: {
+		thing: 'kitchen.recipes',
+		direct: true,
 		description:
 			'Save a recipe the family shared (a photo of a recipe, a page, a message with a recipe) so it can be cooked later: title, ingredients and steps.',
 		guidance:
@@ -121,6 +123,8 @@ export const updateRecipe = defineAction({
 	undo: ({ id, before }) =>
 		before ? { actionId: 'kitchen.updateRecipe', input: { id, recipe: before } } : null,
 	ai: {
+		thing: 'kitchen.recipes',
+		direct: true,
 		agentsOnly: true,
 		description:
 			'Change a saved recipe: its title, servings, time, ingredients, steps or notes. Give every field.',
@@ -140,7 +144,7 @@ export const updateRecipe = defineAction({
 /** Hides a recipe (kept, so meal plan entries that name it still read well). */
 export const archiveRecipe = defineAction({
 	id: 'kitchen.archiveRecipe',
-	agent: AGENT_NEVER.remove,
+	ai: { agentsOnly: true, thing: 'kitchen.remove', description: 'Archive a recipe' },
 	target: ({ id }) => ({ table: 'kitchen_recipes', id, liveColumn: 'archived_at' }),
 	title: 'Archive a recipe',
 	draftTitle: 'kitchen:draft_title_archive_recipe',
@@ -330,6 +334,8 @@ export const aiListRecipes = defineAction({
 	readOnly: true,
 	requires: kitchenView.id,
 	ai: {
+		thing: 'kitchen.recipes',
+		label: 'kitchen:agent_read_recipes',
 		description:
 			'Lists the family recipes by title, optionally those whose title contains a word. Use it to find a recipe to plan or to answer what the family can cook.',
 	},

@@ -139,10 +139,11 @@ export function createInvoke(
 			actor.kind === 'ai' && actor.grants !== undefined && grantFn
 				? await grantFn(readContext(def), input)
 				: undefined;
-		const partRefused = part === undefined ? null : grantRefusal(def, actor, part);
+		const facts = { highRisk: env.highRisk ?? new Set<string>() };
+		const partRefused = part === undefined ? null : grantRefusal(def, actor, part, facts);
 		if (partRefused) throw refusalError({ reason: partRefused });
 		// The person who made the agent's key chose that its changes here apply at once.
-		const direct = decision.outcome === 'draft' && appliesDirectly(def, actor, part);
+		const direct = decision.outcome === 'draft' && appliesDirectly(def, actor, part, facts);
 		/** Inside the transaction: a concurrent request may have stored the key meanwhile. */
 		const guard = async (uow: UnitOfWork) => {
 			if (!idem) return;

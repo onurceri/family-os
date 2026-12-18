@@ -23,7 +23,12 @@ describe('agent key grants', () => {
 
 	it('grants a part of an area only by name', () => {
 		expect(levelFor({ '*': 'propose' }, 'lists')).toBe('propose');
-		expect(levelFor({ '*': 'propose', homeassistant: 'direct' }, 'homeassistant.light')).toBe(
+		expect(levelFor({ '*': 'propose', homeassistant: 'direct' }, 'homeassistant.light', true)).toBe(
+			'off',
+		);
+		// An everyday thing goes with its area when the key does not name it.
+		expect(levelFor({ calendar: 'propose' }, 'calendar.events')).toBe('propose');
+		expect(levelFor({ calendar: 'propose', 'calendar.events': 'off' }, 'calendar.events')).toBe(
 			'off',
 		);
 		expect(levelFor({ 'homeassistant.light': 'direct' }, 'homeassistant.light')).toBe('direct');
@@ -38,6 +43,14 @@ describe('agent key grants', () => {
 		expect(grantRefusal(add, agent({ lists: 'propose' }))).toBeNull();
 		// Core's own reads go with every key.
 		expect(grantRefusal(action({ id: 'core.today', readOnly: true }), agent({}))).toBeNull();
+		// A read of one's own settings goes with that thing, not with every key.
+		const appearance = action({
+			id: 'core.myAppearance',
+			readOnly: true,
+			ai: { description: 'x', thing: 'core.mySettings' },
+		});
+		expect(grantRefusal(appearance, agent({}))).toBe('area');
+		expect(grantRefusal(appearance, agent({ 'core.mySettings': 'read' }))).toBeNull();
 	});
 
 	it('applies at once only where the key says so and the action allows it', () => {

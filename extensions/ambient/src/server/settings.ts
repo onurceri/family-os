@@ -45,6 +45,8 @@ export const updateWeather = defineAction({
 	undo: ({ before }) =>
 		before ? { actionId: 'ambient.updateWeather', input: before.weather } : null,
 	ai: {
+		thing: 'ambient.display',
+		direct: true,
 		agentsOnly: true,
 		description:
 			'Turn the weather on the family displays on or off, and choose its place (a name with its latitude and longitude).',
@@ -74,6 +76,8 @@ export const updateTiming = defineAction({
 	undo: ({ before }) =>
 		before ? { actionId: 'ambient.updateTiming', input: before.timing } : null,
 	ai: {
+		thing: 'ambient.display',
+		direct: true,
 		agentsOnly: true,
 		description:
 			'Set after how many idle minutes the family displays show photos, and how many seconds each photo stays.',

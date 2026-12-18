@@ -11,7 +11,14 @@ import { homeDigest } from './digest.ts';
 import { addHome, archiveHome, getHome, listHomes, updateHome } from './homes.ts';
 import { addItem, archiveItem, getItem, listItems, updateItem } from './items.ts';
 import { searchIndex } from './search.ts';
-import { addService, archiveService, getService, listServices, updateService } from './services.ts';
+import {
+	addService,
+	archiveService,
+	getService,
+	listServices,
+	servicesForAgents,
+	updateService,
+} from './services.ts';
 import { homeChanged } from './shared.ts';
 import { migrations } from './store.ts';
 import { itemKind } from './understand.ts';
@@ -28,8 +35,28 @@ export default defineExtension({
 	messages: { en, tr, de, es, nl },
 	migrations,
 	recordIds: ['home', 'home_item', 'home_service'],
-	ai: { context: [aiContext.id, aiContextItems.id], index: searchIndex, kinds: [itemKind] },
+	ai: {
+		context: [aiContext.id, aiContextItems.id],
+		index: searchIndex,
+		kinds: [itemKind],
+		grants: [
+			{ id: 'home.things', label: 'home:agent_thing_things', what: 'home:agent_thing_things_what' },
+			{
+				id: 'home.services',
+				label: 'home:agent_thing_services',
+				what: 'home:agent_thing_services_what',
+			},
+			{
+				id: 'home.remove',
+				label: 'home:agent_thing_remove',
+				what: 'home:agent_thing_remove_what',
+				risk: 'high',
+				removes: true,
+			},
+		],
+	},
 	actions: [
+		servicesForAgents,
 		addHome,
 		updateHome,
 		archiveHome,

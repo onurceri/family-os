@@ -201,5 +201,12 @@
 	"drop_here": "Eklemek için bırak",
 	"files_refused_one": "{{count}} dosya eklenemedi. Fotoğraf, PDF, sesli not ve metin dosyası olur, bir seferde en çok {{max}} tane.",
 	"files_refused_other": "{{count}} dosya eklenemedi. Fotoğraf, PDF, sesli not ve metin dosyası olur, bir seferde en çok {{max}} tane.",
-	"share_load_failed": "Paylaşılan içerik okunamadı."
+	"share_load_failed": "Paylaşılan içerik okunamadı.",
+	"agent_thing_items": "Paylaşılanlar",
+	"agent_thing_items_what": "Hızlı ekle’ye paylaşılanlar",
+	"draft_title_add_item": "Gelen Kutusu’na bir şey ekle",
+	"draft_title_retry_item": "Bir gelen kutusu öğesini yeniden oku",
+	"draft_title_dismiss_item": "Bir gelen kutusu öğesini kaldır",
+	"draft_title_file_item": "Bir gelen kutusu öğesini bir kayda ekle",
+	"agent_read_items": "Son Inbox öğelerimi gör"
 }

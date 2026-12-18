@@ -3,6 +3,7 @@ import { aiTables } from '@famos/adapters/llm-aisdk';
 import {
 	type ApiTokenService,
 	type AuthenticatedToken,
+	appliesDirectly,
 	CORE_CAPABILITIES,
 	IDEMPOTENCY_KEY,
 	type Kernel,
@@ -45,9 +46,9 @@ function jsonSchema(schema: Record<string, unknown>): StandardSchemaWithJSON {
 
 const DRAFT_NOTE =
 	'Creates a suggestion that a family member approves; nothing changes until they do. Tell the person it is suggested, not added. To see whether it was approved, read their suggestions.';
-/** For a key that may apply some changes at once: the result says which happened. */
+/** For a tool this key may apply at once: the result says which happened. */
 const DIRECT_NOTE =
-	'This connection may apply some changes at once; the result says whether it was applied (status "applied") or only suggested. Tell the person which, in those words.';
+	'This connection may apply this change at once, and the family can undo it in FamilyOS; the result says whether it was applied (status "applied") or only suggested. Tell the person which, in those words.';
 
 export interface McpToolDeps {
 	kernel: Kernel;
@@ -127,7 +128,19 @@ export async function createServerFor(
 	const privacy = (await deps.ai.get()).privacy;
 	const { actor, tools } = offeredTools(kernel, principal, privacy.sendPeople);
 	const anyDirect = Object.values(principal.token.grants ?? {}).includes('direct');
-	const draftNote = anyDirect ? `${DRAFT_NOTE} ${DIRECT_NOTE}` : DRAFT_NOTE;
+	const highRisk = new Set(
+		kernel.registry.extensions.flatMap((e) =>
+			(e.ai?.grants ?? []).filter((part) => part.risk === 'high').map((part) => part.id),
+		),
+	);
+	// Each change tool says what it does for this key: suggest, or apply at once. An action that
+	// finds its part per input (a light, a thermostat) may do either, so it says the result tells.
+	const atOnce = (actionId: string | null): boolean => {
+		const def = actionId ? kernel.registry.actions.get(actionId) : undefined;
+		if (def?.ai?.direct !== true) return false;
+		if (def.ai.grant) return anyDirect;
+		return appliesDirectly(def, actor, undefined, { highRisk });
+	};
 	const now = kernel.ctx.clock.now();
 	const server = new McpServer(
 		{ name: 'FamilyOS', title: 'FamilyOS', version: deps.appVersion },
@@ -173,7 +186,11 @@ export async function createServerFor(
 	type Context = { http?: { req?: { headers: Headers } } };
 	type ToolAnswer = { content: { type: 'text'; text: string }[]; isError?: true };
 	const describe = (tool: Offered) =>
-		[tool.info.description, tool.info.guidance, tool.kind === 'draft' ? draftNote : '']
+		[
+			tool.info.description,
+			tool.info.guidance,
+			tool.kind === 'draft' ? (atOnce(tool.actionId) ? DIRECT_NOTE : DRAFT_NOTE) : '',
+		]
 			.filter(Boolean)
 			.join(' ');
 

@@ -20,6 +20,8 @@ export const aiContext = defineAction({
 	readOnly: true,
 	requires: homeView.id,
 	ai: {
+		thing: 'home.things',
+		label: 'home:agent_read_homes',
 		description:
 			'Lists the household homes by name and tenure. Use it to find which home a question is about.',
 	},
@@ -56,6 +58,8 @@ export const aiContextItems = defineAction({
 	readOnly: true,
 	requires: homeView.id,
 	ai: {
+		thing: 'home.things',
+		label: 'home:agent_read_things',
 		description:
 			'Lists the things in the homes (appliances, devices): name, brand, model, room and warranty end. Use it to look up a thing in the home.',
 	},

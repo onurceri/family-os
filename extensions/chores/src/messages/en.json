@@ -272,5 +272,22 @@
 	"draft_has": "Has",
 	"draft_has_value_one": "has {{count}} point",
 	"draft_has_value_other": "has {{count}} points",
-	"history_declined": "Not approved by {{name}}"
+	"history_declined": "Not approved by {{name}}",
+	"agent_thing_chores": "Chores",
+	"agent_thing_chores_what": "Chores, who does them, done or not",
+	"agent_thing_points": "Points and rewards",
+	"agent_thing_points_what": "Points, rewards and goals",
+	"agent_thing_remove": "Delete and remove",
+	"agent_thing_remove_what": "Always asks you first",
+	"draft_title_undo_done": "Undo a completed chore",
+	"draft_title_set_rewards_on": "Turn points and rewards on or off",
+	"draft_title_set_collectors": "Choose who collects points",
+	"draft_title_create_reward": "Add a reward",
+	"draft_title_update_reward": "Change a reward",
+	"draft_title_archive_reward": "Remove a reward",
+	"draft_title_set_goal": "Choose the reward to save for",
+	"draft_title_reverse_points": "Take points back",
+	"agent_read_chores": "See the chores and whose turn it is",
+	"agent_read_today": "See today’s chores per person",
+	"agent_read_points": "See points and rewards"
 }

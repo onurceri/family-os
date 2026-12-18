@@ -35,7 +35,19 @@ export default defineExtension({
 	manifest: pkg.famos,
 	messages: { en, tr, de, es, nl },
 	migrations,
-	ai: { kinds: [noteKind] },
+	ai: {
+		kinds: [noteKind],
+		grants: [
+			{ id: 'board.notes', label: 'board:agent_thing_notes', what: 'board:agent_thing_notes_what' },
+			{
+				id: 'board.remove',
+				label: 'board:agent_thing_remove',
+				what: 'board:agent_thing_remove_what',
+				risk: 'high',
+				removes: true,
+			},
+		],
+	},
 	actions: [
 		postNote,
 		editNote,

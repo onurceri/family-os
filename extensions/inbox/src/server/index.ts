@@ -13,6 +13,7 @@ import {
 	getItemFile,
 	inboxShare,
 	itemChanged,
+	itemsForAgents,
 	listItems,
 	retryItem,
 	shareTarget,
@@ -28,8 +29,13 @@ export default defineExtension({
 	manifest: pkg.famos,
 	messages: { en, tr, de, es, nl },
 	migrations,
-	ai: { index: searchIndex },
-	actions: [addItem, retryItem, dismissItem, fileItem],
+	ai: {
+		index: searchIndex,
+		grants: [
+			{ id: 'inbox.items', label: 'inbox:agent_thing_items', what: 'inbox:agent_thing_items_what' },
+		],
+	},
+	actions: [addItem, retryItem, dismissItem, fileItem, itemsForAgents],
 	routes: [createItem, listItems, getItemFile],
 	jobs: [processItem, sweepJob, removeFilesJob],
 	async register(ctx) {

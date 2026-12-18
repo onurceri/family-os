@@ -128,6 +128,8 @@ export const addObligation = defineAction({
 	nested: { governedBy: 'owner', record: (_ctx, { recordId }) => recordId },
 	undo: (o) => ({ actionId: 'records.removeObligation', input: { id: o.id } }),
 	ai: {
+		thing: 'records.duties',
+		direct: true,
 		description:
 			'Add something that comes back or has a deadline to a household record (a vehicle, a pet…): a new policy, a warranty ending, an inspection or vaccination date. Use it for a duty that is not listed yet; when a listed duty has been done, use records.completeObligation instead.',
 		guidance:
@@ -198,6 +200,8 @@ export const updateObligation = defineAction({
 	undo: ({ id, before }) =>
 		before ? { actionId: 'records.updateObligation', input: { id, obligation: before } } : null,
 	ai: {
+		thing: 'records.duties',
+		direct: true,
 		agentsOnly: true,
 		description:
 			'Change a duty of a record (a renewal, a service, an inspection): its title, due date, repeat, lead time, who does it or notes. Fields left out stay.',
@@ -281,6 +285,8 @@ export const completeObligation = defineAction({
 	undo: ({ id, before }) =>
 		before ? { actionId: 'records.undoCompletion', input: { id, ...before } } : null,
 	ai: {
+		thing: 'records.duties',
+		direct: true,
 		description:
 			'Record that a household duty has been done (for example insurance renewed, a service done, a vaccination given) and set the next due date. Use it only when a listed duty has already been done (a policy renewed, a payment made, a service done), never for one that is only coming up or due.',
 		guidance:
@@ -402,7 +408,7 @@ export const undoCompletion = defineAction({
 
 export const removeObligation = defineAction({
 	id: 'records.removeObligation',
-	agent: AGENT_NEVER.remove,
+	ai: { agentsOnly: true, thing: 'records.remove', description: 'Remove an obligation' },
 	target: ({ id }) => ({ table: 'records_obligations', id }),
 	title: 'Remove an obligation',
 	draftTitle: 'records:draft_title_remove_obligation',
@@ -432,7 +438,11 @@ export const removeObligation = defineAction({
  */
 export const archiveForRecord = defineAction({
 	id: 'records.archiveForRecord',
-	agent: AGENT_NEVER.remove,
+	ai: {
+		agentsOnly: true,
+		thing: 'records.remove',
+		description: 'Archive the obligations and documents of a record',
+	},
 	title: 'Archive the obligations and documents of a record',
 	draftTitle: 'records:draft_title_archive_for_record',
 	input: z.object({ recordId: RecordIdSchema }),
@@ -484,7 +494,7 @@ export const archiveForRecord = defineAction({
 /** The owner of a record renamed it (or moved its page): lists that span records follow. */
 export const renameRecord = defineAction({
 	id: 'records.renameRecord',
-	agent: AGENT_NEVER.housekeeping,
+	ai: { agentsOnly: true, thing: 'records.duties', description: 'Update the name of a record' },
 	title: 'Update the name of a record',
 	draftTitle: 'records:draft_title_rename_record',
 	input: RenameRecordSchema,
@@ -619,6 +629,8 @@ export const upcoming = defineAction({
 	readOnly: true,
 	requires: recordsView.id,
 	ai: {
+		thing: 'records.duties',
+		label: 'records:agent_read_upcoming',
 		description:
 			'Duties of the household (vehicle inspection, insurance, vaccination, service) that are overdue or due within the next days, soonest first. Use it for "what is coming up" questions.',
 	},

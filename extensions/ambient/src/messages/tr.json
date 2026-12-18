@@ -101,5 +101,7 @@
 	"draft_title_update_timing": "Ekranların ne zaman fotoğraf göstereceğini değiştir",
 	"kind_displays": "Aile ekranları",
 	"draft_idle_minutes": "Fotoğraflar (boşta kalınan dakika) sonra",
-	"draft_slide_seconds": "Her fotoğraf kalır (saniye)"
+	"draft_slide_seconds": "Her fotoğraf kalır (saniye)",
+	"agent_thing_display": "Hava durumu ve zamanlama",
+	"agent_thing_display_what": "Ekranların ne zaman sakinleştiği, gösterdikleri hava durumu"
 }

@@ -115,12 +115,12 @@ describe('uploading a member photo', () => {
 				source: 'mcp',
 				onBehalfOf: member.id as MemberId,
 				roleId: 'admin',
+				grants: { '*': 'propose' },
 			},
 			{ ...actor, via: { appId: 'app_1', appRoleId: 'admin', mode: 'apply' } },
 		];
 		for (const who of actors) expect(await code(upload(member.id, who))).toBe('forbidden');
-		// Only the app's own AI may suggest it (a person decides it later); an outside agent may not
-		// even suggest it, and no other way applies the change.
+		// An outside agent's key opens removing a photo only by naming it; none of these applies it.
 		await upload(member.id, actor);
 		const key = (await photoRow(member.id)).photo;
 		const outcomes: string[] = [];

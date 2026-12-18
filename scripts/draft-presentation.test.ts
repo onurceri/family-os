@@ -235,10 +235,14 @@ describe('draft presenters', () => {
 		expect(offenders).toEqual([]);
 	});
 
+	// An action only an agent's key reaches is named by its translated draft title instead (the
+	// server's extension tests check that one).
 	it('exist for every action an AI may propose', () => {
 		const have = new Set(all.map((p) => p.presenter.actionId));
 		const missing = [...actions.values()]
-			.filter((action) => action.ai && !action.readOnly && !have.has(action.id))
+			.filter(
+				(action) => action.ai && !action.ai.agentsOnly && !action.readOnly && !have.has(action.id),
+			)
 			.map((action) => action.id);
 		expect(missing).toEqual([]);
 	});

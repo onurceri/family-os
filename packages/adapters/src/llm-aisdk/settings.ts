@@ -342,6 +342,14 @@ export function createAiSettings(deps: AiSettingsDeps) {
 
 	/** The writes an action makes, with nothing about a key in or out of them. */
 	const writer: AiSettingsWriter = {
+		async listProviders() {
+			const rows = await db()
+				.selectFrom('ai_providers')
+				.selectAll()
+				.orderBy('created_at')
+				.execute();
+			return rows.map(toRecord);
+		},
 		async createProvider(input) {
 			return toRecord(await insertProvider(input));
 		},

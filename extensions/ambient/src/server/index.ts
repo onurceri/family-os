@@ -44,5 +44,15 @@ export default defineExtension({
 		searchPlaces,
 	],
 	events: [settingsChanged],
+	// What an agent's key may open, thing by thing.
+	ai: {
+		grants: [
+			{
+				id: 'ambient.display',
+				label: 'ambient:agent_thing_display',
+				what: 'ambient:agent_thing_display_what',
+			},
+		],
+	},
 	capabilities: [ambientPhotos, ambientWeather, ambientManage],
 });

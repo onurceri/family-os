@@ -276,6 +276,11 @@ export interface ActionTarget {
 	/** A column that is set once the row is archived or deleted (`archived_at`). */
 	liveColumn?: string;
 	/**
+	 * The action writes the row when it is not there (a settings row written the first time, an
+	 * address added or replaced), so a missing row never makes a suggestion about it gone.
+	 */
+	mayBeNew?: boolean;
+	/**
 	 * An integer column that counts every write of the row (starts at 0, a trigger bumps it).
 	 * A caller that names the version it read (`ifMatch`) is refused with `precondition_failed`
 	 * when the row has moved on.
@@ -344,6 +349,17 @@ export interface ActionAiHints {
 	 * ever covers the input (unlocking a door): the agent is refused, whatever its key says.
 	 */
 	grant?: (ctx: DuplicateContext, input: never) => Promise<string | null>;
+	/**
+	 * The kind of thing this action works on, for an agent's key: one of the extension's
+	 * `ai.grants` (`calendar.events`). A key opens things one by one, each to a level. Left out
+	 * for an action named part by part (`grant`).
+	 */
+	thing?: string;
+	/**
+	 * A read's name in the list of what a key opens (a translation key, `calendar:agent_read_x`);
+	 * a change is named there by its `draftTitle`.
+	 */
+	label?: string;
 }
 
 /** See `ActionDefinition.agent`. */

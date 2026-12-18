@@ -101,5 +101,7 @@
 	"draft_title_update_timing": "Wijzigen wanneer schermen foto's tonen",
 	"kind_displays": "Gezinsschermen",
 	"draft_idle_minutes": "Foto's na (minuten niet gebruikt)",
-	"draft_slide_seconds": "Elke foto blijft (seconden)"
+	"draft_slide_seconds": "Elke foto blijft (seconden)",
+	"agent_thing_display": "Weer en tijden",
+	"agent_thing_display_what": "Wanneer schermen rustig worden, welk weer ze tonen"
 }

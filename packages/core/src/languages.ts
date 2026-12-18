@@ -1,5 +1,4 @@
 import {
-	AGENT_NEVER,
 	type DbExecutor,
 	defineAction,
 	defineEvent,
@@ -174,7 +173,8 @@ export function createLanguages(deps: LanguagesDeps) {
 
 	const install = defineAction({
 		id: 'core.installLanguagePack',
-		agent: AGENT_NEVER.admin,
+		draftTitle: 'app:draft_title_install_language_pack',
+		ai: { agentsOnly: true, thing: 'core.packs', description: 'Install or update a language pack' },
 		title: 'Install or update a language pack',
 		input: z.object({
 			pack: PackInputSchema,
@@ -194,7 +194,7 @@ export function createLanguages(deps: LanguagesDeps) {
 			moreProblems: z.number().int(),
 		}),
 		requires: CORE_CAPABILITIES.settingsManage.id,
-		approval: 'never',
+		approval: 'ai',
 		// Writing the pack's files is the action's one effect outside the database. It is idempotent
 		// (the same pack gives the same folder) and the install record below commits with it.
 		async run(uow, input) {
@@ -213,12 +213,13 @@ export function createLanguages(deps: LanguagesDeps) {
 
 	const remove = defineAction({
 		id: 'core.removeLanguagePack',
-		agent: AGENT_NEVER.admin,
+		draftTitle: 'app:draft_title_remove_language_pack',
+		ai: { agentsOnly: true, thing: 'core.packs', description: 'Remove an installed language pack' },
 		title: 'Remove an installed language pack',
 		input: z.object({ code: LanguageCodeSchema }),
 		output: z.object({ code: z.string() }),
 		requires: CORE_CAPABILITIES.settingsManage.id,
-		approval: 'never',
+		approval: 'ai',
 		async run(uow, input) {
 			const installed = await readJson<InstalledMap>(uow.db, KEY, {});
 			if (!installed[input.code]) throw new FamosError('not_found', 'That pack is not installed');
@@ -252,6 +253,7 @@ export function createLanguages(deps: LanguagesDeps) {
 		maxBytes: MAX_PACK_URL_BYTES,
 		actionId: 'core.installLanguagePackFromUrl',
 		actionTitle: 'Install a language pack from an address',
+		draftTitle: 'app:draft_title_install_language_pack_url',
 		actor: 'core.languages',
 		route: {
 			path: '/languages/fetch',

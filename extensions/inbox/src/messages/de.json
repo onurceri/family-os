@@ -201,5 +201,12 @@
 	"drop_here": "Zum Hinzufügen hier ablegen",
 	"files_refused_one": "{{count}} Datei konnte nicht hinzugefügt werden. Möglich sind Fotos, PDFs, Sprachnotizen und Textdateien, bis zu {{max}} gleichzeitig.",
 	"files_refused_other": "{{count}} Dateien konnten nicht hinzugefügt werden. Möglich sind Fotos, PDFs, Sprachnotizen und Textdateien, bis zu {{max}} gleichzeitig.",
-	"share_load_failed": "Das Geteilte konnte nicht gelesen werden."
+	"share_load_failed": "Das Geteilte konnte nicht gelesen werden.",
+	"agent_thing_items": "Geteilte Inhalte",
+	"agent_thing_items_what": "Was in Schnell hinzufügen geteilt wurde",
+	"draft_title_add_item": "Etwas in den Eingang legen",
+	"draft_title_retry_item": "Ein Eingangselement erneut lesen",
+	"draft_title_dismiss_item": "Ein Eingangselement entfernen",
+	"draft_title_file_item": "Ein Eingangselement einem Eintrag zuordnen",
+	"agent_read_items": "Meine letzten Eingänge sehen"
 }
