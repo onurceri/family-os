@@ -428,6 +428,14 @@ describe('capabilities', () => {
 			{ draft: { sourceKind: 'assistant', sourceId: 'turn_1' } },
 		);
 		if (proposed.status !== 'drafted') throw new Error('expected a draft');
+		const drafts = (await k.route('core.listDrafts').call({
+			actor: admin.actor,
+			query: { limit: 20 },
+		})) as { id: string; before: unknown }[];
+		expect(drafts.find((d) => d.id === proposed.draftId)?.before).toEqual({
+			plate: '34 ABC 123',
+			memberIds: [],
+		});
 		await k.runner.approveDraft(proposed.draftId, admin.actor);
 		const read = () => k.route('vehicles.getVehicle').call({ params: { vehicleId: car.id } });
 		expect(await read()).toMatchObject({

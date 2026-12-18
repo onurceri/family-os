@@ -136,6 +136,22 @@ export const changeHome = defineAction({
 			.executeTakeFirst();
 		return row?.name ?? null;
 	},
+	// What the fields it changes hold now, for the card's "old → new".
+	async currentValues(ctx, { id, homeName: _homeName, ...given }) {
+		const row = await tables(ctx.db)
+			.selectFrom('home_homes')
+			.selectAll()
+			.where('id', '=', id)
+			.where('archived_at', 'is', null)
+			.executeTakeFirst();
+		if (!row) return null;
+		const now: Record<string, unknown> = toHome(row);
+		return Object.fromEntries(
+			Object.entries(given)
+				.filter(([, v]) => v !== undefined)
+				.map(([k]) => [k, now[k] ?? null]),
+		);
+	},
 	undo: ({ id, before }) => ({ actionId: 'home.updateHome', input: { id, home: before } }),
 	ai: {
 		thing: 'home.things',

@@ -178,6 +178,22 @@ export const changeVehicle = defineAction({
 			.executeTakeFirst();
 		return row?.name ?? null;
 	},
+	// What the fields it changes hold now, for the card's "old → new".
+	async currentValues(ctx, { id, vehicleName: _vehicleName, ...given }) {
+		const row = await tables(ctx.db)
+			.selectFrom('vehicles_vehicles')
+			.selectAll()
+			.where('id', '=', id)
+			.where('archived_at', 'is', null)
+			.executeTakeFirst();
+		if (!row) return null;
+		const now: Record<string, unknown> = toVehicle(row);
+		return Object.fromEntries(
+			Object.entries(given)
+				.filter(([, v]) => v !== undefined)
+				.map(([k]) => [k, now[k] ?? null]),
+		);
+	},
 	undo: ({ id, before }) => ({
 		actionId: 'vehicles.updateVehicle',
 		input: { id, vehicle: before },

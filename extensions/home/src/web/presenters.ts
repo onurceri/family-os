@@ -1,4 +1,10 @@
-import { changePresenter, type DraftPresenter, draftDate, removalPresenter } from '@famos/ui/slots';
+import {
+	changePresenter,
+	type DraftPresenter,
+	draftDate,
+	givenFieldRows,
+	removalPresenter,
+} from '@famos/ui/slots';
 import { House, Refrigerator } from '@lucide/svelte';
 import type { AddHomeInput, AddItemInput, UpdateItemInput } from '../contract/index.js';
 
@@ -126,12 +132,26 @@ export const updateHomePresenter = changePresenter<{ home?: { name?: string } }>
 });
 
 /** A change to some details of a home the assistant or an agent suggests. */
-export const changeHomePresenter = changePresenter<{ name?: string }>({
+export const changeHomePresenter = changePresenter<
+	{ name?: string; homeName?: string } & Record<string, unknown>
+>({
 	actionId: 'home.changeHome',
 	kindKey: 'home:kind_home',
 	titleKey: 'home:draft_title_change_home',
 	icon: House,
-	name: (input) => input.name,
+	name: (input) => input.homeName ?? input.name,
+	// A row for each detail it changes, "old → new".
+	fields: (input, c, before) =>
+		givenFieldRows(
+			input,
+			[
+				{ path: 'name', label: c.t('home:field_name') },
+				{ path: 'address', label: c.t('home:field_address') },
+				{ path: 'tenure', label: c.t('home:field_tenure'), show: (v) => c.t(`home:tenure_${v}`) },
+				{ path: 'notes', label: c.t('home:field_notes') },
+			],
+			before,
+		),
 });
 
 /** A utility or subscription an agent suggests adding to a home. */

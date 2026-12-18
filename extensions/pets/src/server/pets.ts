@@ -180,6 +180,22 @@ export const changePet = defineAction({
 			.executeTakeFirst();
 		return row?.name ?? null;
 	},
+	// What the fields it changes hold now, for the card's "old → new".
+	async currentValues(ctx, { id, petName: _petName, ...given }) {
+		const row = await tables(ctx.db)
+			.selectFrom('pets_pets')
+			.selectAll()
+			.where('id', '=', id)
+			.where('archived_at', 'is', null)
+			.executeTakeFirst();
+		if (!row) return null;
+		const now: Record<string, unknown> = toPet(row);
+		return Object.fromEntries(
+			Object.entries(given)
+				.filter(([, v]) => v !== undefined)
+				.map(([k]) => [k, now[k] ?? null]),
+		);
+	},
 	undo: ({ id, before }) => ({ actionId: 'pets.updatePet', input: { id, pet: before } }),
 	ai: {
 		thing: 'pets.pets',

@@ -107,6 +107,15 @@ describe('pets', () => {
 			{ draft: { sourceKind: 'assistant', sourceId: 'turn_1' } },
 		);
 		if (proposed.status !== 'drafted') throw new Error('expected a draft');
+		// The card shows what the details it changes hold now, and only those.
+		const drafts = (await k.route('core.listDrafts').call({
+			actor: admin.actor,
+			query: { limit: 20 },
+		})) as { id: string; before: unknown }[];
+		expect(drafts.find((d) => d.id === proposed.draftId)?.before).toEqual({
+			chipNumber: null,
+			memberIds: [],
+		});
 		await k.runner.approveDraft(proposed.draftId, admin.actor);
 		const read = () => k.route('pets.getPet').call({ params: { petId: cat.id } });
 		expect(await read()).toMatchObject({
