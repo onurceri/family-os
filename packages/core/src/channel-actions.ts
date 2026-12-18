@@ -70,21 +70,19 @@ export function createChannelActions(deps: {
 
 	const setBackupEncryption = defineAction({
 		id: 'core.setBackupEncryption',
-		draftTitle: 'app:draft_title_set_backup_encryption',
-		ai: {
-			agentsOnly: true,
-			thing: 'core.backups',
-			description:
-				'Choose how backups are encrypted before they leave the server (a passphrase is set apart)',
+		// A key the family does not hold would leave every later backup impossible to restore, and
+		// a change forgets a stored passphrase for good: an admin chooses it in FamilyOS.
+		agent: {
+			never:
+				'Which key protects the backups is chosen by an admin in FamilyOS; a wrong one leaves backups no one can restore.',
 		},
 		title:
 			'Choose how backups are encrypted before they leave the server (a passphrase is set apart)',
 		input: BackupEncryptionChoiceSchema,
 		output: BackupEncryptionStatusSchema,
 		requires: CORE_CAPABILITIES.settingsManage.id,
-		approval: 'ai',
-		// The row is written the first time; a family that never chose has none yet.
-		target: () => ({ table: 'backup_settings', id: '1', mayBeNew: true }),
+		approval: 'never',
+		target: () => ({ table: 'backup_settings', id: '1' }),
 		async prepare(input, actor) {
 			person(actor);
 			if (input.mode === 'recipient' && !(await deps.backups.isRecipient(input.recipient)))

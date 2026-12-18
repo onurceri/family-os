@@ -245,16 +245,21 @@ function keepNulls(original: unknown, repaired: unknown, schema: unknown): unkno
 			{},
 			...branches(schema).map((o) => (o.properties as JsonSchema | undefined) ?? {}),
 		) as JsonSchema;
-		// Only where the field must be given: in a change of some fields, a null the model sends
-		// for one it leaves alone would otherwise clear it.
-		const required = new Set(
-			branches(schema).flatMap((o) => (Array.isArray(o.required) ? (o.required as string[]) : [])),
-		);
+		// Only where the field must be given, in every shape that has it: in a change of some
+		// fields, a null the model sends for one it leaves alone would otherwise clear it.
+		const shapes = branches(schema);
+		const required = (key: string) => {
+			const having = shapes.filter((o) => (o.properties as JsonSchema | undefined)?.[key]);
+			return (
+				having.length > 0 &&
+				having.every((o) => Array.isArray(o.required) && (o.required as string[]).includes(key))
+			);
+		};
 		const out: Record<string, unknown> = { ...(repaired as Record<string, unknown>) };
 		for (const [key, v] of Object.entries(original)) {
 			const sub = properties[key];
 			if (v === null) {
-				if (required.has(key) && takesNull(sub)) out[key] = null;
+				if (required(key) && takesNull(sub)) out[key] = null;
 			} else if (key in out) out[key] = keepNulls(v, out[key], sub);
 		}
 		return out;

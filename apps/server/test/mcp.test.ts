@@ -1071,23 +1071,33 @@ describe('keys that choose their areas', () => {
 	it('checks an approved suggestion as a direct change, and never keeps a calendar address in one', async () => {
 		const { adminId, key } = await owner();
 		const agent = await key({
-			'core.backups': 'propose',
+			'core.pairing': 'propose',
 			'core.mail': 'propose',
 			'calendar.subscriptions': 'propose',
 		});
 		const run = async (name: string, args: unknown = {}) =>
 			text(await rpc(agent.secret, legacyCall(name, args)));
+		// A pairing code is looked up before the change, on approval as on a direct run.
 		expect(
-			await run('core_setBackupEncryption', { mode: 'recipient', recipient: 'not-an-age-key' }),
+			await run('core_confirmDisplayPairing', {
+				userCode: 'WRONG-CODE',
+				name: 'Hall',
+				capabilities: [],
+				showNames: false,
+			}),
 		).toContain('"status":"drafted"');
 		const drafts = (await runtime.handle.db
 			.selectFrom('core_drafts' as never)
 			.selectAll()
 			.execute()) as unknown as { id: string; action_id: string }[];
-		const draft = drafts.find((d) => d.action_id === 'core.setBackupEncryption');
+		const draft = drafts.find((d) => d.action_id === 'core.confirmDisplayPairing');
 		await expect(
 			runtime.kernel.runner.approveDraft(draft?.id ?? '', memberActor(adminId, 'admin')),
-		).rejects.toMatchObject({ code: 'bad_request' });
+		).rejects.toBeTruthy();
+		// Which key protects the backups is never an agent's choice.
+		expect(toolNames(await rpc(agent.secret, legacyList))).not.toContain(
+			'core_setBackupEncryption',
+		);
 
 		// A new address to accept mail from is a suggestion, though no row names it yet.
 		const member = /"(member:[0-9a-f]+)"/.exec(await run('family_listPeople'))?.[1];

@@ -130,7 +130,13 @@ async function load(uow: UnitOfWork, id: string) {
 export const addItem = defineAction({
 	id: 'inbox.addItem',
 	draftTitle: 'inbox:draft_title_add_item',
-	ai: { agentsOnly: true, thing: 'inbox.items', description: 'Put something in the Family Inbox' },
+	ai: {
+		agentsOnly: true,
+		thing: 'inbox.items',
+		// Items are the sharer's own: the person behind the key decides it, and it stays theirs.
+		addressToMember: true,
+		description: 'Put something in the Family Inbox',
+	},
 	title: 'Put something in the Family Inbox',
 	input: z
 		.object({
@@ -219,7 +225,13 @@ export const addItem = defineAction({
 export const fileItem = defineAction({
 	id: 'inbox.fileItem',
 	draftTitle: 'inbox:draft_title_file_item',
-	ai: { agentsOnly: true, thing: 'inbox.items', description: 'File an inbox item on a record' },
+	ai: {
+		agentsOnly: true,
+		thing: 'inbox.items',
+		// Items are the sharer's own: the person behind the key decides it, and it stays theirs.
+		addressToMember: true,
+		description: 'File an inbox item on a record',
+	},
 	title: 'File an inbox item on a record',
 	input: z.object({ id: InboxItemIdSchema, fileTo: FileToSchema }),
 	output: InboxItemSchema,
@@ -254,7 +266,13 @@ export const fileItem = defineAction({
 export const retryItem = defineAction({
 	id: 'inbox.retryItem',
 	draftTitle: 'inbox:draft_title_retry_item',
-	ai: { agentsOnly: true, thing: 'inbox.items', description: 'Read an inbox item again' },
+	ai: {
+		agentsOnly: true,
+		thing: 'inbox.items',
+		// Items are the sharer's own: the person behind the key decides it, and it stays theirs.
+		addressToMember: true,
+		description: 'Read an inbox item again',
+	},
 	title: 'Read an inbox item again',
 	input: z.object({ id: InboxItemIdSchema }),
 	output: InboxItemSchema,
@@ -301,6 +319,7 @@ export const dismissItem = defineAction({
 	ai: {
 		agentsOnly: true,
 		thing: 'inbox.items',
+		addressToMember: true,
 		description: 'Remove an item from the Family Inbox',
 	},
 	title: 'Remove an item from the Family Inbox',
@@ -488,9 +507,7 @@ export const itemsForAgents = defineAction({
 	title: 'My recent inbox items',
 	input: z.object({}),
 	output: z.object({
-		items: z.array(
-			InboxItemSchema.pick({ id: true, title: true, summary: true, status: true, channel: true }),
-		),
+		items: z.array(InboxItemSchema.pick({ id: true, title: true, status: true, channel: true })),
 	}),
 	readOnly: true,
 	ai: {
@@ -512,10 +529,9 @@ export const itemsForAgents = defineAction({
 			.limit(30)
 			.execute();
 		return {
-			items: rows.map(toItem).map(({ id, title, summary, status, channel }) => ({
+			items: rows.map(toItem).map(({ id, title, status, channel }) => ({
 				id,
 				title,
-				summary,
 				status,
 				channel,
 			})),

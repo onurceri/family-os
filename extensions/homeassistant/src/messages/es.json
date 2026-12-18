@@ -384,7 +384,7 @@
 	"draft_operation": "Qué hace",
 	"draft_value": "Ajustar a",
 	"agent_thing_home": "Qué hay encendido en casa",
-	"agent_thing_home_what": "Qué está encendido, las temperaturas, el estado de la alarma",
+	"agent_thing_home_what": "Las cosas de la casa y lo que se puede hacer con cada una",
 	"agent_thing_setup": "Configuración",
 	"agent_thing_setup_what": "Qué muestra y puede encender FamilyOS, teléfonos para avisos",
 	"agent_thing_remove": "Borrar y quitar",

@@ -384,7 +384,7 @@
 	"draft_operation": "Wat het doet",
 	"draft_value": "Instellen op",
 	"agent_thing_home": "Wat er thuis aan staat",
-	"agent_thing_home_what": "Wat aan staat, de temperaturen, de stand van het alarm",
+	"agent_thing_home_what": "De dingen in huis en wat er met elk mag",
 	"agent_thing_setup": "Instellingen",
 	"agent_thing_setup_what": "Wat FamilyOS toont en mag schakelen, telefoons voor meldingen",
 	"agent_thing_remove": "Verwijderen",

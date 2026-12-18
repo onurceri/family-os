@@ -8,6 +8,7 @@ import {
 	levelFor,
 	offeredTo,
 } from '../src/agent-grants.ts';
+import { storedGrants } from '../src/api-tokens.ts';
 
 const action = (over: Partial<AnyActionDefinition> & { id: string }) =>
 	({ readOnly: false, ...over }) as AnyActionDefinition;
@@ -83,5 +84,15 @@ describe('agent key grants', () => {
 			grantsProblem({ 'homeassistant.alarmArm': 'direct' }, 'read_write', high, 30),
 		).toBeNull();
 		expect(grantsProblem({ lists: 'direct' }, 'read_write', high, 365)).toBeNull();
+	});
+});
+
+describe('stored grants', () => {
+	it('opens nothing when they are there but cannot be read, and keeps an old key to its scope', () => {
+		expect(storedGrants(null)).toBeNull();
+		expect(storedGrants('{"lists":"read"}')).toEqual({ lists: 'read' });
+		expect(storedGrants('not json')).toEqual({});
+		expect(storedGrants('{"lists":"everything"}')).toEqual({});
+		expect(grantsOf(storedGrants('not json'), 'read_write')).toEqual({});
 	});
 });

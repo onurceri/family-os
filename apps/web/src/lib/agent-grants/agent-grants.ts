@@ -165,6 +165,16 @@ export function daysFor(
 		: [...options];
 }
 
+/**
+ * The areas as an app signing in sees them: its access lasts longer than a high-risk part may
+ * (arming the alarm), so those parts are left out; a key made by hand can still open them.
+ */
+export const withoutShortLived = (areas: GrantArea[]): GrantArea[] =>
+	areas.map((area) => ({
+		...area,
+		things: area.things.filter((thing) => !(thing.part && thing.risk === 'high')),
+	}));
+
 /** Whether the key opens anything at all. */
 export const opensSomething = (grants: Record<string, AgentLevel>): boolean =>
 	Object.keys(cleanGrants(grants)).length > 0;

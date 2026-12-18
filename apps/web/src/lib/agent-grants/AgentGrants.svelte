@@ -195,16 +195,19 @@
 								>
 							</div>
 							<div class="hidden @lg:block">
-								<Segmented
-									label={name}
-									size="sm"
-									value={level}
-									onchange={(value) => choose(area, thing, value as AgentLevel)}
-									options={levelsFor(thing, area).map((value) => ({
-										value,
-										label: levelName(value),
-									}))}
-								/>
+								<!-- Built again when a question is cancelled, so it shows the level kept. -->
+								{#key reset}
+									<Segmented
+										label={name}
+										size="sm"
+										value={level}
+										onchange={(value) => choose(area, thing, value as AgentLevel)}
+										options={levelsFor(thing, area).map((value) => ({
+											value,
+											label: levelName(value),
+										}))}
+									/>
+								{/key}
 							</div>
 							<button
 								type="button"

@@ -16,6 +16,7 @@ import {
 	readOnlyAreas,
 	scopeOf,
 	summaryOf,
+	withoutShortLived,
 } from './agent-grants.js';
 
 const thing = (over: Partial<GrantThing> = {}): GrantThing => ({
@@ -78,6 +79,12 @@ const family = area({
 });
 
 describe('agent grants', () => {
+	it('leaves out what an app signing in may not hold, its access lasting longer', () => {
+		const shown = withoutShortLived([home, lists]);
+		expect(shown[0]?.things.map((th) => th.id)).toEqual(['homeassistant.light']);
+		expect(shown[1]?.things).toHaveLength(2);
+	});
+
 	it('offer a thing what it has: seeing, suggesting, and at once only for changes that allow it', () => {
 		expect(levelsFor(thing(), lists)).toEqual(['off', 'read', 'propose', 'direct']);
 		expect(levelsFor(thing({ reads: [] }), lists)).toEqual(['off', 'propose', 'direct']);

@@ -3,6 +3,7 @@ import {
 	type Actor,
 	type AnyActionDefinition,
 	FamosError,
+	isFamosError,
 	type MemberId,
 	subjectOf,
 	UNSURE_TARGET,
@@ -338,12 +339,17 @@ export function createInvoke(
 				.where('id', '=', owner)
 				.executeTakeFirst();
 			if (member) {
+				// A change that failed to apply stays the owner's suggestion to retry, as with any key;
+				// a refusal (not allowed, not possible) reaches the agent.
 				const row = await approveAsOwner(draftId, {
 					kind: 'member',
 					memberId: member.id as MemberId,
 					roleId: member.role_id,
+				}).catch((error: unknown) => {
+					if (isFamosError(error) && error.code === 'unavailable') return null;
+					throw error;
 				});
-				if (row.status === 'applied')
+				if (row?.status === 'applied')
 					return {
 						status: 'applied',
 						output: (row.result === null ? null : JSON.parse(row.result)) as O,

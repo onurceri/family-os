@@ -1,4 +1,5 @@
 import {
+	AGENT_NEVER,
 	type DuplicateContext,
 	defineAction,
 	defineCapability,
@@ -357,7 +358,7 @@ export const addShoppingItems = defineAction({
 /** Takes back an add: new items go, merged items return to what they were. */
 export const undoAddShoppingItems = defineAction({
 	id: 'lists.undoAddShoppingItems',
-	ai: { agentsOnly: true, thing: 'lists.remove', description: 'Take back added shopping items' },
+	agent: AGENT_NEVER.undo,
 	title: 'Take back added shopping items',
 	draftTitle: 'lists:draft_title_undo_add_shopping_items',
 	requires: shoppingEdit.id,

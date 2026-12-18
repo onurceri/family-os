@@ -384,7 +384,7 @@
 	"draft_operation": "Was es tut",
 	"draft_value": "Einstellen auf",
 	"agent_thing_home": "Was zu Hause läuft",
-	"agent_thing_home_what": "Was an ist, Temperaturen, Zustand der Alarmanlage",
+	"agent_thing_home_what": "Die Dinge im Zuhause und was mit jedem getan werden darf",
 	"agent_thing_setup": "Einrichtung",
 	"agent_thing_setup_what": "Was FamilyOS zeigt und schalten darf, Telefone für Hinweise",
 	"agent_thing_remove": "Löschen und entfernen",

@@ -438,10 +438,8 @@ export const removeObligation = defineAction({
  */
 export const archiveForRecord = defineAction({
 	id: 'records.archiveForRecord',
-	ai: {
-		agentsOnly: true,
-		thing: 'records.remove',
-		description: 'Archive the obligations and documents of a record',
+	agent: {
+		never: 'It follows a record its own area archives; archive the pet, car or home instead.',
 	},
 	title: 'Archive the obligations and documents of a record',
 	draftTitle: 'records:draft_title_archive_for_record',
@@ -494,7 +492,9 @@ export const archiveForRecord = defineAction({
 /** The owner of a record renamed it (or moved its page): lists that span records follow. */
 export const renameRecord = defineAction({
 	id: 'records.renameRecord',
-	ai: { agentsOnly: true, thing: 'records.duties', description: 'Update the name of a record' },
+	agent: {
+		never: 'It follows a record its own area renames; rename the pet, car or home instead.',
+	},
 	title: 'Update the name of a record',
 	draftTitle: 'records:draft_title_rename_record',
 	input: RenameRecordSchema,

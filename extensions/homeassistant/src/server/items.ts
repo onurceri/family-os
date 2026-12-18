@@ -14,6 +14,7 @@ import {
 	RenameItemInputSchema,
 	SetItemControlInputSchema,
 } from '../contract/index.ts';
+import { agentOperations } from './agent-parts.ts';
 import { homeassistantManage, homeassistantView, itemsChanged } from './capabilities.ts';
 import { type HomeAssistantTables, tables } from './store.ts';
 
@@ -281,7 +282,7 @@ export const readHome = defineAction({
 					label: row.label,
 					kind: row.entity_id.slice(0, row.entity_id.indexOf('.')),
 					canSwitch: mayControl(row),
-					operations: mayControl(row) ? [...operationsOf(row.entity_id)] : [],
+					operations: mayControl(row) ? agentOperations(row.entity_id) : [],
 					range: rangeOf(row),
 				})),
 		};

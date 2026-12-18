@@ -384,7 +384,7 @@
 	"draft_operation": "Ne yapar",
 	"draft_value": "Ayarlanacak değer",
 	"agent_thing_home": "Evde neler açık",
-	"agent_thing_home_what": "Neler açık, sıcaklıklar, alarmın durumu",
+	"agent_thing_home_what": "Evdeki şeyler ve her biriyle neler yapılabileceği",
 	"agent_thing_setup": "Kurulum",
 	"agent_thing_setup_what": "FamilyOS’un neyi gösterip açıp kapatabileceği, uyarı telefonları",
 	"agent_thing_remove": "Silme ve kaldırma",

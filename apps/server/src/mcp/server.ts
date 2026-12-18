@@ -376,7 +376,10 @@ function registerDiscovery(
 						title: tool.info.title,
 						kind: tool.kind === 'draft' ? 'change' : 'read',
 						...(withSchema
-							? { description: tool.info.description, input: tool.info.inputSchema }
+							? {
+									description: tool.info.description,
+									input: agentInputSchema(tool.info.inputSchema),
+								}
 							: {}),
 					})),
 					...(never.length > 0 && { notForAgents: never }),

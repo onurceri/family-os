@@ -1,5 +1,5 @@
 import type { Obligation } from '@famos/ext-records/contract';
-import { FamosError } from '@famos/sdk';
+import { type Actor, FamosError } from '@famos/sdk';
 import type { TestKernel } from '@famos/testing';
 import { sql } from 'kysely';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -844,15 +844,21 @@ describe('changes to homes and services without home.edit', () => {
 		expect((await services(flat.id))[0]).toMatchObject({ provider: 'Enerjisa' });
 	});
 
-	it('lets the AI only propose a change to a home or a service', async () => {
+	it('lets an agent only propose a change to a home or a service, and the app’s own AI not at all', async () => {
 		const flat = await addHome();
 		const power = await addService(flat.id);
-		const rename = await k.runner.invoke(
-			'home.updateHome',
-			{ id: flat.id, home: { name: 'X', address: '', tenure: 'owner', notes: null } },
-			AI,
-		);
-		const archive = await k.runner.invoke('home.archiveService', { id: power.id }, AI);
+		const change = { id: flat.id, home: { name: 'X', address: '', tenure: 'owner', notes: null } };
+		await expect(k.runner.invoke('home.updateHome', change, AI)).rejects.toMatchObject({
+			code: 'forbidden',
+		});
+		const agent: Actor = {
+			kind: 'ai',
+			mode: 'agent',
+			source: 'mcp',
+			grants: { 'home.things': 'propose', 'home.remove': 'propose' },
+		};
+		const rename = await k.runner.invoke('home.updateHome', change, agent);
+		const archive = await k.runner.invoke('home.archiveService', { id: power.id }, agent);
 		expect(rename.status).toBe('drafted');
 		expect(archive.status).toBe('drafted');
 		expect((await homes())[0]?.name).toBe('Our flat');

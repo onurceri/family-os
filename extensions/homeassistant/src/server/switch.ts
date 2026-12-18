@@ -31,6 +31,7 @@ import {
 	serviceFor,
 	withinRange,
 } from '../contract/index.ts';
+import { AGENT_PARTS } from './agent-parts.ts';
 import { noteRightCode, noteWrongCode, triesOf } from './alarm-tries.ts';
 import {
 	homeassistantAlarm,
@@ -56,23 +57,6 @@ import { forgetValues, request } from './values.ts';
  * agent switches only the kinds of things its key names (a person chose each when making the key),
  * as a suggestion or at once, as they chose; locks, covers and valves never.
  */
-
-/** The part of the home a key grants for each kind of thing an agent may switch. */
-const AGENT_PARTS: Partial<Record<string, string>> = {
-	light: 'homeassistant.light',
-	switch: 'homeassistant.switch',
-	input_boolean: 'homeassistant.switch',
-	button: 'homeassistant.switch',
-	input_button: 'homeassistant.switch',
-	fan: 'homeassistant.fan',
-	humidifier: 'homeassistant.fan',
-	media_player: 'homeassistant.media',
-	scene: 'homeassistant.scene',
-	script: 'homeassistant.scene',
-	vacuum: 'homeassistant.vacuum',
-	climate: 'homeassistant.climate',
-	alarm_control_panel: 'homeassistant.alarmArm',
-};
 
 /** What an agent's key must grant for this item, or null when no key may switch it. */
 async function agentPart(ctx: DuplicateContext, id: string): Promise<string | null> {
@@ -175,7 +159,7 @@ export const switchItem = defineAction({
 		description:
 			'Switch something the family allowed in the home: turn a light, plug, fan or media player on or off, set a speed or volume, run a scene, start or send home a vacuum.',
 		guidance:
-			'Use homeassistant.readHome first to find the item and its state. Only what the person asked for; never locks, covers or valves.',
+			'Use homeassistant.readHome first to find the item and what may be done to it. Only what the person asked for; never locks, covers or valves.',
 	},
 	async run(uow, input) {
 		const row = await findItem(uow, input.id);
@@ -194,7 +178,10 @@ export const switchItem = defineAction({
 		if ((input.level === undefined) === (input.operation === 'set_percentage'))
 			throw new FamosError('bad_request', 'A speed comes with its level, and nothing else does');
 		await enqueueSwitch(uow, row, input);
-		return { ok: true as const, id: row.id, operation: input.operation };
+		// Only an operation this item can be switched back from offers an undo (a scene has none).
+		const back = INVERSE[input.operation];
+		const undoable = back !== undefined && serviceFor(row.entity_id, back) !== null;
+		return { ok: true as const, id: row.id, ...(undoable && { operation: input.operation }) };
 	},
 });
 

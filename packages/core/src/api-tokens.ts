@@ -100,11 +100,13 @@ export interface ApiTokenService {
 /** The grants a row stores, or null (none, or not readable: then its scope decides). */
 export function storedGrants(text: string | null): AgentGrants | null {
 	if (text === null) return null;
+	// Grants that are there but cannot be read open nothing: falling back to the key's scope would
+	// open every area to a key its owner had narrowed.
 	try {
 		const parsed = AgentGrantsSchema.safeParse(JSON.parse(text));
-		return parsed.success ? parsed.data : null;
+		return parsed.success ? parsed.data : {};
 	} catch {
-		return null;
+		return {};
 	}
 }
 

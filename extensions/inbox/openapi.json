@@ -3671,12 +3671,6 @@
 																			"null"
 																		]
 																	},
-																	"summary": {
-																		"type": [
-																			"string",
-																			"null"
-																		]
-																	},
 																	"status": {
 																		"type": "string",
 																		"enum": [
@@ -3703,7 +3697,6 @@
 																"required": [
 																	"id",
 																	"title",
-																	"summary",
 																	"status",
 																	"channel"
 																]

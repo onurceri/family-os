@@ -557,6 +557,18 @@ describe('what a switch sets', () => {
 	}
 	beforeEach(connect);
 
+	it('offers an undo only where the item can be switched back', async () => {
+		const def = k.registry.actions.get('homeassistant.switch');
+		const lamp = await allowed('light.lamp');
+		const scene = await allowed('scene.evening');
+		const lit = await set(lamp.id, 'turn_on');
+		const ran = await set(scene.id, 'turn_on');
+		expect(lit.status === 'applied' && def?.undo?.(lit.output)).toMatchObject({
+			input: { id: lamp.id, operation: 'turn_off' },
+		});
+		expect(ran.status === 'applied' && def?.undo?.(ran.output)).toBeNull();
+	});
+
 	it.each([
 		['light.lamp', 'turn_on', 60, '/api/services/light/turn_on', { brightness_pct: 60 }, '60'],
 		['light.lamp', 'turn_on', 1, '/api/services/light/turn_on', { brightness_pct: 1 }, '1'],

@@ -1404,7 +1404,6 @@ export interface operations {
                             items: {
                                 id: string;
                                 title: string | null;
-                                summary: string | null;
                                 /** @enum {string} */
                                 status: "received" | "normalized" | "extracted" | "failed" | "dismissed" | "held" | "filed";
                                 /** @enum {string} */

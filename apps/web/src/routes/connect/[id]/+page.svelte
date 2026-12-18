@@ -16,8 +16,10 @@
 		type AgentLevel,
 		cleanGrants,
 		type GrantArea,
+		opensSomething,
 		presetFor,
 		readOnlyAreas,
+		withoutShortLived,
 	} from '#lib/agent-grants/agent-grants.js';
 	import { addressDiffers, type Closed, closedFor, firstScope, scopeChoices } from './outcome.js';
 
@@ -43,9 +45,12 @@
 	let grantAreas = $state<GrantArea[]>([]);
 	let grants = $state<Record<string, AgentLevel>>({});
 	// A read-only connection changes nothing, so its things only read and the home's parts are left out.
-	const shownAreas = $derived(scope === 'read' ? readOnlyAreas(grantAreas) : grantAreas);
+	// An app's access outlives what a high-risk part allows, so those parts are not offered here.
+	const areasFor = (next: Scope) =>
+		next === 'read' ? readOnlyAreas(grantAreas) : withoutShortLived(grantAreas);
+	const shownAreas = $derived(areasFor(scope));
 	function grantsFor(next: Scope) {
-		grants = presetFor(next === 'read' ? readOnlyAreas(grantAreas) : grantAreas, next);
+		grants = presetFor(areasFor(next), next);
 	}
 	let busy = $state(false);
 	let leaving = $state<string | null>(null);
@@ -88,6 +93,10 @@
 
 	async function decide(answer: 'approve' | 'deny') {
 		if (!request || busy) return;
+		if (answer === 'approve' && !opensSomething(grants)) {
+			error = t('mcp_grants_none');
+			return;
+		}
 		busy = true;
 		error = null;
 		const result = await runAction(

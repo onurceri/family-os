@@ -18,6 +18,8 @@ export function grantName(key: string, areas: GrantArea[]): string {
 		const thing = area.things.find((th) => th.id === key);
 		if (thing) return `${areaName(area.id, area.group)}: ${tDynamic(thing.label)}`;
 	}
+	// A key made before keys chose areas grants every area at once.
+	if (key === '*') return t('mcp_grant_every_area');
 	if (!key.includes('.')) return areaName(key);
 	return key;
 }

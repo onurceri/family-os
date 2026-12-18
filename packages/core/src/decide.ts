@@ -140,6 +140,9 @@ function aiAdmission(
 	// What no outside agent ever does, whatever it is asked and whoever made its key. The app's
 	// own AI keeps reading what its digests read for it.
 	if (def.agent?.never !== undefined && actor.mode === 'agent') return { reason: 'ai' };
+	// A change meant only for outside agents is never proposed by the app's own AI, which reaches
+	// it only if a model names it.
+	if (def.ai?.agentsOnly && !def.readOnly && actor.mode !== 'agent') return { reason: 'ai' };
 	// The key of an outside agent opens only the areas its owner chose, each as far as they chose.
 	const granted = grantRefusal(def, actor, undefined, { highRisk: env.highRisk ?? new Set() });
 	if (granted) return { reason: granted };

@@ -1,5 +1,6 @@
 import {
 	type Actor,
+	AGENT_NEVER,
 	assertActiveMembers,
 	defineAction,
 	defineEvent,
@@ -9,6 +10,7 @@ import {
 	FamosError,
 	isFamosError,
 	type MemberId,
+	memberBehind,
 	selfOf,
 	type UnitOfWork,
 } from '@famos/sdk';
@@ -386,7 +388,8 @@ export const setGoal = defineAction({
 
 export const creditPoints = defineAction({
 	id: 'chores.creditPoints',
-	ai: { agentsOnly: true, thing: 'chores.points', description: 'Give points for a chore' },
+	// Points come from a tick, at the chore's own price; an agent ticks the chore instead.
+	agent: AGENT_NEVER.points,
 	title: 'Give points for a chore',
 	draftTitle: 'chores:draft_title_credit_points',
 	input: CreditPointsSchema,
@@ -480,9 +483,23 @@ export const requestReward = defineAction({
 	output: RewardResultSchema,
 	requires: choresUse.id,
 	approval: needsApproval,
+	// The price and name are the reward's own when it is asked for, whoever sends them.
+	resolveNames: async (ctx, input) => {
+		const reward = await tables(ctx.db)
+			.selectFrom('chores_rewards')
+			.select(['title', 'points', 'member_ids'])
+			.where('id', '=', input.rewardId)
+			.where('archived_at', 'is', null)
+			.executeTakeFirst();
+		if (!reward) throw new FamosError('not_found', 'That reward is not there');
+		const allowed = reward.member_ids ? (JSON.parse(reward.member_ids) as string[]) : null;
+		if (allowed && !allowed.includes(input.memberId))
+			throw new FamosError('bad_request', 'That reward is not one this person may ask for');
+		return { ...input, title: reward.title, points: reward.points };
+	},
 	async run(uow, input) {
 		await requireOn(uow.db);
-		const asker = selfOf(uow.proposer);
+		const asker = memberBehind(uow.proposer);
 		if (asker !== null && asker !== input.memberId)
 			throw new FamosError('forbidden', 'Ask for your own reward');
 		if (!uow.can(CHORES_REWARDS_APPROVE) || selfOf(uow.actor) === input.memberId)

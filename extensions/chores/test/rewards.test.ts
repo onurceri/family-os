@@ -271,6 +271,20 @@ describe('rewards', () => {
 		expect(await points(deniz)).toBe(10);
 	});
 
+	it('is asked for at the reward’s own price, whatever the caller sends', async () => {
+		await setUp();
+		await earn(await chore({ points: 30 }));
+		const r = await reward();
+		await k.runner.invoke(
+			'chores.requestReward',
+			{ rewardId: r.id, memberId: deniz.id, points: 1, title: 'Cheap' },
+			deniz.actor,
+		);
+		const [draft] = (await drafts()).filter((d) => d.actionId === 'chores.requestReward');
+		await k.runner.approveDraft(draft?.id ?? '', bora.actor);
+		expect(await points(deniz)).toBe(30 - r.points);
+	});
+
 	it('is refused at approval when the points have gone meanwhile', async () => {
 		await setUp();
 		await earn(await chore({ points: 25 }));

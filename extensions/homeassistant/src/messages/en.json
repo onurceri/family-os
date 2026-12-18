@@ -384,7 +384,7 @@
 	"draft_operation": "What it does",
 	"draft_value": "Set to",
 	"agent_thing_home": "What is on at home",
-	"agent_thing_home_what": "What is on, the temperatures, the alarm’s state",
+	"agent_thing_home_what": "The things in the home and what may be done to each",
 	"agent_thing_setup": "Setup",
 	"agent_thing_setup_what": "What FamilyOS shows and may switch, phones for alerts",
 	"agent_thing_remove": "Delete and remove",

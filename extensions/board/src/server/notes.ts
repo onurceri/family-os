@@ -467,13 +467,13 @@ export const MARK_SEEN_MAX = 100;
 
 export const markNotesSeen = defineAction({
 	id: 'board.markNotesSeen',
-	draftTitle: 'board:draft_title_mark_notes_seen',
-	ai: { agentsOnly: true, thing: 'board.notes', description: 'Mark notes as seen' },
+	// The board marks notes seen when the person looks at it; a suggestion would mark the approver's.
+	agent: { never: 'Notes are marked seen when the person looks at the board.' },
 	title: 'Mark notes as seen',
 	input: z.object({ ids: z.array(NoteIdSchema).min(1).max(MARK_SEEN_MAX) }),
 	output: z.object({ marked: z.number() }),
 	requires: boardView.id,
-	approval: 'ai',
+	approval: 'never',
 	async run(uow, { ids }) {
 		const me = memberId(uow.actor);
 		if (!me) return { marked: 0 };

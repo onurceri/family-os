@@ -1,5 +1,6 @@
 import { addPickedObligations, type CompletedObligationSchema } from '@famos/ext-records/contract';
 import {
+	AGENT_NEVER,
 	AiContextSchema,
 	assertActiveMembers,
 	defineAction,
@@ -290,7 +291,7 @@ export const removeTreatment = defineAction({
  */
 export const undoTreatment = defineAction({
 	id: 'pets.undoTreatment',
-	ai: { agentsOnly: true, thing: 'pets.treatments', description: 'Take back adding a treatment' },
+	agent: AGENT_NEVER.undo,
 	target: ({ id }) => ({ table: 'pets_treatments', id }),
 	title: 'Take back adding a treatment',
 	draftTitle: 'pets:draft_title_undo_treatment',
