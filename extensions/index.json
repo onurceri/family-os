@@ -1,6 +1,6 @@
 {
 	"format": 1,
-	"issuedAt": 1797689357637,
+	"issuedAt": 1797690757823,
 	"product": {
 		"version": "0.20.0"
 	},
@@ -1202,6 +1202,45 @@
 		},
 		{
 			"id": "homeassistant",
+			"version": "0.6.0",
+			"sdk": "^0.8.55",
+			"url": "homeassistant/homeassistant-0.6.0.famext",
+			"sha256": "eee6dc2b6dbd2af4a6594014093805798aeaed904f353780c1d3afa6809228cc",
+			"size": 336683,
+			"labels": {
+				"de": {
+					"name": "Home Assistant",
+					"description": "Verbindet FamilyOS mit deinem Home Assistant: Zeigt deine Auswahl und schaltet nur, was du erlaubst."
+				},
+				"en": {
+					"name": "Home Assistant",
+					"description": "Connects FamilyOS to your Home Assistant: shows what you choose, and switches only what you allow."
+				},
+				"es": {
+					"name": "Home Assistant",
+					"description": "Conecta FamilyOS con tu Home Assistant: muestra lo que elijas y solo cambia lo que permitas."
+				},
+				"nl": {
+					"name": "Home Assistant",
+					"description": "Koppelt FamilyOS aan je Home Assistant: toont wat je kiest en schakelt alleen wat je toestaat."
+				},
+				"tr": {
+					"name": "Home Assistant",
+					"description": "FamilyOS'u Home Assistant'ınıza bağlar: seçtiklerinizi gösterir, yalnızca izin verdiklerinizi açıp kapatır."
+				}
+			},
+			"reach": {
+				"network": {
+					"hosts": [],
+					"userUrls": true,
+					"local": true
+				},
+				"capabilities": 7,
+				"dependsOn": []
+			}
+		},
+		{
+			"id": "homeassistant",
 			"version": "0.5.0",
 			"sdk": "^0.8.47",
 			"url": "homeassistant/homeassistant-0.5.0.famext",
@@ -1320,33 +1359,6 @@
 			"url": "homeassistant/homeassistant-0.3.2.famext",
 			"sha256": "ca0033c7cdbafa48b2464ab4917e0f28e437d34784f830aaf23f85c9a1794664",
 			"size": 180284,
-			"labels": {
-				"en": {
-					"name": "Home Assistant",
-					"description": "Connects FamilyOS to your Home Assistant: shows what you choose, and switches only what you allow."
-				},
-				"tr": {
-					"name": "Home Assistant",
-					"description": "FamilyOS'u Home Assistant'ınıza bağlar: seçtiklerinizi gösterir, yalnızca izin verdiklerinizi açıp kapatır."
-				}
-			},
-			"reach": {
-				"network": {
-					"hosts": [],
-					"userUrls": true,
-					"local": true
-				},
-				"capabilities": 4,
-				"dependsOn": []
-			}
-		},
-		{
-			"id": "homeassistant",
-			"version": "0.3.1",
-			"sdk": "^0.8.12",
-			"url": "homeassistant/homeassistant-0.3.1.famext",
-			"sha256": "4b68c002a08be56e65761b754c6bd1f12e6902942fa2136cc52c78b08e195f64",
-			"size": 179462,
 			"labels": {
 				"en": {
 					"name": "Home Assistant",
