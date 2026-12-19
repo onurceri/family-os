@@ -1,6 +1,12 @@
 <script lang="ts">
 	import { Avatar, ConfirmButton, TodayRow } from '@famos/ui/famos';
-	import { appliedWords, draftByline, draftHeadline, namedInput, type PresenterContext } from '@famos/ui/slots';
+	import {
+		appliedWords,
+		draftByline,
+		draftHeadline,
+		namedInput,
+		type PresenterContext,
+	} from '@famos/ui/slots';
 	import type { Component } from 'svelte';
 	import { type Draft, draftCalls } from './data.js';
 	import { useInbox } from './i18n.js';
