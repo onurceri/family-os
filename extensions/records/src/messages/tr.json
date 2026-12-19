@@ -1,7 +1,8 @@
 {
 	"feature_name": "Kayıtlar",
 	"feature_description": "Tekrar eden işler (yenilemeler, bakımlar, aşılar) ve hatırlatmaları; ayrıca belgeleri.",
-	"cap_view": "Kayıtların yapılacaklarını ve belgelerini görme",
+	"cap_view": "Kayıtların yapılacaklarını görme",
+	"cap_papers_view": "Kayıtlara eklenen belgeleri açma",
 	"cap_edit": "Kayıtların yapılacaklarını ve belgelerini değiştirme",
 	"notify_kind_obligation_due": "Yaklaşan bir iş var (yenileme, bakım…)",
 	"obligation_due_title": "{{title}}: {{record}}",

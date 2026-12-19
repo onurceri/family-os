@@ -33,17 +33,23 @@ export async function addTask(task: TaskInput): Promise<{ outcome: Outcome; id: 
 	return { outcome: result.status, id: result.status === 'applied' ? result.output.id : null };
 }
 
-/** Saves the whole form: a new task without an id, or that task replaced by it. */
+/**
+ * Saves the whole form: a new task without an id, or that task replaced by it. `version` is the
+ * task's as the form opened: when someone changed it since, nothing is saved and the call fails
+ * with `precondition_failed`.
+ */
 export async function saveTask(
 	task: TaskReplace,
 	id?: string,
 	onlyThisDate?: string,
 	keepRule?: boolean,
+	version?: number,
 ): Promise<Outcome> {
 	if (!id) return (await addTask(task)).outcome;
 	return unwrap(
 		await api.POST('/api/v1/actions/lists.updateTask', {
 			body: { id, task, ...(onlyThisDate && { onlyThisDate }), ...(keepRule && { keepRule }) },
+			...(version !== undefined && { headers: { 'if-match': String(version) } }),
 		}),
 	).status;
 }

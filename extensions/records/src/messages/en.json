@@ -1,7 +1,8 @@
 {
 	"feature_name": "Records",
 	"feature_description": "Duties that come back (renewals, services, vaccinations) with reminders, and the papers that go with them.",
-	"cap_view": "See what needs doing and the papers of records",
+	"cap_view": "See what needs doing on records",
+	"cap_papers_view": "Open the papers filed on records",
 	"cap_edit": "Change obligations and papers of records",
 	"notify_kind_obligation_due": "Something is due soon (renewals, services…)",
 	"obligation_due_title": "{{title}}: {{record}}",

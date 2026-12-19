@@ -1525,6 +1525,7 @@
 	"refused_ai": "Asistan bunu senin için yapamaz.",
 	"refused_critical": "Bunu yalnızca bir kişi yapabilir, asistan yapamaz.",
 	"refused_area": "Asistan uygulamanın bu bölümüne girmez.",
+	"changed_meanwhile": "Sen düzenlerken başka biri bunu değiştirdi, bu yüzden seninki kaydedilmedi. Kapatıp yeniden açarak onun değişikliğini görebilirsin.",
 	"display_page_today": "Bugün",
 	"display_pages_label": "Bu ekranın sayfaları",
 	"devices_pages": "Sayfalar",

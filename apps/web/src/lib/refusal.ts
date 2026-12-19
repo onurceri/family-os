@@ -31,6 +31,11 @@ export function refusalOfError(error: unknown): { reason?: string } | null {
 	return typeof e.reason === 'string' ? { reason: e.reason } : {};
 }
 
+/** Whether a change was refused because someone else changed the thing since it was read (412). */
+export function isStale(error: unknown): boolean {
+	return (error as { status?: unknown } | null)?.status === 412;
+}
+
 /** How long a refusal's words are the only notice: the page's own "try again" would hide them. */
 export const REFUSAL_QUIET_MS = 1500;
 

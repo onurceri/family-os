@@ -22,6 +22,19 @@ import { toLlmError } from './errors.ts';
 const RATE_WAIT_MAX_MS = 10_000;
 
 /**
+ * The output cap to ask again with when thinking, not the answer, used up the cap: room for twice
+ * the thinking the model just did on top of the caller's cap. Null when the answer itself was too
+ * long (thinking took less than half the cap), which more room would only let run on.
+ */
+export function capWithThinkingRoom(cap: number, failure: LlmError): number | null {
+	if (failure.code !== 'output_too_long') return null;
+	const thinking = failure.usage?.reasoningTokens ?? 0;
+	const written = failure.usage?.outputTokens ?? 0;
+	if (thinking <= 0 || written - thinking >= cap / 2) return null;
+	return cap + 2 * thinking;
+}
+
+/**
  * The mode to ask in after a failed one, or null to give up. A refused request steps down every
  * time (a server that rejects a JSON Schema may still take a JSON object, and one that rejects
  * both still answers in text). An unusable answer steps down only from `schema`: constrained
@@ -77,6 +90,8 @@ export function createGenerateObject(deps: AiSdkLlmDeps, calls: LlmCalls) {
 				return typeof reported === 'number' ? reported : provider.kind === 'ollama' ? 0 : null;
 			};
 
+			// What the model may write; raised once when its thinking filled the caller's cap.
+			let cap = request.maxOutputTokens;
 			const attempt = async (mode: OutputMode, reasoning: LlmReasoning | undefined) => {
 				const system =
 					mode === 'schema' || !schemaShown
@@ -110,9 +125,7 @@ export function createGenerateObject(deps: AiSdkLlmDeps, calls: LlmCalls) {
 					// Strict JSON-schema mode (OpenAI) rejects optional fields, which most action inputs
 					// have. The output is validated against the Zod schema here instead.
 					providerOptions: { openaiCompatible: { strictJsonSchema: false } },
-					...(request.maxOutputTokens !== undefined && {
-						maxOutputTokens: request.maxOutputTokens,
-					}),
+					...(cap !== undefined && { maxOutputTokens: cap }),
 					...(request.temperature !== undefined && { temperature: request.temperature }),
 					...(reasoning && !reasoningInBody(provider) && { reasoning: effortOf(reasoning) }),
 					maxRetries: 1,
@@ -227,6 +240,29 @@ export function createGenerateObject(deps: AiSdkLlmDeps, calls: LlmCalls) {
 								...failure.usage,
 							},
 							'the provider failed; asking once more',
+						);
+						continue;
+					}
+					// Models that think before they answer count the thinking against the cap, and many
+					// think whatever the reasoning setting says: when that alone filled the cap, the same
+					// mode is asked once more with room for it.
+					const roomier =
+						cap === request.maxOutputTokens && request.maxOutputTokens !== undefined
+							? capWithThinkingRoom(request.maxOutputTokens, failure)
+							: null;
+					if (roomier !== null) {
+						cap = roomier;
+						logger.warn(
+							{
+								feature: request.feature,
+								role: request.role,
+								model: label,
+								code: failure.code,
+								outputMode: mode,
+								...failure.usage,
+								maxOutputTokens: roomier,
+							},
+							'the model thought until the output cap; asking again with room for it',
 						);
 						continue;
 					}

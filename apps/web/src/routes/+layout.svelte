@@ -48,7 +48,7 @@
 	import { applyTextSize, dayNight, followDayNight, textSize } from '#lib/theme.svelte.js';
 	import { signOutConfirm } from '#lib/sign-out-confirm.svelte.js';
 	import { toasts } from '#lib/toast.svelte.js';
-	import { refusalKey, refusalOfError } from '#lib/refusal.js';
+	import { isStale, refusalKey, refusalOfError } from '#lib/refusal.js';
 	import { addPlacesFor, shareFor } from '#lib/contributions.js';
 	import {
 		contributions,
@@ -91,6 +91,11 @@
 		if (Date.now() - lastRefused < 3000) return;
 		lastRefused = Date.now();
 		void session.refresh();
+	};
+	// Someone else saved the same thing first: said once, in words, so the page's own "try again"
+	// gives way to it (a second try would be refused the same).
+	netActivity.onStale = () => {
+		if (session.status === 'ready') toasts.refuse(t('changed_meanwhile'));
 	};
 	// A navigation on its way is work too: the page it leads to (a list's first item opening by
 	// itself) only starts its reads once it has arrived.
@@ -251,6 +256,7 @@
 			}),
 		toast: (message, action) => toasts.show(message, action),
 		failureText: (error, fallback) => {
+			if (isStale(error)) return t('changed_meanwhile');
 			const refusal = refusalOfError(error);
 			return refusal ? tDynamic(`app:${refusalKey(refusal.reason)}`) : fallback;
 		},

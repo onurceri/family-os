@@ -39,16 +39,21 @@ export async function createEvent(event: EventInput): Promise<Outcome> {
 	return unwrap(await api.POST('/api/v1/actions/calendar.createEvent', { body: event })).status;
 }
 
-/** Replaces the event with the whole form. */
+/**
+ * Replaces the event with the whole form. `version` is the event's as the form opened: when
+ * someone changed it since, nothing is saved and the call fails with `precondition_failed`.
+ */
 export async function replaceEvent(
 	id: string,
 	event: EventReplace,
 	from?: { occurrence: string; scope: 'this' | 'following' },
 	keepRule?: boolean,
+	version?: number,
 ): Promise<Outcome> {
 	return unwrap(
 		await api.POST('/api/v1/actions/calendar.updateEvent', {
 			body: { id, event, ...from, ...(keepRule && { keepRule }) },
+			...(version !== undefined && { headers: { 'if-match': String(version) } }),
 		}),
 	).status;
 }

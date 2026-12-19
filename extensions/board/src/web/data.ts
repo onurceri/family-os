@@ -16,14 +16,23 @@ export async function postNote(input: PostNoteInput): Promise<string | null> {
 	return result.status === 'applied' ? result.output.id : null;
 }
 
-export const editNote = async (input: {
-	id: string;
-	text?: string;
-	paper?: Paper;
-	/** A date sets the last day, `null` takes it away. */
-	endsOn?: string | null;
-}): Promise<void> => {
-	unwrap(await api.POST('/api/v1/actions/board.editNote', { body: input }));
+export const editNote = async (
+	input: {
+		id: string;
+		text?: string;
+		paper?: Paper;
+		/** A date sets the last day, `null` takes it away. */
+		endsOn?: string | null;
+	},
+	version?: number,
+): Promise<void> => {
+	// With the note's version as the form opened, someone else's change since is never overwritten.
+	unwrap(
+		await api.POST('/api/v1/actions/board.editNote', {
+			body: input,
+			...(version !== undefined && { headers: { 'if-match': String(version) } }),
+		}),
+	);
 };
 
 export const removeNote = async (id: string): Promise<void> => {

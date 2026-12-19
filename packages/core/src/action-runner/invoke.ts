@@ -403,6 +403,7 @@ export function createInvoke(
 		if (!held.has('core.drafts.approve')) return null;
 		if (def.requires && !held.has(def.requires)) return null;
 		if (typeof def.approval === 'object' && !held.has(def.approval.unless)) return null;
+		if (def.decidedBy !== undefined && !held.has(def.decidedBy)) return null;
 		return memberId;
 	}
 

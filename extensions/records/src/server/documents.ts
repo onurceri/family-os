@@ -19,7 +19,7 @@ import {
 	UpdateDocumentSchema,
 } from '../contract/index.ts';
 import { knownAudience, mayRead, paperAudience } from './area.ts';
-import { recordsEdit, recordsView } from './capabilities.ts';
+import { recordsEdit, recordsPapersView } from './capabilities.ts';
 import { PAPER_KIND } from './search.ts';
 import { type DocumentRow, tables, toDocument } from './store.ts';
 
@@ -163,7 +163,7 @@ export const listDocuments = defineRoute({
 	path: '/documents',
 	operationId: 'records.listDocuments',
 	summary: 'The papers attached to a record, newest first',
-	requires: recordsView.id,
+	requires: recordsPapersView.id,
 	query: z.object({ recordId: RecordIdSchema }),
 	response: z.array(RecordDocumentSchema),
 	async handle(ctx, { query, actor }) {
@@ -201,7 +201,7 @@ export const documentsForAgents = defineAction({
 		),
 	}),
 	readOnly: true,
-	requires: recordsView.id,
+	requires: recordsPapersView.id,
 	ai: {
 		thing: 'records.papers',
 		label: 'records:agent_read_papers',
@@ -240,7 +240,7 @@ export const getDocumentFile = defineRoute({
 	path: '/documents/{documentId}/file',
 	operationId: 'records.getDocumentFile',
 	summary: 'A paper attached to a record (images and PDFs open inline)',
-	requires: recordsView.id,
+	requires: recordsPapersView.id,
 	params: z.object({ documentId: RecordDocIdSchema }),
 	response: FileResponseSchema,
 	async handle(ctx, { params, actor }) {

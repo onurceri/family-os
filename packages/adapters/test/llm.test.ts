@@ -13,6 +13,7 @@ import {
 	createSecretBox,
 	monthBounds,
 } from '../src/llm-aisdk/index.ts';
+import { capWithThinkingRoom } from '../src/llm-aisdk/llm/object.ts';
 import { providerReasonOf, retryAfterOf } from '../src/llm-aisdk/llm.ts';
 import { extractJson, outputModeFor, reasoningFor } from '../src/llm-aisdk/output.ts';
 import { silentLogger, uuidv7Ids } from '../src/runtime/index.ts';
@@ -185,17 +186,23 @@ const server = http.createServer((req, res) => {
 		// Under a JSON Schema this model repeats one tag until the output cap ends it, as Gemini
 		// does with the Inbox schema; asked for plain JSON it answers well.
 		const loops = model === 'openai/gpt-4.1-loops' && format === 'json_schema';
-		const content = loops
-			? `{"title":"Zoo trip","tags":["school"${',"Zoo trip with the school"'.repeat(40)}`
-			: model === 'plain-server'
-				? 'Here it is:\n```json\n{"title": "Zoo trip", "date": "2026-10-17"}\n```'
-				: model === 'talkative'
-					? '<think>The {date} is Friday.</think>Sure! {"title": "Zoo trip {school}", "date": "2026-10-17"} Anything else?'
-					: model === 'rambling' || model === 'priced-rambling'
-						? 'not json at all'
-						: model === 'cut-off'
-							? '{"title": "Zoo tr'
-							: JSON.stringify({ title: 'Zoo trip', date: '2026-10-17' });
+		// Thinks for 900 tokens before it answers, whatever it is asked: a cap below that ends the
+		// answer before it starts.
+		const thinksPast =
+			model === 'thinker' && typeof body.max_tokens === 'number' && body.max_tokens < 1_000;
+		const content = thinksPast
+			? ''
+			: loops
+				? `{"title":"Zoo trip","tags":["school"${',"Zoo trip with the school"'.repeat(40)}`
+				: model === 'plain-server'
+					? 'Here it is:\n```json\n{"title": "Zoo trip", "date": "2026-10-17"}\n```'
+					: model === 'talkative'
+						? '<think>The {date} is Friday.</think>Sure! {"title": "Zoo trip {school}", "date": "2026-10-17"} Anything else?'
+						: model === 'rambling' || model === 'priced-rambling'
+							? 'not json at all'
+							: model === 'cut-off'
+								? '{"title": "Zoo tr'
+								: JSON.stringify({ title: 'Zoo trip', date: '2026-10-17' });
 		res.end(
 			JSON.stringify({
 				id: 'c1',
@@ -205,7 +212,7 @@ const server = http.createServer((req, res) => {
 				choices: [
 					{
 						index: 0,
-						finish_reason: model === 'cut-off' || loops ? 'length' : 'stop',
+						finish_reason: model === 'cut-off' || loops || thinksPast ? 'length' : 'stop',
 						message: { role: 'assistant', content },
 					},
 				],
@@ -214,6 +221,12 @@ const server = http.createServer((req, res) => {
 					completion_tokens: 30,
 					total_tokens: 150,
 					...(model === 'cut-off' && { completion_tokens_details: { reasoning_tokens: 25 } }),
+					...(model === 'thinker' && {
+						completion_tokens: thinksPast ? Number(body.max_tokens) : 930,
+						completion_tokens_details: {
+							reasoning_tokens: thinksPast ? Number(body.max_tokens) : 900,
+						},
+					}),
 					...((model === 'priced' || model === 'priced-rambling') && { cost: 0.00042 }),
 				},
 			}),
@@ -811,6 +824,41 @@ describe('AI SDK LlmPort', () => {
 			reasoningTokens: 25,
 			finishReason: 'length',
 		});
+	});
+
+	it('asks once more with room when thinking alone filled the output cap', async () => {
+		await useModel('thinker', 'openai-compatible');
+		const result = await llm.generateObject({
+			role: 'smart',
+			feature: 'test.extract',
+			areas: ['test'],
+			schema: Trip,
+			prompt: 'School trip Friday',
+			timeoutMs: 1_000,
+			maxOutputTokens: 500,
+		});
+		expect(result.output).toEqual({ title: 'Zoo trip', date: '2026-10-17' });
+		// The cap plus twice the thinking the cut-off call did.
+		expect(seen.map((c) => c.body.max_tokens)).toEqual([500, 1_500]);
+		const { entries } = await settings.activity();
+		expect(entries.map((e) => e.errorCode ?? null).sort()).toEqual([null, 'output_too_long']);
+	});
+
+	it('gives the room only once, and never to an answer that was itself too long', () => {
+		const cut = (outputTokens: number, reasoningTokens: number | null) =>
+			new LlmError('output_too_long', 'cut', {
+				usage: {
+					inputTokens: 1,
+					outputTokens,
+					reasoningTokens,
+					finishReason: 'length',
+					cost: null,
+				},
+			});
+		expect(capWithThinkingRoom(2_000, cut(2_000, 1_900))).toBe(5_800);
+		expect(capWithThinkingRoom(2_000, cut(2_000, 500))).toBeNull();
+		expect(capWithThinkingRoom(2_000, cut(2_000, null))).toBeNull();
+		expect(capWithThinkingRoom(2_000, new LlmError('invalid_output', 'bad'))).toBeNull();
 	});
 
 	describe('reasoning', () => {

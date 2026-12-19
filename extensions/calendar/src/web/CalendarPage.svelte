@@ -243,6 +243,8 @@
 	// A repeating event opened from one of its dates: the form as it opened (on that date), and the
 	// event's own first day, which an unchanged date goes back to when the whole series is saved.
 	let saved = $state<{ form: EventFormValue; seriesDate: string; key: string } | null>(null);
+	// The event's version as the form opened, so a save never overwrites someone else's change.
+	let openedVersion: number | undefined;
 	const dayOf = (o: Occurrence) =>
 		o.allDay
 			? (o.startDate as string)
@@ -256,6 +258,7 @@
 		saved = occurrence.recurring
 			? { form: { ...opened }, seriesDate: event.date, key: occurrence.key }
 			: null;
+		openedVersion = event.version;
 		return opened;
 	}
 	// What the form held when it opened, to tell whether closing it would lose something.
@@ -307,6 +310,7 @@
 		editing = null;
 		form = null;
 		saved = null;
+		openedVersion = undefined;
 		viewing = null;
 		detail = null;
 	}
@@ -456,6 +460,7 @@
 							replaceFrom(sent),
 							scope && saved ? { occurrence: saved.key, scope } : undefined,
 							sent.repeat === 'custom',
+							openedVersion,
 						)
 					: createEvent(inputFrom(sent))),
 				'saved',

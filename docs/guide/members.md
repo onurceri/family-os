@@ -41,9 +41,9 @@ A photo shows beside the person's name wherever they appear (Today, lists, the c
 | Role | For | Can do |
 |---|---|---|
 | Admin | Whoever runs FamilyOS (several allowed) | Everything. Only admins manage members, roles, devices, features, AI, auto-approval, backups, Telegram, email, languages, region, calendar subscriptions, display content |
-| Member | Adults | See and change all else, approve suggestions, ask the assistant, connect own [AI apps](mcp.md) |
-| Supervised | Children, or anyone to be checked | See everything. Directly: add and tick off shopping items, tick off tasks and own chores, post on the board, share to Quick add, ask the assistant. They can also change or remove what they made themselves. Other people's things, and new events, become suggestions for someone who may approve (Admins and Members by default): see [Quick add](quick-add.md#when-you-may-not-approve). No app-key AI apps unless an admin allows it in **Roles** |
-| Guest | Babysitter, visiting grandparents | Look only: calendar, lists, chores, board, recipes, records, vehicles, home, pets. No sharing, suggesting or assistant |
+| Member | Adults | See and change all else, approve suggestions (not points and rewards, which admins decide), ask the assistant, connect own [AI apps](mcp.md) |
+| Supervised | Children, or anyone to be checked | See everything except the papers filed on records (policies, deeds). Directly: add and tick off shopping items, tick off tasks and own chores, post on the board, share to Quick add, ask the assistant. They can also change or remove what they made themselves. Other people's things, and new events, become suggestions for someone who may approve (Admins and Members by default): see [Quick add](quick-add.md#when-you-may-not-approve). No app-key AI apps unless an admin allows it in **Roles** |
+| Guest | Babysitter, visiting grandparents | Look only: calendar, lists, chores, board, recipes, records (not their papers), vehicles, home, pets. No sharing, suggesting or assistant |
 
 Everyone sees their own notifications and the other members.
 

@@ -11,7 +11,7 @@ import { applied, createKernel, mayCall, type Person, person } from './support.t
 
 let k: TestKernel;
 let ayse: Person; // admin: manages and approves
-let bora: Person; // member: approves
+let bora: Person; // member: may not approve points unless their role is given it
 let deniz: Person; // supervised: collects points
 
 beforeEach(async () => {
@@ -125,9 +125,8 @@ describe('who may set it up', () => {
 			approvers: string[];
 		};
 		expect(settings.on).toBe(true);
-		// Those whose role may approve, never the supervised person who collects.
-		expect(settings.approvers).toEqual(expect.arrayContaining([ayse.id, bora.id]));
-		expect(settings.approvers).not.toContain(deniz.id);
+		// Those whose role may approve (admins by default), never the supervised person who collects.
+		expect(settings.approvers).toEqual([ayse.id]);
 		expect(settings.collectors).toEqual([deniz.id]);
 		expect(settings.rewards.map((r) => r.title)).toEqual(['Tablet time', 'Trip']);
 		await applied(
@@ -153,7 +152,29 @@ describe('earning points', () => {
 		expect(await points(deniz)).toBe(0);
 		const waiting = await drafts();
 		expect(waiting.map((d) => d.actionId)).toEqual(['chores.creditPoints']);
-		await k.runner.approveDraft(waiting[0]?.id ?? '', bora.actor);
+		// A member who may approve other suggestions is not offered points, and is refused them.
+		expect(await drafts(bora.actor)).toEqual([]);
+		await expect(k.runner.approveDraft(waiting[0]?.id ?? '', bora.actor)).rejects.toMatchObject({
+			code: 'forbidden',
+		});
+		await k.runner.approveDraft(waiting[0]?.id ?? '', ayse.actor);
+		expect(await points(deniz)).toBe(5);
+	});
+
+	it('lets a role that is given the approval decide points', async () => {
+		await setUp();
+		const role = await applied<{ id: string }>(
+			k,
+			'core.createRole',
+			{ name: 'Grandparent', base: 'member', overrides: { 'chores.rewards.approve': true } },
+			ayse.actor,
+		);
+		const nermin = await person(k, role.id, 'Nermin');
+		const c = await chore();
+		await tick(c, deniz);
+		const [draft] = await drafts(nermin.actor);
+		expect(draft?.actionId).toBe('chores.creditPoints');
+		await k.runner.approveDraft(draft?.id ?? '', nermin.actor);
 		expect(await points(deniz)).toBe(5);
 	});
 
@@ -201,14 +222,21 @@ describe('earning points', () => {
 	});
 
 	it('never lets a collector approve their own points', async () => {
-		await setUp([bora.id]);
-		const c = await chore({ assigneeIds: [bora.id] });
-		await tick(c, bora); // Bora may approve, but earns this
+		const role = await applied<{ id: string }>(
+			k,
+			'core.createRole',
+			{ name: 'Approver', base: 'member', overrides: { 'chores.rewards.approve': true } },
+			ayse.actor,
+		);
+		const cem = await person(k, role.id, 'Cem');
+		await setUp([cem.id]);
+		const c = await chore({ assigneeIds: [cem.id] });
+		await tick(c, cem); // Cem may approve, but earns this
 		const [draft] = await drafts(ayse.actor);
 		expect(draft?.actionId).toBe('chores.creditPoints');
-		await expect(k.runner.approveDraft(draft?.id ?? '', bora.actor)).rejects.toThrow();
+		await expect(k.runner.approveDraft(draft?.id ?? '', cem.actor)).rejects.toThrow();
 		await k.runner.approveDraft(draft?.id ?? '', ayse.actor);
-		expect(await points(bora)).toBe(5);
+		expect(await points(cem)).toBe(5);
 	});
 
 	it('gives nothing for a chore without points, or to someone who does not collect', async () => {
@@ -267,7 +295,7 @@ describe('rewards', () => {
 		expect(asked.status).toBe('drafted');
 		expect(await points(deniz)).toBe(30); // nothing taken before it is decided
 		const [draft] = (await drafts()).filter((d) => d.actionId === 'chores.requestReward');
-		await k.runner.approveDraft(draft?.id ?? '', bora.actor);
+		await k.runner.approveDraft(draft?.id ?? '', ayse.actor);
 		expect(await points(deniz)).toBe(10);
 	});
 
@@ -281,7 +309,7 @@ describe('rewards', () => {
 			deniz.actor,
 		);
 		const [draft] = (await drafts()).filter((d) => d.actionId === 'chores.requestReward');
-		await k.runner.approveDraft(draft?.id ?? '', bora.actor);
+		await k.runner.approveDraft(draft?.id ?? '', ayse.actor);
 		expect(await points(deniz)).toBe(30 - r.points);
 	});
 

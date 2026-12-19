@@ -92,7 +92,7 @@
 		baseline = snapshot();
 		adding = true;
 		try {
-			papers = app.can('records.view') ? await loadPapers(vehicle.id) : [];
+			papers = app.can('records.papers.view') ? await loadPapers(vehicle.id) : [];
 		} catch {
 			papers = [];
 		}
@@ -130,7 +130,7 @@
 	let viewing = $state<VehicleLog | null>(null);
 	async function view(log: VehicleLog) {
 		viewing = log;
-		if (papers.length === 0 && log.documentId && app.can('records.view')) {
+		if (papers.length === 0 && log.documentId && app.can('records.papers.view')) {
 			try {
 				papers = await loadPapers(vehicle.id);
 			} catch {
