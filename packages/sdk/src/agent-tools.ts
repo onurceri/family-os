@@ -204,7 +204,11 @@ export function referenceId(kind: string, text: string, book: ReferenceBook): st
 			{ people: [said] },
 			{ members: book.people, sharer: null, text: null, locale: book.locale ?? 'en' },
 		);
-		if (ids.length === 1) return ids[0];
+		if (ids.length === 1) {
+			// The host resolved this id itself, so it counts as one the model was given.
+			book.table.add('member', ids[0]);
+			return ids[0];
+		}
 	}
 	return undefined;
 }

@@ -942,6 +942,26 @@ describe('keys that choose their areas', () => {
 		expect(JSON.stringify(refused.body)).not.toContain('"status":"drafted"');
 	});
 
+	it('takes a person by name in a field before any list of people was read, never a raw id', async () => {
+		const { cookie, key } = await owner();
+		const can = await addMember(cookie, 'Can', 'member');
+		const agent = await key({ lists: 'read', calendar: 'read' });
+		const run = async (name: string, args: unknown) =>
+			text(await rpc(agent.secret, legacyCall(name, args)));
+		const range = { from: '2026-10-01', to: '2026-10-31' };
+
+		expect(await run('lists_openTasks', { assignee: 'Can' })).not.toContain('No such reference');
+		expect(await run('calendar_findEvents', { ...range, members: ['Can'] })).not.toContain(
+			'No such reference',
+		);
+		// An id the key was never shown stays refused, and so does a name nobody has.
+		expect(await run('lists_openTasks', { assignee: can })).toContain('No such reference');
+		expect(await run('calendar_findEvents', { ...range, members: [can] })).toContain(
+			'No such reference',
+		);
+		expect(await run('lists_openTasks', { assignee: 'Nobody' })).toContain('No such reference');
+	});
+
 	it('refuses a key that grants more than its scope, every area at once, or the alarm for long', async () => {
 		const { adminId } = await owner();
 		const make = (grants: Record<string, string>, scope: 'read' | 'read_write', days = 90) =>
