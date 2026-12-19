@@ -13,7 +13,12 @@
 		unavailableLine,
 	} from '../slots.js';
 	import DraftCard from './DraftCard.svelte';
-	import { createDraftFlow, type DraftCalls, type DraftLike } from './draft-flow.svelte.js';
+	import {
+		createDraftFlow,
+		type DraftCalls,
+		type DraftFlow,
+		type DraftLike,
+	} from './draft-flow.svelte.js';
 
 	/**
 	 * A draft rendered by the presenter of the extension that owns its action, with the normal
@@ -80,7 +85,7 @@
 	const app = useApp();
 	const a = (key: string) => app.t(`app:${key}`);
 
-	const flow = createDraftFlow<D>({
+	const flow: DraftFlow<D> = createDraftFlow<D>({
 		given: () => given,
 		get calls() {
 			return calls;
@@ -91,7 +96,7 @@
 		texts: () => ({
 			...texts,
 			// The toast says what the decided card says.
-			approved: appliedWords(presenter, context, app.t),
+			approved: appliedWords(app.draftPresenter(flow.draft.actionId), context, app.t),
 			undo: a('draft_undo'),
 			suggestedAgain: a('draft_suggested_again'),
 		}),
