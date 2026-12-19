@@ -2,6 +2,7 @@
 	import type { Component } from 'svelte';
 	import { useApp } from '../app-context.js';
 	import {
+		appliedWords,
 		draftByline,
 		draftHeadline,
 		draftKicker,
@@ -12,7 +13,12 @@
 		unavailableLine,
 	} from '../slots.js';
 	import DraftCard from './DraftCard.svelte';
-	import { createDraftFlow, type DraftCalls, type DraftLike } from './draft-flow.svelte.js';
+	import {
+		createDraftFlow,
+		type DraftCalls,
+		type DraftFlow,
+		type DraftLike,
+	} from './draft-flow.svelte.js';
 
 	/**
 	 * A draft rendered by the presenter of the extension that owns its action, with the normal
@@ -42,7 +48,7 @@
 		/** The draft calls of the extension's own client (`draftClient(api)`). */
 		calls: DraftCalls<D>;
 		/** The words of the notices, in the extension's own catalog. */
-		texts: { approved: string; error: string };
+		texts: { error: string };
 		compact?: boolean;
 		/** A calm card instead of the alarm ring (in a group, or under an answer). */
 		quiet?: boolean;
@@ -79,7 +85,7 @@
 	const app = useApp();
 	const a = (key: string) => app.t(`app:${key}`);
 
-	const flow = createDraftFlow<D>({
+	const flow: DraftFlow<D> = createDraftFlow<D>({
 		given: () => given,
 		get calls() {
 			return calls;
@@ -89,6 +95,8 @@
 		},
 		texts: () => ({
 			...texts,
+			// The toast says what the decided card says.
+			approved: appliedWords(app.draftPresenter(flow.draft.actionId), context, app.t),
 			undo: a('draft_undo'),
 			suggestedAgain: a('draft_suggested_again'),
 		}),
@@ -149,7 +157,7 @@
 		checkThis: a('draft_check_this'),
 		applied: draft.autoApproved
 			? a('draft_auto_approved')
-			: (presenter?.appliedLabel?.(context) ?? a('draft_applied')),
+			: appliedWords(presenter, context, app.t),
 		rejected: a('draft_rejected'),
 		retry: a('draft_retry'),
 		waiting: draft.unavailable

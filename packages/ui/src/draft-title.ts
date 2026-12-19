@@ -1,4 +1,17 @@
 /**
+ * What a decided card and the notice after approving say: the presenter's own words for what the
+ * approval did (a reward given, a meal taken off), else the plain "Done". Never "Added", which is
+ * wrong for a removal.
+ */
+export function appliedWords(
+	presenter: { appliedLabel?(context: never): string } | undefined,
+	context: unknown,
+	t: (key: string) => string,
+): string {
+	return presenter?.appliedLabel?.(context as never) ?? t('app:draft_applied');
+}
+
+/**
  * What a draft is called where its presenter does not title it (a remove or archive nobody wrote
  * a presenter for, a draft made by hand): the name of the thing it is about (the review label,
  * else the subject the server read from the record) with the action's own translated name, else

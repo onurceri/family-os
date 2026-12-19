@@ -4,6 +4,7 @@
  * lazy component loader, so they stay framework-neutral at the edges.
  */
 export {
+	appliedWords,
 	askedBy,
 	type DraftUnavailable,
 	draftByline,

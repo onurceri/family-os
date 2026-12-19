@@ -2,6 +2,9 @@ import type { PresenterContext } from '@famos/ui/slots';
 import { describe, expect, it, vi } from 'vitest';
 import { mealFields, mealTitle, recipeTitles } from '../src/web/meal-draft.ts';
 
+// The presenters name icons from a Svelte package, which this plain test run cannot load.
+vi.mock('@lucide/svelte', () => ({ CalendarDays: {}, CookingPot: {} }));
+
 const words: Record<string, string> = {
 	'kitchen:draft_recipe_chosen': 'A saved recipe',
 	'kitchen:draft_when': 'When',
@@ -63,5 +66,25 @@ describe('the meal draft card', () => {
 			'Pancakes',
 		);
 		expect(load).not.toHaveBeenCalled();
+	});
+});
+
+describe('taking a meal off the plan', () => {
+	it('names the removal in the card title, then the meal and its day', async () => {
+		const { removeMealPlanEntryPresenter } = await import('../src/web/presenters.ts');
+		const titles: Record<string, string> = {
+			'kitchen:draft_title_remove_meal_plan_entry': 'Take a meal off the plan',
+		};
+		const ctx = { ...c, t: (key: string) => titles[key] ?? key };
+		expect(
+			removeMealPlanEntryPresenter.title(
+				{ id: 'meal_1', label: 'Lentil soup · dinner, Wed 13 Jan' },
+				ctx,
+			),
+		).toBe('Take a meal off the plan · Lentil soup · dinner, Wed 13 Jan');
+		expect(removeMealPlanEntryPresenter.title({ id: 'meal_1' }, ctx)).toBe(
+			'Take a meal off the plan',
+		);
+		expect(removeMealPlanEntryPresenter.removes).toBe(true);
 	});
 });

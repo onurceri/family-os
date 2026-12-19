@@ -1,5 +1,5 @@
 {
-	"sdk": "0.8.54",
+	"sdk": "0.8.55",
 	"svelte": "5.57",
 	"zod": "4",
 	"kysely": "0.29",
@@ -297,6 +297,7 @@
 		],
 		"@famos/ui/slots": [
 			"SETTINGS_SECTIONS",
+			"appliedWords",
 			"askedBy",
 			"awaitingText",
 			"changePresenter",

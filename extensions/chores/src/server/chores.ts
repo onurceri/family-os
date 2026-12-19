@@ -4,6 +4,7 @@ import {
 	defineAction,
 	defineRoute,
 	FamosError,
+	resolvePeople,
 	storedAsWhole,
 	type UnitOfWork,
 } from '@famos/sdk';
@@ -611,7 +612,21 @@ export const listChores = defineAction({
 			.selectAll()
 			.where('archived_at', 'is', null)
 			.where('next_due', 'is not', null);
-		if (assignee) query = query.where('assignee_id', '=', assignee);
+		if (assignee) {
+			// Models send a person's name as often as their handle; a name that fits nobody is
+			// refused, as an empty list would read as "no chores".
+			const members = await uow.family.members();
+			const { locale } = await uow.family.settings();
+			const said = members.some((m) => m.id === assignee)
+				? [assignee]
+				: resolvePeople({ people: [assignee] }, { members, sharer: null, text: null, locale }).ids;
+			if (said.length !== 1)
+				throw new FamosError(
+					'bad_request',
+					'That names nobody in the family, or more than one person: use their reference from the family list',
+				);
+			query = query.where('assignee_id', '=', said[0] ?? '');
+		}
 		const rows = await query
 			.orderBy('next_due')
 			.orderBy('title')

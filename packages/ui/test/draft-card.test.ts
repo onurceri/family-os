@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+	appliedWords,
 	askedBy,
 	draftHeadline,
 	draftKicker,
@@ -612,5 +613,27 @@ describe('awaitingText', () => {
 		expect(awaitingText({ input: { id: 'x' }, before: null, presenter: p, context })).toBe(
 			'Waiting for approval to remove',
 		);
+	});
+});
+
+describe('the words after an approval', () => {
+	const words: Record<string, string> = {
+		'app:draft_applied': 'Done',
+		'chores:given': 'Points given',
+	};
+	const t = (key: string) => words[key] ?? key;
+
+	it('are the presenter’s own, else "Done", never a word that says something was added', () => {
+		expect(appliedWords(undefined, {}, t)).toBe('Done');
+		expect(
+			appliedWords(
+				removalPresenter({ actionId: 'x.remove', kindKey: 'x:k', titleKey: 'x:t' }),
+				{},
+				t,
+			),
+		).toBe('Done');
+		expect(
+			appliedWords({ appliedLabel: (c: { t: typeof t }) => c.t('chores:given') }, { t }, t),
+		).toBe('Points given');
 	});
 });

@@ -16,7 +16,7 @@
 	{draft}
 	quiet
 	calls={draftCalls}
-	texts={{ approved: t('approved'), error: t('error') }}
+	texts={{ error: t('error') }}
 	suggestAgain="swap"
 	nameSubject={false}
 	showQuote={false}

@@ -1,6 +1,12 @@
 <script lang="ts">
 	import { Avatar, ConfirmButton, TodayRow } from '@famos/ui/famos';
-	import { draftByline, draftHeadline, namedInput, type PresenterContext } from '@famos/ui/slots';
+	import {
+		appliedWords,
+		draftByline,
+		draftHeadline,
+		namedInput,
+		type PresenterContext,
+	} from '@famos/ui/slots';
 	import type { Component } from 'svelte';
 	import { type Draft, draftCalls } from './data.js';
 	import { useInbox } from './i18n.js';
@@ -91,7 +97,7 @@
 			if (result.status === 'applied') {
 				gone = true;
 				app.toast(
-					t('approved'),
+					appliedWords(presenter, context, app.t),
 					result.undoable ? { label: a('draft_undo'), run: () => void undo(id) } : undefined,
 				);
 			} else if (result.status === 'failed') {

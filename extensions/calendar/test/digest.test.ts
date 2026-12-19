@@ -190,6 +190,24 @@ describe('calendar.findEvents', () => {
 	});
 });
 
+describe('calendar.findEvents ranges', () => {
+	const refused = async (input: Record<string, unknown>) => {
+		try {
+			await k.runner.invoke('calendar.findEvents', input, ai());
+		} catch (error) {
+			return (error as Error).message;
+		}
+		throw new Error('expected a refusal');
+	};
+
+	it('says when the end is before the start, apart from a range that is too long', async () => {
+		expect(await refused({ from: '2026-01-10', to: '2026-01-05' })).toBe('`to` is before `from`');
+		expect(await refused({ from: '2026-01-01', to: '2026-06-01' })).toBe(
+			'The range may span at most 62 days',
+		);
+	});
+});
+
 describe('calendar.digest links', () => {
 	it('opens a family event on its day, each date of a repeating one on its own', async () => {
 		const made = await add({

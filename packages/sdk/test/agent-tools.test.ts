@@ -124,6 +124,58 @@ describe('references from a model', () => {
 	});
 });
 
+describe('a person named in a field', () => {
+	const sofia = id('member', 1);
+	const noah = id('member', 2);
+	const twin = id('member', 3);
+	const people = [
+		{ id: sofia, displayName: 'Sofia' },
+		{ id: noah, displayName: 'Noah' },
+		{ id: twin, displayName: 'Sam' },
+		{ id: id('member', 4), displayName: 'Sam' },
+	];
+	const seen: unknown[] = [];
+	const actions = {
+		async invoke(_id: string, input: unknown) {
+			seen.push(input);
+			return { status: 'applied', output: {} };
+		},
+	} as unknown as ActionInvoker;
+	const ask = (input: unknown) =>
+		runAgentTool({
+			actions,
+			actor: { kind: 'ai', mode: 'agent', source: 'mcp' },
+			table: createHandleTable(),
+			actionId: 'lists.find',
+			kind: 'read',
+			input,
+			draftTitle: 'Find',
+			schema: schemaOf(FIND),
+			people,
+			locale: 'en',
+		});
+
+	it('runs with a name the table never held, and still refuses what nobody was shown', async () => {
+		seen.length = 0;
+		expect((await ask({ assignee: 'Noah' })).ok).toBe(true);
+		expect((await ask({ members: ['Noah', 'Sofia'] })).ok).toBe(true);
+		expect(seen).toEqual([{ assignee: noah }, { members: [noah, sofia] }]);
+
+		seen.length = 0;
+		for (const input of [
+			{ assignee: id('member', 9) },
+			{ assignee: 'Mila' },
+			{ assignee: 'Sam' },
+			{ members: [id('member', 2)] },
+		]) {
+			const outcome = await ask(input);
+			expect(outcome.ok).toBe(false);
+			expect(outcome.text).toContain('No such reference');
+		}
+		expect(seen).toEqual([]);
+	});
+});
+
 describe('nulls from a model', () => {
 	it('keeps a null a field takes, and leaves out one it does not', async () => {
 		let got: unknown;
