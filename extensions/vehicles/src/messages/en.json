@@ -91,6 +91,7 @@
 	"archive_do": "Archive",
 	"log_add_first": "Add the first entry",
 	"draft_title_add_vehicle": "Add a vehicle",
+	"draft_title_change_vehicle": "Change details of a vehicle",
 	"draft_title_update_vehicle": "Change a vehicle",
 	"draft_title_archive_vehicle": "Archive a vehicle",
 	"draft_title_add_log": "Add a service or repair",

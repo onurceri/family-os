@@ -208,7 +208,8 @@ export function changePresenter<I extends object>(options: {
 	icon?: Component;
 	/** The thing's name read from the input, when the stored label is missing. */
 	name?: (input: I) => string | null | undefined;
-	fields?: (input: I, c: PresenterContext) => DraftField[];
+	/** `before`: what the fields it changes hold now, when the action says (`currentValues`). */
+	fields?: (input: I, c: PresenterContext, before?: DraftBefore) => DraftField[];
 }): DraftPresenter<I & { label?: string }> {
 	return {
 		actionId: options.actionId,
@@ -219,8 +220,49 @@ export function changePresenter<I extends object>(options: {
 			const label = (input.label ?? options.name?.(input) ?? '').trim();
 			return label ? `${action} · ${label}` : action;
 		},
-		fields: (input, c) => options.fields?.(input, c) ?? [],
+		fields: (input, c, before) => options.fields?.(input, c, before) ?? [],
 	};
+}
+
+/** One field a change may send, as its card shows it. */
+export interface GivenField {
+	/** The input's key, also the row's `path`. */
+	path: string;
+	label: string;
+	/** The value in words; `String(value)` when left out. */
+	show?: (value: unknown) => string;
+}
+
+/**
+ * The rows of a change that sends only the fields it changes: one row for each field given, in the
+ * order of `fields`, each "old → new" when what it holds now is known (`before`); a detail filled in
+ * for the first time reads as its value alone, and a cleared one as a dash.
+ */
+export function givenFieldRows(
+	input: Readonly<Record<string, unknown>>,
+	fields: readonly GivenField[],
+	before?: DraftBefore,
+): DraftField[] {
+	const empty = (value: unknown) =>
+		value === null ||
+		value === undefined ||
+		value === '' ||
+		(Array.isArray(value) && !value.length);
+	const words = (field: GivenField, value: unknown): string =>
+		empty(value) ? '\u2014' : (field.show?.(value) ?? String(value)).trim() || '\u2014';
+	return fields
+		.filter((field) => input[field.path] !== undefined)
+		.map((field) => ({
+			label: field.label,
+			...changed(
+				// A detail filled in for the first time reads as its value alone.
+				before && field.path in before && !empty(before[field.path])
+					? words(field, before[field.path])
+					: undefined,
+				words(field, input[field.path]),
+			),
+			path: field.path,
+		}));
 }
 
 /**

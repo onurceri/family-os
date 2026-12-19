@@ -17,7 +17,7 @@ import {
 	says,
 	type Turn,
 } from '../eval/checks.ts';
-import { actionIdOf, plainText, report, runCase } from '../eval/harness.ts';
+import { actionIdOf, bundledExtensions, plainText, report, runCase } from '../eval/harness.ts';
 import { DEFAULT_FAMILY, seed } from '../eval/seed.ts';
 import assistant from '../src/server/index.ts';
 import { loopTurns } from './reading.ts';
@@ -111,7 +111,10 @@ describe('the eval cases', () => {
 	});
 
 	it.each(CASES.map((c) => [c.name, c] as const))('seed without a model: %s', async (_name, c) => {
-		k = await createTestKernel({ extensions: [calendar, lists, assistant] });
+		// A case that keeps other things (a pet, a car) needs the household of the eval itself.
+		k = await createTestKernel({
+			extensions: c.things ? await bundledExtensions() : [calendar, lists, assistant],
+		});
 		const { seeded, asker } = await seed(k, c);
 		const family = c.family ?? DEFAULT_FAMILY;
 		expect(asker.member.displayName).toBe(c.as ?? family[0]?.name);
@@ -121,6 +124,7 @@ describe('the eval cases', () => {
 			for (const item of items) expect(seeded[item.title]).toMatch(/^shop_item_/);
 		for (const task of c.tasks ?? [])
 			expect(seeded[typeof task === 'string' ? task : task.title]).toBeDefined();
+		for (const thing of c.things ?? []) expect(seeded[thing.name]).toBeDefined();
 		// Every check can read what the case seeded (a mistyped title would throw).
 		const empty: Outcome = { turns: [], seeded, timeZone: TZ };
 		for (const check of [...c.checks, ...ALWAYS]) expect(() => check.pass(empty)).not.toThrow();

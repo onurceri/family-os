@@ -1,4 +1,10 @@
-import { changePresenter, type DraftPresenter, draftDate, removalPresenter } from '@famos/ui/slots';
+import {
+	changePresenter,
+	type DraftPresenter,
+	draftDate,
+	givenFieldRows,
+	removalPresenter,
+} from '@famos/ui/slots';
 import { Car, Wrench } from '@lucide/svelte';
 import type { AddLogInput, AddVehicleInput } from '../contract/index.js';
 
@@ -61,4 +67,40 @@ export const updateVehiclePresenter = changePresenter<{ vehicle?: { name?: strin
 	titleKey: 'vehicles:draft_title_update_vehicle',
 	icon: Car,
 	name: (input) => input.vehicle?.name,
+});
+
+/** A change to some details of a vehicle the assistant or an agent suggests. */
+export const changeVehiclePresenter = changePresenter<
+	{ name?: string; vehicleName?: string } & Record<string, unknown>
+>({
+	actionId: 'vehicles.changeVehicle',
+	kindKey: 'vehicles:kind_vehicle',
+	titleKey: 'vehicles:draft_title_change_vehicle',
+	icon: Car,
+	name: (input) => input.vehicleName ?? input.name,
+	// A row for each detail it changes, "old → new".
+	fields: (input, c, before) =>
+		givenFieldRows(
+			input,
+			[
+				{ path: 'name', label: c.t('vehicles:field_name') },
+				{ path: 'plate', label: c.t('vehicles:field_plate') },
+				{ path: 'make', label: c.t('vehicles:field_make') },
+				{ path: 'model', label: c.t('vehicles:field_model') },
+				{ path: 'year', label: c.t('vehicles:field_year') },
+				{ path: 'fuel', label: c.t('vehicles:field_fuel'), show: (v) => c.t(`vehicles:fuel_${v}`) },
+				{ path: 'vin', label: c.t('vehicles:field_vin') },
+				{
+					path: 'memberIds',
+					label: c.t('vehicles:field_members'),
+					show: (v) =>
+						(Array.isArray(v) ? v : [])
+							.map((id) => c.members.find((m) => m.id === id)?.displayName ?? '')
+							.filter(Boolean)
+							.join(', '),
+				},
+				{ path: 'notes', label: c.t('vehicles:field_notes') },
+			],
+			before,
+		),
 });

@@ -2,7 +2,7 @@
 	"case": "bare weekday: Lukas's \"Tuesday at 18:30\" on a Tuesday morning is today, with a real tag",
 	"model": "openrouter / nvidia/nemotron-3-ultra-550b-a55b:free",
 	"version": "assistant.understand/1",
-	"promptHash": "ea3b50e8f16469eb",
+	"promptHash": "d12465a0302e5315",
 	"answers": [
 		{
 			"kind": "object",
@@ -55,21 +55,21 @@
 		{
 			"kind": "chat",
 			"feature": "assistant.chat",
-			"text": "The Calendar shows nothing on Saturday, October 10. The Tasks also show nothing on Saturday, October 10.",
+			"text": "Calendar shows nothing on Saturday, October 10, and Tasks also shows nothing on Saturday, October 10.",
 			"toolCalls": []
 		},
 		{
 			"kind": "chat",
 			"feature": "assistant.chat",
-			"text": "I suggested a reminder for you: \"Pick Noah up after football\" on Tuesday 6 October at 6:30 PM. It's waiting for someone in the household to approve it.",
+			"text": "I suggested a reminder for you today, Tuesday 6 October at 6:30 PM, to pick Noah up after football. It’s waiting for approval in Quick add.",
 			"toolCalls": [
 				{
 					"name": "lists_addTask",
 					"input": {
-						"assigneeId": "member:2",
-						"dueTime": "18:30",
 						"title": "Pick Noah up after football",
-						"dueDate": "2026-10-06"
+						"assigneeId": "member:2",
+						"dueDate": "2026-10-06",
+						"dueTime": "18:30"
 					}
 				}
 			]

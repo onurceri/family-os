@@ -2,7 +2,7 @@
 	"case": "two questions: \"What is on Thursday? And what is on Saturday?\" get a card each",
 	"model": "openrouter / nvidia/nemotron-3.5-super-vl:free",
 	"version": "assistant.understand/1",
-	"promptHash": "ea3b50e8f16469eb",
+	"promptHash": "d12465a0302e5315",
 	"answers": [
 		{
 			"kind": "object",
@@ -24,7 +24,8 @@
 								"weekday": 4
 							}
 						},
-						"people": []
+						"people": [],
+						"about": []
 					},
 					{
 						"intent": "ask",
@@ -41,7 +42,8 @@
 								"weekday": 6
 							}
 						},
-						"people": []
+						"people": [],
+						"about": []
 					}
 				]
 			}
@@ -55,7 +57,7 @@
 		{
 			"kind": "chat",
 			"feature": "assistant.chat",
-			"text": "There is nothing on Saturday, October 10 in Calendar. There is nothing on Saturday, October 10 in Tasks.",
+			"text": "There is nothing on Saturday, October 10 in Calendar, and nothing on Saturday, October 10 in Tasks.",
 			"toolCalls": []
 		}
 	]

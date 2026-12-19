@@ -2,7 +2,7 @@
 	"case": "answer weekday: the bins on Tuesday 13 October",
 	"model": "openrouter / nvidia/nemotron-3-ultra-550b-a55b:free",
 	"version": "assistant.understand/1",
-	"promptHash": "ea3b50e8f16469eb",
+	"promptHash": "d12465a0302e5315",
 	"answers": [
 		{
 			"kind": "object",
@@ -52,13 +52,13 @@
 		{
 			"kind": "chat",
 			"feature": "assistant.chat",
-			"text": "No, there are no chores today.",
+			"text": "No, chores show nothing today.",
 			"toolCalls": []
 		},
 		{
 			"kind": "chat",
 			"feature": "assistant.chat",
-			"text": "Nothing on Calendar or Tasks this week.",
+			"text": "Nothing this week for Calendar or Tasks.",
 			"toolCalls": []
 		}
 	]

@@ -2,7 +2,7 @@
 	"case": "follow-up: \"move it\" after a question moves the record the card showed",
 	"model": "openrouter / nvidia/nemotron-3.5-super-vl:free",
 	"version": "assistant.understand/1",
-	"promptHash": "ea3b50e8f16469eb",
+	"promptHash": "d12465a0302e5315",
 	"answers": [
 		{
 			"kind": "object",
@@ -65,8 +65,8 @@
 					"name": "calendar_changeEvent",
 					"input": {
 						"id": "cal_event:1",
-						"label": "Dentist checkup",
-						"startTime": "10:00"
+						"startTime": "10:00",
+						"label": "Dentist checkup"
 					}
 				}
 			]

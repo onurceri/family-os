@@ -94,6 +94,49 @@ describe('pets', () => {
 		});
 	});
 
+	it('changes only the details given, and takes the change back whole', async () => {
+		const cat = await addPet({
+			birthDate: '2022-04-01',
+			vet: 'Pati Klinik',
+			notes: 'Afraid of the carrier',
+		});
+		const proposed = await k.runner.invoke(
+			'pets.changePet',
+			{ id: cat.id, petName: 'Pamuk', chipNumber: '941000012345678', memberIds: [admin.id] },
+			AI,
+			{ draft: { sourceKind: 'assistant', sourceId: 'turn_1' } },
+		);
+		if (proposed.status !== 'drafted') throw new Error('expected a draft');
+		// The card shows what the details it changes hold now, and only those.
+		const drafts = (await k.route('core.listDrafts').call({
+			actor: admin.actor,
+			query: { limit: 20 },
+		})) as { id: string; before: unknown }[];
+		expect(drafts.find((d) => d.id === proposed.draftId)?.before).toEqual({
+			chipNumber: null,
+			memberIds: [],
+		});
+		await k.runner.approveDraft(proposed.draftId, admin.actor);
+		const read = () => k.route('pets.getPet').call({ params: { petId: cat.id } });
+		expect(await read()).toMatchObject({
+			name: 'Pamuk',
+			breed: 'Tekir',
+			birthDate: '2022-04-01',
+			vet: 'Pati Klinik',
+			notes: 'Afraid of the carrier',
+			chipNumber: '941000012345678',
+			memberIds: [admin.id],
+		});
+		await k.runner.undoDraft(proposed.draftId, admin.actor);
+		expect(await read()).toMatchObject({ chipNumber: null, memberIds: [], vet: 'Pati Klinik' });
+		// Null empties a detail that may be empty; a name never is.
+		await applied(k, 'pets.changePet', { id: cat.id, notes: null }, admin.actor);
+		expect(await read()).toMatchObject({ notes: null, breed: 'Tekir' });
+		await expect(
+			k.runner.invoke('pets.changePet', { id: cat.id, name: '' }, admin.actor),
+		).rejects.toMatchObject({ code: 'bad_request' });
+	});
+
 	it('refuses an unknown member, a species that does not exist, a bad date and a missing name', async () => {
 		const fail = (input: Record<string, unknown>) =>
 			addPet(input).then(
@@ -510,7 +553,9 @@ describe('capabilities', () => {
 		expect(await treatments(cat.id)).toHaveLength(0);
 		const catalog = k.ctx.actions.aiCatalog().map((a) => a.id);
 		expect(catalog).toContain('pets.addTreatment');
-		expect(catalog).not.toContain('pets.addPet');
+		// The app's own AI changes some details of a pet; replacing the whole pet is the form's.
+		expect(catalog).toEqual(expect.arrayContaining(['pets.addPet', 'pets.changePet']));
+		expect(catalog).not.toContain('pets.updatePet');
 	});
 });
 

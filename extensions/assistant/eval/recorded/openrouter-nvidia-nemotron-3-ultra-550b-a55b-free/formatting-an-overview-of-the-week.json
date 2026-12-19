@@ -2,7 +2,7 @@
 	"case": "formatting: an overview of the week",
 	"model": "openrouter / nvidia/nemotron-3-ultra-550b-a55b:free",
 	"version": "assistant.understand/1",
-	"promptHash": "ea3b50e8f16469eb",
+	"promptHash": "d12465a0302e5315",
 	"answers": [
 		{
 			"kind": "object",
@@ -33,7 +33,7 @@
 		{
 			"kind": "chat",
 			"feature": "assistant.chat",
-			"text": "This week features Swim training (Ellie) on Tuesday, October 6; Early shift (Lukas), Client meeting (Sofia), Piano lesson (Ellie), Football training (Noah), and Work dinner (Lukas) on Wednesday, October 7; Dentist checkup (Noah) and Swimming (Noah) on Thursday, October 8; and Sunday planning on Sunday, October 11. Open tasks are buying a birthday present for Mila and booking the car service, and the shopping list includes Bread, Cheddar, Tomatoes, Pasta, and Eggs.",
+			"text": "The calendar shows swim training for Ellie on Tuesday, October 6; early shift for Lukas, client meeting for Sofia, piano lesson for Ellie, football training for Noah, and work dinner for Lukas on Wednesday, October 7; dentist checkup for Noah and swimming for Noah on Thursday, October 8; and Sunday planning on Sunday, October 11. Open tasks are buying a birthday present for Mila and booking the car service, and the shopping list includes bread, cheddar, tomatoes, pasta, and eggs.",
 			"toolCalls": []
 		}
 	]

@@ -25,6 +25,8 @@ export {
 	type DraftField,
 	type DraftPresenter,
 	draftDate,
+	type GivenField,
+	givenFieldRows,
 	insteadOffer,
 	type PresenterContext,
 	type PresenterMember,

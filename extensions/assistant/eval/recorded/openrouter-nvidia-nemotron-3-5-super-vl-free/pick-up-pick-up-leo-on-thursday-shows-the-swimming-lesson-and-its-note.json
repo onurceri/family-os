@@ -2,7 +2,7 @@
 	"case": "pick-up: \"pick up Leo on Thursday\" shows the swimming lesson and its note",
 	"model": "openrouter / nvidia/nemotron-3.5-super-vl:free",
 	"version": "assistant.understand/1",
-	"promptHash": "ea3b50e8f16469eb",
+	"promptHash": "d12465a0302e5315",
 	"answers": [
 		{
 			"kind": "object",
@@ -41,7 +41,7 @@
 		{
 			"kind": "chat",
 			"feature": "assistant.chat",
-			"text": "Yes. Pick up Leo from the pool at 17:30 on Thursday.",
+			"text": "Yes, pick up Leo from the pool at 17:30 for the Swimming lesson on Thursday.",
 			"toolCalls": []
 		}
 	]

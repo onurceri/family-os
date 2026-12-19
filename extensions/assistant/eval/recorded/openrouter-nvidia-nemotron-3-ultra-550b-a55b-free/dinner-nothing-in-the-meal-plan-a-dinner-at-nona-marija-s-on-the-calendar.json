@@ -2,7 +2,7 @@
 	"case": "dinner: nothing in the meal plan, a dinner at Nona Marija's on the calendar",
 	"model": "openrouter / nvidia/nemotron-3-ultra-550b-a55b:free",
 	"version": "assistant.understand/1",
-	"promptHash": "ea3b50e8f16469eb",
+	"promptHash": "d12465a0302e5315",
 	"answers": [
 		{
 			"kind": "object",
@@ -31,7 +31,7 @@
 		{
 			"kind": "chat",
 			"feature": "assistant.chat",
-			"text": "Meals shows nothing for Friday, October 9. The calendar lists Dinner at Nona Marija's from 6:30 PM–9:00 PM.",
+			"text": "Meals shows nothing on Friday, October 9. Calendar shows Dinner at Nona Marija's from 6:30 PM to 9:00 PM.",
 			"toolCalls": []
 		}
 	]

@@ -2,7 +2,7 @@
 	"case": "Sunday: \"this week\" asked on the week's last day is the coming week",
 	"model": "openrouter / nvidia/nemotron-3.5-super-vl:free",
 	"version": "assistant.understand/1",
-	"promptHash": "ea3b50e8f16469eb",
+	"promptHash": "d12465a0302e5315",
 	"answers": [
 		{
 			"kind": "object",
@@ -32,7 +32,7 @@
 		{
 			"kind": "chat",
 			"feature": "assistant.chat",
-			"text": "Monday has Practise reading for Leo, Tuesday has Parents' evening for Mara and Tom and Sign the school trip form for Mara, and Wednesday has Football training for Ivy. Thursday has Swimming lesson for Leo and Piano lesson for Ivy, Friday has Dinner at Nona Marija's, and Saturday has U13 match, Olimpija for Ivy.",
+			"text": "On Monday there is Practise reading (Leo), on Tuesday there is Parents' evening (Mara and Tom) and Sign the school trip form (Mara), on Wednesday there is Football training (Ivy), and on Thursday there is Swimming lesson (Leo) with pick up from the pool at 17:30 and Piano lesson (Ivy). On Friday there is Dinner at Nona Marija's, and on Saturday there is U13 match, Olimpija (Ivy) — Bring white shirt, shin pads & water.",
 			"toolCalls": []
 		}
 	]

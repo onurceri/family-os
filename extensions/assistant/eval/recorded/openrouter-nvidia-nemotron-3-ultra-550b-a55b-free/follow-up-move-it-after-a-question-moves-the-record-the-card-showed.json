@@ -2,7 +2,7 @@
 	"case": "follow-up: \"move it\" after a question moves the record the card showed",
 	"model": "openrouter / nvidia/nemotron-3-ultra-550b-a55b:free",
 	"version": "assistant.understand/1",
-	"promptHash": "ea3b50e8f16469eb",
+	"promptHash": "d12465a0302e5315",
 	"answers": [
 		{
 			"kind": "object",
@@ -66,6 +66,7 @@
 					"input": {
 						"id": "cal_event:1",
 						"startTime": "10:00",
+						"endTime": "11:00",
 						"label": "dentist checkup"
 					}
 				}

@@ -2,7 +2,7 @@
 	"case": "weekday: 20 October is a Tuesday (known failure: the model takes the weekday it was given)",
 	"model": "openrouter / nvidia/nemotron-3-ultra-550b-a55b:free",
 	"version": "assistant.understand/1",
-	"promptHash": "ea3b50e8f16469eb",
+	"promptHash": "d12465a0302e5315",
 	"answers": [
 		{
 			"kind": "object",
@@ -36,7 +36,7 @@
 		{
 			"kind": "chat",
 			"feature": "assistant.chat",
-			"text": "There is no swimming on Wednesday 20 October because Tuesday, October 20 is not a Wednesday. The only swim training is on Tuesday, October 20 at 6:00 PM–7:30 PM at City pool for Ellie.",
+			"text": "There is no swimming on Wednesday 20 October because October 20 is a Tuesday. The swim training is on Tuesday, October 20 at City pool.",
 			"toolCalls": []
 		}
 	]

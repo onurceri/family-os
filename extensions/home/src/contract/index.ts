@@ -138,6 +138,27 @@ export type AddHomeInput = z.input<typeof AddHomeSchema>;
 export const UpdateHomeSchema = z.object({ id: HomeIdSchema, home: wholeRecord(HomeFieldsSchema) });
 export type HomeReplace = z.input<typeof UpdateHomeSchema>['home'];
 
+/**
+ * Some details of a home: a field left out stays as it is, null empties the notes. The AI sends
+ * only what changes, so details it never read are not lost.
+ */
+export const ChangeHomeSchema = z.object({
+	id: HomeIdSchema,
+	// Plain optionals, not the fields' defaults: a field left out must stay as it is.
+	name: HomeFieldsSchema.shape.name.optional(),
+	address: z.string().trim().max(300).optional(),
+	tenure: TenureSchema.optional(),
+	notes: HomeFieldsSchema.shape.notes,
+	/** Only for people reviewing a suggestion: which home it is. Never stored. */
+	homeName: z
+		.string()
+		.trim()
+		.max(80)
+		.optional()
+		.describe('The home as the person named it, e.g. "the flat"; only shown to the reviewer'),
+});
+export type ChangeHomeInput = z.input<typeof ChangeHomeSchema>;
+
 export const HomeSchema = z.object({
 	id: z.string(),
 	name: z.string(),

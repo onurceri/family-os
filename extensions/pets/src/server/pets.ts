@@ -17,6 +17,7 @@ import {
 	AddedTreatmentSchema,
 	AddPetSchema,
 	AddTreatmentSchema,
+	ChangePetSchema,
 	PET_AUDIENCE,
 	PET_PRESETS,
 	PetFieldsSchema,
@@ -73,7 +74,6 @@ export const addPet = defineAction({
 	ai: {
 		thing: 'pets.pets',
 		direct: true,
-		agentsOnly: true,
 		description:
 			'Add a household pet: its name, species and, when known, breed, sex, birth date, vet and who looks after it. Only for a pet the family has; look at the pets first so none is added twice.',
 		guidance:
@@ -147,6 +147,74 @@ export const updatePet = defineAction({
 		const patch = { ...fieldsOf(pet), updated_at: uow.clock.now() };
 		await tables(uow.db).updateTable('pets_pets').set(patch).where('id', '=', id).execute();
 		// Lists that span records ("Coming up", reminders) show the name.
+		if (patch.name !== row.name) {
+			await uow.run('records.renameRecord', { recordId: id, name: patch.name, url: petUrl(id) });
+		}
+		uow.emit(petChanged, { petId: id });
+		return {
+			...toPet({ ...row, ...patch }),
+			before: UpdatePetSchema.shape.pet.parse(before),
+		};
+	},
+});
+
+/**
+ * Changes some details of a pet and keeps the rest, for the AI and agents: they send only what
+ * changes. Taken back by putting the whole pet as it was.
+ */
+export const changePet = defineAction({
+	id: 'pets.changePet',
+	target: ({ id }) => ({ table: 'pets_pets', id, liveColumn: 'archived_at' }),
+	title: 'Change some details of a pet',
+	draftTitle: 'pets:draft_title_change_pet',
+	input: ChangePetSchema,
+	output: PetSchema.extend({ before: UpdatePetSchema.shape.pet }),
+	approval: { unless: petsEdit.id },
+	// The pet by its name on record, whatever the caller called it.
+	async subject(ctx, { id }) {
+		const row = await tables(ctx.db)
+			.selectFrom('pets_pets')
+			.select('name')
+			.where('id', '=', id)
+			.where('archived_at', 'is', null)
+			.executeTakeFirst();
+		return row?.name ?? null;
+	},
+	// What the fields it changes hold now, for the card's "old → new".
+	async currentValues(ctx, { id, petName: _petName, ...given }) {
+		const row = await tables(ctx.db)
+			.selectFrom('pets_pets')
+			.selectAll()
+			.where('id', '=', id)
+			.where('archived_at', 'is', null)
+			.executeTakeFirst();
+		if (!row) return null;
+		const now: Record<string, unknown> = toPet(row);
+		return Object.fromEntries(
+			Object.entries(given)
+				.filter(([, v]) => v !== undefined)
+				.map(([k]) => [k, now[k] ?? null]),
+		);
+	},
+	undo: ({ id, before }) => ({ actionId: 'pets.updatePet', input: { id, pet: before } }),
+	ai: {
+		thing: 'pets.pets',
+		direct: true,
+		description:
+			'Change some details of a household pet: its name, breed, birth date, chip number, vet, who looks after it or notes.',
+		guidance:
+			'id is the pet’s reference; look it up first. Give only the fields that change and leave every other field out: a field left out stays as it is. memberIds are references of the people who look after it, the whole list as it should be. petName is the pet as the person named it.',
+	},
+	async run(uow, { id, petName: _petName, ...given }) {
+		const row = await load(uow, id);
+		const before = toPet(row);
+		const pet = PetFieldsSchema.parse({
+			...before,
+			...Object.fromEntries(Object.entries(given).filter(([, v]) => v !== undefined)),
+		});
+		if (given.memberIds !== undefined) await assertActiveMembers(uow, pet.memberIds, 'memberIds');
+		const patch = { ...fieldsOf(pet), updated_at: uow.clock.now() };
+		await tables(uow.db).updateTable('pets_pets').set(patch).where('id', '=', id).execute();
 		if (patch.name !== row.name) {
 			await uow.run('records.renameRecord', { recordId: id, name: patch.name, url: petUrl(id) });
 		}
@@ -400,7 +468,7 @@ export const getPet = defineRoute({
 	},
 });
 
-/** The treatments of a pet for an outside agent whose key opens them. */
+/** The treatments of a pet for the AI (the assistant, or an agent whose key opens them). */
 export const treatmentsForAgents = defineAction({
 	id: 'pets.treatments',
 	title: 'The treatments of a pet',
@@ -415,7 +483,6 @@ export const treatmentsForAgents = defineAction({
 	ai: {
 		thing: 'pets.treatments',
 		label: 'pets:agent_read_treatments',
-		agentsOnly: true,
 		description:
 			'Lists the vaccinations, parasite treatments, checkups and medication a pet was given, newest first. Use it to find one before removing it or taking it back.',
 	},

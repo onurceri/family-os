@@ -2,7 +2,7 @@
 	"case": "find: Lukas's Wednesday",
 	"model": "openrouter / nvidia/nemotron-3-ultra-550b-a55b:free",
 	"version": "assistant.understand/1",
-	"promptHash": "ea3b50e8f16469eb",
+	"promptHash": "d12465a0302e5315",
 	"answers": [
 		{
 			"kind": "object",
@@ -27,7 +27,8 @@
 							{
 								"said": "my"
 							}
-						]
+						],
+						"about": []
 					}
 				]
 			}
@@ -35,7 +36,7 @@
 		{
 			"kind": "chat",
 			"feature": "assistant.chat",
-			"text": "On Wednesday, October 7, Lukas has an Early shift from 6:45 AM–3:15 PM and a Work dinner from 7:30 PM–9:30 PM.",
+			"text": "On Wednesday, October 7 you have an Early shift from 6:45 AM to 3:15 PM and a Work dinner from 7:30 PM to 9:30 PM.",
 			"toolCalls": []
 		}
 	]

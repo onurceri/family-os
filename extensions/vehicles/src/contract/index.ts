@@ -114,6 +114,32 @@ export const UpdateVehicleSchema = z.object({
 	id: VehicleIdSchema,
 	vehicle: wholeRecord(VehicleFieldsSchema),
 });
+
+/**
+ * Some details of a vehicle: a field left out stays as it is, null empties one that may be empty.
+ * The AI sends only what changes, so details it never read are not lost.
+ */
+export const ChangeVehicleSchema = z.object({
+	id: VehicleIdSchema,
+	// Plain optionals, not the fields' defaults: a field left out must stay as it is.
+	name: VehicleFieldsSchema.shape.name.optional(),
+	plate: z.string().trim().max(20).optional(),
+	make: z.string().trim().max(60).optional(),
+	model: z.string().trim().max(60).optional(),
+	year: VehicleFieldsSchema.shape.year,
+	fuel: FuelSchema.optional(),
+	vin: VehicleFieldsSchema.shape.vin,
+	memberIds: z.array(MemberIdSchema).max(20).optional().describe('Who drives or owns it'),
+	notes: VehicleFieldsSchema.shape.notes,
+	/** Only for people reviewing a suggestion: which vehicle it is. Never stored. */
+	vehicleName: z
+		.string()
+		.trim()
+		.max(80)
+		.optional()
+		.describe('The vehicle as the person named it, e.g. "the Yaris"; only shown to the reviewer'),
+});
+export type ChangeVehicleInput = z.input<typeof ChangeVehicleSchema>;
 export type VehicleReplace = z.input<typeof UpdateVehicleSchema>['vehicle'];
 
 export const VehicleSchema = z.object({

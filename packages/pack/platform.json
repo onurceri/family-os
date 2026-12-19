@@ -1,5 +1,5 @@
 {
-	"sdk": "0.8.53",
+	"sdk": "0.8.54",
 	"svelte": "5.57",
 	"zod": "4",
 	"kysely": "0.29",
@@ -307,6 +307,7 @@
 			"draftDate",
 			"draftHeadline",
 			"draftKicker",
+			"givenFieldRows",
 			"insteadOffer",
 			"memberBehindDraft",
 			"namedInput",

@@ -106,6 +106,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/actions/pets.changePet": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Change some details of a pet */
+        post: operations["pets.changePet"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/actions/pets.archivePet": {
         parameters: {
             query?: never;
@@ -1098,6 +1115,215 @@ export interface operations {
                             createdAt: number;
                             updatedAt: number;
                             before?: {
+                                /** @description What the family calls it, e.g. "Luna" */
+                                name: string;
+                                /** @enum {string} */
+                                species: "dog" | "cat" | "bird" | "rabbit" | "fish" | "reptile" | "other";
+                                breed: string;
+                                /** @enum {string|null} */
+                                sex: "female" | "male" | null;
+                                birthDate: string | null;
+                                chipNumber: string | null;
+                                /** @description Clinic and phone, free text */
+                                vet: string;
+                                /** @description Who looks after it */
+                                memberIds: string[];
+                                notes: string | null;
+                            };
+                        };
+                    } | {
+                        /** @enum {string} */
+                        status: "drafted";
+                        draftId: string;
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                            /** @enum {string} */
+                            reason?: "capability" | "approval" | "display" | "sign_in" | "ai" | "critical" | "area";
+                            capability?: string;
+                        };
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Changed since the version in `If-Match`; nothing was changed */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The Idempotency-Key was used for a different action */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Limit reached */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "pets.changePet": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Makes the call safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same action returns the first result without running it again (response header `Idempotent-Replayed: true`); for another action it is refused with 422. Keys are kept 7 days. */
+                "idempotency-key"?: string;
+                /** @description The `version` of the thing as the caller read it. When someone changed it since, nothing changes and the answer is 412 with the current `version`; an action that cannot check it answers 400. */
+                "if-match"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    id: string;
+                    /** @description What the family calls it, e.g. "Luna" */
+                    name?: string;
+                    /** @enum {string} */
+                    species?: "dog" | "cat" | "bird" | "rabbit" | "fish" | "reptile" | "other";
+                    breed?: string;
+                    /** @enum {string|null} */
+                    sex?: "female" | "male" | null;
+                    birthDate?: string | null;
+                    chipNumber?: string | null;
+                    /** @description Clinic and phone, free text */
+                    vet?: string;
+                    /** @description Who looks after it */
+                    memberIds?: string[];
+                    notes?: string | null;
+                    /** @description The pet as the person named it, e.g. "Luna"; only shown to the reviewer */
+                    petName?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Applied, or stored as a draft for approval */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "applied";
+                        output: {
+                            id: string;
+                            name: string;
+                            /** @enum {string} */
+                            species: "dog" | "cat" | "bird" | "rabbit" | "fish" | "reptile" | "other";
+                            breed: string;
+                            /** @enum {string|null} */
+                            sex: "female" | "male" | null;
+                            birthDate: string | null;
+                            chipNumber: string | null;
+                            vet: string;
+                            memberIds: string[];
+                            notes: string | null;
+                            createdAt: number;
+                            updatedAt: number;
+                            before: {
                                 /** @description What the family calls it, e.g. "Luna" */
                                 name: string;
                                 /** @enum {string} */

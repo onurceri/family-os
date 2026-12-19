@@ -8,7 +8,7 @@ import tr from '../messages/tr.json' with { type: 'json' };
 import { homeEdit, homeView } from './capabilities.ts';
 import { aiContext, aiContextItems } from './context.ts';
 import { homeDigest } from './digest.ts';
-import { addHome, archiveHome, getHome, listHomes, updateHome } from './homes.ts';
+import { addHome, archiveHome, changeHome, getHome, listHomes, updateHome } from './homes.ts';
 import { addItem, archiveItem, getItem, listItems, updateItem } from './items.ts';
 import { searchIndex } from './search.ts';
 import {
@@ -59,6 +59,7 @@ export default defineExtension({
 		servicesForAgents,
 		addHome,
 		updateHome,
+		changeHome,
 		archiveHome,
 		addItem,
 		updateItem,

@@ -2,7 +2,7 @@
 	"case": "request and question: \"Add milk and what is for dinner tonight?\"",
 	"model": "openrouter / nvidia/nemotron-3-ultra-550b-a55b:free",
 	"version": "assistant.understand/1",
-	"promptHash": "ea3b50e8f16469eb",
+	"promptHash": "d12465a0302e5315",
 	"answers": [
 		{
 			"kind": "object",
@@ -39,13 +39,13 @@
 		{
 			"kind": "chat",
 			"feature": "assistant.chat",
-			"text": "Meals shows nothing for today, Tuesday, October 6.",
+			"text": "Meals shows nothing today.",
 			"toolCalls": []
 		},
 		{
 			"kind": "chat",
 			"feature": "assistant.chat",
-			"text": "I suggested adding milk to the shopping list. It's waiting for someone in the household to approve it.",
+			"text": "I suggested adding milk to the shopping list; it's waiting for someone in the household to approve it.",
 			"toolCalls": [
 				{
 					"name": "lists_addShoppingItems",

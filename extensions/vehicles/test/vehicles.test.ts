@@ -419,6 +419,40 @@ describe('capabilities', () => {
 		expect(await vehicles()).toHaveLength(0);
 	});
 
+	it('changes only the details given, and takes the change back whole', async () => {
+		const car = await addVehicle({ fuel: 'petrol', notes: 'Spare key in the drawer' });
+		const proposed = await k.runner.invoke(
+			'vehicles.changeVehicle',
+			{ id: car.id, vehicleName: 'the Clio', plate: '34 XYZ 987', memberIds: [admin.id] },
+			AI,
+			{ draft: { sourceKind: 'assistant', sourceId: 'turn_1' } },
+		);
+		if (proposed.status !== 'drafted') throw new Error('expected a draft');
+		const drafts = (await k.route('core.listDrafts').call({
+			actor: admin.actor,
+			query: { limit: 20 },
+		})) as { id: string; before: unknown }[];
+		expect(drafts.find((d) => d.id === proposed.draftId)?.before).toEqual({
+			plate: '34 ABC 123',
+			memberIds: [],
+		});
+		await k.runner.approveDraft(proposed.draftId, admin.actor);
+		const read = () => k.route('vehicles.getVehicle').call({ params: { vehicleId: car.id } });
+		expect(await read()).toMatchObject({
+			name: 'Clio',
+			make: 'Renault',
+			year: 2019,
+			fuel: 'petrol',
+			notes: 'Spare key in the drawer',
+			plate: '34 XYZ 987',
+			memberIds: [admin.id],
+		});
+		await k.runner.undoDraft(proposed.draftId, admin.actor);
+		expect(await read()).toMatchObject({ plate: '34 ABC 123', memberIds: [], year: 2019 });
+		await applied(k, 'vehicles.changeVehicle', { id: car.id, year: null }, admin.actor);
+		expect(await read()).toMatchObject({ year: null, model: 'Clio' });
+	});
+
 	it('lets the AI propose a log entry only as a draft', async () => {
 		const car = await addVehicle();
 		const result = await k.runner.invoke(
@@ -429,7 +463,12 @@ describe('capabilities', () => {
 		expect(result.status).toBe('drafted');
 		expect(await logs(car.id)).toHaveLength(0);
 		expect(k.ctx.actions.aiCatalog().map((a) => a.id)).toContain('vehicles.addLog');
-		expect(k.ctx.actions.aiCatalog().map((a) => a.id)).not.toContain('vehicles.addVehicle');
+		const catalog = k.ctx.actions.aiCatalog().map((a) => a.id);
+		// The app's own AI changes some details of a vehicle; replacing the whole one is the form's.
+		expect(catalog).toEqual(
+			expect.arrayContaining(['vehicles.addVehicle', 'vehicles.changeVehicle']),
+		);
+		expect(catalog).not.toContain('vehicles.updateVehicle');
 	});
 });
 

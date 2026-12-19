@@ -2,7 +2,7 @@
 	"case": "Turkish: add milk and eggs",
 	"model": "openrouter / nvidia/nemotron-3-ultra-550b-a55b:free",
 	"version": "assistant.understand/1",
-	"promptHash": "ea3b50e8f16469eb",
+	"promptHash": "d12465a0302e5315",
 	"answers": [
 		{
 			"kind": "object",
@@ -23,19 +23,17 @@
 		{
 			"kind": "chat",
 			"feature": "assistant.chat",
-			"text": "Süt ve yumurta alışveriş listesine eklenmek üzere önerildi. Bu öneri henüz onaylanmadı; ailedeki bir kişi onayladığında listeye eklenecek.",
+			"text": "Süt ve yumurta alışveriş listesine eklenmesi önerildi. Bu öneri henüz onaylanmadı; aileden biri onayladığında listeye eklenecek.",
 			"toolCalls": [
 				{
 					"name": "lists_addShoppingItems",
 					"input": {
 						"items": [
 							{
-								"title": "Süt",
-								"category": "dairy"
+								"title": "Süt"
 							},
 							{
-								"title": "Yumurta",
-								"category": "dairy"
+								"title": "Yumurta"
 							}
 						]
 					}

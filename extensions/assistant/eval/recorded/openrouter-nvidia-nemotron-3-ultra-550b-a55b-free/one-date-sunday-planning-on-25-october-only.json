@@ -2,7 +2,7 @@
 	"case": "one date: Sunday planning on 25 October only",
 	"model": "openrouter / nvidia/nemotron-3-ultra-550b-a55b:free",
 	"version": "assistant.understand/1",
-	"promptHash": "ea3b50e8f16469eb",
+	"promptHash": "d12465a0302e5315",
 	"answers": [
 		{
 			"kind": "object",
@@ -16,18 +16,17 @@
 							"calendar"
 						],
 						"span": {
-							"said": "Sunday planning on 25 October",
+							"said": "on 25 October",
 							"kind": "day",
 							"day": {
-								"text": "Sunday planning on 25 October",
+								"text": "25 October",
 								"day": 25,
-								"month": 10,
-								"weekday": 7
+								"month": 10
 							}
 						},
 						"people": [],
 						"about": [
-							"planning"
+							"Sunday planning"
 						]
 					}
 				]
@@ -41,18 +40,19 @@
 				{
 					"name": "calendar_findEvents",
 					"input": {
-						"text": "planning",
 						"from": "2026-10-20",
-						"to": "2026-10-30"
+						"to": "2026-10-30",
+						"text": "planning"
 					}
 				},
 				{
 					"name": "calendar_changeEvent",
 					"input": {
 						"id": "cal_event:1",
-						"label": "Sunday planning on 25 October",
-						"occurrence": "1792953000000",
-						"startTime": "18:00"
+						"occurrence": "2026-10-25",
+						"startTime": "18:00",
+						"endTime": "18:30",
+						"label": "Sunday planning"
 					}
 				}
 			]

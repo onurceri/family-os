@@ -2,7 +2,7 @@
 	"case": "pronoun: \"his\" in the second part is Leo, never a name nobody has",
 	"model": "openrouter / nvidia/nemotron-3-ultra-550b-a55b:free",
 	"version": "assistant.understand/1",
-	"promptHash": "ea3b50e8f16469eb",
+	"promptHash": "d12465a0302e5315",
 	"answers": [
 		{
 			"kind": "object",
@@ -36,7 +36,7 @@
 		{
 			"kind": "chat",
 			"feature": "assistant.chat",
-			"text": "Leo has a Swimming lesson on Thursday, 22 October at 16:30–17:30 and a Dinner at Nona Marija's on Friday, 23 October at 18:30–21:00. He also has a Practise reading task on Monday, 19 October.",
+			"text": "Leo has a Swimming lesson on Thursday, 22 October at 16:30–17:30, Dinner at Nona Marija's on Friday, 23 October at 18:30–21:00, and a task to Practise reading on Monday, 19 October.",
 			"toolCalls": []
 		}
 	]

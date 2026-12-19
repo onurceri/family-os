@@ -131,6 +131,32 @@ export type AddPetInput = z.input<typeof AddPetSchema>;
 export const UpdatePetSchema = z.object({ id: PetIdSchema, pet: wholeRecord(PetFieldsSchema) });
 export type PetReplace = z.input<typeof UpdatePetSchema>['pet'];
 
+/**
+ * Some details of a pet: a field left out stays as it is, null empties one that may be empty.
+ * The AI sends only what changes, so details it never read are not lost.
+ */
+export const ChangePetSchema = z.object({
+	id: PetIdSchema,
+	// Plain optionals, not the fields' defaults: a field left out must stay as it is.
+	name: PetFieldsSchema.shape.name.optional(),
+	species: SpeciesSchema.optional(),
+	breed: z.string().trim().max(80).optional(),
+	sex: PetFieldsSchema.shape.sex,
+	birthDate: PetFieldsSchema.shape.birthDate,
+	chipNumber: PetFieldsSchema.shape.chipNumber,
+	vet: z.string().trim().max(300).optional().describe('Clinic and phone, free text'),
+	memberIds: z.array(MemberIdSchema).max(20).optional().describe('Who looks after it'),
+	notes: PetFieldsSchema.shape.notes,
+	/** Only for people reviewing a suggestion: which pet it is. Never stored. */
+	petName: z
+		.string()
+		.trim()
+		.max(80)
+		.optional()
+		.describe('The pet as the person named it, e.g. "Luna"; only shown to the reviewer'),
+});
+export type ChangePetInput = z.input<typeof ChangePetSchema>;
+
 export const PetSchema = z.object({
 	id: z.string(),
 	name: z.string(),

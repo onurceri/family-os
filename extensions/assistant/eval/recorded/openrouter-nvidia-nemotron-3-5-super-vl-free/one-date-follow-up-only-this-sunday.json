@@ -2,7 +2,7 @@
 	"case": "one date: follow-up \"Only this Sunday\"",
 	"model": "openrouter / nvidia/nemotron-3.5-super-vl:free",
 	"version": "assistant.understand/1",
-	"promptHash": "ea3b50e8f16469eb",
+	"promptHash": "d12465a0302e5315",
 	"answers": [
 		{
 			"kind": "object",
@@ -34,14 +34,12 @@
 		{
 			"kind": "chat",
 			"feature": "assistant.chat",
-			"text": "I suggested moving Sunday planning (Sunday 11 October) from 19:30 to 18:00. It's waiting for someone in the household to approve it before it's added.",
+			"text": "I've suggested moving Sunday planning on Sunday 11 October to 18:00. It's waiting for someone in the household to approve it before it's added to the calendar.",
 			"toolCalls": [
 				{
 					"name": "calendar_findEvents",
 					"input": {
-						"text": "planning",
-						"from": "2026-10-06",
-						"to": "2026-10-11"
+						"text": "Sunday planning"
 					}
 				},
 				{

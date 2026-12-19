@@ -2,7 +2,7 @@
 	"case": "tick off: \"the bananas\" on a long list",
 	"model": "openrouter / nvidia/nemotron-3-ultra-550b-a55b:free",
 	"version": "assistant.understand/1",
-	"promptHash": "ea3b50e8f16469eb",
+	"promptHash": "d12465a0302e5315",
 	"answers": [
 		{
 			"kind": "object",
@@ -15,10 +15,7 @@
 						"topics": [
 							"shopping"
 						],
-						"people": [],
-						"about": [
-							"bananas"
-						]
+						"people": []
 					}
 				]
 			}
@@ -38,8 +35,8 @@
 					"name": "lists_checkShoppingItem",
 					"input": {
 						"id": "shop_item:1",
-						"label": "bananas",
-						"done": true
+						"done": true,
+						"label": "bananas"
 					}
 				}
 			]

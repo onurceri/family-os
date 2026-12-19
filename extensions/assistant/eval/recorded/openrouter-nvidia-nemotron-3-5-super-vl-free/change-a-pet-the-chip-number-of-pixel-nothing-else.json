@@ -1,0 +1,46 @@
+{
+	"case": "change a pet: the chip number of Pixel, nothing else",
+	"model": "openrouter / nvidia/nemotron-3.5-super-vl:free",
+	"version": "assistant.understand/1",
+	"promptHash": "d12465a0302e5315",
+	"answers": [
+		{
+			"kind": "object",
+			"feature": "assistant.chat",
+			"output": {
+				"parts": [
+					{
+						"intent": "remember",
+						"quote": "Pixel's chip number is 528140000123456, can you save it?",
+						"topics": [
+							"pets"
+						],
+						"people": [],
+						"about": [
+							"chip number"
+						]
+					}
+				]
+			}
+		},
+		{
+			"kind": "chat",
+			"feature": "assistant.chat",
+			"text": "I've suggested saving Pixel's chip number as 528140000123456. It's waiting for someone in the household to approve it before it's added.",
+			"toolCalls": [
+				{
+					"name": "pets_aiContext",
+					"input": {}
+				},
+				{
+					"name": "pets_changePet",
+					"input": {
+						"id": "pet:1",
+						"chipNumber": "528140000123456",
+						"petName": "Pixel"
+					}
+				}
+			]
+		}
+	]
+}

@@ -498,11 +498,41 @@ describe('services', () => {
 describe('the AI', () => {
 	it('is offered only things to add or change', () => {
 		const ids = k.ctx.actions.aiCatalog().map((a) => a.id);
-		expect(ids).toEqual(expect.arrayContaining(['home.addItem', 'home.updateItem']));
 		expect(ids.filter((id) => id.startsWith('home.')).sort()).toEqual([
+			'home.addHome',
 			'home.addItem',
+			'home.addService',
+			'home.changeHome',
 			'home.updateItem',
 		]);
+	});
+
+	it('changes only the details of a home it was given, and takes the change back whole', async () => {
+		const flat = await addHome({ notes: 'Boiler in the hall cupboard' });
+		const proposed = await k.runner.invoke(
+			'home.changeHome',
+			{ id: flat.id, homeName: 'the flat', address: 'Bahariye Cd. 5, Kadıköy' },
+			AI,
+			{ draft: { sourceKind: 'assistant', sourceId: 'turn_1' } },
+		);
+		if (proposed.status !== 'drafted') throw new Error('expected a draft');
+		const drafts = (await k.route('core.listDrafts').call({
+			actor: admin.actor,
+			query: { limit: 20 },
+		})) as { id: string; before: unknown }[];
+		expect(drafts.find((d) => d.id === proposed.draftId)?.before).toEqual({
+			address: 'Moda Cd. 12, Kadıköy',
+		});
+		await k.runner.approveDraft(proposed.draftId, admin.actor);
+		const read = () => k.route('home.getHome').call({ params: { homeId: flat.id } });
+		expect(await read()).toMatchObject({
+			name: 'Our flat',
+			tenure: 'tenant',
+			notes: 'Boiler in the hall cupboard',
+			address: 'Bahariye Cd. 5, Kadıköy',
+		});
+		await k.runner.undoDraft(proposed.draftId, admin.actor);
+		expect(await read()).toMatchObject({ address: 'Moda Cd. 12, Kadıköy', tenure: 'tenant' });
 	});
 });
 
