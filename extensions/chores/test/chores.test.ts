@@ -548,6 +548,20 @@ describe('the AI', () => {
 		expect(forBora.chores).toEqual([]);
 	});
 
+	it('takes a person by name too, and never answers an empty list for a name nobody has', async () => {
+		await create({ assigneeIds: [bora.id] });
+		const titles = async (assignee: string) =>
+			(
+				await applied<{ chores: { title: string }[] }>(k, 'chores.listChores', { assignee }, AI)
+			).chores.map((c) => c.title);
+		expect(await titles(bora.id)).toEqual(['Dishes']);
+		expect(await titles('Bora')).toEqual(['Dishes']);
+		expect(await titles('Ayşe')).toEqual([]);
+		expect(await rejected(k.runner.invoke('chores.listChores', { assignee: 'Nobody' }, AI))).toBe(
+			'bad_request',
+		);
+	});
+
 	it('names the chore and who takes turns now on a split someone sent for approval', async () => {
 		const chore = await create({ title: 'Take out the bins', assigneeIds: [bora.id, ayse.id] });
 		// The page sends only the id and the new people.
