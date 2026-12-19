@@ -1,28 +1,40 @@
 import { expect, type Page } from '@playwright/test';
+import { api } from './fixtures.ts';
+
+/** A kind of thing a key can be given, as `GET /api/v1/mcp/areas` lists it. */
+interface Thing {
+	id: string;
+	changes?: boolean;
+	risk?: string;
+	removes?: boolean;
+}
 
 /**
- * Turns AI apps on (Connections, as an admin would) and makes an app key that may read and
- * suggest changes. The key is shown once; it belongs to the family `page` is signed in to.
+ * Turns AI apps on and makes an app key that may read and suggest every everyday thing (no
+ * deleting, nothing risky, no admin settings). It asks the server, not the page: the pictures
+ * need a key, not the way to one, which the e2e tests cover. The key belongs to the family
+ * `page` is signed in to.
  */
 export async function createAiAppKey(page: Page, name: string): Promise<string> {
-	await page.goto('/connections');
-	const allow = page.getByRole('switch', { name: /^Allow AI apps/ });
-	if (!(await allow.isChecked())) {
-		await page.getByText('Allow AI apps to connect', { exact: true }).click();
-		await page
-			.getByRole('dialog', { name: 'Allow AI apps to connect?' })
-			.getByRole('button', { name: 'Turn on' })
-			.click();
-		await expect(allow).toBeChecked();
-	}
-	await page.getByRole('button', { name: 'Connect an AI app' }).click();
-	const sheet = page.getByTestId('connect-app');
-	await sheet.getByLabel('Name', { exact: true }).fill(name);
-	await sheet.getByLabel('What it may do').selectOption({ label: 'Read and suggest changes' });
-	await sheet.getByRole('button', { name: 'Create app key' }).click();
-	const secret = (await sheet.getByTestId('mcp-secret').textContent()) ?? '';
+	await api(page, 'POST', '/api/v1/actions/core.setMcpEnabled', { enabled: true });
+	const { areas } = (await api(page, 'GET', '/api/v1/mcp/areas')) as {
+		areas: { admin?: boolean; things: Thing[] }[];
+	};
+	const grants = Object.fromEntries(
+		areas
+			.filter((area) => !area.admin)
+			.flatMap((area) => area.things)
+			.filter((thing) => !thing.risk && !thing.removes)
+			.map((thing) => [thing.id, thing.changes === false ? 'read' : 'propose']),
+	);
+	const made = await api(page, 'POST', '/api/v1/mcp/tokens', {
+		name,
+		scope: 'read_write',
+		grants,
+		expiresInDays: 30,
+	});
+	const secret = /famos_[\w-]+/.exec(JSON.stringify(made))?.[0] ?? '';
 	expect(secret).toMatch(/^famos_/);
-	await sheet.getByRole('button', { name: 'I have copied it' }).click();
 	return secret;
 }
 
