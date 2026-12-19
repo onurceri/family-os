@@ -15,6 +15,6 @@
 <DraftView
 	{...props}
 	calls={draftCalls}
-	texts={{ approved: t('approved'), error: t('error') }}
+	texts={{ error: t('error') }}
 	pickLabel={(name) => t('pick_suggestion', { name })}
 />

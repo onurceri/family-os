@@ -84,7 +84,6 @@
 	"share_confirm_hint": "Prüfe, ob du diesen Inhalt teilen möchtest. Er geht an die Schnellerfassung, wo die KI ihn liest.",
 	"share_send": "Senden",
 	"share_cancel": "Verwerfen",
-	"approved": "Hinzugefügt",
 	"rejected": "Abgelehnt",
 	"error": "Das hat nicht geklappt. Bitte versuche es erneut.",
 	"quota": "Du hast das heutige Upload-Limit erreicht. Versuche es morgen erneut.",

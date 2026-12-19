@@ -2,6 +2,7 @@
 	import type { Component } from 'svelte';
 	import { useApp } from '../app-context.js';
 	import {
+		appliedWords,
 		draftByline,
 		draftHeadline,
 		draftKicker,
@@ -42,7 +43,7 @@
 		/** The draft calls of the extension's own client (`draftClient(api)`). */
 		calls: DraftCalls<D>;
 		/** The words of the notices, in the extension's own catalog. */
-		texts: { approved: string; error: string };
+		texts: { error: string };
 		compact?: boolean;
 		/** A calm card instead of the alarm ring (in a group, or under an answer). */
 		quiet?: boolean;
@@ -89,6 +90,8 @@
 		},
 		texts: () => ({
 			...texts,
+			// The toast says what the decided card says.
+			approved: appliedWords(presenter, context, app.t),
 			undo: a('draft_undo'),
 			suggestedAgain: a('draft_suggested_again'),
 		}),
@@ -149,7 +152,7 @@
 		checkThis: a('draft_check_this'),
 		applied: draft.autoApproved
 			? a('draft_auto_approved')
-			: (presenter?.appliedLabel?.(context) ?? a('draft_applied')),
+			: appliedWords(presenter, context, app.t),
 		rejected: a('draft_rejected'),
 		retry: a('draft_retry'),
 		waiting: draft.unavailable

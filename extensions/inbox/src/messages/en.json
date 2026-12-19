@@ -84,7 +84,6 @@
 	"share_confirm_hint": "Check that this is what you meant to share. It goes to Quick add, where the AI reads it.",
 	"share_send": "Send",
 	"share_cancel": "Discard",
-	"approved": "Added",
 	"rejected": "Rejected",
 	"error": "That did not work. Please try again.",
 	"quota": "You have reached today’s upload limit. Try again tomorrow.",

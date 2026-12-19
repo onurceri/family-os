@@ -74,14 +74,14 @@ export const addToMealPlanPresenter: DraftPresenter<AddToMealPlanInput> = {
 	approveLabel: (c) => c.t('kitchen:draft_approve_meal'),
 };
 
-/** A proposal to take a planned meal off the plan; its label names the meal and its day. */
+/** A proposal to take a planned meal off the plan; the title says so, then names the meal and its day. */
 export const removeMealPlanEntryPresenter: DraftPresenter<{ id: string; label?: string }> = {
-	actionId: 'kitchen.removeMealPlanEntry',
-	removes: true,
-	kind: (c) => c.t('kitchen:kind_meal'),
-	icon: CalendarDays,
-	title: (input, c) => input.label || c.t('kitchen:draft_a_meal'),
-	fields: () => [],
+	...removalPresenter({
+		actionId: 'kitchen.removeMealPlanEntry',
+		kindKey: 'kitchen:kind_meal',
+		titleKey: 'kitchen:draft_title_remove_meal_plan_entry',
+		icon: CalendarDays,
+	}),
 	approveLabel: (c) => c.t('kitchen:draft_approve_remove_meal'),
 };
 
