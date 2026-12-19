@@ -61,7 +61,8 @@ export interface LlmObjectRequest<T> {
 	/**
 	 * The most tokens the model may write, reasoning included on models that count it. A model
 	 * that rambles would otherwise run until the time limit; when the cap cuts the answer off the
-	 * call fails with `output_too_long`, which retrying does not fix.
+	 * call fails with `output_too_long`, which retrying does not fix. When thinking alone filled
+	 * the cap, the call is asked once more with room for the thinking on top of it.
 	 */
 	maxOutputTokens?: number;
 	/**

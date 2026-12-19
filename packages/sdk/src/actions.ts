@@ -98,6 +98,12 @@ export interface ActionDefinition<
 	readonly api: readonly ApiExposure[];
 	readonly approval: ApprovalPolicy<z.infer<In>>;
 	/**
+	 * A capability that deciding a draft of this action needs as well, for an `approval` function
+	 * whose rule names one (the object form's `unless` is needed already). Without it, whoever may
+	 * approve suggestions would be offered drafts that the run then refuses them.
+	 */
+	readonly decidedBy?: string;
+	/**
 	 * How the action behaves when another action runs it with `uow.run`. By default it is decided
 	 * like any call: if the actor would only be allowed to suggest it, the run is refused
 	 * (`nested_needs_approval`). `governedBy: 'owner'` is for a service that extensions use for the
@@ -390,6 +396,7 @@ export function defineAction<
 	 */
 	expose?: ActionExposure | ApiExposure | readonly ApiExposure[];
 	approval?: ApprovalPolicy<z.infer<In>>;
+	decidedBy?: string;
 	nested?: NestedGovernance<z.infer<In>>;
 	ai?: ActionAiHints;
 	agent?: AgentPosture;

@@ -64,8 +64,14 @@ export async function createChore(
 	return { outcome: result.status, id: result.status === 'applied' ? result.output.id : null };
 }
 
-export const updateChore = async (input: UpdateChoreInput): Promise<Outcome> =>
-	unwrap(await api.POST('/api/v1/actions/chores.updateChore', { body: input })).status;
+/** With the chore's version as the form opened, someone else's change since is never overwritten. */
+export const updateChore = async (input: UpdateChoreInput, version?: number): Promise<Outcome> =>
+	unwrap(
+		await api.POST('/api/v1/actions/chores.updateChore', {
+			body: input,
+			...(version !== undefined && { headers: { 'if-match': String(version) } }),
+		}),
+	).status;
 
 export const setAssignees = async (id: string, memberIds: string[]): Promise<Outcome> =>
 	unwrap(await api.POST('/api/v1/actions/chores.setAssignees', { body: { id, memberIds } })).status;

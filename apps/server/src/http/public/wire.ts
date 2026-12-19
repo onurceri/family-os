@@ -145,10 +145,13 @@ export function decodeCursor(cursor: string): number {
 /** `If-Match` / `ETag` value of an entity: its version. */
 export const versionTag = (version: number): string => `"v${version}"`;
 
-/** The version an `If-Match` names (`"v3"`, `v3`, `"3"` or `3`), or null when it names none. */
+/** An `If-Match` that names a version: `"v3"`, `v3`, `"3"` or `3`. */
+export const VERSION_TAG = /^\s*(?:W\/)?"?v?(\d+)"?\s*$/;
+
+/** The version an `If-Match` names, or null when it names none. */
 export function versionOf(header: string | undefined): number | null {
 	if (header === undefined) return null;
-	const match = /^\s*(?:W\/)?"?v?(\d+)"?\s*$/.exec(header);
+	const match = VERSION_TAG.exec(header);
 	return match ? Number(match[1]) : null;
 }
 

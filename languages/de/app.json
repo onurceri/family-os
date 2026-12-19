@@ -1525,6 +1525,7 @@
 	"refused_ai": "Der Assistent kann das nicht für dich erledigen.",
 	"refused_critical": "Das kann nur eine Person erledigen, nicht der Assistent.",
 	"refused_area": "Der Assistent hat keinen Zugriff auf diesen Bereich der App.",
+	"changed_meanwhile": "Jemand anderes hat das geändert, während du es bearbeitet hast, darum wurde deine Änderung nicht gespeichert. Schließe es und öffne es neu, um die Änderung zu sehen.",
 	"display_page_today": "Heute",
 	"display_pages_label": "Seiten dieses Bildschirms",
 	"devices_pages": "Seiten",

@@ -1,7 +1,8 @@
 {
 	"feature_name": "Administratie",
 	"feature_description": "Terugkerende taken (verlengingen, onderhoud, vaccinaties) met herinneringen, en de papieren die erbij horen.",
-	"cap_view": "Zien wat er moet gebeuren en de papieren van items",
+	"cap_view": "Zien wat er moet gebeuren bij items",
+	"cap_papers_view": "De papieren van items openen",
 	"cap_edit": "Verplichtingen en papieren van items wijzigen",
 	"notify_kind_obligation_due": "Binnenkort moet er iets gebeuren (verlengingen, onderhoud…)",
 	"obligation_due_title": "{{title}}: {{record}}",

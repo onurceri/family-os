@@ -10,7 +10,8 @@
 		"sdk": "^0.8.0",
 		"capabilities": [
 			"records.view",
-			"records.edit"
+			"records.edit",
+			"records.papers.view"
 		]
 	},
 	"exports": {

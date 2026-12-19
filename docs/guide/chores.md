@@ -86,4 +86,4 @@ Points and rewards have two more capabilities, set per role in **Settings → Fa
 | Capability | What it allows | Default |
 |---|---|---|
 | **Manage points and rewards** | Switch the feature on, choose who collects, add and change rewards, set points per chore | Admin |
-| **Approve points and rewards** | Say yes or no to points and reward requests | Admin, Member |
+| **Approve points and rewards** | Say yes or no to points and reward requests | Admin |

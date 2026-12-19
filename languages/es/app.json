@@ -1550,6 +1550,7 @@
 	"refused_ai": "El asistente no puede hacer esto por ti.",
 	"refused_critical": "Solo una persona puede hacer esto, no el asistente.",
 	"refused_area": "El asistente queda fuera de esta parte de la app.",
+	"changed_meanwhile": "Otra persona lo cambió mientras lo editabas, así que tu cambio no se guardó. Ciérralo y vuelve a abrirlo para ver su cambio.",
 	"display_page_today": "Hoy",
 	"display_pages_label": "Páginas de esta pantalla",
 	"devices_pages": "Páginas",

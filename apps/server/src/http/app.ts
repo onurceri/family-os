@@ -44,12 +44,13 @@ import { createClientIp } from './client-ip.ts';
 import { deviceMiddleware, deviceTokenFromHeaders, mountDeviceRoutes } from './devices.ts';
 import { mountEmailRoutes } from './email.ts';
 import type { AppEnv } from './env.ts';
-import { errorBody, errorResponses, handleError } from './errors.ts';
+import { ErrorSchema, errorBody, errorResponses, handleError } from './errors.ts';
 import { mountExtensionRoutes } from './extensions.ts';
 import type { KnownDevices } from './known-devices.ts';
 import { mountOAuthRoutes } from './oauth.ts';
 import { mountOAuthEndpoints } from './oauth-endpoints.ts';
 import { MAX_BAD_KEYS_PER_MINUTE, mountPublicApi } from './public/index.ts';
+import { VERSION_TAG, versionOf } from './public/wire.ts';
 import { mountPushRoutes } from './push.ts';
 import { createRateLimiter } from './rate-limit.ts';
 import { json } from './route-kit.ts';
@@ -427,6 +428,10 @@ function mountAction(app: OpenAPIHono<AppEnv>, deps: HttpAppDeps, def: AnyAction
 					description:
 						'Makes the call safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same action returns the first result without running it again (response header `Idempotent-Replayed: true`); for another action it is refused with 422. Keys are kept 7 days.',
 				}),
+				'if-match': z.string().regex(VERSION_TAG).optional().openapi({
+					description:
+						'The `version` of the thing as the caller read it. When someone changed it since, nothing changes and the answer is 412 with the current `version`; an action that cannot check it answers 400.',
+				}),
 			}),
 		},
 		responses: {
@@ -435,6 +440,10 @@ function mountAction(app: OpenAPIHono<AppEnv>, deps: HttpAppDeps, def: AnyAction
 				...json(ActionResultSchema(def.output)),
 			},
 			...errorResponses,
+			412: {
+				description: 'Changed since the version in `If-Match`; nothing was changed',
+				...json(ErrorSchema),
+			},
 		},
 		security: [{ session: [] }],
 	});
@@ -443,8 +452,10 @@ function mountAction(app: OpenAPIHono<AppEnv>, deps: HttpAppDeps, def: AnyAction
 		// Sign-in here; the action runner checks `requires` and approval.
 		const actor = requireActor(c, deps.kernel.access, 'signedIn');
 		const key: string | undefined = c.req.valid('header')['idempotency-key'];
+		const ifMatch = versionOf(c.req.valid('header')['if-match']);
 		let replayed = false;
 		const result = await deps.kernel.runner.invoke(def.id, c.req.valid('json'), actor, {
+			...(ifMatch !== null && { ifMatch }),
 			...(key && {
 				idempotencyKey: key,
 				onReplay: () => {

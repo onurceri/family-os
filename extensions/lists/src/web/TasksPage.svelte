@@ -367,11 +367,30 @@
 				const saved = taskFormFrom(opened);
 				if (scope === 'this') {
 					const { task, onlyThisDate } = onlyThisTask(saved, form, today);
-					report(await saveTask(task, editingId, onlyThisDate), t('saved'));
-				} else report(await saveTask(fromThisTask(saved, form, today), editingId), t('saved'));
+					report(
+						await saveTask(task, editingId, onlyThisDate, undefined, opened.version),
+						t('saved'),
+					);
+				} else
+					report(
+						await saveTask(
+							fromThisTask(saved, form, today),
+							editingId,
+							undefined,
+							undefined,
+							opened.version,
+						),
+						t('saved'),
+					);
 			} else
 				report(
-					await saveTask(taskInputFrom(form), editingId, undefined, form.repeat === 'custom'),
+					await saveTask(
+						taskInputFrom(form),
+						editingId,
+						undefined,
+						form.repeat === 'custom',
+						opened?.version,
+					),
 					t('saved'),
 				);
 			close();

@@ -1,7 +1,8 @@
 {
 	"feature_name": "Registros",
 	"feature_description": "Tareas que vuelven (renovaciones, revisiones, vacunas) con recordatorios, y los documentos que van con ellas.",
-	"cap_view": "Ver lo que hay que hacer y los documentos de los registros",
+	"cap_view": "Ver lo que hay que hacer en los registros",
+	"cap_papers_view": "Abrir los documentos de los registros",
 	"cap_edit": "Cambiar obligaciones y documentos de los registros",
 	"notify_kind_obligation_due": "Algo vence pronto (renovaciones, revisiones…)",
 	"obligation_due_title": "{{title}}: {{record}}",

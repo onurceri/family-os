@@ -28,4 +28,7 @@ export const choresRewardsApprove = defineCapability({
 	id: CHORES_REWARDS_APPROVE,
 	label: 'chores:cap_rewards_approve',
 	level: 'edit',
+	// Points are a promise to a child; by default only admins decide them. A role screen gives
+	// it to anyone else who should.
+	defaults: { admin: true, member: false, supervised: false, guest: false },
 });
