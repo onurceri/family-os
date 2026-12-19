@@ -621,7 +621,10 @@ export const listChores = defineAction({
 				? [assignee]
 				: resolvePeople({ people: [assignee] }, { members, sharer: null, text: null, locale }).ids;
 			if (said.length !== 1)
-				throw new FamosError('bad_request', 'Nobody in the family has that name');
+				throw new FamosError(
+					'bad_request',
+					'That names nobody in the family, or more than one person: use their reference from the family list',
+				);
 			query = query.where('assignee_id', '=', said[0] ?? '');
 		}
 		const rows = await query
