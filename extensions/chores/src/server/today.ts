@@ -75,7 +75,7 @@ export const todayByMemberAction = defineAction({
 		label: 'chores:agent_read_today',
 		agentsOnly: true,
 		description:
-			"Today's chores per person: how many are due today or late, and how many are done.",
+			"Today's chores per person: how many are due today or late, and how many are done. An entry without memberId counts the chores that are anyone’s (nobody's turn in particular).",
 	},
 	async run(uow) {
 		return todayByMember(uow.db, uow.family, uow.clock.now());

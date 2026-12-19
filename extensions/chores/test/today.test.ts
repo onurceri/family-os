@@ -95,6 +95,10 @@ describe('chores today by member', () => {
 		expect(await today(guest.actor)).toEqual([{ memberId: bora.id, done: 0, total: 1 }]);
 		expect(k.registry.actions.get('chores.todayByMember')?.requires).toBe('chores.view');
 		expect(k.registry.actions.get('chores.todayByMember')?.readOnly).toBe(true);
+		// An agent reads the entry without memberId (nulls are left out for it) as the chores that are anyone's.
+		expect(k.registry.actions.get('chores.todayByMember')?.ai?.description).toContain(
+			'An entry without memberId counts the chores that are anyone’s',
+		);
 		await expect(
 			k.runner.invoke('chores.todayByMember', {}, display(['chores.view'])),
 		).rejects.toMatchObject({ code: 'forbidden' });
