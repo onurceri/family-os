@@ -83,7 +83,7 @@ Cards appear under the answer, as in Quick add: those who may approve can approv
 
 ## Your own agent
 
-Members with a personal AI agent can connect it: same visibility, changes as suggestions ([Bring your own agent](mcp.md)).
+Members with a personal AI agent can connect it. It sees no more than they do, and they choose what it may see, suggest or do at once ([Bring your own agent](mcp.md)).
 
 ## Turning it off
 

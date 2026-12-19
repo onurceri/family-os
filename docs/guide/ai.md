@@ -1,6 +1,6 @@
 # AI and privacy
 
-Quick add uses an AI model to turn what you share (a notice, a photo of a letter, a message) into suggestions: event, task, shopping items. **The AI never changes anything itself.** Every suggestion waits for a person to approve it, and an approved one can be undone. Without AI, the calendar and lists work fully and Quick add keeps what you share.
+Quick add uses an AI model to turn what you share (a notice, a photo of a letter, a message) into suggestions: event, task, shopping items. **The AI never changes anything itself.** Every suggestion waits for a person to approve it, and an approved one can be undone. Two things are yours to open: [auto-approval](auto-approval.md) of routine suggestions, and what an AI app you connect yourself may do at once ([Bring your own agent](mcp.md)). Without AI, the calendar and lists work fully and Quick add keeps what you share.
 
 ## Choose a provider
 
