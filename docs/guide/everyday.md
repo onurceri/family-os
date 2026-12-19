@@ -104,6 +104,6 @@ Both work offline: [Using it offline](offline.md).
 | **AI service (provider)** | Who does the AI's work: OpenRouter, or Ollama on your own computer. **Settings → AI → Provider & models** |
 | **Model** | The AI at that service: faster ones answer sooner and cost less, larger ones understand more. Picked by its name there |
 | **API key** | A password for an AI service, made on its website and pasted into FamilyOS |
-| **App key** | A key for an AI app (Claude, your own agent) to read FamilyOS and suggest changes. See [Bring your own agent](mcp.md) |
+| **App key** | A key for an AI app (Claude, your own agent). You choose what it may see, suggest or do at once. See [Bring your own agent](mcp.md) |
 | **Address** | A web address (a wall screen's, a calendar's); developers say URL |
 | **Family device** | A shared tablet or phone where people pick a profile and sign in with a PIN. See [Family members, roles and devices](members.md#family-devices-and-pins) |
