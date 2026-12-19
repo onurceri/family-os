@@ -1525,6 +1525,7 @@
 	"refused_ai": "The assistant cannot do this for you.",
 	"refused_critical": "Only a person can do this, not the assistant.",
 	"refused_area": "The assistant is kept out of this part of the app.",
+	"changed_meanwhile": "Someone else changed this while you were editing, so yours was not saved. Close it and open it again to see their change.",
 	"display_page_today": "Today",
 	"display_pages_label": "Pages of this screen",
 	"devices_pages": "Pages",

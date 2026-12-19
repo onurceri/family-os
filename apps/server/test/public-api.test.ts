@@ -1411,6 +1411,33 @@ describe('validators and conditional writes', () => {
 		admin = (await addApp(cookie, { roleId: 'admin' })).secret;
 	});
 
+	it('refuses a save from the web app when someone changed the thing since it was read', async () => {
+		const added = await request('POST', '/api/v1/actions/lists.addTask', {
+			cookie,
+			body: { title: 'Pay' },
+		});
+		const { id, version } = added.body.output as { id: string; version: number };
+		const change = (title: string, ifMatch?: string) =>
+			request('POST', '/api/v1/actions/lists.changeTask', {
+				cookie,
+				body: { id, title },
+				...(ifMatch !== undefined && { headers: { 'if-match': ifMatch } }),
+			});
+		expect((await change('Pay rent', String(version))).status).toBe(200);
+		// The second form opened at the same version: refused, with the current one, nothing changed.
+		const stale = await change('Pay the bill', String(version));
+		expect(stale.status).toBe(412);
+		expect(stale.body.error).toMatchObject({
+			code: 'precondition_failed',
+			details: { version: version + 1 },
+		});
+		const task = await request('GET', `/api/v1/lists/tasks/${id}`, { cookie });
+		expect(task.body.title).toBe('Pay rent');
+		// Without the header a save goes through as before; a malformed one is refused.
+		expect((await change('Pay the bill')).status).toBe(200);
+		expect((await change('x', 'yesterday')).status).toBe(400);
+	});
+
 	it('answers a list with an ETag and a repeated read with 304 until something changes', async () => {
 		await pub(admin, 'POST', '/lists/tasks', { title: 'Pay' });
 		const first = await pub(admin, 'GET', '/lists/tasks');

@@ -1,7 +1,8 @@
 {
 	"feature_name": "Papiere",
 	"feature_description": "Wiederkehrende Pflichten wie Verlängerungen, Wartungen und Impfungen mit Erinnerungen und den dazugehörigen Papieren.",
-	"cap_view": "Anstehende Pflichten und zugehörige Papiere ansehen",
+	"cap_view": "Anstehende Pflichten ansehen",
+	"cap_papers_view": "Die abgelegten Papiere öffnen",
 	"cap_edit": "Pflichten und zugehörige Papiere ändern",
 	"notify_kind_obligation_due": "Bald fällig (Verlängerungen, Wartungen…)",
 	"obligation_due_title": "{{title}}: {{record}}",

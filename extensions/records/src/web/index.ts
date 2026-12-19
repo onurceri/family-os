@@ -29,7 +29,7 @@ export default defineWebExtension({
 			slot: 'record.section',
 			id: 'records.papers',
 			order: 20,
-			requires: 'records.view',
+			requires: 'records.papers.view',
 			component: () => import('./RecordPapers.svelte'),
 		},
 		{

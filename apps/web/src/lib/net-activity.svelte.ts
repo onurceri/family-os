@@ -18,6 +18,8 @@ class NetActivity {
 	#installed = false;
 	/** Called when a change was refused (403), so the app can read what the person may do again. */
 	onForbidden: ((reason: string | undefined) => void) | undefined;
+	/** Called when a change was refused because someone changed the thing first (412). */
+	onStale: (() => void) | undefined;
 
 	/** Wraps `fetch` once. Writes (actions) and other origins are not counted. */
 	install(): void {
@@ -32,6 +34,7 @@ class NetActivity {
 			if (this.#writes(input, init)) {
 				void request.then(
 					async (response) => {
+						if (response.status === 412) return void this.onStale?.();
 						if (response.status !== 403) return;
 						// The reason is in the body; read a copy so the caller's own read is untouched.
 						const body: unknown = await response

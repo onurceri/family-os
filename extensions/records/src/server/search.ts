@@ -1,6 +1,6 @@
 import type { AiIndex } from '@famos/sdk';
 import { paperAudience } from './area.ts';
-import { recordsView } from './capabilities.ts';
+import { recordsPapersView, recordsView } from './capabilities.ts';
 import { tables } from './store.ts';
 
 export const OBLIGATION_KIND = 'records.obligation';
@@ -37,7 +37,7 @@ export const searchIndex: AiIndex = {
 			},
 		},
 		[PAPER_KIND]: {
-			capability: recordsView.id,
+			capability: recordsPapersView.id,
 			async load(ctx, id) {
 				const row = await tables(ctx.db)
 					.selectFrom('records_documents')

@@ -116,7 +116,7 @@
 		showErrors = false;
 		baseline = snapshot();
 		adding = true;
-		const canSee = app.can('records.view');
+		const canSee = app.can('records.papers.view');
 		try {
 			papers = canSee ? await loadPapers(pet.id) : [];
 		} catch {
@@ -164,7 +164,7 @@
 	let viewing = $state<PetTreatment | null>(null);
 	async function view(item: PetTreatment) {
 		viewing = item;
-		if (papers.length === 0 && item.documentId && app.can('records.view')) {
+		if (papers.length === 0 && item.documentId && app.can('records.papers.view')) {
 			try {
 				papers = await loadPapers(pet.id);
 			} catch {

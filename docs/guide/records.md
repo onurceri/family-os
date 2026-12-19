@@ -37,6 +37,7 @@ Files for a vehicle, pet, home, thing or service: policy, invoice, vet card, war
 - **Edit** changes the kind or sets **Valid until**; expired papers are marked.
 - **Papers filed with Add to… are never sent to the AI**: not read, no suggestion. A way to keep a sensitive document at home without turning anything off.
 - **Detach** removes it from the record; it stays in Quick add.
+- **Only adults open papers by default.** Admins and members have **Open the papers filed on records**; supervised members and guests do not, so a child sees a car's duties but not its policy. Give it to a role in **Settings → Family → Roles**.
 
 ## Archiving
 

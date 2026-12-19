@@ -397,6 +397,7 @@ export const creditPoints = defineAction({
 	output: CreditResultSchema,
 	requires: choresUse.id,
 	approval: needsApproval,
+	decidedBy: CHORES_REWARDS_APPROVE,
 	undo: (r) =>
 		r.credited
 			? { actionId: 'chores.reversePoints', input: { completionId: r.completionId } }
@@ -542,6 +543,7 @@ export const requestReward = defineAction({
 	output: RewardResultSchema,
 	requires: choresUse.id,
 	approval: needsApproval,
+	decidedBy: CHORES_REWARDS_APPROVE,
 	// The price and name are the reward's own when it is asked for, whoever sends them.
 	resolveNames: async (ctx, input) => {
 		const reward = await tables(ctx.db)

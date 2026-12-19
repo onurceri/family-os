@@ -45,6 +45,9 @@
 
 	// svelte-ignore state_referenced_locally
 	let text = $state(note?.text ?? '');
+	// The note's version as the form opened, so a save never overwrites someone else's change.
+	// svelte-ignore state_referenced_locally
+	const openedVersion = note?.version;
 	// svelte-ignore state_referenced_locally
 	let paper = $state<Paper>(note?.paper ?? 'note-1');
 	// svelte-ignore state_referenced_locally
@@ -103,7 +106,7 @@
 		try {
 			let noteId = note?.id ?? null;
 			if (note) {
-				await editNote({ id: note.id, text: text.trim(), paper, endsOn });
+				await editNote({ id: note.id, text: text.trim(), paper, endsOn }, openedVersion);
 			} else {
 				noteId = await postNote({
 					text: text.trim(),

@@ -5,7 +5,7 @@ import en from '../messages/en.json' with { type: 'json' };
 import es from '../messages/es.json' with { type: 'json' };
 import nl from '../messages/nl.json' with { type: 'json' };
 import tr from '../messages/tr.json' with { type: 'json' };
-import { recordsEdit, recordsView } from './capabilities.ts';
+import { recordsEdit, recordsPapersView, recordsView } from './capabilities.ts';
 import { dueBetween, recordsDigest } from './digest.ts';
 import {
 	attachDocument,
@@ -89,7 +89,7 @@ export default defineExtension({
 	],
 	routes: [listObligations, getObligationHistory, listUpcoming, listDocuments, getDocumentFile],
 	events: [obligationChanged, documentChanged],
-	capabilities: [recordsView, recordsEdit],
+	capabilities: [recordsView, recordsEdit, recordsPapersView],
 	notifications: [obligationDueKind],
 	jobs: [remindJob],
 });

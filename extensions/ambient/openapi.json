@@ -2438,6 +2438,17 @@
 						"description": "Makes the call safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same action returns the first result without running it again (response header `Idempotent-Replayed: true`); for another action it is refused with 422. Keys are kept 7 days.",
 						"name": "idempotency-key",
 						"in": "header"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"pattern": "^\\s*(?:W\\/)?\"?v?(\\d+)\"?\\s*$",
+							"description": "The `version` of the thing as the caller read it. When someone changed it since, nothing changes and the answer is 412 with the current `version`; an action that cannot check it answers 400."
+						},
+						"required": false,
+						"description": "The `version` of the thing as the caller read it. When someone changed it since, nothing changes and the answer is 412 with the current `version`; an action that cannot check it answers 400.",
+						"name": "if-match",
+						"in": "header"
 					}
 				],
 				"requestBody": {
@@ -2713,6 +2724,37 @@
 							}
 						}
 					},
+					"412": {
+						"description": "Changed since the version in `If-Match`; nothing was changed",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"error": {
+											"type": "object",
+											"properties": {
+												"code": {
+													"type": "string"
+												},
+												"message": {
+													"type": "string"
+												},
+												"details": {}
+											},
+											"required": [
+												"code",
+												"message"
+											]
+										}
+									},
+									"required": [
+										"error"
+									]
+								}
+							}
+						}
+					},
 					"422": {
 						"description": "The Idempotency-Key was used for a different action",
 						"content": {
@@ -2801,6 +2843,17 @@
 						"required": false,
 						"description": "Makes the call safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same action returns the first result without running it again (response header `Idempotent-Replayed: true`); for another action it is refused with 422. Keys are kept 7 days.",
 						"name": "idempotency-key",
+						"in": "header"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"pattern": "^\\s*(?:W\\/)?\"?v?(\\d+)\"?\\s*$",
+							"description": "The `version` of the thing as the caller read it. When someone changed it since, nothing changes and the answer is 412 with the current `version`; an action that cannot check it answers 400."
+						},
+						"required": false,
+						"description": "The `version` of the thing as the caller read it. When someone changed it since, nothing changes and the answer is 412 with the current `version`; an action that cannot check it answers 400.",
+						"name": "if-match",
 						"in": "header"
 					}
 				],
@@ -3049,6 +3102,37 @@
 							}
 						}
 					},
+					"412": {
+						"description": "Changed since the version in `If-Match`; nothing was changed",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"error": {
+											"type": "object",
+											"properties": {
+												"code": {
+													"type": "string"
+												},
+												"message": {
+													"type": "string"
+												},
+												"details": {}
+											},
+											"required": [
+												"code",
+												"message"
+											]
+										}
+									},
+									"required": [
+										"error"
+									]
+								}
+							}
+						}
+					},
 					"422": {
 						"description": "The Idempotency-Key was used for a different action",
 						"content": {
@@ -3137,6 +3221,17 @@
 						"required": false,
 						"description": "Makes the call safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same action returns the first result without running it again (response header `Idempotent-Replayed: true`); for another action it is refused with 422. Keys are kept 7 days.",
 						"name": "idempotency-key",
+						"in": "header"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"pattern": "^\\s*(?:W\\/)?\"?v?(\\d+)\"?\\s*$",
+							"description": "The `version` of the thing as the caller read it. When someone changed it since, nothing changes and the answer is 412 with the current `version`; an action that cannot check it answers 400."
+						},
+						"required": false,
+						"description": "The `version` of the thing as the caller read it. When someone changed it since, nothing changes and the answer is 412 with the current `version`; an action that cannot check it answers 400.",
+						"name": "if-match",
 						"in": "header"
 					}
 				],
@@ -3534,6 +3629,37 @@
 							}
 						}
 					},
+					"412": {
+						"description": "Changed since the version in `If-Match`; nothing was changed",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"error": {
+											"type": "object",
+											"properties": {
+												"code": {
+													"type": "string"
+												},
+												"message": {
+													"type": "string"
+												},
+												"details": {}
+											},
+											"required": [
+												"code",
+												"message"
+											]
+										}
+									},
+									"required": [
+										"error"
+									]
+								}
+							}
+						}
+					},
 					"422": {
 						"description": "The Idempotency-Key was used for a different action",
 						"content": {
@@ -3622,6 +3748,17 @@
 						"required": false,
 						"description": "Makes the call safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same action returns the first result without running it again (response header `Idempotent-Replayed: true`); for another action it is refused with 422. Keys are kept 7 days.",
 						"name": "idempotency-key",
+						"in": "header"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"pattern": "^\\s*(?:W\\/)?\"?v?(\\d+)\"?\\s*$",
+							"description": "The `version` of the thing as the caller read it. When someone changed it since, nothing changes and the answer is 412 with the current `version`; an action that cannot check it answers 400."
+						},
+						"required": false,
+						"description": "The `version` of the thing as the caller read it. When someone changed it since, nothing changes and the answer is 412 with the current `version`; an action that cannot check it answers 400.",
+						"name": "if-match",
 						"in": "header"
 					}
 				],
@@ -3969,6 +4106,37 @@
 					},
 					"409": {
 						"description": "Conflict",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"error": {
+											"type": "object",
+											"properties": {
+												"code": {
+													"type": "string"
+												},
+												"message": {
+													"type": "string"
+												},
+												"details": {}
+											},
+											"required": [
+												"code",
+												"message"
+											]
+										}
+									},
+									"required": [
+										"error"
+									]
+								}
+							}
+						}
+					},
+					"412": {
+						"description": "Changed since the version in `If-Match`; nothing was changed",
 						"content": {
 							"application/json": {
 								"schema": {

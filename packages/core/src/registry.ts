@@ -365,6 +365,7 @@ export function buildRegistry(
 		known(action.requires, `Action "${action.id}"`, owner);
 		const unless = typeof action.approval === 'object' ? action.approval.unless : undefined;
 		known(unless, `Action "${action.id}"`, owner);
+		known(action.decidedBy, `Action "${action.id}"`, owner);
 		if (!action.readOnly && !action.requires && !unless) {
 			refuse(
 				owner,

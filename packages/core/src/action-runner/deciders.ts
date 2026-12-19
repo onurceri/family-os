@@ -39,8 +39,8 @@ export function createDeciders(deps: ActionRunnerDeps, { can, authorize }: Admis
 	}
 
 	/**
-	 * Deciding a draft needs `core.drafts.approve` and whatever would have let the approver make
-	 * the change directly.
+	 * Deciding a draft needs `core.drafts.approve`, whatever would have let the approver make
+	 * the change directly, and the action's `decidedBy`.
 	 */
 	function assertApprover(
 		approver: Actor,
@@ -59,6 +59,9 @@ export function createDeciders(deps: ActionRunnerDeps, { can, authorize }: Admis
 		authorize(def, approver);
 		if (typeof def.approval === 'object' && !can(approver, def.approval.unless)) {
 			throw refusalError({ reason: 'capability', capability: def.approval.unless });
+		}
+		if (def.decidedBy !== undefined && !can(approver, def.decidedBy)) {
+			throw refusalError({ reason: 'capability', capability: def.decidedBy });
 		}
 		return approver.memberId;
 	}

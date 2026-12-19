@@ -88,7 +88,13 @@
 		busy[task.id] = true;
 		try {
 			const form = taskFormFrom(task);
-			await saveTask(taskInputFrom({ ...form, dueDate: addDays(today, 1) }), task.id);
+			await saveTask(
+				taskInputFrom({ ...form, dueDate: addDays(today, 1) }),
+				task.id,
+				undefined,
+				undefined,
+				task.version,
+			);
 			await load();
 		} catch {
 			app.toast(t('error'));

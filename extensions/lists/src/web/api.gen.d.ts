@@ -1120,6 +1120,8 @@ export interface operations {
             header?: {
                 /** @description Makes the call safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same action returns the first result without running it again (response header `Idempotent-Replayed: true`); for another action it is refused with 422. Keys are kept 7 days. */
                 "idempotency-key"?: string;
+                /** @description The `version` of the thing as the caller read it. When someone changed it since, nothing changes and the answer is 412 with the current `version`; an action that cannot check it answers 400. */
+                "if-match"?: string;
             };
             path?: never;
             cookie?: never;
@@ -1245,6 +1247,21 @@ export interface operations {
                     };
                 };
             };
+            /** @description Changed since the version in `If-Match`; nothing was changed */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
             /** @description The Idempotency-Key was used for a different action */
             422: {
                 headers: {
@@ -1283,6 +1300,8 @@ export interface operations {
             header?: {
                 /** @description Makes the call safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same action returns the first result without running it again (response header `Idempotent-Replayed: true`); for another action it is refused with 422. Keys are kept 7 days. */
                 "idempotency-key"?: string;
+                /** @description The `version` of the thing as the caller read it. When someone changed it since, nothing changes and the answer is 412 with the current `version`; an action that cannot check it answers 400. */
+                "if-match"?: string;
             };
             path?: never;
             cookie?: never;
@@ -1414,6 +1433,21 @@ export interface operations {
                     };
                 };
             };
+            /** @description Changed since the version in `If-Match`; nothing was changed */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
             /** @description The Idempotency-Key was used for a different action */
             422: {
                 headers: {
@@ -1452,6 +1486,8 @@ export interface operations {
             header?: {
                 /** @description Makes the call safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same action returns the first result without running it again (response header `Idempotent-Replayed: true`); for another action it is refused with 422. Keys are kept 7 days. */
                 "idempotency-key"?: string;
+                /** @description The `version` of the thing as the caller read it. When someone changed it since, nothing changes and the answer is 412 with the current `version`; an action that cannot check it answers 400. */
+                "if-match"?: string;
             };
             path?: never;
             cookie?: never;
@@ -1594,6 +1630,21 @@ export interface operations {
             };
             /** @description Conflict */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Changed since the version in `If-Match`; nothing was changed */
+            412: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1645,6 +1696,8 @@ export interface operations {
             header?: {
                 /** @description Makes the call safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same action returns the first result without running it again (response header `Idempotent-Replayed: true`); for another action it is refused with 422. Keys are kept 7 days. */
                 "idempotency-key"?: string;
+                /** @description The `version` of the thing as the caller read it. When someone changed it since, nothing changes and the answer is 412 with the current `version`; an action that cannot check it answers 400. */
+                "if-match"?: string;
             };
             path?: never;
             cookie?: never;
@@ -1800,6 +1853,21 @@ export interface operations {
                     };
                 };
             };
+            /** @description Changed since the version in `If-Match`; nothing was changed */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
             /** @description The Idempotency-Key was used for a different action */
             422: {
                 headers: {
@@ -1838,6 +1906,8 @@ export interface operations {
             header?: {
                 /** @description Makes the call safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same action returns the first result without running it again (response header `Idempotent-Replayed: true`); for another action it is refused with 422. Keys are kept 7 days. */
                 "idempotency-key"?: string;
+                /** @description The `version` of the thing as the caller read it. When someone changed it since, nothing changes and the answer is 412 with the current `version`; an action that cannot check it answers 400. */
+                "if-match"?: string;
             };
             path?: never;
             cookie?: never;
@@ -1941,6 +2011,21 @@ export interface operations {
             };
             /** @description Conflict */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Changed since the version in `If-Match`; nothing was changed */
+            412: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1992,6 +2077,8 @@ export interface operations {
             header?: {
                 /** @description Makes the call safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same action returns the first result without running it again (response header `Idempotent-Replayed: true`); for another action it is refused with 422. Keys are kept 7 days. */
                 "idempotency-key"?: string;
+                /** @description The `version` of the thing as the caller read it. When someone changed it since, nothing changes and the answer is 412 with the current `version`; an action that cannot check it answers 400. */
+                "if-match"?: string;
             };
             path?: never;
             cookie?: never;
@@ -2108,6 +2195,21 @@ export interface operations {
                     };
                 };
             };
+            /** @description Changed since the version in `If-Match`; nothing was changed */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
             /** @description The Idempotency-Key was used for a different action */
             422: {
                 headers: {
@@ -2146,6 +2248,8 @@ export interface operations {
             header?: {
                 /** @description Makes the call safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same action returns the first result without running it again (response header `Idempotent-Replayed: true`); for another action it is refused with 422. Keys are kept 7 days. */
                 "idempotency-key"?: string;
+                /** @description The `version` of the thing as the caller read it. When someone changed it since, nothing changes and the answer is 412 with the current `version`; an action that cannot check it answers 400. */
+                "if-match"?: string;
             };
             path?: never;
             cookie?: never;
@@ -2313,6 +2417,21 @@ export interface operations {
                     };
                 };
             };
+            /** @description Changed since the version in `If-Match`; nothing was changed */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
             /** @description The Idempotency-Key was used for a different action */
             422: {
                 headers: {
@@ -2351,6 +2470,8 @@ export interface operations {
             header?: {
                 /** @description Makes the call safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same action returns the first result without running it again (response header `Idempotent-Replayed: true`); for another action it is refused with 422. Keys are kept 7 days. */
                 "idempotency-key"?: string;
+                /** @description The `version` of the thing as the caller read it. When someone changed it since, nothing changes and the answer is 412 with the current `version`; an action that cannot check it answers 400. */
+                "if-match"?: string;
             };
             path?: never;
             cookie?: never;
@@ -2527,6 +2648,21 @@ export interface operations {
                     };
                 };
             };
+            /** @description Changed since the version in `If-Match`; nothing was changed */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
             /** @description The Idempotency-Key was used for a different action */
             422: {
                 headers: {
@@ -2565,6 +2701,8 @@ export interface operations {
             header?: {
                 /** @description Makes the call safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same action returns the first result without running it again (response header `Idempotent-Replayed: true`); for another action it is refused with 422. Keys are kept 7 days. */
                 "idempotency-key"?: string;
+                /** @description The `version` of the thing as the caller read it. When someone changed it since, nothing changes and the answer is 412 with the current `version`; an action that cannot check it answers 400. */
+                "if-match"?: string;
             };
             path?: never;
             cookie?: never;
@@ -2720,6 +2858,21 @@ export interface operations {
                     };
                 };
             };
+            /** @description Changed since the version in `If-Match`; nothing was changed */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
             /** @description The Idempotency-Key was used for a different action */
             422: {
                 headers: {
@@ -2758,6 +2911,8 @@ export interface operations {
             header?: {
                 /** @description Makes the call safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same action returns the first result without running it again (response header `Idempotent-Replayed: true`); for another action it is refused with 422. Keys are kept 7 days. */
                 "idempotency-key"?: string;
+                /** @description The `version` of the thing as the caller read it. When someone changed it since, nothing changes and the answer is 412 with the current `version`; an action that cannot check it answers 400. */
+                "if-match"?: string;
             };
             path?: never;
             cookie?: never;
@@ -2900,6 +3055,21 @@ export interface operations {
                     };
                 };
             };
+            /** @description Changed since the version in `If-Match`; nothing was changed */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
             /** @description The Idempotency-Key was used for a different action */
             422: {
                 headers: {
@@ -2938,6 +3108,8 @@ export interface operations {
             header?: {
                 /** @description Makes the call safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same action returns the first result without running it again (response header `Idempotent-Replayed: true`); for another action it is refused with 422. Keys are kept 7 days. */
                 "idempotency-key"?: string;
+                /** @description The `version` of the thing as the caller read it. When someone changed it since, nothing changes and the answer is 412 with the current `version`; an action that cannot check it answers 400. */
+                "if-match"?: string;
             };
             path?: never;
             cookie?: never;
@@ -3077,6 +3249,21 @@ export interface operations {
                     };
                 };
             };
+            /** @description Changed since the version in `If-Match`; nothing was changed */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
             /** @description The Idempotency-Key was used for a different action */
             422: {
                 headers: {
@@ -3115,6 +3302,8 @@ export interface operations {
             header?: {
                 /** @description Makes the call safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same action returns the first result without running it again (response header `Idempotent-Replayed: true`); for another action it is refused with 422. Keys are kept 7 days. */
                 "idempotency-key"?: string;
+                /** @description The `version` of the thing as the caller read it. When someone changed it since, nothing changes and the answer is 412 with the current `version`; an action that cannot check it answers 400. */
+                "if-match"?: string;
             };
             path?: never;
             cookie?: never;
@@ -3228,6 +3417,21 @@ export interface operations {
                     };
                 };
             };
+            /** @description Changed since the version in `If-Match`; nothing was changed */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
             /** @description The Idempotency-Key was used for a different action */
             422: {
                 headers: {
@@ -3266,6 +3470,8 @@ export interface operations {
             header?: {
                 /** @description Makes the call safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same action returns the first result without running it again (response header `Idempotent-Replayed: true`); for another action it is refused with 422. Keys are kept 7 days. */
                 "idempotency-key"?: string;
+                /** @description The `version` of the thing as the caller read it. When someone changed it since, nothing changes and the answer is 412 with the current `version`; an action that cannot check it answers 400. */
+                "if-match"?: string;
             };
             path?: never;
             cookie?: never;
@@ -3404,6 +3610,21 @@ export interface operations {
                     };
                 };
             };
+            /** @description Changed since the version in `If-Match`; nothing was changed */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
             /** @description The Idempotency-Key was used for a different action */
             422: {
                 headers: {
@@ -3442,6 +3663,8 @@ export interface operations {
             header?: {
                 /** @description Makes the call safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same action returns the first result without running it again (response header `Idempotent-Replayed: true`); for another action it is refused with 422. Keys are kept 7 days. */
                 "idempotency-key"?: string;
+                /** @description The `version` of the thing as the caller read it. When someone changed it since, nothing changes and the answer is 412 with the current `version`; an action that cannot check it answers 400. */
+                "if-match"?: string;
             };
             path?: never;
             cookie?: never;
@@ -3588,6 +3811,21 @@ export interface operations {
                     };
                 };
             };
+            /** @description Changed since the version in `If-Match`; nothing was changed */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
             /** @description The Idempotency-Key was used for a different action */
             422: {
                 headers: {
@@ -3626,6 +3864,8 @@ export interface operations {
             header?: {
                 /** @description Makes the call safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same action returns the first result without running it again (response header `Idempotent-Replayed: true`); for another action it is refused with 422. Keys are kept 7 days. */
                 "idempotency-key"?: string;
+                /** @description The `version` of the thing as the caller read it. When someone changed it since, nothing changes and the answer is 412 with the current `version`; an action that cannot check it answers 400. */
+                "if-match"?: string;
             };
             path?: never;
             cookie?: never;
@@ -3747,6 +3987,21 @@ export interface operations {
                     };
                 };
             };
+            /** @description Changed since the version in `If-Match`; nothing was changed */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
             /** @description The Idempotency-Key was used for a different action */
             422: {
                 headers: {
@@ -3785,6 +4040,8 @@ export interface operations {
             header?: {
                 /** @description Makes the call safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same action returns the first result without running it again (response header `Idempotent-Replayed: true`); for another action it is refused with 422. Keys are kept 7 days. */
                 "idempotency-key"?: string;
+                /** @description The `version` of the thing as the caller read it. When someone changed it since, nothing changes and the answer is 412 with the current `version`; an action that cannot check it answers 400. */
+                "if-match"?: string;
             };
             path?: never;
             cookie?: never;
@@ -3905,6 +4162,21 @@ export interface operations {
                     };
                 };
             };
+            /** @description Changed since the version in `If-Match`; nothing was changed */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
             /** @description The Idempotency-Key was used for a different action */
             422: {
                 headers: {
@@ -3943,6 +4215,8 @@ export interface operations {
             header?: {
                 /** @description Makes the call safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same action returns the first result without running it again (response header `Idempotent-Replayed: true`); for another action it is refused with 422. Keys are kept 7 days. */
                 "idempotency-key"?: string;
+                /** @description The `version` of the thing as the caller read it. When someone changed it since, nothing changes and the answer is 412 with the current `version`; an action that cannot check it answers 400. */
+                "if-match"?: string;
             };
             path?: never;
             cookie?: never;
@@ -4056,6 +4330,21 @@ export interface operations {
                     };
                 };
             };
+            /** @description Changed since the version in `If-Match`; nothing was changed */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
             /** @description The Idempotency-Key was used for a different action */
             422: {
                 headers: {
@@ -4094,6 +4383,8 @@ export interface operations {
             header?: {
                 /** @description Makes the call safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same action returns the first result without running it again (response header `Idempotent-Replayed: true`); for another action it is refused with 422. Keys are kept 7 days. */
                 "idempotency-key"?: string;
+                /** @description The `version` of the thing as the caller read it. When someone changed it since, nothing changes and the answer is 412 with the current `version`; an action that cannot check it answers 400. */
+                "if-match"?: string;
             };
             path?: never;
             cookie?: never;
@@ -4211,6 +4502,21 @@ export interface operations {
                     };
                 };
             };
+            /** @description Changed since the version in `If-Match`; nothing was changed */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
             /** @description The Idempotency-Key was used for a different action */
             422: {
                 headers: {
@@ -4249,6 +4555,8 @@ export interface operations {
             header?: {
                 /** @description Makes the call safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same action returns the first result without running it again (response header `Idempotent-Replayed: true`); for another action it is refused with 422. Keys are kept 7 days. */
                 "idempotency-key"?: string;
+                /** @description The `version` of the thing as the caller read it. When someone changed it since, nothing changes and the answer is 412 with the current `version`; an action that cannot check it answers 400. */
+                "if-match"?: string;
             };
             path?: never;
             cookie?: never;
@@ -4358,6 +4666,21 @@ export interface operations {
                     };
                 };
             };
+            /** @description Changed since the version in `If-Match`; nothing was changed */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
             /** @description The Idempotency-Key was used for a different action */
             422: {
                 headers: {
@@ -4396,6 +4719,8 @@ export interface operations {
             header?: {
                 /** @description Makes the call safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same action returns the first result without running it again (response header `Idempotent-Replayed: true`); for another action it is refused with 422. Keys are kept 7 days. */
                 "idempotency-key"?: string;
+                /** @description The `version` of the thing as the caller read it. When someone changed it since, nothing changes and the answer is 412 with the current `version`; an action that cannot check it answers 400. */
+                "if-match"?: string;
             };
             path?: never;
             cookie?: never;
@@ -4506,6 +4831,21 @@ export interface operations {
                     };
                 };
             };
+            /** @description Changed since the version in `If-Match`; nothing was changed */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
             /** @description The Idempotency-Key was used for a different action */
             422: {
                 headers: {
@@ -4544,6 +4884,8 @@ export interface operations {
             header?: {
                 /** @description Makes the call safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same action returns the first result without running it again (response header `Idempotent-Replayed: true`); for another action it is refused with 422. Keys are kept 7 days. */
                 "idempotency-key"?: string;
+                /** @description The `version` of the thing as the caller read it. When someone changed it since, nothing changes and the answer is 412 with the current `version`; an action that cannot check it answers 400. */
+                "if-match"?: string;
             };
             path?: never;
             cookie?: never;
@@ -4662,6 +5004,21 @@ export interface operations {
                     };
                 };
             };
+            /** @description Changed since the version in `If-Match`; nothing was changed */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
             /** @description The Idempotency-Key was used for a different action */
             422: {
                 headers: {
@@ -4700,6 +5057,8 @@ export interface operations {
             header?: {
                 /** @description Makes the call safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same action returns the first result without running it again (response header `Idempotent-Replayed: true`); for another action it is refused with 422. Keys are kept 7 days. */
                 "idempotency-key"?: string;
+                /** @description The `version` of the thing as the caller read it. When someone changed it since, nothing changes and the answer is 412 with the current `version`; an action that cannot check it answers 400. */
+                "if-match"?: string;
             };
             path?: never;
             cookie?: never;
@@ -4809,6 +5168,21 @@ export interface operations {
                     };
                 };
             };
+            /** @description Changed since the version in `If-Match`; nothing was changed */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
             /** @description The Idempotency-Key was used for a different action */
             422: {
                 headers: {
@@ -4847,6 +5221,8 @@ export interface operations {
             header?: {
                 /** @description Makes the call safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same action returns the first result without running it again (response header `Idempotent-Replayed: true`); for another action it is refused with 422. Keys are kept 7 days. */
                 "idempotency-key"?: string;
+                /** @description The `version` of the thing as the caller read it. When someone changed it since, nothing changes and the answer is 412 with the current `version`; an action that cannot check it answers 400. */
+                "if-match"?: string;
             };
             path?: never;
             cookie?: never;
@@ -4959,6 +5335,21 @@ export interface operations {
                     };
                 };
             };
+            /** @description Changed since the version in `If-Match`; nothing was changed */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
             /** @description The Idempotency-Key was used for a different action */
             422: {
                 headers: {
@@ -4997,6 +5388,8 @@ export interface operations {
             header?: {
                 /** @description Makes the call safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same action returns the first result without running it again (response header `Idempotent-Replayed: true`); for another action it is refused with 422. Keys are kept 7 days. */
                 "idempotency-key"?: string;
+                /** @description The `version` of the thing as the caller read it. When someone changed it since, nothing changes and the answer is 412 with the current `version`; an action that cannot check it answers 400. */
+                "if-match"?: string;
             };
             path?: never;
             cookie?: never;
@@ -5112,6 +5505,21 @@ export interface operations {
                     };
                 };
             };
+            /** @description Changed since the version in `If-Match`; nothing was changed */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
             /** @description The Idempotency-Key was used for a different action */
             422: {
                 headers: {
@@ -5150,6 +5558,8 @@ export interface operations {
             header?: {
                 /** @description Makes the call safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same action returns the first result without running it again (response header `Idempotent-Replayed: true`); for another action it is refused with 422. Keys are kept 7 days. */
                 "idempotency-key"?: string;
+                /** @description The `version` of the thing as the caller read it. When someone changed it since, nothing changes and the answer is 412 with the current `version`; an action that cannot check it answers 400. */
+                "if-match"?: string;
             };
             path?: never;
             cookie?: never;
@@ -5247,6 +5657,21 @@ export interface operations {
             };
             /** @description Conflict */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Changed since the version in `If-Match`; nothing was changed */
+            412: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -320,7 +320,7 @@
 					scope === 'this'
 						? onlyThisTurn(saved, form, today)
 						: { chore: scope ? fromThisTurnOn(saved, form, today) : toDetails(form) };
-				let outcome = await updateChore({ id: editing.id, ...change });
+				let outcome = await updateChore({ id: editing.id, ...change }, editing.original.version);
 				if (form.assigneeIds.join() !== before.join())
 					outcome = await setAssignees(editing.id, form.assigneeIds);
 				if (pointsOn && (pointsOf(form) ?? null) !== (editing.original.points || null))

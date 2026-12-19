@@ -125,7 +125,7 @@ describe('documents', () => {
 		await expect(read(doc.id)).rejects.toMatchObject({ code: 'not_found' });
 	});
 
-	it('needs records.edit to attach, and records.view to look', async () => {
+	it('needs records.edit to attach', async () => {
 		await store(0, 'policy text');
 		const kid = await person(k, 'supervised');
 		const guest = await person(k, 'guest');
@@ -137,6 +137,43 @@ describe('documents', () => {
 		const r = await k.runner.invoke('records.detachDocument', { id: doc.id }, kid.actor);
 		expect(r.status).toBe('drafted');
 		expect(await list()).toHaveLength(1);
+	});
+
+	it('opens papers to adults only, unless a role is given them', async () => {
+		const member = await person(k, 'member');
+		const kid = await person(k, 'supervised');
+		const guest = await person(k, 'guest');
+		const opens = (who: Person) => k.access.can(who.actor, 'records.papers.view');
+		// Both doors to a paper ask for it (the HTTP layer refuses those without it).
+		for (const id of ['records.listDocuments', 'records.getDocumentFile'])
+			expect(k.registry.routes.find((r) => r.route.operationId === id)?.route.requires).toBe(
+				'records.papers.view',
+			);
+		expect([admin, member, kid, guest].map(opens)).toEqual([true, true, false, false]);
+		// Children and guests still see what needs doing on the record.
+		expect(k.access.can(kid.actor, 'records.view')).toBe(true);
+		const role = await applied<{ id: string }>(
+			k,
+			'core.createRole',
+			{ name: 'Teen', base: 'supervised', overrides: { 'records.papers.view': true } },
+			admin.actor,
+		);
+		expect(opens(await person(k, role.id, 'Zeynep'))).toBe(true);
+	});
+
+	it('lists papers to an agent only for someone who may open them', async () => {
+		await store(0, 'policy text');
+		await attach({});
+		const kid = await person(k, 'supervised');
+		await expect(
+			k.runner.invoke('records.papers', { recordId: CAR }, kid.actor),
+		).rejects.toMatchObject({ code: 'forbidden' });
+		const seen = await k.runner.invoke<{ papers: unknown[] }>(
+			'records.papers',
+			{ recordId: CAR },
+			admin.actor,
+		);
+		expect(seen.status === 'applied' && seen.output.papers).toHaveLength(1);
 	});
 
 	it('holds a supervised member’s change to a paper as a draft, and refuses a display', async () => {

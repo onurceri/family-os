@@ -451,17 +451,17 @@ describe('who may change what', () => {
 				guest.actor,
 			),
 		).rejects.toMatchObject({ code: 'forbidden' });
+		const requires = (id: string) =>
+			k.registry.routes.find((r) => r.route.operationId === id)?.route.requires;
 		for (const id of [
 			'records.listObligations',
 			'records.getObligationHistory',
 			'records.listUpcoming',
-			'records.listDocuments',
-			'records.getDocumentFile',
-		]) {
-			expect(k.registry.routes.find((r) => r.route.operationId === id)?.route.requires).toBe(
-				'records.view',
-			);
-		}
+		])
+			expect(requires(id)).toBe('records.view');
+		// Papers have a capability of their own, which children and guests lack by default.
+		for (const id of ['records.listDocuments', 'records.getDocumentFile'])
+			expect(requires(id)).toBe('records.papers.view');
 	});
 
 	it('offers adding, changing and completing to the AI, and nothing else', () => {

@@ -46,6 +46,8 @@ Open **Calendar** and pick **Day**, **Week** or **Month**; arrows move by that m
 
 Tap an event to change it or **Delete** it (then **Tap again to delete**). Subscribed-calendar events are read-only, marked **From** and the calendar's name. If you may not change the calendar directly, **Save** sends the event for approval.
 
+Two people changing the same event at once: whoever saves second is told **Someone else changed this while you were editing** and nothing of theirs is saved, so no change is lost without a word. Close the form and open it again to see the other change. Tasks, chores and board notes work the same.
+
 ### Repeating events
 
 **Repeats**: **Does not repeat**, **Every day**, **Every week** (pick days), **Every month**; **Every** sets how many days, weeks or months apart (*Every 3 days*, *Every 2 weeks*); **Until** ends it. A change changes the whole series. To remove:

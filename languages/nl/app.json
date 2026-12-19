@@ -1525,6 +1525,7 @@
 	"refused_ai": "De assistent kan dit niet voor je doen.",
 	"refused_critical": "Alleen een persoon kan dit doen, niet de assistent.",
 	"refused_area": "De assistent heeft geen toegang tot dit deel van de app.",
+	"changed_meanwhile": "Iemand anders heeft dit gewijzigd terwijl jij het bewerkte, dus jouw wijziging is niet bewaard. Sluit het en open het opnieuw om die wijziging te zien.",
 	"display_page_today": "Vandaag",
 	"display_pages_label": "Pagina’s van dit scherm",
 	"devices_pages": "Pagina’s",
