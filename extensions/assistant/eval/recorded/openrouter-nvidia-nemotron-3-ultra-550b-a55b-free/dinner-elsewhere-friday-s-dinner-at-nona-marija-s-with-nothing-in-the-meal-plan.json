@@ -1,0 +1,38 @@
+{
+	"case": "dinner elsewhere: Friday's dinner at Nona Marija's, with nothing in the meal plan",
+	"model": "openrouter / nvidia/nemotron-3-ultra-550b-a55b:free",
+	"version": "assistant.understand/1",
+	"promptHash": "d12465a0302e5315",
+	"answers": [
+		{
+			"kind": "object",
+			"feature": "assistant.chat",
+			"output": {
+				"parts": [
+					{
+						"intent": "ask",
+						"quote": "what is for dinner on friday?",
+						"topics": [
+							"meals"
+						],
+						"span": {
+							"said": "on friday",
+							"kind": "day",
+							"day": {
+								"text": "friday",
+								"weekday": 5
+							}
+						},
+						"people": []
+					}
+				]
+			}
+		},
+		{
+			"kind": "chat",
+			"feature": "assistant.chat",
+			"text": "On Friday, 23 October there is a Dinner at Nona Marija's from 18:30 to 21:00.",
+			"toolCalls": []
+		}
+	]
+}

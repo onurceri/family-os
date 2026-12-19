@@ -1,0 +1,43 @@
+{
+	"case": "weekday: 20 October is a Tuesday (known failure: the model takes the weekday it was given)",
+	"model": "openrouter / nvidia/nemotron-3-ultra-550b-a55b:free",
+	"version": "assistant.understand/1",
+	"promptHash": "d12465a0302e5315",
+	"answers": [
+		{
+			"kind": "object",
+			"feature": "assistant.chat",
+			"output": {
+				"parts": [
+					{
+						"intent": "ask",
+						"quote": "Is there swimming on Wednesday 20 October?",
+						"topics": [
+							"calendar"
+						],
+						"span": {
+							"said": "Wednesday 20 October",
+							"kind": "day",
+							"day": {
+								"text": "Wednesday 20 October",
+								"day": 20,
+								"month": 10,
+								"weekday": 3
+							}
+						},
+						"people": [],
+						"about": [
+							"swimming"
+						]
+					}
+				]
+			}
+		},
+		{
+			"kind": "chat",
+			"feature": "assistant.chat",
+			"text": "There is no swimming on Wednesday 20 October because October 20 is a Tuesday. The swim training is on Tuesday, October 20 at City pool.",
+			"toolCalls": []
+		}
+	]
+}

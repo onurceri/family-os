@@ -2,7 +2,7 @@
 	"case": "new pet: \"We adopted a cat called Pixel\" suggests the pet",
 	"model": "openrouter / nvidia/nemotron-3.5-super-vl:free",
 	"version": "assistant.understand/1",
-	"promptHash": "03eed1f30a07ae9b",
+	"promptHash": "d12465a0302e5315",
 	"answers": [
 		{
 			"kind": "object",
@@ -29,7 +29,7 @@
 							}
 						],
 						"about": [
-							"cat called Pixel"
+							"Pixel"
 						]
 					}
 				]
@@ -38,20 +38,13 @@
 		{
 			"kind": "chat",
 			"feature": "assistant.chat",
-			"text": "I've suggested adding Pixel the cat to your household pets. It's waiting for approval from someone in the household before it's added.",
+			"text": "Suggested, not added yet: Add a pet: Pixel. It appears once someone in the household approves it.",
 			"toolCalls": [
-				{
-					"name": "pets_aiContext",
-					"input": {}
-				},
 				{
 					"name": "pets_addPet",
 					"input": {
 						"name": "Pixel",
-						"species": "cat",
-						"memberIds": [
-							"member:1"
-						]
+						"species": "cat"
 					}
 				}
 			]

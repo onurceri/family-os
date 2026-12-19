@@ -1,0 +1,52 @@
+{
+	"case": "bare weekday: \"Tuesday at 08:00\" said at 10:00 on a Tuesday is next week",
+	"model": "openrouter / nvidia/nemotron-3-ultra-550b-a55b:free",
+	"version": "assistant.understand/1",
+	"promptHash": "d12465a0302e5315",
+	"answers": [
+		{
+			"kind": "object",
+			"feature": "assistant.chat",
+			"output": {
+				"parts": [
+					{
+						"intent": "change",
+						"quote": "Remind me on Tuesday at 08:00 to put the bins out",
+						"topics": [
+							"tasks"
+						],
+						"span": {
+							"said": "on Tuesday",
+							"kind": "day",
+							"day": {
+								"text": "Tuesday",
+								"weekday": 2
+							}
+						},
+						"people": [
+							{
+								"said": "me"
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"kind": "chat",
+			"feature": "assistant.chat",
+			"text": "I've suggested a reminder for **Tuesday, 13 October at 8:00 AM** to put the bins out. The suggestion is waiting for approval in Quick add.",
+			"toolCalls": [
+				{
+					"name": "lists_addTask",
+					"input": {
+						"title": "Put the bins out",
+						"assigneeId": "member:2",
+						"dueDate": "2026-10-13",
+						"dueTime": "08:00"
+					}
+				}
+			]
+		}
+	]
+}

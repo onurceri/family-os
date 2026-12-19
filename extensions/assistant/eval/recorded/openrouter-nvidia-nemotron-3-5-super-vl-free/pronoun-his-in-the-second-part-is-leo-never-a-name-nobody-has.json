@@ -2,7 +2,7 @@
 	"case": "pronoun: \"his\" in the second part is Leo, never a name nobody has",
 	"model": "openrouter / nvidia/nemotron-3.5-super-vl:free",
 	"version": "assistant.understand/1",
-	"promptHash": "03eed1f30a07ae9b",
+	"promptHash": "d12465a0302e5315",
 	"answers": [
 		{
 			"kind": "object",
@@ -29,12 +29,15 @@
 								"said": "Leo"
 							}
 						],
-						"about": []
+						"about": [
+							"doing"
+						]
 					},
 					{
 						"intent": "ask",
 						"quote": "is anything of his still open",
 						"topics": [
+							"calendar",
 							"tasks"
 						],
 						"people": [
@@ -42,7 +45,9 @@
 								"said": "his"
 							}
 						],
-						"about": []
+						"about": [
+							"open"
+						]
 					}
 				]
 			}
@@ -50,13 +55,13 @@
 		{
 			"kind": "chat",
 			"feature": "assistant.chat",
-			"text": "Leo has Practise reading on Monday, 19 October, a Swimming lesson on Thursday, 22 October, and Dinner at Nona Marija's on Friday, 23 October.",
+			"error": "timeout",
 			"toolCalls": []
 		},
 		{
 			"kind": "chat",
 			"feature": "assistant.chat",
-			"text": "Leo has Practise reading on Monday, 19 October.",
+			"error": "timeout",
 			"toolCalls": []
 		}
 	]

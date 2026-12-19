@@ -1,0 +1,38 @@
+{
+	"case": "span: nothing on this weekend, the next event is the Saturday after",
+	"model": "openrouter / nvidia/nemotron-3-ultra-550b-a55b:free",
+	"version": "assistant.understand/1",
+	"promptHash": "d12465a0302e5315",
+	"answers": [
+		{
+			"kind": "object",
+			"feature": "assistant.chat",
+			"output": {
+				"parts": [
+					{
+						"intent": "ask",
+						"quote": "What's on this weekend?",
+						"topics": [
+							"calendar",
+							"tasks"
+						],
+						"span": {
+							"said": "this weekend",
+							"kind": "weekend",
+							"day": {
+								"text": "this weekend"
+							}
+						},
+						"people": []
+					}
+				]
+			}
+		},
+		{
+			"kind": "chat",
+			"feature": "assistant.chat",
+			"text": "There is nothing on the calendar or tasks for this weekend (Sat, Oct 10 – Sun, Oct 11). The next event is Saturday, October 17, 7:00 PM–8:00 PM: Date night (Sofia and Lukas).",
+			"toolCalls": []
+		}
+	]
+}

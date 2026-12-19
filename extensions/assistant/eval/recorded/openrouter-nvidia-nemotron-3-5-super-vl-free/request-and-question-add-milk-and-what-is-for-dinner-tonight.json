@@ -2,7 +2,7 @@
 	"case": "request and question: \"Add milk and what is for dinner tonight?\"",
 	"model": "openrouter / nvidia/nemotron-3.5-super-vl:free",
 	"version": "assistant.understand/1",
-	"promptHash": "03eed1f30a07ae9b",
+	"promptHash": "d12465a0302e5315",
 	"answers": [
 		{
 			"kind": "object",
@@ -39,7 +39,7 @@
 		{
 			"kind": "chat",
 			"feature": "assistant.chat",
-			"text": "There is nothing for dinner tonight.",
+			"text": "There is nothing for dinner tonight. Meals says nothing today.",
 			"toolCalls": []
 		},
 		{
@@ -52,9 +52,7 @@
 					"input": {
 						"items": [
 							{
-								"title": "Milk",
-								"quantity": null,
-								"category": "dairy"
+								"title": "Milk"
 							}
 						]
 					}

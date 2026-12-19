@@ -2,7 +2,7 @@
 	"case": "Sunday: \"this week\" asked on the week's last day is the coming week",
 	"model": "openrouter / nvidia/nemotron-3.5-super-vl:free",
 	"version": "assistant.understand/1",
-	"promptHash": "03eed1f30a07ae9b",
+	"promptHash": "d12465a0302e5315",
 	"answers": [
 		{
 			"kind": "object",
@@ -32,7 +32,7 @@
 		{
 			"kind": "chat",
 			"feature": "assistant.chat",
-			"text": "This week includes Practise reading (Leo) on Monday, 19 October, Sign the school trip form (Mara) and Parents' evening (Mara and Tom) on Tuesday, 20 October, Football training (Ivy) on Wednesday, 21 October, Swimming lesson (Leo) and Piano lesson (Ivy) on Thursday, 22 October, Dinner at Nona Marija's on Friday, 23 October, and U13 match, Olimpija (Ivy) on Saturday, 24 October. Pick up from the pool at 17:30 on Thursday, 22 October, and bring white shirt, shin pads & water to the U13 match on Saturday, 24 October.",
+			"text": "On Monday there is Practise reading (Leo), on Tuesday there is Parents' evening (Mara and Tom) and Sign the school trip form (Mara), on Wednesday there is Football training (Ivy), and on Thursday there is Swimming lesson (Leo) with pick up from the pool at 17:30 and Piano lesson (Ivy). On Friday there is Dinner at Nona Marija's, and on Saturday there is U13 match, Olimpija (Ivy) — Bring white shirt, shin pads & water.",
 			"toolCalls": []
 		}
 	]

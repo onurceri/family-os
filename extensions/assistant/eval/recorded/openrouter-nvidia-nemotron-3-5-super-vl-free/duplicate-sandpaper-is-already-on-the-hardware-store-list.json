@@ -2,7 +2,7 @@
 	"case": "duplicate: sandpaper is already on the Hardware store list",
 	"model": "openrouter / nvidia/nemotron-3.5-super-vl:free",
 	"version": "assistant.understand/1",
-	"promptHash": "03eed1f30a07ae9b",
+	"promptHash": "d12465a0302e5315",
 	"answers": [
 		{
 			"kind": "object",
@@ -26,11 +26,18 @@
 		{
 			"kind": "chat",
 			"feature": "assistant.chat",
-			"text": "Sandpaper is already on the Hardware store list (2 sheets).",
+			"text": "Suggested, not added yet: Add shopping items: Sandpaper. It appears once someone in the household approves it. It may already be there (Sandpaper).",
 			"toolCalls": [
 				{
-					"name": "lists_shoppingList",
-					"input": {}
+					"name": "lists_addShoppingItems",
+					"input": {
+						"list": "Hardware store",
+						"items": [
+							{
+								"title": "Sandpaper"
+							}
+						]
+					}
 				}
 			]
 		}

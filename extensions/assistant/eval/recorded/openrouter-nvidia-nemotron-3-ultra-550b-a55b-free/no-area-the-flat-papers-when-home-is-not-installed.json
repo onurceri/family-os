@@ -1,0 +1,35 @@
+{
+	"case": "no area: the flat papers when Home is not installed",
+	"model": "openrouter / nvidia/nemotron-3-ultra-550b-a55b:free",
+	"version": "assistant.understand/1",
+	"promptHash": "d12465a0302e5315",
+	"answers": [
+		{
+			"kind": "object",
+			"feature": "assistant.chat",
+			"output": {
+				"parts": [
+					{
+						"intent": "ask",
+						"quote": "Where do we keep the flat papers, and what is due this month for the flat?",
+						"topics": [
+							"home",
+							"records"
+						],
+						"people": [],
+						"about": [
+							"flat papers",
+							"flat"
+						]
+					}
+				]
+			}
+		},
+		{
+			"kind": "chat",
+			"feature": "assistant.chat",
+			"text": "The facts do not mention where flat papers are kept or what is due for the flat this month.",
+			"toolCalls": []
+		}
+	]
+}

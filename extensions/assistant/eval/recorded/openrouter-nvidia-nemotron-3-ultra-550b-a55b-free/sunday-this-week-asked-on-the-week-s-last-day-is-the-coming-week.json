@@ -1,0 +1,39 @@
+{
+	"case": "Sunday: \"this week\" asked on the week's last day is the coming week",
+	"model": "openrouter / nvidia/nemotron-3-ultra-550b-a55b:free",
+	"version": "assistant.understand/1",
+	"promptHash": "d12465a0302e5315",
+	"answers": [
+		{
+			"kind": "object",
+			"feature": "assistant.chat",
+			"output": {
+				"parts": [
+					{
+						"intent": "ask",
+						"quote": "What is on for the family this week?",
+						"topics": [
+							"calendar",
+							"tasks"
+						],
+						"span": {
+							"said": "this week",
+							"kind": "week",
+							"day": {
+								"text": "this week",
+								"week": "this"
+							}
+						},
+						"people": []
+					}
+				]
+			}
+		},
+		{
+			"kind": "chat",
+			"feature": "assistant.chat",
+			"text": "This week includes Parents' evening on Tuesday, Football training on Wednesday, Swimming lesson and Piano lesson on Thursday, Dinner at Nona Marija's on Friday, and U13 match on Saturday. Tasks are Practise reading on Monday and Sign the school trip form on Tuesday.",
+			"toolCalls": []
+		}
+	]
+}

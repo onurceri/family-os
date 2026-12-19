@@ -1,0 +1,40 @@
+{
+	"case": "formatting: an overview of the week",
+	"model": "openrouter / nvidia/nemotron-3-ultra-550b-a55b:free",
+	"version": "assistant.understand/1",
+	"promptHash": "d12465a0302e5315",
+	"answers": [
+		{
+			"kind": "object",
+			"feature": "assistant.chat",
+			"output": {
+				"parts": [
+					{
+						"intent": "ask",
+						"quote": "Give me an overview of this week: what's on, the open tasks and the shopping list.",
+						"topics": [
+							"calendar",
+							"tasks",
+							"shopping"
+						],
+						"span": {
+							"said": "this week",
+							"kind": "week",
+							"day": {
+								"text": "this week",
+								"week": "this"
+							}
+						},
+						"people": []
+					}
+				]
+			}
+		},
+		{
+			"kind": "chat",
+			"feature": "assistant.chat",
+			"text": "The calendar shows swim training for Ellie on Tuesday, October 6; early shift for Lukas, client meeting for Sofia, piano lesson for Ellie, football training for Noah, and work dinner for Lukas on Wednesday, October 7; dentist checkup for Noah and swimming for Noah on Thursday, October 8; and Sunday planning on Sunday, October 11. Open tasks are buying a birthday present for Mila and booking the car service, and the shopping list includes bread, cheddar, tomatoes, pasta, and eggs.",
+			"toolCalls": []
+		}
+	]
+}

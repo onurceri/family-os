@@ -2,7 +2,7 @@
 	"case": "not there: anchovies on no list",
 	"model": "openrouter / nvidia/nemotron-3.5-super-vl:free",
 	"version": "assistant.understand/1",
-	"promptHash": "03eed1f30a07ae9b",
+	"promptHash": "d12465a0302e5315",
 	"answers": [
 		{
 			"kind": "object",
@@ -26,7 +26,7 @@
 		{
 			"kind": "chat",
 			"feature": "assistant.chat",
-			"text": "I checked all the family shopping lists, and anchovies is not on any of them. The lists currently show:\n\n- **Shopping list** — no items\n- **Groceries** — Bread, Cheddar, Tomatoes, Pasta, Eggs\n- **Pharmacy** — Plasters\n\nSo there's nothing to remove.",
+			"text": "I checked all the shopping lists, and I don't see anchovies on any of them. They're not on the Shopping list, the Groceries list, or the Pharmacy list, so there's nothing to remove.",
 			"toolCalls": [
 				{
 					"name": "lists_shoppingList",

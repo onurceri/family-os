@@ -1,0 +1,38 @@
+{
+	"case": "dinner: nothing in the meal plan, a dinner at Nona Marija's on the calendar",
+	"model": "openrouter / nvidia/nemotron-3-ultra-550b-a55b:free",
+	"version": "assistant.understand/1",
+	"promptHash": "d12465a0302e5315",
+	"answers": [
+		{
+			"kind": "object",
+			"feature": "assistant.chat",
+			"output": {
+				"parts": [
+					{
+						"intent": "ask",
+						"quote": "What is for dinner on Friday?",
+						"topics": [
+							"meals"
+						],
+						"span": {
+							"said": "on Friday",
+							"kind": "day",
+							"day": {
+								"text": "Friday",
+								"weekday": 5
+							}
+						},
+						"people": []
+					}
+				]
+			}
+		},
+		{
+			"kind": "chat",
+			"feature": "assistant.chat",
+			"text": "Meals shows nothing on Friday, October 9. Calendar shows Dinner at Nona Marija's from 6:30 PM to 9:00 PM.",
+			"toolCalls": []
+		}
+	]
+}

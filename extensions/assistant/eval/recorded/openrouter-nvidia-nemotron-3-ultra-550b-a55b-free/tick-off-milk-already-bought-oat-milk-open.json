@@ -1,0 +1,43 @@
+{
+	"case": "tick off: milk already bought, oat milk open",
+	"model": "openrouter / nvidia/nemotron-3-ultra-550b-a55b:free",
+	"version": "assistant.understand/1",
+	"promptHash": "d12465a0302e5315",
+	"answers": [
+		{
+			"kind": "object",
+			"feature": "assistant.chat",
+			"output": {
+				"parts": [
+					{
+						"intent": "change",
+						"quote": "Tick off the milk and the oat milk",
+						"topics": [
+							"shopping"
+						],
+						"people": []
+					}
+				]
+			}
+		},
+		{
+			"kind": "chat",
+			"feature": "assistant.chat",
+			"text": "The oat milk has been suggested to be ticked off (waiting for approval). The regular milk is already marked as bought on the Groceries list.",
+			"toolCalls": [
+				{
+					"name": "lists_shoppingList",
+					"input": {}
+				},
+				{
+					"name": "lists_checkShoppingItem",
+					"input": {
+						"id": "shop_item:1",
+						"done": true,
+						"label": "oat milk"
+					}
+				}
+			]
+		}
+	]
+}

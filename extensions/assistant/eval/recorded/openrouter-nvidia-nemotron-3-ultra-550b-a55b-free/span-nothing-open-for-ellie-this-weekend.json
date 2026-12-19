@@ -1,0 +1,42 @@
+{
+	"case": "span: nothing open for Ellie this weekend",
+	"model": "openrouter / nvidia/nemotron-3-ultra-550b-a55b:free",
+	"version": "assistant.understand/1",
+	"promptHash": "d12465a0302e5315",
+	"answers": [
+		{
+			"kind": "object",
+			"feature": "assistant.chat",
+			"output": {
+				"parts": [
+					{
+						"intent": "ask",
+						"quote": "What is still open for me this weekend?",
+						"topics": [
+							"calendar",
+							"tasks"
+						],
+						"span": {
+							"said": "this weekend",
+							"kind": "weekend",
+							"day": {
+								"text": "this weekend"
+							}
+						},
+						"people": [
+							{
+								"said": "me"
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"kind": "chat",
+			"feature": "assistant.chat",
+			"text": "There is nothing open for you this weekend. The next task is Tuesday, October 13: Fractions worksheet (Ellie).",
+			"toolCalls": []
+		}
+	]
+}

@@ -2,7 +2,7 @@
 	"case": "no area: the flat papers when Home is not installed",
 	"model": "openrouter / nvidia/nemotron-3.5-super-vl:free",
 	"version": "assistant.understand/1",
-	"promptHash": "03eed1f30a07ae9b",
+	"promptHash": "d12465a0302e5315",
 	"answers": [
 		{
 			"kind": "object",
@@ -47,13 +47,13 @@
 		{
 			"kind": "chat",
 			"feature": "assistant.chat",
-			"text": "Records has nothing in the coming 7 days. Home is not installed here.",
+			"text": "The facts do not say where flat papers are kept.",
 			"toolCalls": []
 		},
 		{
 			"kind": "chat",
 			"feature": "assistant.chat",
-			"text": "Home is not installed here.",
+			"text": "Home is not installed here. Records show nothing in the coming 7 days.",
 			"toolCalls": []
 		}
 	]

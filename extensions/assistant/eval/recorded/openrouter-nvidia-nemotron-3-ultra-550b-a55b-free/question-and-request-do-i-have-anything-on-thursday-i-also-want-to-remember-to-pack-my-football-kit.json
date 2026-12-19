@@ -1,0 +1,69 @@
+{
+	"case": "question and request: \"Do I have anything on Thursday? I also want to remember to pack my football kit\"",
+	"model": "openrouter / nvidia/nemotron-3-ultra-550b-a55b:free",
+	"version": "assistant.understand/1",
+	"promptHash": "d12465a0302e5315",
+	"answers": [
+		{
+			"kind": "object",
+			"feature": "assistant.chat",
+			"output": {
+				"parts": [
+					{
+						"intent": "ask",
+						"quote": "Do I have anything on Thursday?",
+						"topics": [
+							"calendar",
+							"tasks"
+						],
+						"span": {
+							"said": "on Thursday",
+							"kind": "day",
+							"day": {
+								"text": "Thursday",
+								"weekday": 4
+							}
+						},
+						"people": [
+							{
+								"said": "I"
+							}
+						]
+					},
+					{
+						"intent": "change",
+						"quote": "I also want to remember to pack my football kit",
+						"topics": [
+							"tasks"
+						],
+						"people": [
+							{
+								"said": "I"
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"kind": "chat",
+			"feature": "assistant.chat",
+			"text": "You have a Piano lesson (Ivy) at 18:00–19:00 on Thursday, 22 October, and there is one more event for someone else. Tasks show nothing on Thursday, 22 October.",
+			"toolCalls": []
+		},
+		{
+			"kind": "chat",
+			"feature": "assistant.chat",
+			"text": "I've suggested a task for you: \"Pack football kit\". It's waiting for someone else in the household to approve it.",
+			"toolCalls": [
+				{
+					"name": "lists_addTask",
+					"input": {
+						"title": "Pack football kit",
+						"assigneeId": "member:3"
+					}
+				}
+			]
+		}
+	]
+}

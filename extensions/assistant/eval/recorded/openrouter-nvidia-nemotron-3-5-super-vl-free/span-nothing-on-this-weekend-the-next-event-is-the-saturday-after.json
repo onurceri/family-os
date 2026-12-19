@@ -2,7 +2,7 @@
 	"case": "span: nothing on this weekend, the next event is the Saturday after",
 	"model": "openrouter / nvidia/nemotron-3.5-super-vl:free",
 	"version": "assistant.understand/1",
-	"promptHash": "03eed1f30a07ae9b",
+	"promptHash": "d12465a0302e5315",
 	"answers": [
 		{
 			"kind": "object",
@@ -32,7 +32,7 @@
 		{
 			"kind": "chat",
 			"feature": "assistant.chat",
-			"text": "There is nothing on the calendar this weekend. There are no tasks this weekend.",
+			"text": "There is nothing on the calendar this weekend. There is nothing in tasks this weekend.",
 			"toolCalls": []
 		}
 	]
