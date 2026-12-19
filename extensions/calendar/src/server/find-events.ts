@@ -149,7 +149,8 @@ export const findEvents = defineAction({
 		// Looking for one thing by name does not need dates: it is searched for from today on.
 		const from = fromDay ?? today;
 		const to = toDay ?? addDays(from, MAX_RANGE_DAYS);
-		if (daysBetween(from, to) > MAX_RANGE_DAYS || to < from) {
+		if (to < from) throw new FamosError('bad_request', '`to` is before `from`');
+		if (daysBetween(from, to) > MAX_RANGE_DAYS) {
 			throw new FamosError('bad_request', `The range may span at most ${MAX_RANGE_DAYS} days`);
 		}
 		const wanted = tag?.toLocaleLowerCase();
