@@ -151,6 +151,12 @@ export function quietUntil(
 
 /* ───────────────────────── Producer side ───────────────────────── */
 
+const NOTIFY_JOB = 'core.notify';
+const DELIVER_JOB = 'core.deliver';
+
+/** The jobs that carry a notification already written to the people it is for. */
+export const NOTIFICATION_JOBS = [NOTIFY_JOB, DELIVER_JOB] as const;
+
 export interface Notifier {
 	/** Validates a request and enqueues `core.notify` on `db` (pass the transaction in an action). */
 	enqueue(db: DbExecutor, request: NotifyRequest): Promise<void>;
@@ -246,7 +252,7 @@ export function createNotifications(deps: NotificationsDeps) {
 			const now = deps.clock.now();
 			await deps.queue.enqueue(
 				db,
-				'core.notify',
+				NOTIFY_JOB,
 				{ ...parsed, id: deps.ids.next('notify') },
 				{
 					maxAttempts: notify.maxAttempts,
@@ -260,7 +266,7 @@ export function createNotifications(deps: NotificationsDeps) {
 	/* ───────────── Jobs ───────────── */
 
 	const notify = defineJob({
-		name: 'core.notify',
+		name: NOTIFY_JOB,
 		payload: NotifyPayloadSchema,
 		async handle(ctx, request) {
 			const kind = deps.registry().notificationKinds.get(request.kind);
@@ -335,7 +341,7 @@ export function createNotifications(deps: NotificationsDeps) {
 					for (const channel of use) {
 						await deps.queue.enqueue(
 							trx,
-							'core.deliver',
+							DELIVER_JOB,
 							{ notificationId: id, channel },
 							{ dedupeKey: `deliver:${id}:${channel}`, maxAttempts: deliver.maxAttempts },
 						);
@@ -349,7 +355,7 @@ export function createNotifications(deps: NotificationsDeps) {
 	});
 
 	const deliver = defineJob({
-		name: 'core.deliver',
+		name: DELIVER_JOB,
 		payload: DeliverPayloadSchema,
 		maxAttempts: 8,
 		async handle(ctx, { notificationId, channel: channelId }) {
@@ -379,7 +385,7 @@ export function createNotifications(deps: NotificationsDeps) {
 			if (until !== null) {
 				await deps.queue.enqueue(
 					ctx.db,
-					'core.deliver',
+					DELIVER_JOB,
 					{ notificationId, channel: channelId },
 					{
 						runAt: until,

@@ -1,3 +1,4 @@
+import { NOTIFICATION_JOBS } from '@famos/core';
 import { clearRestoreMarker, openDatabase, readRestoreMarker } from '@famos/db';
 import type { Runtime } from './runtime.ts';
 
@@ -9,7 +10,7 @@ import type { Runtime } from './runtime.ts';
  * stops the start: nothing serves with the restored sessions alive.
  */
 export async function finishRestore(runtime: Runtime): Promise<void> {
-	const { config, kernel, logger, telegram } = runtime;
+	const { config, kernel, logger, queue, telegram } = runtime;
 	const marker = await readRestoreMarker(config.dbPath);
 	if (!marker) return;
 	const aside = marker.previousPath
@@ -22,13 +23,16 @@ export async function finishRestore(runtime: Runtime): Promise<void> {
 			? aside
 			: null;
 	try {
+		// Notifications that waited when the backup was taken are old news by now, and most were sent
+		// before the restore. Reminder jobs stay: they skip a past day and plan the next one.
+		const dropped = await queue.dropDue(NOTIFICATION_JOBS);
 		const report = await kernel.reconcileRestore(
 			previous?.db ?? null,
 			previous ? [() => telegram.carryUnlinks(previous.db)] : [],
 		);
 		await clearRestoreMarker(config.dbPath);
 		logger.info(
-			{ restoredAt: marker.restoredAt, kept: report.kept, failed: report.failed },
+			{ restoredAt: marker.restoredAt, kept: report.kept, failed: report.failed, dropped },
 			'restore reconciled: everyone signs in again',
 		);
 	} catch (error) {

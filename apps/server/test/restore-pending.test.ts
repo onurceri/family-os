@@ -22,6 +22,7 @@ const runtimeWith = (reconcileRestore: () => Promise<unknown>) =>
 		config: { dbPath: join(dir, 'famos.db') },
 		kernel: { reconcileRestore },
 		logger: silentLogger,
+		queue: { dropDue: async () => 0 },
 		telegram: {},
 	}) as unknown as Runtime;
 

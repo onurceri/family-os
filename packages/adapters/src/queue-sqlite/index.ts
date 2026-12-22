@@ -81,6 +81,8 @@ export interface SqliteQueueOptions {
 export interface SqliteJobQueue extends JobQueue {
 	/** Deletes finished jobs older than `olderThanMs`. Dead jobs are kept for inspection. */
 	pruneSucceeded(olderThanMs: number): Promise<number>;
+	/** Deletes the named jobs that are due or were running; those planned for later stay. */
+	dropDue(names: readonly string[]): Promise<number>;
 }
 
 export function createSqliteQueue(options: SqliteQueueOptions): SqliteJobQueue {
@@ -251,6 +253,21 @@ export function createSqliteQueue(options: SqliteQueueOptions): SqliteJobQueue {
 				.deleteFrom('queue_jobs')
 				.where('status', '=', 'succeeded')
 				.where('finished_at', '<', clock.now() - olderThanMs)
+				.executeTakeFirst();
+			return Number(result.numDeletedRows);
+		},
+
+		async dropDue(names) {
+			if (names.length === 0) return 0;
+			const result = await db
+				.deleteFrom('queue_jobs')
+				.where('name', 'in', [...names])
+				.where((eb) =>
+					eb.or([
+						eb('status', '=', 'running'),
+						eb.and([eb('status', '=', 'pending'), eb('run_at', '<=', clock.now())]),
+					]),
+				)
 				.executeTakeFirst();
 			return Number(result.numDeletedRows);
 		},

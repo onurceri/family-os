@@ -473,4 +473,61 @@ describe('a restore does not bring back what the family ended after the backup',
 			if (how === 'archived') expect(before.archived_at).not.toBeNull();
 			else expect(before.role_id).toBe('member');
 		});
+
+	it('does not send notifications that were waiting in the backup, and keeps those for later', async () => {
+		const config = await newConfig();
+		const r = await boot(config);
+		const setup = await call('POST', '/api/v1/core/setup', {
+			displayName: 'Parent',
+			email: 'parent@example.com',
+			password: PASSWORD,
+			locale: 'en',
+			setupCode: r.config.setupCode,
+		});
+		const adminId = setup.body.id as string;
+		await r.kernel.worker.drain();
+		const notice = (id: string, delayMs?: number) =>
+			r.kernel.ctx.notify({
+				kind: 'core.backupFailed',
+				to: { members: [adminId] },
+				title: { key: 'app:notify_backup_restored_title' },
+				source: { kind: 'test', id },
+				...(delayMs && { delayMs }),
+			});
+		// One was being sent when the backup was taken, one was waiting, one is for tomorrow.
+		await notice('sending');
+		await sql`update queue_jobs set status = 'running', lease_until = 1
+			where name = 'core.notify' and status = 'pending'`.execute(r.handle.db);
+		await notice('waiting');
+		await notice('tomorrow', 24 * 60 * 60 * 1000);
+		// Held back by quiet hours until a time that has passed by the restore.
+		await r.queue.enqueue(r.handle.db, 'core.deliver', { notificationId: 'n', channel: 'c' });
+		// Other overdue work still runs: a reminder job also plans the next one.
+		await r.queue.enqueue(r.handle.db, 'calendar.remind', {});
+		const { path: backup } = await backupNow(r, 'manual');
+		await r.close();
+		runtime = undefined;
+
+		await restoreFile(config, backup, { extensions });
+		const restored = await boot(config);
+		const waiting = await sql<{ name: string; source: string | null }>`
+			select name, json_extract(payload, '$.source.id') as source from queue_jobs
+			where status in ('pending', 'running')`.execute(restored.handle.db);
+		const jobs = waiting.rows.map((job) => job.source ?? job.name);
+		expect(jobs).not.toContain('sending');
+		expect(jobs).not.toContain('waiting');
+		expect(jobs).not.toContain('core.deliver');
+		expect(jobs).toContain('tomorrow');
+		expect(jobs).toContain('calendar.remind');
+		// What the restore itself tells the admins is sent.
+		expect(jobs).toContain('restore');
+
+		await restored.kernel.worker.drain();
+		const told = await restored.kernel.ctx.db
+			.withTables<CoreTables>()
+			.selectFrom('core_notifications')
+			.select('source_id')
+			.execute();
+		expect(told.map((row) => row.source_id)).toEqual(['restore']);
+	});
 });
