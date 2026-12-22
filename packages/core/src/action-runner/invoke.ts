@@ -27,6 +27,7 @@ import {
 	IdempotentReplay,
 	idempotencyPrincipal,
 	isStoredError,
+	replaceResult,
 	storeError,
 	storeResult,
 } from '../idempotency.ts';
@@ -345,16 +346,23 @@ export function createInvoke(
 					kind: 'member',
 					memberId: member.id as MemberId,
 					roleId: member.role_id,
-				}).catch((error: unknown) => {
+				}).catch(async (error: unknown) => {
 					if (isFamosError(error) && error.code === 'unavailable') return null;
+					// The draft's transaction stored "drafted"; this refusal is the answer instead.
+					if (idem && isStoredError(error))
+						await replaceResult(deps.db, idem, { kind: 'error', error });
 					throw error;
 				});
-				if (row?.status === 'applied')
-					return {
+				if (row?.status === 'applied') {
+					const applied: ActionResult<O> = {
 						status: 'applied',
 						output: (row.result === null ? null : JSON.parse(row.result)) as O,
 						draftId,
 					};
+					// So a repeat of the key says what happened, not that it waits for a person.
+					if (idem) await replaceResult(deps.db, idem, { kind: 'result', value: applied });
+					return applied;
+				}
 			}
 		}
 		// The proposer is told too, so an AI can warn the person before they look at the card.

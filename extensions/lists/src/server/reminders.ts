@@ -78,9 +78,13 @@ export const remindJob = defineJob({
 			);
 			return;
 		}
+		// A member removed from the family counts as nobody assigned.
+		const assigned =
+			row.assignee_id !== null &&
+			(await ctx.family.members()).some((m) => m.id === row.assignee_id);
 		await ctx.notify({
 			kind: taskDueKind.id,
-			to: row.assignee_id ? { members: [row.assignee_id] } : { capability: 'lists.view' },
+			to: assigned ? { members: [row.assignee_id as string] } : { capability: 'lists.view' },
 			title: { key: 'lists:task_due_title', params: { title: row.title } },
 			body: dueTime
 				? {
@@ -90,7 +94,8 @@ export const remindJob = defineJob({
 				: { key: 'lists:task_due_today' },
 			url: '/lists/tasks',
 			source: { kind: 'lists.task', id: row.id },
-			dedupeKey: `reminder:${row.id}:${dueDate}`,
+			// With the time: a task moved to later the same day reminds again, a retried job does not.
+			dedupeKey: `reminder:${row.id}:${dueDate}:${dueTime ?? ''}`,
 		});
 	},
 });

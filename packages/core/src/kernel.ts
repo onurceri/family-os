@@ -33,7 +33,7 @@ import {
 	type QuestionTopic,
 	tablePrefixOf,
 } from '@famos/sdk';
-import type { KyselyPlugin } from 'kysely';
+import { type KyselyPlugin, sql } from 'kysely';
 import { z } from 'zod';
 import { type Access, createAccess } from './access.ts';
 import { type ActionRunner, createActionRunner, type ExtensionViews } from './action-runner.ts';
@@ -233,6 +233,12 @@ export interface Kernel {
 	): Promise<RestoreReport>;
 	/** Calls every extension's `register`. Run after migrations. */
 	start(): Promise<void>;
+	/**
+	 * For a process that runs the worker but serves no API: what another process changes (roles,
+	 * extensions on or off, the AI's areas and models) reaches this one before its next job,
+	 * since its events do not.
+	 */
+	followOtherProcesses(): void;
 	stop(): Promise<void>;
 }
 
@@ -277,6 +283,8 @@ export function createKernel(options: KernelOptions): Kernel {
 		highRiskGrants: () => shortLivedGrants,
 	});
 	let runner: ActionRunner | undefined;
+	/** Set in a process that does not hear the writer's events: it reads the settings again. */
+	let followStore: (() => Promise<void>) | undefined;
 	const features = createFeatures();
 	const aiAreas = createAiAreas(
 		(id) => registry.extensions.find((e) => e.id === id)?.sensitive === true,
@@ -766,6 +774,7 @@ export function createKernel(options: KernelOptions): Kernel {
 		clock: options.clock,
 		logger: options.logger,
 		isOn: (id) => features.isOn(id),
+		beforeStep: async () => followStore?.(),
 		...(options.worker && { options: options.worker }),
 	});
 
@@ -844,6 +853,23 @@ export function createKernel(options: KernelOptions): Kernel {
 				previous,
 				hostSteps,
 			),
+		followOtherProcesses() {
+			let seen: number | undefined;
+			followStore = async () => {
+				// SQLite moves this number only when another connection has committed, so an
+				// unchanged database costs one read of memory.
+				const { rows } = await sql<{ data_version: number }>`pragma data_version`.execute(
+					options.db,
+				);
+				const version = rows[0]?.data_version;
+				if (version === seen) return;
+				await features.refresh(options.db);
+				await access.refresh(options.db);
+				await aiAreas.refresh(options.db);
+				await refreshEmbedReady();
+				seen = version;
+			};
+		},
 		async start() {
 			await ensureInstanceId(options.db, options.ids, options.clock.now());
 			await schemaNames.refresh(options.db);

@@ -40,15 +40,17 @@ export function dueFrom(
 /**
  * The due date after a completion. Occurrences that were missed are skipped (the next one is after
  * today, or after the completed day when it was done early), so a chore never piles up behind a
- * holiday.
+ * holiday. A turn moved for once has replaced `movedFrom`, so the next one is after that day too.
  */
 export function dueAfterDone(
 	recurrence: Recurrence | null,
 	startDate: string,
 	completedDue: string,
 	today: string,
+	movedFrom: string | null = null,
 ): string | null {
 	if (!recurrence) return null;
-	const after = compareDates(completedDue, today) > 0 ? completedDue : today;
+	let after = compareDates(completedDue, today) > 0 ? completedDue : today;
+	if (movedFrom && compareDates(movedFrom, after) > 0) after = movedFrom;
 	return dueAfter(recurrence, startDate, after);
 }

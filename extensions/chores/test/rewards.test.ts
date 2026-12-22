@@ -7,15 +7,16 @@ import type {
 	PointsOverview,
 	Reward,
 } from '../src/contract/index.ts';
-import { applied, createKernel, mayCall, type Person, person } from './support.ts';
+import { applied, at, createKernel, mayCall, type Person, person } from './support.ts';
 
 let k: TestKernel;
+let channel: Awaited<ReturnType<typeof createKernel>>['channel'];
 let ayse: Person; // admin: manages and approves
 let bora: Person; // member: may not approve points unless their role is given it
 let deniz: Person; // supervised: collects points
 
 beforeEach(async () => {
-	({ k } = await createKernel());
+	({ k, channel } = await createKernel());
 	ayse = await person(k, 'admin', 'Ayşe');
 	bora = await person(k, 'member', 'Bora');
 	deniz = await person(k, 'supervised', 'Deniz');
@@ -401,4 +402,15 @@ describe('history', () => {
 		expect((await read(ayse.actor, deniz)).points).toBe(5);
 		await expect(read(deniz.actor, bora)).rejects.toThrow();
 	});
+});
+
+it('a chore given points still reminds whoever is up', async () => {
+	const c = await chore({ startDate: '2026-10-08', points: null });
+	// Later than the chore was made, as when someone sets points from the settings page.
+	k.clock.set(at(TODAY, '11:00'));
+	await applied(k, 'chores.setPoints', { id: c.id, points: 3 }, ayse.actor);
+	k.clock.set(at('2026-10-08', '09:00'));
+	await k.worker.drain();
+	const told = channel.sent.filter((s) => s.message.title.includes('chore_due_title'));
+	expect(told.map((s) => s.memberId)).toEqual([deniz.id]);
 });

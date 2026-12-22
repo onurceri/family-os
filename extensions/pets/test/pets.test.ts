@@ -37,6 +37,40 @@ const withRabies = () =>
 	addPet({ obligations: [{ preset: 'rabies', title: 'Rabies', dueDate: '2026-10-20' }] });
 
 describe('pets', () => {
+	it('saves a pet whose carer was removed', async () => {
+		const gone = await person(k, 'member', 'Gone');
+		const cat = await addPet({ memberIds: [gone.id] });
+		await applied(k, 'core.archiveMember', { memberId: gone.id }, admin.actor);
+		await applied(
+			k,
+			'pets.updatePet',
+			{
+				id: cat.id,
+				pet: {
+					name: 'Pamuk II',
+					species: 'cat',
+					breed: '',
+					sex: null,
+					birthDate: null,
+					chipNumber: null,
+					vet: '',
+					memberIds: [gone.id],
+					notes: null,
+				},
+			},
+			admin.actor,
+		);
+		await applied(k, 'pets.changePet', { id: cat.id, memberIds: [gone.id] }, admin.actor);
+		await expect(
+			applied(
+				k,
+				'pets.changePet',
+				{ id: cat.id, memberIds: ['member_00000000-0000-7000-8000-000000000099'] },
+				admin.actor,
+			),
+		).rejects.toMatchObject({ code: 'bad_request' });
+	});
+
 	it('adds, lists, reads and changes a pet', async () => {
 		const cat = await addPet({
 			sex: 'female',

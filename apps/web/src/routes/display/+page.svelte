@@ -12,7 +12,7 @@
 	import { memberPhotoUrl } from '#lib/member-photo.js';
 	import { contributions, enabledOnly } from '#lib/extensions.js';
 	import { getLocale, loadLanguages, setLocale, t, tDynamic } from '#lib/i18n.svelte.js';
-	import { connectRealtime, onEvent } from '#lib/realtime.js';
+	import { connectRealtime, onEvent, onSessionDoubt } from '#lib/realtime.js';
 	import { onExtensionsChanged } from '#lib/server-changes.js';
 	import {
 		goTo,
@@ -192,6 +192,13 @@
 		void check();
 	});
 
+	// A screen that starts before the server does asks until it answers.
+	$effect(() => {
+		if (phase !== 'loading') return;
+		const again = setInterval(() => void check(), 5_000);
+		return () => clearInterval(again);
+	});
+
 	// Signing out or forgetting the device in another tab turns this into a pairing screen.
 	$effect(() => {
 		if (phase !== 'signedIn') return;
@@ -203,15 +210,19 @@
 	$effect(() => {
 		if (phase !== 'paired') return;
 		const disconnect = connectRealtime();
-		const offDevice = onEvent('core.device.', () => void check());
+		// One function for all of them, so a reconnect checks once.
+		const recheck = () => void check();
+		const offDevice = onEvent('core.device.', recheck);
+		// The server ended the socket (revoked, changed) or will not open one.
+		const offDoubt = onSessionDoubt(recheck);
 		const offMembers = onEvent('core.member.', () => void loadMembers());
-		const offFeatures = onEvent('core.features.', () => void check());
+		const offFeatures = onEvent('core.features.', recheck);
 		// The server restarted with other extensions: nobody types on a display, so it reloads.
 		const offChanged = onExtensionsChanged(() => location.reload());
 		// A theme was installed, changed or chosen for this display.
-		const offThemes = onEvent('core.themes.', () => void check());
+		const offThemes = onEvent('core.themes.', recheck);
 		// Family language, region formats or time zone changed, or a language pack was updated.
-		const offFamily = onEvent('core.family.', () => void check());
+		const offFamily = onEvent('core.family.', recheck);
 		const offLanguages = onEvent('core.languages.', () =>
 			loadLanguages().then(() => setLocale(getLocale(), { force: true })),
 		);
@@ -229,6 +240,7 @@
 		return () => {
 			disconnect();
 			offDevice();
+			offDoubt();
 			offMembers();
 			offFeatures();
 			offChanged();

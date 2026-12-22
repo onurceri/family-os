@@ -14,9 +14,10 @@ import type {
 	UpdateChoreInput,
 } from '../contract/index.js';
 import { api } from './api.js';
+import type { Outcome } from './save.js';
 
 /** Chores API calls, all through the generated client. */
-export type Outcome = 'applied' | 'drafted' | 'queued';
+export type { Outcome };
 
 export const loadChores = async (): Promise<Chore[]> =>
 	unwrap(await api.GET('/api/v1/chores/chores')) as Chore[];
@@ -65,16 +66,34 @@ export async function createChore(
 }
 
 /** With the chore's version as the form opened, someone else's change since is never overwritten. */
-export const updateChore = async (input: UpdateChoreInput, version?: number): Promise<Outcome> =>
-	unwrap(
+export async function updateChore(
+	input: UpdateChoreInput,
+	version?: number,
+): Promise<{ outcome: Outcome; chore: Chore | null }> {
+	const result = unwrap(
 		await api.POST('/api/v1/actions/chores.updateChore', {
 			body: input,
 			...(version !== undefined && { headers: { 'if-match': String(version) } }),
 		}),
-	).status;
+	);
+	return {
+		outcome: result.status,
+		chore: result.status === 'applied' ? (result.output as Chore) : null,
+	};
+}
 
-export const setAssignees = async (id: string, memberIds: string[]): Promise<Outcome> =>
-	unwrap(await api.POST('/api/v1/actions/chores.setAssignees', { body: { id, memberIds } })).status;
+export async function setAssignees(
+	id: string,
+	memberIds: string[],
+): Promise<{ outcome: Outcome; chore: Chore | null }> {
+	const result = unwrap(
+		await api.POST('/api/v1/actions/chores.setAssignees', { body: { id, memberIds } }),
+	);
+	return {
+		outcome: result.status,
+		chore: result.status === 'applied' ? (result.output.chore as Chore) : null,
+	};
+}
 
 export const archiveChore = async (id: string): Promise<Outcome> =>
 	unwrap(await api.POST('/api/v1/actions/chores.archiveChore', { body: { id } })).status;

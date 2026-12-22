@@ -94,7 +94,7 @@ export function createMountChange(parts: PublicParts) {
 						.string()
 						.optional()
 						.describe(
-							'Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); for another request it is refused with 422',
+							'Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); the same key with another body also returns the first answer, and for another operation it is refused with 422',
 						),
 					'if-match': needsMatch
 						? z

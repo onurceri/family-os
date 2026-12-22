@@ -232,7 +232,7 @@
 					"unavailable",
 					"internal"
 				],
-				"description": "`bad_request` (400): the request is wrong, see `fields`. `unauthenticated` (401): no valid key. `forbidden` (403): the key’s role, or the member it acts for, may not. `not_found` (404). `conflict` (409). `idempotency_mismatch` (422): the Idempotency-Key was used for another request. `precondition_failed` (412): the thing changed since the `If-Match` version. `gone` (410): the changes since that cursor are no longer kept. `limit_reached` (429). `feature_off` (404): the extension is switched off. `unavailable` (503). `internal` (500)."
+				"description": "`bad_request` (400): the request is wrong, see `fields`. `unauthenticated` (401): no valid key. `forbidden` (403): the key’s role, or the member it acts for, may not. `not_found` (404). `conflict` (409). `idempotency_mismatch` (422): the Idempotency-Key was used for another operation. `precondition_failed` (412): the thing changed since the `If-Match` version. `gone` (410): the changes since that cursor are no longer kept. `limit_reached` (429). `feature_off` (404): the extension is switched off. `unavailable` (503). `internal` (500)."
 			},
 			"BoardCreateNoteResult": {
 				"type": "object",
@@ -3881,10 +3881,10 @@
 					{
 						"schema": {
 							"type": "string",
-							"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); for another request it is refused with 422"
+							"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); the same key with another body also returns the first answer, and for another operation it is refused with 422"
 						},
 						"required": false,
-						"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); for another request it is refused with 422",
+						"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); the same key with another body also returns the first answer, and for another operation it is refused with 422",
 						"name": "idempotency-key",
 						"in": "header"
 					},
@@ -4048,10 +4048,10 @@
 					{
 						"schema": {
 							"type": "string",
-							"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); for another request it is refused with 422"
+							"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); the same key with another body also returns the first answer, and for another operation it is refused with 422"
 						},
 						"required": false,
-						"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); for another request it is refused with 422",
+						"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); the same key with another body also returns the first answer, and for another operation it is refused with 422",
 						"name": "idempotency-key",
 						"in": "header"
 					},
@@ -4203,10 +4203,10 @@
 					{
 						"schema": {
 							"type": "string",
-							"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); for another request it is refused with 422"
+							"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); the same key with another body also returns the first answer, and for another operation it is refused with 422"
 						},
 						"required": false,
-						"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); for another request it is refused with 422",
+						"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); the same key with another body also returns the first answer, and for another operation it is refused with 422",
 						"name": "idempotency-key",
 						"in": "header"
 					},
@@ -4361,10 +4361,10 @@
 					{
 						"schema": {
 							"type": "string",
-							"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); for another request it is refused with 422"
+							"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); the same key with another body also returns the first answer, and for another operation it is refused with 422"
 						},
 						"required": false,
-						"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); for another request it is refused with 422",
+						"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); the same key with another body also returns the first answer, and for another operation it is refused with 422",
 						"name": "idempotency-key",
 						"in": "header"
 					},
@@ -4538,10 +4538,10 @@
 					{
 						"schema": {
 							"type": "string",
-							"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); for another request it is refused with 422"
+							"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); the same key with another body also returns the first answer, and for another operation it is refused with 422"
 						},
 						"required": false,
-						"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); for another request it is refused with 422",
+						"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); the same key with another body also returns the first answer, and for another operation it is refused with 422",
 						"name": "idempotency-key",
 						"in": "header"
 					},
@@ -4801,10 +4801,10 @@
 					{
 						"schema": {
 							"type": "string",
-							"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); for another request it is refused with 422"
+							"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); the same key with another body also returns the first answer, and for another operation it is refused with 422"
 						},
 						"required": false,
-						"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); for another request it is refused with 422",
+						"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); the same key with another body also returns the first answer, and for another operation it is refused with 422",
 						"name": "idempotency-key",
 						"in": "header"
 					},
@@ -4966,10 +4966,10 @@
 					{
 						"schema": {
 							"type": "string",
-							"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); for another request it is refused with 422"
+							"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); the same key with another body also returns the first answer, and for another operation it is refused with 422"
 						},
 						"required": false,
-						"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); for another request it is refused with 422",
+						"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); the same key with another body also returns the first answer, and for another operation it is refused with 422",
 						"name": "idempotency-key",
 						"in": "header"
 					},
@@ -5505,10 +5505,10 @@
 					{
 						"schema": {
 							"type": "string",
-							"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); for another request it is refused with 422"
+							"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); the same key with another body also returns the first answer, and for another operation it is refused with 422"
 						},
 						"required": false,
-						"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); for another request it is refused with 422",
+						"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); the same key with another body also returns the first answer, and for another operation it is refused with 422",
 						"name": "idempotency-key",
 						"in": "header"
 					},
@@ -5672,10 +5672,10 @@
 					{
 						"schema": {
 							"type": "string",
-							"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); for another request it is refused with 422"
+							"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); the same key with another body also returns the first answer, and for another operation it is refused with 422"
 						},
 						"required": false,
-						"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); for another request it is refused with 422",
+						"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); the same key with another body also returns the first answer, and for another operation it is refused with 422",
 						"name": "idempotency-key",
 						"in": "header"
 					},
@@ -5820,10 +5820,10 @@
 					{
 						"schema": {
 							"type": "string",
-							"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); for another request it is refused with 422"
+							"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); the same key with another body also returns the first answer, and for another operation it is refused with 422"
 						},
 						"required": false,
-						"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); for another request it is refused with 422",
+						"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); the same key with another body also returns the first answer, and for another operation it is refused with 422",
 						"name": "idempotency-key",
 						"in": "header"
 					},
@@ -5987,10 +5987,10 @@
 					{
 						"schema": {
 							"type": "string",
-							"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); for another request it is refused with 422"
+							"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); the same key with another body also returns the first answer, and for another operation it is refused with 422"
 						},
 						"required": false,
-						"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); for another request it is refused with 422",
+						"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); the same key with another body also returns the first answer, and for another operation it is refused with 422",
 						"name": "idempotency-key",
 						"in": "header"
 					},
@@ -6142,10 +6142,10 @@
 					{
 						"schema": {
 							"type": "string",
-							"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); for another request it is refused with 422"
+							"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); the same key with another body also returns the first answer, and for another operation it is refused with 422"
 						},
 						"required": false,
-						"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); for another request it is refused with 422",
+						"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); the same key with another body also returns the first answer, and for another operation it is refused with 422",
 						"name": "idempotency-key",
 						"in": "header"
 					},
@@ -6309,10 +6309,10 @@
 					{
 						"schema": {
 							"type": "string",
-							"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); for another request it is refused with 422"
+							"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); the same key with another body also returns the first answer, and for another operation it is refused with 422"
 						},
 						"required": false,
-						"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); for another request it is refused with 422",
+						"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); the same key with another body also returns the first answer, and for another operation it is refused with 422",
 						"name": "idempotency-key",
 						"in": "header"
 					},
@@ -6466,10 +6466,10 @@
 					{
 						"schema": {
 							"type": "string",
-							"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); for another request it is refused with 422"
+							"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); the same key with another body also returns the first answer, and for another operation it is refused with 422"
 						},
 						"required": false,
-						"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); for another request it is refused with 422",
+						"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); the same key with another body also returns the first answer, and for another operation it is refused with 422",
 						"name": "idempotency-key",
 						"in": "header"
 					},
@@ -6878,10 +6878,10 @@
 					{
 						"schema": {
 							"type": "string",
-							"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); for another request it is refused with 422"
+							"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); the same key with another body also returns the first answer, and for another operation it is refused with 422"
 						},
 						"required": false,
-						"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); for another request it is refused with 422",
+						"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); the same key with another body also returns the first answer, and for another operation it is refused with 422",
 						"name": "idempotency-key",
 						"in": "header"
 					},
@@ -7157,10 +7157,10 @@
 					{
 						"schema": {
 							"type": "string",
-							"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); for another request it is refused with 422"
+							"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); the same key with another body also returns the first answer, and for another operation it is refused with 422"
 						},
 						"required": false,
-						"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); for another request it is refused with 422",
+						"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); the same key with another body also returns the first answer, and for another operation it is refused with 422",
 						"name": "idempotency-key",
 						"in": "header"
 					},
@@ -7324,10 +7324,10 @@
 					{
 						"schema": {
 							"type": "string",
-							"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); for another request it is refused with 422"
+							"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); the same key with another body also returns the first answer, and for another operation it is refused with 422"
 						},
 						"required": false,
-						"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); for another request it is refused with 422",
+						"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); the same key with another body also returns the first answer, and for another operation it is refused with 422",
 						"name": "idempotency-key",
 						"in": "header"
 					},
@@ -7587,10 +7587,10 @@
 					{
 						"schema": {
 							"type": "string",
-							"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); for another request it is refused with 422"
+							"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); the same key with another body also returns the first answer, and for another operation it is refused with 422"
 						},
 						"required": false,
-						"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); for another request it is refused with 422",
+						"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); the same key with another body also returns the first answer, and for another operation it is refused with 422",
 						"name": "idempotency-key",
 						"in": "header"
 					},
@@ -7752,10 +7752,10 @@
 					{
 						"schema": {
 							"type": "string",
-							"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); for another request it is refused with 422"
+							"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); the same key with another body also returns the first answer, and for another operation it is refused with 422"
 						},
 						"required": false,
-						"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); for another request it is refused with 422",
+						"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); the same key with another body also returns the first answer, and for another operation it is refused with 422",
 						"name": "idempotency-key",
 						"in": "header"
 					},
@@ -7919,10 +7919,10 @@
 					{
 						"schema": {
 							"type": "string",
-							"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); for another request it is refused with 422"
+							"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); the same key with another body also returns the first answer, and for another operation it is refused with 422"
 						},
 						"required": false,
-						"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); for another request it is refused with 422",
+						"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); the same key with another body also returns the first answer, and for another operation it is refused with 422",
 						"name": "idempotency-key",
 						"in": "header"
 					},
@@ -8086,10 +8086,10 @@
 					{
 						"schema": {
 							"type": "string",
-							"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); for another request it is refused with 422"
+							"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); the same key with another body also returns the first answer, and for another operation it is refused with 422"
 						},
 						"required": false,
-						"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); for another request it is refused with 422",
+						"description": "Makes the request safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same request returns the first answer (header `Idempotent-Replayed: true`); the same key with another body also returns the first answer, and for another operation it is refused with 422",
 						"name": "idempotency-key",
 						"in": "header"
 					},

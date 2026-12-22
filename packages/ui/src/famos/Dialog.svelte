@@ -64,6 +64,7 @@
 		bind:this={el}
 		aria-labelledby="{id}-t"
 		aria-describedby={description ? `${id}-d` : undefined}
+		data-toast-host
 		oncancel={(e) => {
 			e.preventDefault();
 			onclose();

@@ -2,6 +2,8 @@ import { defineJob, defineNotificationKind, type ExtensionContext } from '@famos
 import { addDays, epochOf, todayIn } from '@famos/time';
 import { z } from 'zod';
 import { CHORES_VIEW, DEFAULT_LEFT_TODAY_TIMES } from '../contract/index.ts';
+import { holderOf } from './rotation.ts';
+import { activeIds, turnOrders } from './shared.ts';
 import { loadLeftTodayTimes, tables } from './store.ts';
 
 /**
@@ -73,17 +75,23 @@ export const leftTodayJob = defineJob({
 
 			const open = await tables(ctx.db)
 				.selectFrom('chores_chores')
-				.select(['assignee_id', (eb) => eb.fn.countAll<number>().as('n')])
+				.select(['id', 'assignee_id'])
 				.where('archived_at', 'is', null)
 				.where('next_due', 'is not', null)
 				.where('next_due', '<=', today)
 				.where('assignee_id', 'is not', null)
-				.groupBy('assignee_id')
 				.execute();
-			const active = new Set((await ctx.family.members()).map((m) => m.id));
-			for (const { assignee_id: memberId, n } of open) {
-				if (memberId === null || !active.has(memberId)) continue;
-				const count = Number(n);
+			const active = await activeIds(ctx.family);
+			const orders = await turnOrders(
+				ctx.db,
+				open.map((c) => c.id),
+			);
+			const counts = new Map<string, number>();
+			for (const chore of open) {
+				const holder = holderOf(chore.assignee_id, orders.get(chore.id) ?? [], active);
+				if (holder) counts.set(holder, (counts.get(holder) ?? 0) + 1);
+			}
+			for (const [memberId, count] of counts) {
 				await ctx.notify({
 					kind: leftTodayKind.id,
 					to: { members: [memberId] },

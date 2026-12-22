@@ -50,6 +50,28 @@ async function advanceTo(ms: number) {
 const reminders = () => channel.sent.filter((s) => s.message.title.includes('task_due_title'));
 
 describe('task reminders', () => {
+	it('reminds again when moved to later the same day', async () => {
+		const ann = await person('admin', 'en');
+		const id = await addTask(
+			{ title: 'Call', assigneeId: ann.id, dueDate: '2026-10-09' },
+			ann.actor,
+		);
+		await advanceTo(at('2026-10-09', '09:00'));
+		expect(reminders()).toHaveLength(1);
+		await k.runner.invoke('lists.changeTask', { id, dueTime: '17:00' }, ann.actor);
+		await advanceTo(at('2026-10-09', '17:00'));
+		expect(reminders()).toHaveLength(2);
+	});
+
+	it('reminds everyone who sees lists when the assignee was removed', async () => {
+		const ann = await person('admin', 'en');
+		const bob = await person('member', 'en');
+		await addTask({ title: 'Call', assigneeId: bob.id, dueDate: '2026-10-09' }, ann.actor);
+		await k.runner.invoke('core.archiveMember', { memberId: bob.id }, ann.actor);
+		await advanceTo(at('2026-10-09', '09:00'));
+		expect(reminders().map((s) => s.memberId)).toEqual([ann.id]);
+	});
+
 	it('reminds the assignee at the due time, in their language', async () => {
 		const ann = await person('admin', 'tr');
 		const bob = await person('member', 'en');

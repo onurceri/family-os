@@ -27,7 +27,7 @@ export type ErrorCode = (typeof ERROR_CODES)[number];
 export const ErrorCodeSchema = z
 	.enum(ERROR_CODES)
 	.describe(
-		'`bad_request` (400): the request is wrong, see `fields`. `unauthenticated` (401): no valid key. `forbidden` (403): the key’s role, or the member it acts for, may not. `not_found` (404). `conflict` (409). `idempotency_mismatch` (422): the Idempotency-Key was used for another request. `precondition_failed` (412): the thing changed since the `If-Match` version. `gone` (410): the changes since that cursor are no longer kept. `limit_reached` (429). `feature_off` (404): the extension is switched off. `unavailable` (503). `internal` (500).',
+		'`bad_request` (400): the request is wrong, see `fields`. `unauthenticated` (401): no valid key. `forbidden` (403): the key’s role, or the member it acts for, may not. `not_found` (404). `conflict` (409). `idempotency_mismatch` (422): the Idempotency-Key was used for another operation. `precondition_failed` (412): the thing changed since the `If-Match` version. `gone` (410): the changes since that cursor are no longer kept. `limit_reached` (429). `feature_off` (404): the extension is switched off. `unavailable` (503). `internal` (500).',
 	)
 	.meta({ id: 'ErrorCode' });
 

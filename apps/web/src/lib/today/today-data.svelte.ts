@@ -440,10 +440,10 @@ export class TodayData {
 			const sources = this.timelines;
 			void app.offline();
 			untrack(() => void this.#loadTimeline(day, next, sources));
+			// One function for every prefix, so a reconnect reads once.
+			const reload = () => void this.#loadTimeline(day, next, sources);
 			const offs = sources.flatMap((c) =>
-				(c.invalidateOn ?? []).map((prefix) =>
-					app.onEvent(prefix, () => void this.#loadTimeline(day, next, sources)),
-				),
+				(c.invalidateOn ?? []).map((prefix) => app.onEvent(prefix, reload)),
 			);
 			return () => {
 				for (const off of offs) off();
@@ -457,10 +457,10 @@ export class TodayData {
 			const sources = this.timelines;
 			void app.offline();
 			untrack(() => void this.#loadAhead(window, sources));
+			// One function for every prefix, so a reconnect reads once.
+			const reload = () => void this.#loadAhead(window, sources);
 			const offs = sources.flatMap((c) =>
-				(c.invalidateOn ?? []).map((prefix) =>
-					app.onEvent(prefix, () => void this.#loadAhead(window, sources)),
-				),
+				(c.invalidateOn ?? []).map((prefix) => app.onEvent(prefix, reload)),
 			);
 			return () => {
 				for (const off of offs) off();

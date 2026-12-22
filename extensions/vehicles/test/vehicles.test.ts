@@ -34,6 +34,40 @@ const logs = (vehicleId: string): Promise<VehicleLog[]> =>
 	k.route('vehicles.listLogs').call({ params: { vehicleId } });
 
 describe('vehicles', () => {
+	it('saves a vehicle whose driver was removed', async () => {
+		const gone = await person(k, 'member', 'Gone');
+		const car = await addVehicle({ memberIds: [gone.id] });
+		await applied(k, 'core.archiveMember', { memberId: gone.id }, admin.actor);
+		await applied(
+			k,
+			'vehicles.updateVehicle',
+			{
+				id: car.id,
+				vehicle: {
+					name: 'Clio II',
+					plate: '',
+					make: '',
+					model: '',
+					year: null,
+					fuel: 'other',
+					vin: null,
+					memberIds: [gone.id],
+					notes: null,
+				},
+			},
+			admin.actor,
+		);
+		await applied(k, 'vehicles.changeVehicle', { id: car.id, memberIds: [gone.id] }, admin.actor);
+		await expect(
+			applied(
+				k,
+				'vehicles.changeVehicle',
+				{ id: car.id, memberIds: ['member_00000000-0000-7000-8000-000000000099'] },
+				admin.actor,
+			),
+		).rejects.toMatchObject({ code: 'bad_request' });
+	});
+
 	it('adds, lists, reads and changes a vehicle', async () => {
 		const car = await addVehicle({ fuel: 'petrol', vin: 'WVW123', notes: 'Spare key at Ayşe’s' });
 		expect(car).toMatchObject({ name: 'Clio', plate: '34 ABC 123', year: 2019, fuel: 'petrol' });

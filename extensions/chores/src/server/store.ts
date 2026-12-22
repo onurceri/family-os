@@ -21,6 +21,8 @@ export type ChoresTables = {
 		rotation: Rotation;
 		/** What the chore earns once approved; null or 0 earns nothing. */
 		points: number | null;
+		/** The day the repeat gave the open turn, when it was moved for once; else null. */
+		moved_from: string | null;
 		/** Who is up now; null means anyone. No foreign key. */
 		assignee_id: string | null;
 		created_by: string | null;
@@ -45,6 +47,8 @@ export type ChoresTables = {
 		due_date: string;
 		/** Who was up before this completion, so an undo can put it back. */
 		prev_assignee_id: string | null;
+		/** The chore's `moved_from` at the time, so an undo can put it back. */
+		moved_from: string | null;
 		done_at: number;
 		undone_at: number | null;
 	};
@@ -241,6 +245,12 @@ export const migrations: Migrations = {
 		},
 	},
 	'0004_rewards': rewardsMigration,
+	'0005_moved_turn': {
+		async up(db) {
+			await sql`alter table chores_chores add column moved_from text`.execute(db);
+			await sql`alter table chores_completions add column moved_from text`.execute(db);
+		},
+	},
 };
 
 export const tables = (db: DbExecutor) => db.withTables<ChoresTables>();

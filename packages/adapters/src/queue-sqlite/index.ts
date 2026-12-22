@@ -93,35 +93,40 @@ export function createSqliteQueue(options: SqliteQueueOptions): SqliteJobQueue {
 		async enqueue(executor, name, payload, opts: EnqueueOptions = {}) {
 			const now = clock.now();
 			const tx = q(executor);
-			if (opts.dedupeKey) {
-				const existing = await tx
-					.selectFrom('queue_jobs')
-					.select('id')
-					.where('dedupe_key', '=', opts.dedupeKey)
-					.where('status', 'in', ['pending', 'running'])
-					.executeTakeFirst();
-				if (existing) return existing.id;
-			}
 			const id = ids.next('job');
-			await tx
-				.insertInto('queue_jobs')
-				.values({
-					id,
-					name,
-					payload: JSON.stringify(payload ?? null),
-					status: 'pending',
-					attempts: 0,
-					max_attempts: opts.maxAttempts ?? defaultMaxAttempts,
-					run_at: opts.runAt ?? now,
-					lease_until: null,
-					last_error: null,
-					dedupe_key: opts.dedupeKey ?? null,
-					created_at: now,
-					updated_at: now,
-					finished_at: null,
-				})
-				.execute();
-			return id;
+			for (;;) {
+				if (opts.dedupeKey) {
+					const existing = await tx
+						.selectFrom('queue_jobs')
+						.select('id')
+						.where('dedupe_key', '=', opts.dedupeKey)
+						// Literal, not bound: only then does SQLite use the partial index on the key.
+						.where(sql<boolean>`status in ('pending', 'running')`)
+						.executeTakeFirst();
+					if (existing) return existing.id;
+				}
+				const inserted = await tx
+					.insertInto('queue_jobs')
+					.values({
+						id,
+						name,
+						payload: JSON.stringify(payload ?? null),
+						status: 'pending',
+						attempts: 0,
+						max_attempts: opts.maxAttempts ?? defaultMaxAttempts,
+						run_at: opts.runAt ?? now,
+						lease_until: null,
+						last_error: null,
+						dedupe_key: opts.dedupeKey ?? null,
+						created_at: now,
+						updated_at: now,
+						finished_at: null,
+					})
+					// Another enqueue of the same key may have come in between: look again.
+					.onConflict((oc) => oc.doNothing())
+					.executeTakeFirst();
+				if (!opts.dedupeKey || inserted.numInsertedOrUpdatedRows) return id;
+			}
 		},
 
 		async claim(names, leaseMs): Promise<ClaimedJob | undefined> {
@@ -201,6 +206,22 @@ export function createSqliteQueue(options: SqliteQueueOptions): SqliteJobQueue {
 				.returning('status')
 				.executeTakeFirst();
 			return row?.status === 'dead' ? 'dead' : 'failed';
+		},
+
+		async release(id) {
+			const now = clock.now();
+			await db
+				.updateTable('queue_jobs')
+				.set((eb) => ({
+					status: 'pending',
+					attempts: eb('attempts', '-', 1),
+					run_at: now,
+					lease_until: null,
+					updated_at: now,
+				}))
+				.where('id', '=', id)
+				.where('status', '=', 'running')
+				.execute();
 		},
 
 		async recoverExpired() {

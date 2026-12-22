@@ -18,6 +18,8 @@ export type ListsTables = {
 		rrule: string | null;
 		/** First due date of the series (DTSTART), so moving `due_date` never shifts the rule. */
 		rrule_start: string | null;
+		/** The series' date the open turn was moved from ("only this one"); null when not moved. */
+		replaced_date: string | null;
 		done_at: number | null;
 		done_by: string | null;
 		created_by: string | null;
@@ -35,6 +37,8 @@ export type ListsTables = {
 		task_id: string;
 		/** The due date that was completed (null for undated tasks). */
 		due_date: string | null;
+		/** The task's `replaced_date` when completed, for Undo. */
+		replaced_date: string | null;
 		done_at: number;
 		done_by: string | null;
 	};
@@ -180,6 +184,15 @@ export const migrations: Migrations = {
 				child: 'lists_shopping_items',
 				childKey: 'list_id',
 			});
+		},
+	},
+	'0003_replaced_date': {
+		async up(db) {
+			await db.schema.alterTable('lists_tasks').addColumn('replaced_date', 'text').execute();
+			await db.schema
+				.alterTable('lists_task_completions')
+				.addColumn('replaced_date', 'text')
+				.execute();
 		},
 	},
 };

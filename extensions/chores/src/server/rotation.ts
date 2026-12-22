@@ -39,3 +39,22 @@ export function nextAssignee(input: {
 	}
 	return best;
 }
+
+/**
+ * Who is up, given who is still in the family: the stored person while they are, else the next in
+ * turn after them who is, else anyone (null). The stored turn is left alone, so someone taken back
+ * into the family before the chore is done is up again.
+ */
+export function holderOf(
+	assigneeId: string | null,
+	order: readonly string[],
+	active: ReadonlySet<string>,
+): string | null {
+	if (assigneeId === null || active.has(assigneeId)) return assigneeId;
+	const from = order.indexOf(assigneeId);
+	for (let k = 1; k <= order.length; k++) {
+		const next = order[(from + k) % order.length];
+		if (next !== undefined && active.has(next)) return next;
+	}
+	return null;
+}

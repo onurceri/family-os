@@ -61,6 +61,7 @@ import {
 	createBackup,
 	type DatabaseHandle,
 	KEEP_BEFORE_UPDATE,
+	newestBackupAt,
 	openDatabase,
 	planMigrations,
 	pruneBackups,
@@ -395,54 +396,129 @@ export async function seedAi(runtime: Runtime): Promise<void> {
 		);
 }
 
-async function writeBackup(
+/** One backup at a time: the nightly one and "Back up now" never copy the data side by side. */
+let backupInProgress: Promise<unknown> = Promise.resolve();
+
+function writeBackup(
 	runtime: Pick<Runtime, 'handle' | 'config'>,
 	reason: 'manual' | 'scheduled',
+	now?: Date,
 ) {
-	const { handle, config } = runtime;
-	const result = await createBackup({
-		sqlite: handle.sqlite,
-		filesDir: config.filesDir,
-		languagesDir: config.languagesDir,
-		themesDir: config.themesDir,
-		extensionsDir: config.extensionsDir,
-		backupsDir: config.backupsDir,
-		appVersion: APP_VERSION,
-		schema: await schemaState(handle.db),
-		reason,
+	const written = backupInProgress.then(async () => {
+		const { handle, config } = runtime;
+		const result = await createBackup({
+			sqlite: handle.sqlite,
+			filesDir: config.filesDir,
+			languagesDir: config.languagesDir,
+			themesDir: config.themesDir,
+			extensionsDir: config.extensionsDir,
+			backupsDir: config.backupsDir,
+			appVersion: APP_VERSION,
+			schema: await schemaState(handle.db),
+			reason,
+			...(now && { now }),
+		});
+		if (reason === 'scheduled')
+			await pruneBackups(config.backupsDir, 'scheduled', config.backup.keep);
+		return result;
 	});
-	if (reason === 'scheduled')
-		await pruneBackups(config.backupsDir, 'scheduled', config.backup.keep);
-	return result;
+	backupInProgress = written.catch(() => undefined);
+	return written;
 }
 
 /**
  * Writes a backup and queues its uploads to the enabled remote targets. The uploads
  * are durable jobs: they run in the worker, also after a restart.
  */
-export async function backupNow(runtime: Runtime, reason: 'manual' | 'scheduled') {
-	const result = await writeBackup(runtime, reason);
+export async function backupNow(runtime: Runtime, reason: 'manual' | 'scheduled', now?: Date) {
+	const result = await writeBackup(runtime, reason, now);
 	await enqueueUploads(runtime.kernel.ctx, runtime.backups, basename(result.path));
 	return result;
 }
 
-/** Nightly backup and queue housekeeping, checked every 10 minutes. */
-export function startScheduler(runtime: Runtime): () => void {
-	let lastBackupDay = '';
-	const tick = async () => {
-		const now = new Date();
-		const day = now.toISOString().slice(0, 10);
+const HOUR_MS = 60 * 60 * 1000;
+/** The wait after a failed nightly backup doubles from an hour up to this. */
+const MAX_RETRY_MS = 6 * HOUR_MS;
+
+/** The latest moment at or before `now` when the clock here showed the backup hour. */
+function backupSlot(now: Date, hour: number): number {
+	const slot = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hour);
+	if (slot > now) slot.setDate(slot.getDate() - 1);
+	return slot.getTime();
+}
+
+/**
+ * One round of the scheduler. A nightly backup is due when none was written since the last
+ * time the backup hour passed, which is read from the backups folder: it holds across
+ * restarts, and a night the server was off is made up. After a failure admins are told (once
+ * a day) and it is tried again, less often each time.
+ */
+export function createSchedulerTick(runtime: Runtime, clock: () => Date = () => new Date()) {
+	const { config, logger } = runtime;
+	let running = false;
+	let failures = 0;
+	let retryAt = 0;
+	let prunedAt = Number.NEGATIVE_INFINITY;
+
+	const written = async (now: Date) => {
+		const newest = await newestBackupAt(config.backupsDir, 'scheduled', now.getTime());
+		return newest !== null && newest >= backupSlot(now, config.backup.hour);
+	};
+
+	const backup = async (now: Date) => {
+		// A clock set back must not stretch the wait.
+		const wait = retryAt - now.getTime();
+		if (wait > 0 && wait <= MAX_RETRY_MS) return;
+		if (await written(now)) return;
 		try {
-			if (now.getHours() === runtime.config.backup.hour && lastBackupDay !== day) {
-				lastBackupDay = day;
-				const { path } = await backupNow(runtime, 'scheduled');
-				runtime.logger.info({ path }, 'scheduled backup written');
-				await runtime.queue.pruneSucceeded(7 * DAY_MS);
-			}
+			const { path } = await backupNow(runtime, 'scheduled', now);
+			failures = 0;
+			logger.info({ path }, 'scheduled backup written');
 		} catch (error) {
-			runtime.logger.error({ err: error }, 'scheduled task failed');
+			logger.error({ err: error }, 'scheduled backup failed');
+			// The copy may be there and only what follows it have failed.
+			if (await written(now)) return;
+			retryAt = now.getTime() + Math.min(HOUR_MS * 2 ** failures, MAX_RETRY_MS);
+			failures += 1;
+			const day = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
+			await runtime.kernel.ctx.notify({
+				kind: 'core.backupFailed',
+				to: { capability: 'core.settings.manage' },
+				title: { key: 'app:notify_backup_nightly_failed_title' },
+				body: { key: 'app:notify_backup_nightly_failed_body' },
+				url: '/settings/backups',
+				dedupeKey: `backup-failed:nightly:${day}`,
+			});
 		}
 	};
+
+	const prune = async (now: Date) => {
+		if (Math.abs(now.getTime() - prunedAt) < DAY_MS) return;
+		await runtime.queue.pruneSucceeded(7 * DAY_MS);
+		prunedAt = now.getTime();
+	};
+
+	return async () => {
+		if (running) return;
+		running = true;
+		const now = clock();
+		try {
+			for (const task of [prune, backup]) {
+				try {
+					await task(now);
+				} catch (error) {
+					logger.error({ err: error }, 'scheduled task failed');
+				}
+			}
+		} finally {
+			running = false;
+		}
+	};
+}
+
+/** Nightly backup and queue housekeeping, checked every 10 minutes. */
+export function startScheduler(runtime: Runtime): () => void {
+	const tick = createSchedulerTick(runtime);
 	const timer = setInterval(() => void tick(), 10 * 60 * 1000);
 	timer.unref();
 	return () => clearInterval(timer);

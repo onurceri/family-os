@@ -34,9 +34,16 @@ import { choresEdit, choresUse, choresView } from './capabilities.ts';
 import { reverseCredit } from './points.ts';
 import { api } from './public.ts';
 import { scheduleChoreReminder } from './reminders.ts';
-import { nextAssignee } from './rotation.ts';
+import { holderOf, nextAssignee } from './rotation.ts';
 import { dueAfterDone, dueFrom } from './schedule.ts';
-import { choresChanged, choreView, choreViews, loadChore, memberIdOf } from './shared.ts';
+import {
+	activeIds,
+	choresChanged,
+	choreView,
+	choreViews,
+	loadChore,
+	memberIdOf,
+} from './shared.ts';
 import { type ChoreRow, parseRecurrence, rewardsOn, tables } from './store.ts';
 
 /** A finished one-off chore stays on the list this long. */
@@ -142,6 +149,7 @@ export const createChore = defineAction({
 			...fieldsOf(input),
 			next_due: nextDue,
 			points: null,
+			moved_from: null,
 			assignee_id: input.assigneeIds[0] ?? null,
 			created_by: memberIdOf(uow.actor),
 			created_at: now,
@@ -153,7 +161,7 @@ export const createChore = defineAction({
 		await writeAssignees(uow, row.id, input.assigneeIds);
 		await scheduleReminder(uow, row.id);
 		uow.emit(choresChanged, { choreId: row.id });
-		return choreView(uow.db, row, todayIn(timeZone, now));
+		return choreView(uow.db, uow.family, row, todayIn(timeZone, now));
 	},
 });
 
@@ -196,21 +204,40 @@ export const updateChore = defineAction({
 			startDate: row.start_date,
 			rotation: row.rotation,
 		});
+		const fields = fieldsOf(chore);
+		// With all but one of its people gone from the family the form offers no rotation and says
+		// `fixed`: keep the one chosen, for when they are back.
+		if (fields.rotation === 'fixed' && row.rotation !== 'fixed') {
+			const order = await assigneeOrder(uow, id);
+			const active = await activeIds(uow.family);
+			if (order.length > 1 && order.filter((m) => active.has(m)).length <= 1)
+				fields.rotation = row.rotation;
+		}
 		if (onlyThisTurnOn && row.next_due) {
 			const before = { chore: was, onlyThisTurnOn: row.next_due };
 			// Only this turn moves: the repeat and its start stay, the turn after follows them.
-			const { start_date: _start, recurrence: _rule, ...details } = fieldsOf(chore);
+			const { start_date: _start, recurrence: _rule, ...details } = fields;
+			// The turn the repeat gave, however often it has been moved since.
+			const replaced = row.moved_from ?? row.next_due;
 			await tables(uow.db)
 				.updateTable('chores_chores')
-				.set({ ...details, next_due: onlyThisTurnOn, updated_at: now })
+				.set({
+					...details,
+					next_due: onlyThisTurnOn,
+					moved_from: onlyThisTurnOn === replaced ? null : replaced,
+					updated_at: now,
+				})
 				.where('id', '=', id)
 				.execute();
 			await scheduleReminder(uow, id);
 			uow.emit(choresChanged, { choreId: id });
-			return { ...(await choreView(uow.db, await loadChore(uow.db, id), today)), before };
+			return {
+				...(await choreView(uow.db, uow.family, await loadChore(uow.db, id), today)),
+				before,
+			};
 		}
 		const recurrence = chore.recurrence ?? null;
-		const patch = fieldsOf(chore);
+		const patch = fields;
 		// A new start or repeat moves the schedule; anything else leaves the due date alone.
 		const reschedule = patch.start_date !== row.start_date || patch.recurrence !== row.recurrence;
 		const nextDue = reschedule
@@ -222,13 +249,18 @@ export const updateChore = defineAction({
 			: row.next_due;
 		await tables(uow.db)
 			.updateTable('chores_chores')
-			.set({ ...patch, next_due: nextDue, updated_at: now })
+			.set({
+				...patch,
+				next_due: nextDue,
+				moved_from: reschedule ? null : row.moved_from,
+				updated_at: now,
+			})
 			.where('id', '=', id)
 			.execute();
 		await scheduleReminder(uow, id);
 		uow.emit(choresChanged, { choreId: id });
 		const before = { chore: was };
-		return { ...(await choreView(uow.db, await loadChore(uow.db, id), today)), before };
+		return { ...(await choreView(uow.db, uow.family, await loadChore(uow.db, id), today)), before };
 	},
 });
 
@@ -293,7 +325,8 @@ export const setAssignees = defineAction({
 			.where('chore_id', '=', id)
 			.orderBy('position')
 			.execute();
-		return { memberIds: order.map((r) => r.member_id) };
+		const active = await activeIds(ctx.family);
+		return { memberIds: order.map((r) => r.member_id).filter((m) => active.has(m)) };
 	},
 	undo: (r) => ({
 		actionId: 'chores.setAssignees',
@@ -309,13 +342,20 @@ export const setAssignees = defineAction({
 	},
 	async run(uow, { id, memberIds }) {
 		const row = await loadChore(uow.db, id);
-		await assertActiveMembers(uow, memberIds, 'memberIds');
 		const previous = await assigneeOrder(uow, id);
+		// Someone already listed may have left the family since; only who is added has to be in it.
+		await assertActiveMembers(
+			uow,
+			memberIds.filter((m) => !previous.includes(m)),
+			'memberIds',
+		);
+		const active = await activeIds(uow.family);
+		const holder = holderOf(row.assignee_id, previous, active);
 		await writeAssignees(uow, id, memberIds);
 		const assignee =
-			row.assignee_id && (memberIds as readonly string[]).includes(row.assignee_id)
-				? row.assignee_id
-				: (memberIds[0] ?? null);
+			holder && (memberIds as readonly string[]).includes(holder)
+				? holder
+				: (memberIds.find((m) => active.has(m)) ?? memberIds[0] ?? null);
 		await tables(uow.db)
 			.updateTable('chores_chores')
 			.set({ assignee_id: assignee, updated_at: uow.clock.now() })
@@ -326,10 +366,12 @@ export const setAssignees = defineAction({
 		const { timeZone } = await uow.family.settings();
 		const chore = await choreView(
 			uow.db,
+			uow.family,
 			await loadChore(uow.db, id),
 			todayIn(timeZone, uow.clock.now()),
 		);
-		return { chore, previousAssigneeIds: previous };
+		// Without those who left: an undo could not add them again.
+		return { chore, previousAssigneeIds: previous.filter((m) => active.has(m)) };
 	},
 });
 
@@ -382,15 +424,23 @@ export const markDone = defineAction({
 	async run(uow, { id, dueDate, doneBy: requestedBy }) {
 		const row = await loadChore(uow.db, id);
 		const self = memberIdOf(uow.actor);
+		const order = await assigneeOrder(uow, id);
+		const active = await activeIds(uow.family);
+		const holder = holderOf(row.assignee_id, order, active);
+		// A tap kept from before the turn's owner left the family still names them.
+		const named =
+			requestedBy === row.assignee_id && requestedBy && !active.has(requestedBy)
+				? undefined
+				: requestedBy;
 		// Without a named person, the turn's owner is credited (so turns and "least done" stay fair
 		// when someone else taps); a chore anyone may do goes to the one who tapped.
-		const doneBy = requestedBy ?? row.assignee_id ?? self;
+		const doneBy = named ?? holder ?? self;
 		if (!doneBy) throw new FamosError('bad_request', 'Say who did it');
 		if (!uow.can(CHORES_EDIT)) {
 			// Own turn, or a chore anyone may do; doing it for someone else needs edit. A caller
 			// without a self of its own (the system holds every capability, so it never gets here)
 			// has no turn.
-			if (doneBy !== self || (row.assignee_id !== null && row.assignee_id !== self))
+			if (doneBy !== self || (holder !== null && holder !== self))
 				throw new FamosError('forbidden', 'It is not your turn');
 		}
 		const { timeZone } = await uow.family.settings();
@@ -407,7 +457,7 @@ export const markDone = defineAction({
 		// A stale tap (already done, or the date moved on) changes nothing, and says so.
 		if (taken || row.next_due !== dueDate)
 			return {
-				chore: await choreView(uow.db, row, today),
+				chore: await choreView(uow.db, uow.family, row, today),
 				completion: null,
 				reason: taken ? ('already_done' as const) : ('stale' as const),
 			};
@@ -418,17 +468,19 @@ export const markDone = defineAction({
 			chore_id: id,
 			member_id: doneBy,
 			due_date: dueDate,
-			prev_assignee_id: row.assignee_id,
+			prev_assignee_id: holder ?? row.assignee_id,
+			moved_from: row.moved_from,
 			done_at: now,
 			undone_at: null,
 		};
 		await t.insertInto('chores_completions').values(completion).execute();
 
 		const recurrence = parseRecurrence(row);
-		const nextDue = dueAfterDone(recurrence, row.start_date, dueDate, today);
+		const nextDue = dueAfterDone(recurrence, row.start_date, dueDate, today, row.moved_from);
 		let assignee = row.assignee_id;
-		if (nextDue) {
-			const order = await assigneeOrder(uow, id);
+		const turns = order.filter((m) => active.has(m));
+		// With everyone listed gone the stored turn waits for them.
+		if (nextDue && (turns.length > 0 || order.length === 0)) {
 			const recent = await t
 				.selectFrom('chores_completions')
 				.select(['member_id', ({ fn }) => fn.countAll<number>().as('n')])
@@ -439,15 +491,15 @@ export const markDone = defineAction({
 				.execute();
 			assignee = nextAssignee({
 				rotation: row.rotation,
-				order,
-				current: row.assignee_id,
+				order: turns,
+				current: holder,
 				doneBy,
 				counts: new Map(recent.map((r) => [r.member_id, Number(r.n)])),
 			});
 		}
 		await t
 			.updateTable('chores_chores')
-			.set({ next_due: nextDue, assignee_id: assignee, updated_at: now })
+			.set({ next_due: nextDue, moved_from: null, assignee_id: assignee, updated_at: now })
 			.where('id', '=', id)
 			.execute();
 		await scheduleReminder(uow, id);
@@ -475,7 +527,7 @@ export const markDone = defineAction({
 		}
 		uow.emit(choresChanged, { choreId: id });
 		return {
-			chore: await choreView(uow.db, await loadChore(uow.db, id), today),
+			chore: await choreView(uow.db, uow.family, await loadChore(uow.db, id), today),
 			completion: {
 				id: completion.id as Completion['id'],
 				choreId: id,
@@ -527,7 +579,7 @@ export const undoDone = defineAction({
 				throw new FamosError('forbidden', 'Only your own completion of today can be undone');
 		}
 		const row = await loadChore(uow.db, done.chore_id);
-		if (done.undone_at !== null) return choreView(uow.db, row, today);
+		if (done.undone_at !== null) return choreView(uow.db, uow.family, row, today);
 
 		const newer = await t
 			.selectFrom('chores_completions')
@@ -556,7 +608,12 @@ export const undoDone = defineAction({
 				: (order[0] ?? null);
 		await t
 			.updateTable('chores_chores')
-			.set({ next_due: done.due_date, assignee_id: assignee, updated_at: now })
+			.set({
+				next_due: done.due_date,
+				moved_from: done.moved_from,
+				assignee_id: assignee,
+				updated_at: now,
+			})
 			.where('id', '=', done.chore_id)
 			.execute();
 		await scheduleReminder(uow, done.chore_id);
@@ -564,7 +621,7 @@ export const undoDone = defineAction({
 		await uow.rejectDraftsOf({ kind: 'chores', id: done.id });
 		await reverseCredit(uow, done.id);
 		uow.emit(choresChanged, { choreId: done.chore_id });
-		return choreView(uow.db, await loadChore(uow.db, done.chore_id), today);
+		return choreView(uow.db, uow.family, await loadChore(uow.db, done.chore_id), today);
 	},
 });
 
@@ -607,11 +664,12 @@ export const listChores = defineAction({
 	async run(uow, { assignee }) {
 		const { timeZone } = await uow.family.settings();
 		const today = todayIn(timeZone, uow.clock.now());
-		let query = tables(uow.db)
+		const query = tables(uow.db)
 			.selectFrom('chores_chores')
 			.selectAll()
 			.where('archived_at', 'is', null)
 			.where('next_due', 'is not', null);
+		let theirs: string | undefined;
 		if (assignee) {
 			// Models send a person's name as often as their handle; a name that fits nobody is
 			// refused, as an empty list would read as "no chores".
@@ -625,14 +683,14 @@ export const listChores = defineAction({
 					'bad_request',
 					'That names nobody in the family, or more than one person: use their reference from the family list',
 				);
-			query = query.where('assignee_id', '=', said[0] ?? '');
+			theirs = said[0];
 		}
-		const rows = await query
-			.orderBy('next_due')
-			.orderBy('title')
-			.limit(MAX_CHORES + 1)
-			.execute();
-		const chores = await choreViews(uow.db, rows.slice(0, MAX_CHORES), today);
+		const rows = await query.orderBy('next_due').orderBy('title').execute();
+		// Whose turn it is takes who is still in the family, so it is filtered here, not in SQL.
+		const found = (await choreViews(uow.db, uow.family, rows, today)).filter(
+			(c) => theirs === undefined || c.assigneeId === theirs,
+		);
+		const chores = found.slice(0, MAX_CHORES);
 		return {
 			today,
 			chores: chores.map((c) => ({
@@ -645,7 +703,7 @@ export const listChores = defineAction({
 				rotation: c.rotation,
 				repeats: c.recurrence !== null,
 			})),
-			truncated: rows.length > MAX_CHORES,
+			truncated: found.length > MAX_CHORES,
 		};
 	},
 });
@@ -723,7 +781,7 @@ export const listAllChores = defineRoute({
 			.selectAll()
 			.where('archived_at', 'is', null)
 			.execute();
-		const chores = await choreViews(ctx.db, rows, todayIn(timeZone, now));
+		const chores = await choreViews(ctx.db, ctx.family, rows, todayIn(timeZone, now));
 		return chores
 			.filter(
 				(c) =>
@@ -751,7 +809,12 @@ export const getChore = defineRoute({
 	async handle(ctx, { params }) {
 		const row = await loadChore(ctx.db, params.choreId);
 		const { timeZone } = await ctx.family.settings();
-		const chore: Chore = await choreView(ctx.db, row, todayIn(timeZone, ctx.clock.now()));
+		const chore: Chore = await choreView(
+			ctx.db,
+			ctx.family,
+			row,
+			todayIn(timeZone, ctx.clock.now()),
+		);
 		const history = await tables(ctx.db)
 			.selectFrom('chores_completions')
 			.selectAll()

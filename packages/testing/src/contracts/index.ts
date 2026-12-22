@@ -177,6 +177,32 @@ export function jobQueueContract(name: string, make: () => Promise<QueueHarness>
 			await h.close();
 		});
 
+		it('makes one job of two enqueues of a key that race', async () => {
+			const h = await make();
+			const [a, b] = await Promise.all([
+				h.queue.enqueue(h.db, 'test.a', {}, { dedupeKey: 'k' }),
+				h.queue.enqueue(h.db, 'test.a', {}, { dedupeKey: 'k' }),
+			]);
+			expect(b).toBe(a);
+			expect((await h.queue.claim(['test.a'], 1000))?.id).toBe(a);
+			expect(await h.queue.claim(['test.a'], 1000)).toBeUndefined();
+			await h.close();
+		});
+
+		it('takes a released job again, without counting the released attempt', async () => {
+			const h = await make();
+			await h.queue.enqueue(h.db, 'test.a', {}, { maxAttempts: 1 });
+			const first = await h.queue.claim(['test.a'], 1000);
+			if (!first) throw new Error('expected a job');
+			await h.queue.release(first.id);
+			const second = await h.queue.claim(['test.a'], 1000);
+			expect(second).toMatchObject({ id: first.id, attempt: 1 });
+			await h.queue.complete(first.id);
+			await h.queue.release(first.id); // a finished job stays finished
+			expect(await h.queue.claim(['test.a'], 1000)).toBeUndefined();
+			await h.close();
+		});
+
 		it('retries failed jobs at retryAt and marks them dead after maxAttempts', async () => {
 			const h = await make();
 			await h.queue.enqueue(h.db, 'test.a', {}, { maxAttempts: 2 });

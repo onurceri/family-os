@@ -33,7 +33,7 @@
 	import { family } from '#lib/family.svelte.js';
 	import { releaseNotesUrl, UPDATE_GUIDE } from '#lib/project-links.js';
 	import { dateTimeFormat } from '#lib/format.svelte.js';
-	import { onEvent } from '#lib/realtime.js';
+	import { onEvent, RESYNC } from '#lib/realtime.js';
 	import { readBoot } from '#lib/restart.js';
 	import RowMenu from '#lib/RowMenu.svelte';
 	import { session } from '#lib/session.svelte.js';
@@ -202,8 +202,9 @@
 		const offChanged = onEvent('core.extensions.', () => void load());
 		const offFeatures = onEvent('core.features.', () => void load());
 		// Another admin pressed Restart now: this page waits for the server with them.
-		const offRestart = onEvent('core.restart.requested', () => {
-			if (!restarting) restarting = { before: bootAtOpen };
+		const offRestart = onEvent('core.restart.requested', (_name, payload) => {
+			// After a reconnect nobody pressed anything.
+			if (payload !== RESYNC && !restarting) restarting = { before: bootAtOpen };
 		});
 		return () => {
 			offChanged();

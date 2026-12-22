@@ -139,11 +139,35 @@ const OPTIONAL_DIRS = [
 
 const stamp = (d: Date) => d.toISOString().replace(/[:.]/g, '-');
 
+/** A partial nobody wrote to for this long was left by a process that was killed. */
+const STALE_PARTIAL_MS = 60 * 60_000;
+
+/** The backup's time is in its name, so a copied file keeps it. */
+const BACKUP_NAME = /^famos-(\d{4}-\d{2}-\d{2}T\d{2})-(\d{2})-(\d{2})-(\d{3}Z)-(.+)\.tar$/;
+
+/**
+ * Removes partial backups a killed process left behind. Another process (the command line
+ * beside the server) may be writing one right now, so only files left untouched are removed.
+ */
+async function sweepStalePartials(backupsDir: string): Promise<void> {
+	for (const name of await readdir(backupsDir)) {
+		if (!name.startsWith('famos-') || !name.endsWith('.tar.partial')) continue;
+		const path = join(backupsDir, name);
+		const written = await stat(path).then(
+			(s) => s.mtimeMs,
+			() => null,
+		);
+		if (written !== null && Date.now() - written > STALE_PARTIAL_MS)
+			await rm(path, { force: true });
+	}
+}
+
 export async function createBackup(
 	options: CreateBackupOptions,
 ): Promise<{ path: string; manifest: BackupManifest }> {
 	const now = options.now ?? new Date();
 	await mkdir(options.backupsDir, { recursive: true });
+	await sweepStalePartials(options.backupsDir);
 	const staging = await mkdtemp(join(tmpdir(), 'famos-backup-'));
 	try {
 		const dbPath = join(staging, DB_ENTRY);
@@ -162,32 +186,40 @@ export async function createBackup(
 
 		const file = join(options.backupsDir, `famos-${stamp(now)}-${options.reason}.tar`);
 		const partial = `${file}.partial`;
-		await tar.c({ file: partial, cwd: staging, portable: true }, ['manifest.json', DB_ENTRY]);
-		await mkdir(options.filesDir, { recursive: true });
-		await tar.r({ file: partial, cwd: join(options.filesDir, '..'), portable: true }, [
-			relativeFilesEntry(options.filesDir),
-		]);
-		// Uploads waiting to be installed (and folders being written) are not part of the family's
-		// setup; only placed packages are.
-		const placedOnly = (path: string) =>
-			!/^extensions\/(\.|[^/]+\/[^/]*\.partial(\/|$))/.test(path);
-		for (const { name, option, filter } of OPTIONAL_DIRS) {
-			const dir = options[option];
-			if (!dir) continue;
-			if (dir.replace(/\/+$/, '').split('/').at(-1) !== name)
-				throw new Error(`${option} must be named "${name}", got ${dir}`);
-			await mkdir(dir, { recursive: true });
+		try {
+			await tar.c({ file: partial, cwd: staging, portable: true }, ['manifest.json', DB_ENTRY]);
+			await mkdir(options.filesDir, { recursive: true });
+			// The file store's temporary files are uploads still being written.
+			const finished = (path: string) => !/(^|\/)\.tmp-\d+-\d+-[a-z0-9]*$/.test(path);
 			await tar.r(
-				{
-					file: partial,
-					cwd: join(dir, '..'),
-					portable: true,
-					...(filter && { filter: placedOnly }),
-				},
-				[name],
+				{ file: partial, cwd: join(options.filesDir, '..'), portable: true, filter: finished },
+				[relativeFilesEntry(options.filesDir)],
 			);
+			// Uploads waiting to be installed (and folders being written) are not part of the family's
+			// setup; only placed packages are.
+			const placedOnly = (path: string) =>
+				!/^extensions\/(\.|[^/]+\/[^/]*\.partial(\/|$))/.test(path);
+			for (const { name, option, filter } of OPTIONAL_DIRS) {
+				const dir = options[option];
+				if (!dir) continue;
+				if (basename(dir) !== name)
+					throw new Error(`${option} must be named "${name}", got ${dir}`);
+				await mkdir(dir, { recursive: true });
+				await tar.r(
+					{
+						file: partial,
+						cwd: join(dir, '..'),
+						portable: true,
+						...(filter && { filter: placedOnly }),
+					},
+					[name],
+				);
+			}
+			await rename(partial, file);
+		} catch (error) {
+			await rm(partial, { force: true });
+			throw error;
 		}
-		await rename(partial, file);
 		return { path: file, manifest };
 	} finally {
 		await rm(staging, { recursive: true, force: true });
@@ -196,7 +228,7 @@ export async function createBackup(
 
 /** The files directory is archived under its own basename, which must be `files`. */
 function relativeFilesEntry(filesDir: string): string {
-	const name = filesDir.replace(/\/+$/, '').split('/').at(-1);
+	const name = basename(filesDir);
 	if (name !== 'files') throw new Error(`filesDir must be named "files", got ${filesDir}`);
 	return name;
 }
@@ -434,6 +466,25 @@ export async function clearRestoreMarker(dbPath: string): Promise<void> {
  * kept. They have a count of their own, so they never take the places of the nightly ones.
  */
 export const KEEP_BEFORE_UPDATE = 3;
+
+/**
+ * When the newest backup of the given reason was written, or null when there is none. One
+ * dated more than a day ahead (the clock was wrong when it was written) is not counted.
+ */
+export async function newestBackupAt(
+	backupsDir: string,
+	reason: BackupManifest['reason'],
+	now: number,
+): Promise<number | null> {
+	let newest: number | null = null;
+	for (const name of await readdir(backupsDir).catch(() => [])) {
+		const [, hour, minute, second, rest, kind] = BACKUP_NAME.exec(name) ?? [];
+		if (kind !== reason) continue;
+		const at = Date.parse(`${hour}:${minute}:${second}.${rest}`);
+		if (at <= now + 24 * 60 * 60_000 && (newest === null || at > newest)) newest = at;
+	}
+	return newest;
+}
 
 /** Keeps the newest `keep` backups of the given reason; returns deleted paths. */
 export async function pruneBackups(

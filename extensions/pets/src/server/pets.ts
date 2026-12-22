@@ -143,7 +143,9 @@ export const updatePet = defineAction({
 	async run(uow, { id, pet }) {
 		const row = await load(uow, id);
 		const before = toPet(row);
-		await assertActiveMembers(uow, pet.memberIds, 'memberIds');
+		// Only new people are checked: one removed from the family stays until someone changes it.
+		const added = pet.memberIds.filter((m) => !before.memberIds.includes(m));
+		await assertActiveMembers(uow, added, 'memberIds');
 		const patch = { ...fieldsOf(pet), updated_at: uow.clock.now() };
 		await tables(uow.db).updateTable('pets_pets').set(patch).where('id', '=', id).execute();
 		// Lists that span records ("Coming up", reminders) show the name.
@@ -212,7 +214,8 @@ export const changePet = defineAction({
 			...before,
 			...Object.fromEntries(Object.entries(given).filter(([, v]) => v !== undefined)),
 		});
-		if (given.memberIds !== undefined) await assertActiveMembers(uow, pet.memberIds, 'memberIds');
+		const added = pet.memberIds.filter((m) => !before.memberIds.includes(m));
+		await assertActiveMembers(uow, added, 'memberIds');
 		const patch = { ...fieldsOf(pet), updated_at: uow.clock.now() };
 		await tables(uow.db).updateTable('pets_pets').set(patch).where('id', '=', id).execute();
 		if (patch.name !== row.name) {

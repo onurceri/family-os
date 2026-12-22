@@ -910,7 +910,7 @@ describe('HTTP API', () => {
 			},
 			{
 				id: 'core.backupFailed',
-				label: 'Bir yedek sunucunun dışına gönderilemedi',
+				label: 'Bir yedek alınamadı ya da gönderilemedi',
 				defaultChannels: ['webpush', 'telegram'],
 				optIn: false,
 				group: 'system',

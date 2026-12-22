@@ -139,3 +139,17 @@ describe('the repeat rule of an event', () => {
 		expect(event.rrule).toBeNull();
 	});
 });
+
+describe('moving only the start time', () => {
+	it.each([
+		['22:00', '02:00', '23:00', '03:00'],
+		['20:00', '22:00', '23:00', '01:00'],
+		['22:00', '02:00', '01:00', '05:00'],
+	])('keeps %s–%s as long when it starts at %s', async (startTime, endTime, next, end) => {
+		const id = await create({ title: 'Night', date: '2026-10-14', startTime, endTime });
+		const changed = await change(id, { startTime: next });
+		expect(changed).toMatchObject({
+			output: { event: { startTime: next, endTime: end }, before: { startTime, endTime } },
+		});
+	});
+});

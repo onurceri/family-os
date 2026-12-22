@@ -48,8 +48,9 @@ export const oauthCleanup = defineJob({
 	maxAttempts: 3,
 	async handle(ctx) {
 		const now = ctx.clock.now();
-		await cleanupExpired(ctx.db, now);
+		// The next run first, so a failing one never ends the chain.
 		await scheduleOAuthCleanup(ctx, now + DAY_MS);
+		await cleanupExpired(ctx.db, now);
 	},
 });
 

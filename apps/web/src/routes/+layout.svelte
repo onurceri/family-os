@@ -39,7 +39,7 @@
 	} from '#lib/nav.js';
 	import NoAccess from '#lib/NoAccess.svelte';
 	import { OPEN, pageAccess } from '#lib/page-access.js';
-	import { connectRealtime, onEvent, onReconnect } from '#lib/realtime.js';
+	import { connectRealtime, onEvent, onReconnect, onSessionDoubt } from '#lib/realtime.js';
 	import { onExtensionsChanged } from '#lib/server-changes.js';
 	import { accessBook } from '#lib/access.svelte.js';
 	import { session } from '#lib/session.svelte.js';
@@ -499,38 +499,60 @@
 			const disconnect = connectRealtime();
 			void family.refresh();
 			void pendingRestart.refresh();
-			const off = onEvent('core.member.', () => {
-				void session.refresh();
-				void family.refresh();
-			});
+			// The shell catches up after a reconnect once, below, not once per subscription.
+			const shell = { resync: false };
+			const off = onEvent(
+				'core.member.',
+				() => {
+					void session.refresh();
+					void family.refresh();
+				},
+				shell,
+			);
 			// A role's capabilities changed: what the controls offer follows (me and access).
-			const offRole = onEvent('core.role.', () => void session.refresh());
+			const offRole = onEvent('core.role.', () => void session.refresh(), shell);
 			// Family settings (language, region formats, time zone) changed on another device.
-			const offFamily = onEvent('core.family.', () => void family.refresh());
+			const offFamily = onEvent('core.family.', () => void family.refresh(), shell);
+			const reloadLanguages = () => {
+				void loadLanguages().then(() => setLocale(getLocale(), { force: true }));
+			};
 			// Changes made while the socket was not yet (or no longer) open were missed.
 			const offReconnect = onReconnect(() => {
+				// Reads the member and what they may do, too.
+				void session.refresh();
 				void family.refresh();
 				void pendingRestart.refresh();
-				void appearance.refresh();
-				void awaiting.refresh();
-				void accessBook.load();
-			});
-			// A language pack was installed, updated or removed: reload the list and the active pack.
-			const offLanguages = onEvent('core.languages.', () => {
-				void loadLanguages().then(() => setLocale(getLocale(), { force: true }));
-				void family.refresh();
-			});
-			// A theme was installed, removed or chosen (here or on another device).
-			const offThemes = onEvent('core.themes.', () => {
 				void appearance.loadThemes();
 				void appearance.refresh();
+				void awaiting.refresh();
+				reloadLanguages();
+				void refreshBadges();
 			});
+			const offDoubt = onSessionDoubt(() => void session.refresh());
+			// A language pack was installed, updated or removed: reload the list and the active pack.
+			const offLanguages = onEvent(
+				'core.languages.',
+				() => {
+					reloadLanguages();
+					void family.refresh();
+				},
+				shell,
+			);
+			// A theme was installed, removed or chosen (here or on another device).
+			const offThemes = onEvent(
+				'core.themes.',
+				() => {
+					void appearance.loadThemes();
+					void appearance.refresh();
+				},
+				shell,
+			);
 			// An extension turned on or off changes navigation and capabilities everywhere.
-			const offFeatures = onEvent('core.features.', () => void session.refresh());
+			const offFeatures = onEvent('core.features.', () => void session.refresh(), shell);
 			// Changes to extensions wait for a restart; the shell says so to those who may restart.
-			const offExtensions = onEvent('core.extensions.', () => void pendingRestart.refresh());
+			const offExtensions = onEvent('core.extensions.', () => void pendingRestart.refresh(), shell);
 			// This device's photo switch changed (in Settings, on another device): me says it.
-			const offDevice = onEvent('core.device.', () => void session.refresh());
+			const offDevice = onEvent('core.device.', () => void session.refresh(), shell);
 			// The server restarted with other extensions: this page still runs the old ones. Reloading
 			// is the person's choice, so nothing they are typing is lost.
 			const offChanged = onExtensionsChanged(() =>
@@ -542,22 +564,31 @@
 			);
 			// What the member's own changes wait on: marked where the change was made.
 			let awaitTimer: ReturnType<typeof setTimeout> | undefined;
-			const offAwaiting = onEvent('core.draft.', () => {
-				clearTimeout(awaitTimer);
-				awaitTimer = setTimeout(() => void awaiting.refresh(), 300);
-			});
+			const offAwaiting = onEvent(
+				'core.draft.',
+				() => {
+					clearTimeout(awaitTimer);
+					awaitTimer = setTimeout(() => void awaiting.refresh(), 300);
+				},
+				shell,
+			);
 			// Nav badges (e.g. suggestions waiting in Quick add) refresh after any change, debounced.
 			void refreshBadges();
 			let timer: ReturnType<typeof setTimeout> | undefined;
-			const offBadges = onEvent('', () => {
-				clearTimeout(timer);
-				timer = setTimeout(() => void refreshBadges(), 400);
-			});
+			const offBadges = onEvent(
+				'',
+				() => {
+					clearTimeout(timer);
+					timer = setTimeout(() => void refreshBadges(), 400);
+				},
+				shell,
+			);
 			return () => {
 				off();
 				offRole();
 				offFamily();
 				offReconnect();
+				offDoubt();
 				offLanguages();
 				offThemes();
 				offFeatures();
@@ -748,7 +779,12 @@
 			     indicator only shows if this takes long. -->
 			<LoadingMark />
 		{:else if session.status === 'offline'}
-			<p class="text-destructive">{t('error_generic')}</p>
+			<div class="grid justify-items-start gap-3">
+				<p class="text-destructive">{t('error_generic')}</p>
+				<Button variant="outline" onclick={() => void session.refresh()}
+					>{t('boot_failed_retry')}</Button
+				>
+			</div>
 		{:else if path === signedOutPage}
 			{@render routed()}
 		{/if}

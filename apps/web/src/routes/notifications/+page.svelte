@@ -39,8 +39,19 @@
 			<p class="text-attention font-semibold" role="alert">{t('error_generic')}</p>
 		{/if}
 
+		{#if notifications.loadFailed}
+			<div class="grid justify-items-start gap-3">
+				<p class="text-attention font-semibold" role="alert">{t('error_generic')}</p>
+				<Button variant="outline" onclick={() => notifications.load(50)}
+					>{t('boot_failed_retry')}</Button
+				>
+			</div>
+		{/if}
+
 		{#if notifications.items.length === 0}
-			<p class="text-ink-soft max-w-prose px-1">{t('notifications_empty')}</p>
+			{#if notifications.loaded && !notifications.loadFailed}
+				<p class="text-ink-soft max-w-prose px-1">{t('notifications_empty')}</p>
+			{/if}
 		{:else}
 			<Section label={t('notifications_recent')}>
 				<Card rows>

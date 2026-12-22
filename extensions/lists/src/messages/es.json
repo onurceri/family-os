@@ -60,6 +60,7 @@
 	"completed_next": "Hecho. Siguiente: {{date}}",
 	"reopened": "De nuevo en la lista",
 	"undo": "Deshacer",
+	"undo_failed": "Ya no se puede deshacer.",
 	"no_tasks": "Nada pendiente todavía.",
 	"no_tasks_hint": "Apunta lo que hay que hacer y todos podrán verlo y marcarlo.",
 	"edit_task": "Editar tarea",

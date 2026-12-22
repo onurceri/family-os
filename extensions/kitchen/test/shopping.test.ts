@@ -62,6 +62,29 @@ describe('ingredients to the shopping list', () => {
 		]);
 	});
 
+	it('keeps both amounts of a product on two lines', async () => {
+		const r = await applied<Recipe>(
+			k,
+			'kitchen.createRecipe',
+			{ title: 'Pie', ingredients: ['200 g flour', '1 egg', '2 tbsp flour', '1 egg'] },
+			admin.actor,
+		);
+		const add = () =>
+			applied(
+				k,
+				'kitchen.addIngredientsToShopping',
+				{ recipeId: r.id, lines: r.ingredients },
+				admin.actor,
+			);
+		await add();
+		await add();
+		const items = await shoppingItems();
+		expect(Object.fromEntries(items.map((i) => [i.title, i.quantity]))).toEqual({
+			Flour: '200 g + 2 tbsp',
+			Egg: '1 + 1',
+		});
+	});
+
 	it('matches an item already on the list instead of adding it again', async () => {
 		const r = await addRecipe();
 		await applied(k, 'lists.addShoppingItems', { items: [{ title: 'onion' }] }, admin.actor);

@@ -23,6 +23,7 @@ import {
 	UpdateSubscriptionInputSchema,
 } from '../contract/index.ts';
 import { calendarManage, subscriptionChanged } from './capabilities.ts';
+import { assertNewMembers } from './event-state.ts';
 import { NotCalendarError, parseCalendar, TooManyEventsError } from './ical-import.ts';
 import { scheduleReminder } from './reminders.ts';
 import {
@@ -191,7 +192,7 @@ export const updateSubscription = defineAction({
 			: 'A calendar’s address is a secret; the person changes it in FamilyOS.',
 	async run(uow, input) {
 		const current = await loadSubscription(uow.db, input.id);
-		await assertActiveMembers(uow, input.memberIds ?? [], 'memberIds');
+		await assertNewMembers(uow, input.memberIds ?? [], JSON.parse(current.member_ids) as string[]);
 		const set: Partial<SubscriptionRow> = { updated_at: uow.clock.now() };
 		if (input.name !== undefined) set.name = input.name;
 		if (input.color !== undefined) set.color = input.color;
@@ -372,6 +373,8 @@ export const refreshJob = defineJob({
 		// Removed since: the chain of refreshes ends here.
 		if (!sub) return;
 		const now = ctx.clock.now();
+		// The next refresh first, so a failing one never ends the chain.
+		await scheduleNext((job, payload, o) => ctx.enqueue(job, payload, o), sub.id, now);
 		const log = ctx.logger.child({ subscription: sub.id, host: sub.url_host });
 		// The write and its entry in the change log are one transaction, as for an action.
 		const record = (set: Partial<SubscriptionRow>) =>
@@ -462,7 +465,6 @@ export const refreshJob = defineJob({
 			log.warn({ code }, 'calendar subscription refresh failed');
 			await record({ last_error: code });
 		}
-		await scheduleNext((job, payload, o) => ctx.enqueue(job, payload, o), sub.id, now);
 	},
 });
 

@@ -56,6 +56,7 @@
 	"completed_next": "Klaar. Volgende: {{date}}",
 	"reopened": "Weer op de lijst",
 	"undo": "Ongedaan maken",
+	"undo_failed": "Dat kan niet meer ongedaan worden gemaakt.",
 	"no_tasks": "Nog niets te doen.",
 	"no_tasks_hint": "Schrijf op wat er moet gebeuren, dan kan iedereen het zien en afvinken.",
 	"edit_task": "Taak bewerken",

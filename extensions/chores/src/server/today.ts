@@ -3,13 +3,15 @@ import { dayBounds, todayIn } from '@famos/time';
 import { z } from 'zod';
 import { TodayByMemberSchema, type TodayChores } from '../contract/index.ts';
 import { choresView } from './capabilities.ts';
+import { holderOf } from './rotation.ts';
+import { turnOrders } from './shared.ts';
 import { tables } from './store.ts';
 
 /**
  * Today's chores per person, for the rings on Today and on displays. A chore counts for today when
  * it is due today or late (open, for whoever is up now), or when it was done today (for whoever's
- * turn it was). "Today" is the family's day, in the family time zone. A chore held by someone who
- * is no longer in the family counts for anyone. Only people with something today are listed, in
+ * turn it was). "Today" is the family's day, in the family time zone. A turn held by someone who
+ * is no longer in the family counts for who stands in, or for anyone. Only people with something today are listed, in
  * the family's order, and anyone last; an empty list means nothing today.
  */
 export async function todayByMember(
@@ -24,7 +26,7 @@ export async function todayByMember(
 	const [open, done] = await Promise.all([
 		t
 			.selectFrom('chores_chores')
-			.select('assignee_id')
+			.select(['id', 'assignee_id'])
 			.where('archived_at', 'is', null)
 			.where('next_due', 'is not', null)
 			.where('next_due', '<=', today)
@@ -50,7 +52,11 @@ export async function todayByMember(
 		if (isDone) entry.done++;
 		counts.set(key, entry);
 	};
-	for (const row of open) add(row.assignee_id, false);
+	const orders = await turnOrders(
+		db,
+		open.map((c) => c.id),
+	);
+	for (const row of open) add(holderOf(row.assignee_id, orders.get(row.id) ?? [], known), false);
 	for (const row of done) add(row.prev_assignee_id, true);
 
 	const order: (string | null)[] = [...members.map((m) => m.id), null];

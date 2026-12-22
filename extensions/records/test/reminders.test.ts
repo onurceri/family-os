@@ -40,6 +40,14 @@ async function advanceTo(ms: number) {
 const sent = () => channel.sent.filter((s) => s.message.title.includes('obligation_due_title'));
 
 describe('obligation reminders', () => {
+	it('treats a removed assignee as nobody assigned', async () => {
+		await add({ assigneeId: bob.id, leadDays: 0 });
+		await k.runner.invoke('core.archiveMember', { memberId: bob.id }, ann.actor);
+		await advanceTo(at('2026-10-30', '09:00'));
+		expect(sent().map((s) => s.memberId)).toContain(ann.id);
+		expect(sent().map((s) => s.memberId)).not.toContain(bob.id);
+	});
+
 	it('says a lapsing date ends rather than is due', async () => {
 		await add({ assigneeId: bob.id, leadDays: 14, lapses: true });
 		await advanceTo(at('2026-10-16', '09:00'));

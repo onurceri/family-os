@@ -222,11 +222,17 @@
 		// Answers arrive over the WebSocket for this member only; polling below covers a dropped one.
 		return app.onEvent('assistant.', (name, payload) => {
 			const event = payload as {
-				threadId: string;
+				threadId?: string;
 				messageId: string;
 				text?: string;
 				reset?: boolean;
 			};
+			// The live connection is back: whatever was said meanwhile was missed.
+			if (event.threadId === undefined) {
+				if (current) void refresh(current);
+				void refreshThreads();
+				return;
+			}
 			if (event.threadId !== current) return;
 			if (name === 'assistant.delta')
 				streams = reduceStream(streams, {

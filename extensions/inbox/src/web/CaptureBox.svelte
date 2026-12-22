@@ -7,6 +7,7 @@
 	import { type FileChoice, sendItem } from './data.js';
 	import FileTargetPicker from './FileTargetPicker.svelte';
 	import { useInbox } from './i18n.js';
+	import { createMicrophone } from './microphone.js';
 	import { addFiles, dragHasFiles } from './ways.js';
 
 	/**
@@ -19,12 +20,15 @@
 		id = 'quick-add-text',
 		compact = false,
 		hero = false,
+		dirty = $bindable(false),
 	}: {
 		onsent: (item: InboxItem) => void;
 		/** The id of the text area, so a button elsewhere can focus it. */
 		id?: string;
 		compact?: boolean;
 		hero?: boolean;
+		/** Out: something is typed, attached or being recorded that closing would lose. */
+		dirty?: boolean;
 	} = $props();
 	const { app, t } = useInbox();
 
@@ -98,6 +102,7 @@
 	let recorder: MediaRecorder | null = null;
 	let stream: MediaStream | null = null;
 	let ticker: ReturnType<typeof setInterval> | undefined;
+	const microphone = createMicrophone(() => navigator.mediaDevices.getUserMedia({ audio: true }));
 
 	function releaseMicrophone() {
 		clearInterval(ticker);
@@ -113,7 +118,10 @@
 			return;
 		}
 		try {
-			stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+			const opened = await microphone.open();
+			// Already asking, or the box is gone by now.
+			if (!opened) return;
+			stream = opened;
 			const chunks: Blob[] = [];
 			const next = new MediaRecorder(stream);
 			recorder = next;
@@ -138,7 +146,8 @@
 		}
 	}
 	onDestroy(() => {
-		if (recording) releaseMicrophone();
+		microphone.close();
+		releaseMicrophone();
 	});
 
 	const clock = $derived(`${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`);
@@ -146,6 +155,9 @@
 	const TEXT_MAX = 20000;
 	const over = $derived(lengthState(text, TEXT_MAX).over);
 	const ready = $derived(!empty && !recording && !over);
+	$effect(() => {
+		dirty = !empty || recording;
+	});
 	const sendLabel = $derived(fileTo && files.length > 0 ? t('share_file') : t('send'));
 
 	async function send(event: SubmitEvent) {

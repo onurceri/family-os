@@ -68,9 +68,9 @@ test('Email: connect a mailbox, allow a sender, check now and see the mail in Qu
 
 	await page.getByTestId('email-check-now').click();
 	await expect(
-		page.getByText('1 messages from unknown senders are waiting in the mailbox'),
+		page.getByText('1 message from unknown senders is waiting in the mailbox'),
 	).toBeVisible({ timeout: 30_000 });
-	await expect(page.getByText('1 mails added to Quick add so far')).toBeVisible();
+	await expect(page.getByText('1 mail added to Quick add so far')).toBeVisible();
 
 	await capturesRead(page);
 	await page.goto('/add');

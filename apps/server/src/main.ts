@@ -127,6 +127,8 @@ async function serveCommand(distrust: DistrustResult) {
 	/** `finishRequests`: answer requests in flight first (a restart asked through the API). */
 	const stops: ((finishRequests: boolean) => void | Promise<void>)[] = [];
 	if (config.roles.worker) {
+		// Changes made through the API happen in another process, which this one does not hear.
+		if (!config.roles.api) kernel.followOtherProcesses();
 		kernel.worker.start();
 		stops.push(startScheduler(runtime));
 		// Polls while a bot token is saved (also one saved later) and sleeps otherwise.
@@ -232,7 +234,11 @@ async function serveCommand(distrust: DistrustResult) {
 		if (stopping) return;
 		stopping = true;
 		logger.info({ signal }, code === RESTART_EXIT_CODE ? 'restarting' : 'shutting down');
+		// The jobs are interrupted while everything else stops, not after it: together they have
+		// to fit in the time Docker gives a container.
+		const jobs = kernel.worker.stop();
 		for (const stop of stops.reverse()) await stop(code === RESTART_EXIT_CODE);
+		await jobs;
 		await runtime.close();
 		process.exit(code);
 	};

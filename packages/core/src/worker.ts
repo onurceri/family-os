@@ -12,11 +12,20 @@ export interface WorkerOptions {
 	 * plus this, and its retry is not scheduled before the first attempt has stopped or this has passed.
 	 */
 	abortGraceMs?: number;
+	/**
+	 * How long `stop` waits for the jobs in progress before handing them back to the queue. With
+	 * the rest of the shutdown it has to fit in the 10 s Docker gives a container to stop.
+	 */
+	stopGraceMs?: number;
 }
 
 export interface Worker {
 	start(): void;
-	/** Stops polling and waits for the jobs in progress, if any. */
+	/**
+	 * Stops polling, aborts the jobs in progress and waits a bounded time for them. A job cut
+	 * short goes back to the queue without counting the attempt. Calling it again waits for the
+	 * same stop.
+	 */
 	stop(): Promise<void>;
 	/** Wakes the loop immediately (called after a commit that enqueued jobs). */
 	wake(): void;
@@ -28,6 +37,15 @@ const LANES: readonly JobLane[] = ['default', 'long'];
 
 /** The time a handler gets to stop once its timeout aborted it. */
 const ABORT_GRACE_MS = 30_000;
+const STOP_GRACE_MS = 5_000;
+
+/** The abort reason of a job interrupted because the worker stops. */
+class WorkerStoppedError extends Error {
+	constructor() {
+		super('The server is shutting down');
+		this.name = 'WorkerStoppedError';
+	}
+}
 
 class JobTimeoutError extends Error {
 	constructor(name: string, ms: number) {
@@ -63,6 +81,8 @@ export function createWorker(deps: {
 	logger: Logger;
 	/** Jobs of turned-off extensions stay queued until it is turned on again. */
 	isOn?: (extensionId: string) => boolean;
+	/** Runs before each look for a job, so cached settings can follow what others wrote. */
+	beforeStep?: () => Promise<void>;
 	options?: WorkerOptions;
 }): Worker {
 	const { queue, registry, clock } = deps;
@@ -72,9 +92,23 @@ export function createWorker(deps: {
 	const defs = [...registry.jobs.values()];
 	const abortGraceMs = deps.options?.abortGraceMs ?? ABORT_GRACE_MS;
 	const leaseOf = (name: string) => (registry.jobs.get(name)?.timeoutMs ?? 60_000) + abortGraceMs;
+	const stopGraceMs = deps.options?.stopGraceMs ?? STOP_GRACE_MS;
 	const namesOf = (lane: JobLane) => defs.filter((j) => j.lane === lane).map((j) => j.name);
 
+	interface InFlight {
+		readonly id: string;
+		readonly controller: AbortController;
+		readonly done: Promise<void>;
+		/** When the job timed out: what to record if the stop cannot wait for its handler. */
+		timedOut?: { message: string; retryAt: number };
+		/** The stop gave up on it and settled the job in the queue itself. */
+		abandoned: boolean;
+	}
+	const inFlight = new Set<InFlight>();
+
 	let running = false;
+	let stopping = false;
+	let stopped: Promise<void> | undefined;
 	let lastRecover = 0;
 
 	async function recoverIfDue() {
@@ -87,11 +121,17 @@ export function createWorker(deps: {
 	/** Runs one job of a lane if available. Returns false when the lane had nothing due. */
 	async function step(lane: JobLane): Promise<boolean> {
 		await recoverIfDue();
+		await deps.beforeStep?.();
 		const isOn = deps.isOn ?? (() => true);
 		const active = namesOf(lane).filter((name) => isOn(ownerOf(name)));
 		if (active.length === 0) return false;
 		const job = await queue.claim(active, leaseOf);
 		if (!job) return false;
+		// Claimed while the stop began: handed back before it starts.
+		if (stopping) {
+			await queue.release(job.id);
+			return false;
+		}
 
 		const def = registry.jobs.get(job.name);
 		const log = logger.child({ job: job.name, jobId: job.id, attempt: job.attempt });
@@ -102,6 +142,16 @@ export function createWorker(deps: {
 		let timeout: ReturnType<typeof setTimeout> | undefined;
 		const controller = new AbortController();
 		let attempt: Promise<void> | undefined;
+		let finished!: () => void;
+		const current: InFlight = {
+			id: job.id,
+			controller,
+			done: new Promise<void>((resolve) => {
+				finished = resolve;
+			}),
+			abandoned: false,
+		};
+		inFlight.add(current);
 		try {
 			const payload = def.payload.parse(job.payload);
 			attempt = def.handle(deps.ctxFor(job.name, controller.signal), payload, {
@@ -119,21 +169,34 @@ export function createWorker(deps: {
 					);
 				}),
 			]);
+			if (current.abandoned) return true;
 			await queue.complete(job.id);
 			log.debug({}, 'job succeeded');
 		} catch (error) {
+			if (current.abandoned) return true;
+			// A timeout that came first keeps its own reason, and counts.
+			if (controller.signal.reason instanceof WorkerStoppedError) {
+				await queue.release(job.id);
+				log.info({}, 'job interrupted by shutdown; it runs again');
+				return true;
+			}
+			const message = error instanceof Error ? error.message : String(error);
+			const retryAt = () => clock.now() + def.backoff(job.attempt);
 			if (error instanceof JobTimeoutError && attempt) {
+				current.timedOut = { message, retryAt: retryAt() };
 				controller.abort(error);
 				// The retry waits for the first attempt to stop, so two never write side by side; a
 				// handler that ignores the signal is given up on when its lease would run out.
-				const stopped = await settledWithin(attempt, abortGraceMs);
-				if (!stopped) log.warn({}, 'a timed out job did not stop; retrying anyway');
+				const settled = await settledWithin(attempt, abortGraceMs);
+				if (current.abandoned) return true;
+				if (!settled) log.warn({}, 'a timed out job did not stop; retrying anyway');
 			}
-			const message = error instanceof Error ? error.message : String(error);
-			const state = await queue.fail(job.id, message, clock.now() + def.backoff(job.attempt));
+			const state = await queue.fail(job.id, message, retryAt());
 			log[state === 'dead' ? 'error' : 'warn']({ err: error, state }, 'job failed');
 		} finally {
 			clearTimeout(timeout);
+			inFlight.delete(current);
+			finished();
 		}
 		return true;
 	}
@@ -188,16 +251,42 @@ export function createWorker(deps: {
 
 	const loops = LANES.map(createLoop);
 
+	async function halt() {
+		running = false;
+		stopping = true;
+		for (const job of inFlight) job.controller.abort(new WorkerStoppedError());
+		const settled = await settledWithin(
+			Promise.all([...loops.map((l) => l.stop()), ...[...inFlight].map((job) => job.done)]),
+			stopGraceMs,
+		);
+		if (settled) return;
+		// Their handlers ignore the signal: the queue is settled for them, and nothing they do
+		// from here on is recorded. The database closes under them, which fails their writes.
+		for (const job of inFlight) {
+			job.abandoned = true;
+			logger.warn({ jobId: job.id }, 'a job did not stop in time for the shutdown');
+			try {
+				if (job.timedOut) await queue.fail(job.id, job.timedOut.message, job.timedOut.retryAt);
+				else await queue.release(job.id);
+			} catch (error) {
+				// Its lease runs out later and recovers it.
+				logger.error({ err: error, jobId: job.id }, 'handing back a job failed');
+			}
+		}
+	}
+
 	return {
 		start() {
 			if (running) return;
 			running = true;
+			stopping = false;
+			stopped = undefined;
 			logger.info({ jobs: defs.map((j) => j.name) }, 'worker started');
 			for (const l of loops) l.start();
 		},
-		async stop() {
-			running = false;
-			await Promise.all(loops.map((l) => l.stop()));
+		stop() {
+			stopped ??= halt();
+			return stopped;
 		},
 		wake() {
 			if (!running) return;

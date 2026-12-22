@@ -239,15 +239,11 @@ export function fromThisDateForm(
 	return { ...onDate(form, nextDate), byDay: days };
 }
 
-/** Keeps the end time after the start when the start moves (same duration). */
+/** Moves the end with the start (same duration), past midnight if need be. */
 export function shiftEnd(previousStart: string, nextStart: string, end: string): string {
-	if (!previousStart || !nextStart || !end) return end;
-	const base = Temporal.PlainDate.from('2000-01-01');
-	const minutes = (t: string) => base.toPlainDateTime(Temporal.PlainTime.from(t));
-	const duration = minutes(previousStart).until(minutes(end));
-	if (duration.sign <= 0) return end;
-	const shifted = minutes(nextStart).add(duration);
-	return shifted.toPlainDate().equals(base)
-		? shifted.toPlainTime().toString().slice(0, 5)
-		: '23:59';
+	if (!previousStart || !nextStart || !end || end === previousStart) return end;
+	const time = (t: string) => Temporal.PlainTime.from(t);
+	// A plain time wraps at midnight, so an end earlier than the start is on the next day.
+	const length = time(previousStart).until(time(end));
+	return time(nextStart).add(length).toString().slice(0, 5);
 }
