@@ -202,7 +202,7 @@ export async function createBackup(
 			for (const { name, option, filter } of OPTIONAL_DIRS) {
 				const dir = options[option];
 				if (!dir) continue;
-				if (dir.replace(/\/+$/, '').split('/').at(-1) !== name)
+				if (basename(dir) !== name)
 					throw new Error(`${option} must be named "${name}", got ${dir}`);
 				await mkdir(dir, { recursive: true });
 				await tar.r(
@@ -228,7 +228,7 @@ export async function createBackup(
 
 /** The files directory is archived under its own basename, which must be `files`. */
 function relativeFilesEntry(filesDir: string): string {
-	const name = filesDir.replace(/\/+$/, '').split('/').at(-1);
+	const name = basename(filesDir);
 	if (name !== 'files') throw new Error(`filesDir must be named "files", got ${filesDir}`);
 	return name;
 }
