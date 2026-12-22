@@ -58,7 +58,8 @@ At the first start after a restore:
 - Connected apps are paused, even on a new server. Admins review them in **Settings → Connected apps** and press **Resume** on trusted ones.
 - Nothing is switched back on: keys, devices, addresses and links made after the backup are gone and must be made again.
 - What was ended after the backup stays ended (revoked app keys, removed devices and members, unlinked Telegram chats), and so does access taken away: a person's role is the narrower of the backup and the day before. Admins get a notification saying what stayed ended.
-- On a new server, only the sign-out and the paused apps happen.
+- Notifications that were waiting to be sent when the backup was made are not sent. Reminders for later still come.
+- On a new server, nothing is there to compare with, so what was ended after the backup is not carried over.
 
 If this step fails, the server does not start; start it again once the cause is fixed.
 
