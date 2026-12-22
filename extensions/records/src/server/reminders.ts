@@ -113,7 +113,10 @@ export const remindJob = defineJob({
 			source: { kind: 'records.obligation', id: row.id },
 			dedupeKey: `obligation:${row.id}:${dueDate}:${stage}`,
 		};
-		if (row.assignee_id) return ctx.notify({ ...request, to: { members: [row.assignee_id] } });
+		// A member removed from the family counts as nobody assigned.
+		const { assignee_id: assignee } = row;
+		if (assignee && (await ctx.family.members()).some((m) => m.id === assignee))
+			return ctx.notify({ ...request, to: { members: [assignee] } });
 		try {
 			await ctx.notify({ ...request, to: { capability: row.audience } });
 		} catch (error) {

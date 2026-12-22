@@ -14,6 +14,8 @@ const NEXT_DAYS = 366;
 
 export interface ChoreTurnsInput {
 	nextDue: string | null;
+	/** The day the repeat gave the open turn, when it was moved for once. */
+	movedFrom?: string | null;
 	recurrence: Recurrence | null;
 	startDate: string;
 	rotation: Rotation;
@@ -63,6 +65,7 @@ export function choreTurns(
 	if (inSpan(first) || (late && compareDates(first, from) < 0 && spanHoldsToday))
 		turns.push({ date: first, people: whose(0), overdue: late });
 	let cursor = late ? today : first;
+	if (chore.movedFrom && compareDates(chore.movedFrom, cursor) > 0) cursor = chore.movedFrom;
 	for (let k = 1; turns.length < MAX_TURNS; k++) {
 		const next = dueAfter(chore.recurrence, chore.startDate, cursor);
 		if (next === null || compareDates(next, to) > 0) break;
@@ -94,7 +97,11 @@ export const choresDigest = defineDigest({
 			.orderBy('next_due')
 			.orderBy('title')
 			.execute();
-		const chores = await choreViews(uow.db, rows, today);
+		const movedFrom = new Map<string, string | null>(rows.map((r) => [r.id, r.moved_from]));
+		const chores = (await choreViews(uow.db, uow.family, rows, today)).map((c) => ({
+			...c,
+			movedFrom: movedFrom.get(c.id) ?? null,
+		}));
 		const itemsIn = (from: string, to: string) =>
 			chores
 				.flatMap((chore) => {

@@ -1,4 +1,9 @@
-import { type DuplicateContext, FamosError, type UnitOfWork } from '@famos/sdk';
+import {
+	assertActiveMembers,
+	type DuplicateContext,
+	FamosError,
+	type UnitOfWork,
+} from '@famos/sdk';
 import { occurrenceDetail } from './occurrences.ts';
 import { type EventRow, effectiveReminder, events, toDetail, type toRow } from './store.ts';
 
@@ -12,6 +17,21 @@ export async function loadEvent(uow: UnitOfWork, id: string) {
 	if (!row) throw new FamosError('not_found', 'Event not found');
 	return row;
 }
+
+/**
+ * Refuses a member id that is new and not an active member. Ids already stored are kept: a member
+ * removed from the family stays on what they were on, and a form sends their id back unseen.
+ */
+export const assertNewMembers = (
+	uow: UnitOfWork,
+	ids: readonly string[],
+	stored: readonly string[],
+) =>
+	assertActiveMembers(
+		uow,
+		ids.filter((id) => !stored.includes(id)),
+		'memberIds',
+	);
 
 /** The title of a live event, for the runner's check that an AI's label names the right one. */
 export const eventTitle = async (ctx: DuplicateContext, { id }: { id: string }) =>

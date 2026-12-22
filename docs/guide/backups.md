@@ -4,6 +4,8 @@ A nightly backup, how to restore it, copies sent elsewhere, and a download.
 
 **Good to know**
 - Nightly at 03:00 by default (`FAMOS_BACKUP_HOUR`, server local time; in the container UTC unless you set `TZ` in `docker-compose.yml`). The last 7 are kept (`FAMOS_BACKUP_KEEP`).
+- A night the server was off is made up within minutes of the next start. A new server writes its first one the same way.
+- If the nightly backup cannot be written (a full disk, say), admins get a notification, at most once a day, and it is tried again after one hour, then two, four, and every six.
 - One more is written before every change to the data (update, installing an extension). The last 3 of these are kept apart from the nightly ones.
 - Backups you start yourself are never deleted automatically.
 - A backup is one `.tar` in `/data/backups`: database, shared files, installed language and theme packs, extensions installed from a file, checksum.

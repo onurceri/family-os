@@ -20,6 +20,7 @@
 
 	let open = $state(false);
 	let ids = $state<string[]>([]);
+	let dirty = $state(false);
 	const feed = new CaptureFeed(app);
 	$effect(() => (open ? feed.start() : undefined));
 
@@ -38,6 +39,7 @@
 	function close() {
 		open = false;
 		ids = [];
+		dirty = false;
 	}
 	function sent(item: InboxItem) {
 		feed.add(item);
@@ -61,18 +63,33 @@
 	<Plus class="size-5" aria-hidden="true" />
 </button>
 
-<SidePanel {open} title={t('title')} onclose={close} closeLabel={t('close')}>
+<SidePanel
+	{open}
+	title={t('title')}
+	onclose={close}
+	closeLabel={t('close')}
+	{dirty}
+	discard={{
+		title: app.t('app:discard_title'),
+		description: app.t('app:discard_hint'),
+		keep: app.t('app:discard_keep'),
+		discard: app.t('app:discard_confirm'),
+	}}
+>
 	<div class="grid content-start gap-5">
-		<CaptureBox onsent={sent} {id} compact />
+		<CaptureBox onsent={sent} {id} compact bind:dirty />
 		<NoAiNote />
 		{#each groups as capture (capture.item.id)}
 			<CaptureGroup {capture} onchanged={() => void feed.load()} />
 		{/each}
-		<a
-			href="/add"
-			onclick={close}
-			class="text-ink-soft hover:text-ink justify-self-start text-sm font-semibold underline underline-offset-4"
-			>{t('open_quick_add')}</a
-		>
+		<!-- Not offered while something is unsent: following it would close the panel and lose it. -->
+		{#if !dirty}
+			<a
+				href="/add"
+				onclick={close}
+				class="text-ink-soft hover:text-ink justify-self-start text-sm font-semibold underline underline-offset-4"
+				>{t('open_quick_add')}</a
+			>
+		{/if}
 	</div>
 </SidePanel>

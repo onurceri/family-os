@@ -1,5 +1,6 @@
-import { type DbExecutor, defineEvent, FamosError, selfOf } from '@famos/sdk';
+import { type DbExecutor, defineEvent, type FamilyReader, FamosError, selfOf } from '@famos/sdk';
 import { type Chore, choreChangedPayload } from '../contract/index.ts';
+import { holderOf } from './rotation.ts';
 import { type ChoreRow, parseRecurrence, tables } from './store.ts';
 
 /** Anything in chores changed (a chore, a completion): the UI reloads. */
@@ -22,22 +23,43 @@ export async function loadChore(db: DbExecutor, id: string): Promise<ChoreRow> {
 	return row;
 }
 
-/** The chores as people see them: assignees in rotation order and who did it last. */
+/** The people still in the family; turns skip everyone else. */
+export const activeIds = async (family: FamilyReader): Promise<Set<string>> =>
+	new Set((await family.members()).map((m) => m.id));
+
+/** The stored turn order of each of these chores. */
+export async function turnOrders(
+	db: DbExecutor,
+	choreIds: readonly string[],
+): Promise<Map<string, string[]>> {
+	const order = new Map<string, string[]>();
+	if (choreIds.length === 0) return order;
+	const people = await tables(db)
+		.selectFrom('chores_assignees')
+		.select(['chore_id', 'member_id'])
+		.where('chore_id', 'in', choreIds)
+		.orderBy('position')
+		.execute();
+	for (const p of people) order.set(p.chore_id, [...(order.get(p.chore_id) ?? []), p.member_id]);
+	return order;
+}
+
+/**
+ * The chores as people see them: assignees in rotation order, whose turn it is (both without those
+ * who left the family) and who did it last.
+ */
 export async function choreViews(
 	db: DbExecutor,
+	family: FamilyReader,
 	rows: readonly ChoreRow[],
 	today: string,
 ): Promise<Chore[]> {
 	if (rows.length === 0) return [];
 	const t = tables(db);
 	const ids = rows.map((r) => r.id);
-	const [people, done] = await Promise.all([
-		t
-			.selectFrom('chores_assignees')
-			.select(['chore_id', 'member_id', 'position'])
-			.where('chore_id', 'in', ids)
-			.orderBy('position')
-			.execute(),
+	const [active, order, done] = await Promise.all([
+		activeIds(family),
+		turnOrders(db, ids),
 		t
 			.selectFrom('chores_completions')
 			.select(['id', 'chore_id', 'member_id', 'done_at'])
@@ -47,8 +69,6 @@ export async function choreViews(
 			.orderBy('id', 'desc')
 			.execute(),
 	]);
-	const order = new Map<string, string[]>();
-	for (const p of people) order.set(p.chore_id, [...(order.get(p.chore_id) ?? []), p.member_id]);
 	const last = new Map<string, { id: string; memberId: string; doneAt: number }>();
 	for (const d of done)
 		if (!last.has(d.chore_id))
@@ -63,8 +83,8 @@ export async function choreViews(
 		nextDue: row.next_due,
 		overdue: row.next_due !== null && row.next_due < today,
 		rotation: row.rotation,
-		assigneeId: row.assignee_id,
-		assigneeIds: order.get(row.id) ?? [],
+		assigneeId: holderOf(row.assignee_id, order.get(row.id) ?? [], active),
+		assigneeIds: (order.get(row.id) ?? []).filter((id) => active.has(id)),
 		points: row.points,
 		lastDone: last.get(row.id) ?? null,
 		createdAt: row.created_at,
@@ -72,6 +92,11 @@ export async function choreViews(
 	}));
 }
 
-export async function choreView(db: DbExecutor, row: ChoreRow, today: string): Promise<Chore> {
-	return (await choreViews(db, [row], today))[0] as Chore;
+export async function choreView(
+	db: DbExecutor,
+	family: FamilyReader,
+	row: ChoreRow,
+	today: string,
+): Promise<Chore> {
+	return (await choreViews(db, family, [row], today))[0] as Chore;
 }

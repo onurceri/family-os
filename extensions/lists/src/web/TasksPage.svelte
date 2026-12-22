@@ -172,7 +172,7 @@
 										task.id,
 										t('label_reopen', { title: task.title }),
 										after?.completionId,
-									).then(load),
+									).then(load, () => app.toast(t('undo_failed'))),
 							},
 				);
 			}

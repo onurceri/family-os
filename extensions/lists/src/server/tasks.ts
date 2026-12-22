@@ -13,12 +13,13 @@ import {
 	type UnitOfWork,
 } from '@famos/sdk';
 import {
+	addDays,
+	compareDates,
 	DAY_MS,
 	formatDate,
 	fromRRule,
 	IsoDateSchema,
 	IsoTimeSchema,
-	nextDate,
 	todayIn,
 	toRRule,
 } from '@famos/time';
@@ -37,6 +38,7 @@ import {
 } from '../contract/index.ts';
 import { api } from './public.ts';
 import { scheduleTaskReminder } from './reminders.ts';
+import { nextTaskDate } from './repeat.ts';
 import { type TaskRow, tables, titleKey, toTask } from './store.ts';
 
 export const taskChanged = defineEvent('lists.task.changed', taskChangedPayload, {
@@ -145,8 +147,30 @@ function replacementFields(row: TaskRow, input: z.infer<typeof TaskInputSchema>,
 	const sameRule =
 		next.rrule !== null &&
 		(next.rrule === row.rrule || (stored !== null && toRRule(stored, null) === next.rrule));
-	if (sameRule && next.due_date === row.due_date) next.rrule_start = row.rrule_start;
+	if (next.due_date === row.due_date && (sameRule || keepsMonthDay(row, stored, next.rrule)))
+		next.rrule_start = row.rrule_start;
 	return next;
+}
+
+/**
+ * Whether a monthly task stands on a short month's last day in place of its own later day (28
+ * February for the 31st): a change of the interval or end must not move the series to the 28th.
+ */
+function keepsMonthDay(
+	row: TaskRow,
+	stored: ReturnType<typeof fromRRule>,
+	rrule: string | null,
+): boolean {
+	const { due_date: due, rrule_start: start } = row;
+	return (
+		stored?.freq === 'monthly' &&
+		rrule !== null &&
+		fromRRule(rrule, 'UTC')?.freq === 'monthly' &&
+		due !== null &&
+		start !== null &&
+		addDays(due, 1).endsWith('-01') &&
+		start.slice(8) > due.slice(8)
+	);
 }
 
 export const addTask = defineAction({
@@ -202,6 +226,7 @@ export const addTask = defineAction({
 		const row = {
 			id: uow.ids.next('task'),
 			...fields(input),
+			replaced_date: null,
 			done_at: null,
 			done_by: null,
 			created_by: memberId(uow.actor),
@@ -286,14 +311,29 @@ export const updateTask = defineAction({
 	},
 	async run(uow, { id, task, onlyThisDate, keepRule }) {
 		const row = await load(uow, id);
-		await assertActiveMembers(uow, [task.assigneeId], 'assigneeId');
+		// Only a new assignee is checked: one removed from the family stays until someone changes it.
+		if (task.assigneeId !== row.assignee_id)
+			await assertActiveMembers(uow, [task.assigneeId], 'assigneeId');
 		// Only this one: the due date moves, the repeat and its start stay as they are.
 		const whole = replacementFields(row, task, keepRule);
 		const { rrule: _rule, rrule_start: _start, ...details } = whole;
+		// The turn moved away from is kept, so completing comes after it even when moved earlier; a
+		// change of the date or rule from now on forgets it.
 		const patch =
 			onlyThisDate && row.rrule
-				? { ...details, due_date: onlyThisDate, due_time: task.dueTime ?? null }
-				: whole;
+				? {
+						...details,
+						due_date: onlyThisDate,
+						due_time: task.dueTime ?? null,
+						replaced_date: row.replaced_date ?? row.due_date,
+					}
+				: {
+						...whole,
+						replaced_date:
+							whole.due_date === row.due_date && whole.rrule === row.rrule
+								? row.replaced_date
+								: null,
+					};
 		await tables(uow.db)
 			.updateTable('lists_tasks')
 			.set({ ...patch, updated_at: uow.clock.now() })
@@ -376,7 +416,8 @@ export const changeTask = defineAction({
 	},
 	async run(uow, { id, label: _label, ...change }) {
 		const row = await load(uow, id);
-		await assertActiveMembers(uow, [change.assigneeId], 'assigneeId');
+		if (change.assigneeId !== row.assignee_id)
+			await assertActiveMembers(uow, [change.assigneeId], 'assigneeId');
 		const dueDate = change.dueDate !== undefined ? change.dueDate : row.due_date;
 		const dueTime = change.dueTime !== undefined ? change.dueTime : row.due_time;
 		if (dueTime && !dueDate) throw new FamosError('bad_request', 'A due time needs a due date');
@@ -396,7 +437,10 @@ export const changeTask = defineAction({
 			before.dueDate = row.due_date;
 			patch.due_date = change.dueDate;
 			// A repeating task restarts its rule from the new date.
-			if (row.rrule && change.dueDate !== row.due_date) patch.rrule_start = change.dueDate;
+			if (row.rrule && change.dueDate !== row.due_date) {
+				patch.rrule_start = change.dueDate;
+				patch.replaced_date = null;
+			}
 		}
 		if (change.dueTime !== undefined || (change.dueDate === null && row.due_time)) {
 			before.dueTime = row.due_time;
@@ -478,6 +522,7 @@ export const completeTask = defineAction({
 				id: completionId,
 				task_id: id,
 				due_date: row.due_date,
+				replaced_date: row.replaced_date,
 				done_at: now,
 				done_by: by,
 			})
@@ -487,13 +532,16 @@ export const completeTask = defineAction({
 			// Missed occurrences are skipped: the next one comes after today (or after the due date
 			// when completed early), so chores never pile up.
 			const today = todayIn((await uow.family.settings()).timeZone, now);
-			const after = row.due_date > today ? row.due_date : today;
-			next = nextDate({ date: row.rrule_start, rrule: row.rrule }, after);
+			// A turn moved earlier still stands for the date it replaced.
+			const after = [row.due_date, today, row.replaced_date ?? today].sort(compareDates).at(-1);
+			next = nextTaskDate(row.rrule_start, row.rrule, after as string);
 		}
 		await tables(uow.db)
 			.updateTable('lists_tasks')
 			.set(
-				next ? { due_date: next, updated_at: now } : { done_at: now, done_by: by, updated_at: now },
+				next
+					? { due_date: next, replaced_date: null, updated_at: now }
+					: { done_at: now, done_by: by, updated_at: now },
 			)
 			.where('id', '=', id)
 			.execute();
@@ -552,7 +600,13 @@ export const reopenTask = defineAction({
 		if (newest?.id === last.id) {
 			await db
 				.updateTable('lists_tasks')
-				.set({ done_at: null, done_by: null, due_date: last.due_date, updated_at: uow.clock.now() })
+				.set({
+					done_at: null,
+					done_by: null,
+					due_date: last.due_date,
+					replaced_date: last.replaced_date,
+					updated_at: uow.clock.now(),
+				})
 				.where('id', '=', id)
 				.execute();
 			await scheduleReminder(uow, id);

@@ -50,9 +50,12 @@ async function openChores(ctx: MentionContext) {
 		.select(['chore_id', 'member_id'])
 		.orderBy('position')
 		.execute();
+	const active = new Set(ctx.members.map((m) => m.id));
 	return rows.map((r) => ({
 		...r,
-		memberIds: order.filter((o) => o.chore_id === r.id).map((o) => o.member_id),
+		memberIds: order
+			.filter((o) => o.chore_id === r.id && active.has(o.member_id))
+			.map((o) => o.member_id),
 	}));
 }
 type OpenChore = Awaited<ReturnType<typeof openChores>>[number];

@@ -188,19 +188,20 @@ export const setCollectors = defineAction({
 	requires: choresRewardsManage.id,
 	approval: 'ai',
 	async run(uow, { memberIds }) {
-		await assertActiveMembers(uow, memberIds, 'memberIds');
 		const t = tables(uow.db);
-		await t
-			.deleteFrom('chores_collectors')
-			.where('member_id', 'not in', [...memberIds, ''])
-			.execute();
 		const have = new Set(
 			(await t.selectFrom('chores_collectors').select('member_id').execute()).map(
 				(r) => r.member_id,
 			),
 		);
-		const now = uow.clock.now();
 		const fresh = memberIds.filter((id) => !have.has(id));
+		// Someone already collecting may have left the family since; only who is added has to be in it.
+		await assertActiveMembers(uow, fresh, 'memberIds');
+		await t
+			.deleteFrom('chores_collectors')
+			.where('member_id', 'not in', [...memberIds, ''])
+			.execute();
+		const now = uow.clock.now();
 		if (fresh.length > 0)
 			await t
 				.insertInto('chores_collectors')
@@ -257,15 +258,20 @@ export const updateReward = defineAction({
 	requires: choresRewardsManage.id,
 	approval: 'ai',
 	async run(uow, { id, reward }) {
-		await assertActiveMembers(uow, reward.memberIds, 'memberIds');
 		const t = tables(uow.db);
 		const found = await t
 			.selectFrom('chores_rewards')
-			.select('id')
+			.select(['id', 'member_ids'])
 			.where('id', '=', id)
 			.where('archived_at', 'is', null)
 			.executeTakeFirst();
 		if (!found) throw new FamosError('not_found', 'Reward not found');
+		const listed = found.member_ids ? (JSON.parse(found.member_ids) as string[]) : [];
+		await assertActiveMembers(
+			uow,
+			reward.memberIds.filter((m) => !listed.includes(m)),
+			'memberIds',
+		);
 		await t
 			.updateTable('chores_rewards')
 			.set({
@@ -334,9 +340,10 @@ export const setPoints = defineAction({
 	approval: { unless: 'chores.edit' },
 	async run(uow, { id, points }) {
 		await loadChore(uow.db, id);
+		// `updated_at` stays: the planned due reminder is good only for the value it was planned with.
 		await tables(uow.db)
 			.updateTable('chores_chores')
-			.set({ points: points || null, updated_at: uow.clock.now() })
+			.set({ points: points || null })
 			.where('id', '=', id)
 			.execute();
 		uow.emit(choresChanged, { choreId: id });

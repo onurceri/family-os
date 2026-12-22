@@ -12,6 +12,7 @@ import {
 } from '../contract/index.ts';
 import { calendarEdit, eventChanged } from './capabilities.ts';
 import {
+	assertNewMembers,
 	eventAsItIs,
 	eventFieldsChanged,
 	eventTitle,
@@ -160,7 +161,7 @@ export const updateEvent = defineAction({
 	async run(uow, { id, event: whole, occurrence: rawOccurrence, scope, keepRule }) {
 		const row = await loadEvent(uow, id);
 		const event = eventFromReplace(whole);
-		await assertActiveMembers(uow, event.memberIds ?? [], 'memberIds');
+		await assertNewMembers(uow, event.memberIds ?? [], JSON.parse(row.member_ids) as string[]);
 		const { timeZone } = await uow.family.settings();
 		const now = uow.clock.now();
 		if (scope && rawOccurrence && row.rrule) {
@@ -230,7 +231,7 @@ export const updateEvent = defineAction({
 						key !== null && (row.all_day ? key >= occurrence : Number(key) >= Number(occurrence));
 					const linked = await events(uow.db)
 						.selectFrom('calendar_events')
-						.select(['id', 'recurrence_key'])
+						.select(['id', 'recurrence_key', 'deleted_at'])
 						.where('series_id', '=', id)
 						.execute();
 					for (const moved of linked.filter((m) => isLater(m.recurrence_key))) {
@@ -239,6 +240,10 @@ export const updateEvent = defineAction({
 							.set({ series_id: created.id, updated_at: now })
 							.where('id', '=', moved.id)
 							.execute();
+						if (moved.deleted_at !== null) continue;
+						// The new `updated_at` drops the reminder planned before.
+						await planReminder(uow, await loadEvent(uow, moved.id), now);
+						uow.emit(eventChanged, { eventId: moved.id });
 					}
 				}
 				await ensureTags(uow.db, tagsOf(created.tags), now);
@@ -413,6 +418,7 @@ export const restoreEvent = defineAction({
 					.set({ deleted_at: null, updated_at: now })
 					.where('id', '=', m.id)
 					.execute();
+				await planReminder(uow, await loadEvent(uow, m.id), now);
 				await uow.ai.reindex(EVENT_KIND, m.id);
 				uow.emit(eventChanged, { eventId: m.id });
 			}

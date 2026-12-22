@@ -134,12 +134,38 @@ export async function storeError(
 	now: number,
 	error: FamosError,
 ): Promise<void> {
-	await insert(db, request, actionId, now, ERROR_HTTP_STATUS[error.code], {
-		code: error.code,
-		message: error.message,
-		details: error.details,
-	});
+	await insert(db, request, actionId, now, ERROR_HTTP_STATUS[error.code], errorBody(error));
 }
+
+/**
+ * Replaces the stored answer when what the caller was told differs from what the action's own
+ * transaction stored: a suggestion applied at once, or refused, right after it was made.
+ */
+export async function replaceResult(
+	db: DbExecutor,
+	request: IdempotencyRequest,
+	answer: StoredResult,
+): Promise<void> {
+	const { status, body } =
+		answer.kind === 'result'
+			? { status: 200, body: answer.value }
+			: {
+					status: ERROR_HTTP_STATUS[answer.error.code],
+					body: errorBody(answer.error),
+				};
+	await table(db)
+		.updateTable('core_idempotency')
+		.set({ status, response: JSON.stringify(body) })
+		.where('member_id', '=', ownerOf(request.principal))
+		.where('key', '=', request.key)
+		.execute();
+}
+
+const errorBody = (error: FamosError) => ({
+	code: error.code,
+	message: error.message,
+	details: error.details,
+});
 
 async function insert(
 	db: DbExecutor,
@@ -173,11 +199,12 @@ export const pruneIdempotency = defineJob({
 	maxAttempts: 3,
 	async handle(ctx) {
 		const now = ctx.clock.now();
+		// The next run first, so a failing one never ends the chain.
+		await schedulePrune(ctx, now + DAY_MS);
 		await table(ctx.db)
 			.deleteFrom('core_idempotency')
 			.where('created_at', '<', now - IDEMPOTENCY_KEEP_MS)
 			.execute();
-		await schedulePrune(ctx, now + DAY_MS);
 	},
 });
 

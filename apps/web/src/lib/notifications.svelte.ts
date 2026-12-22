@@ -18,6 +18,10 @@ class NotificationsState {
 	unread = $state(0);
 	items = $state<NotificationItem[]>([]);
 	error = $state(false);
+	/** Whether the list was ever read: only then may a page say there is nothing. */
+	loaded = $state(false);
+	/** The last read of the list failed; what was read before stays. */
+	loadFailed = $state(false);
 
 	async refresh(): Promise<void> {
 		const res = await api.GET('/api/v1/core/notifications', { params: { query: { limit: 1 } } });
@@ -25,11 +29,19 @@ class NotificationsState {
 	}
 
 	async load(limit = 50): Promise<void> {
-		const res = await api.GET('/api/v1/core/notifications', { params: { query: { limit } } });
-		if (res.data) {
-			this.items = res.data.items as NotificationItem[];
-			this.unread = res.data.unread;
+		try {
+			const res = await api.GET('/api/v1/core/notifications', { params: { query: { limit } } });
+			if (res.data) {
+				this.items = res.data.items as NotificationItem[];
+				this.unread = res.data.unread;
+				this.loaded = true;
+				this.loadFailed = false;
+				return;
+			}
+		} catch {
+			// Said below, like a refused read.
 		}
+		this.loadFailed = true;
 	}
 
 	/** Marks the given notifications (all when none given) as read. */

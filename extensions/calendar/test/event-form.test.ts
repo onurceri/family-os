@@ -9,6 +9,7 @@ import {
 	fromThisDateForm,
 	inputFrom,
 	onlyThisDateForm,
+	shiftEnd,
 	validate,
 } from '../src/web/form.ts';
 
@@ -125,5 +126,16 @@ describe('saving a change to a saved weekly event', () => {
 		const sent = fromThisDateForm(saved(), { ...saved(), date: '2026-10-21' }, '2026-10-19');
 		expect(sent).toMatchObject({ date: '2026-10-27', byDay: ['TU'] });
 		expect(inputFrom(sent).recurrence).toMatchObject({ freq: 'weekly', byDay: ['TU'] });
+	});
+});
+
+describe('moving the start in the form', () => {
+	it.each([
+		['10:00', '11:30', '14:00', '15:30'],
+		['20:00', '22:00', '23:00', '01:00'],
+		['22:00', '02:00', '23:00', '03:00'],
+		['22:00', '02:00', '01:00', '05:00'],
+	])('keeps %s–%s as long when it starts at %s', (start, end, next, moved) => {
+		expect(shiftEnd(start, next, end)).toBe(moved);
 	});
 });

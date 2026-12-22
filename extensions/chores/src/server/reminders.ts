@@ -9,6 +9,8 @@ import {
 import { dayBounds, epochOf } from '@famos/time';
 import { z } from 'zod';
 import { CHORES_VIEW } from '../contract/index.ts';
+import { holderOf } from './rotation.ts';
+import { activeIds, turnOrders } from './shared.ts';
 import { type ChoreRow, tables } from './store.ts';
 
 /**
@@ -73,9 +75,12 @@ export const remindJob = defineJob({
 			);
 			return;
 		}
+		const order = (await turnOrders(ctx.db, [row.id])).get(row.id) ?? [];
+		const holder = holderOf(row.assignee_id, order, await activeIds(ctx.family));
+		if (!holder) return;
 		await ctx.notify({
 			kind: choreDueKind.id,
-			to: { members: [row.assignee_id] },
+			to: { members: [holder] },
 			title: { key: 'chores:chore_due_title', params: { title: row.title } },
 			body: { key: 'chores:chore_due_today' },
 			url: '/chores',

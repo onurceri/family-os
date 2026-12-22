@@ -1,4 +1,4 @@
-import { assertActiveMembers, defineAction, FamosError } from '@famos/sdk';
+import { defineAction, FamosError } from '@famos/sdk';
 import { addDays, daysBetween, IsoDateSchema, IsoTimeSchema } from '@famos/time';
 import { z } from 'zod';
 import {
@@ -9,7 +9,13 @@ import {
 	ReviewLabelSchema,
 } from '../contract/index.ts';
 import { calendarEdit, eventChanged } from './capabilities.ts';
-import { eventAsItIs, eventTitle, loadEvent, WHEN_FIELDS } from './event-state.ts';
+import {
+	assertNewMembers,
+	eventAsItIs,
+	eventTitle,
+	loadEvent,
+	WHEN_FIELDS,
+} from './event-state.ts';
 import { occurrenceKey, occurrenceScope, resolveOccurrence } from './occurrences.ts';
 import { api } from './public.ts';
 import { planReminder } from './reminders.ts';
@@ -146,11 +152,11 @@ export const changeEvent = defineAction({
 		const row = await loadEvent(uow, id);
 		const occurrence =
 			rawOccurrence && row.rrule ? occurrenceKey(row, rawOccurrence) : rawOccurrence;
-		await assertActiveMembers(uow, change.memberIds ?? [], 'memberIds');
 		const { timeZone } = await uow.family.settings();
 		const series = toDetail(row);
 		const split = Boolean(occurrence && row.rrule);
 		const { was, current } = eventAsItIs(row, split ? occurrence : undefined);
+		await assertNewMembers(uow, change.memberIds ?? [], was.memberIds);
 		const merged = { ...current };
 		const before: Record<string, unknown> = {};
 		for (const [key, value] of Object.entries(change) as [keyof EventChange, unknown][]) {
@@ -159,24 +165,33 @@ export const changeEvent = defineAction({
 			if (key !== 'startTime' || current[key] !== undefined) before[key] = current[key] ?? null;
 			merged[key] = value === null ? undefined : value;
 		}
+		// The undo cannot add a removed member back, so it leaves out one this change takes off;
+		// unless nobody would be left, which would mean the whole family.
+		const { memberIds } = change;
+		if (memberIds) {
+			const active = new Set((await uow.family.members()).map((m) => m.id as string));
+			const restorable = was.memberIds.filter(
+				(m) => active.has(m) || (memberIds as string[]).includes(m),
+			);
+			if (restorable.length > 0) before.memberIds = restorable;
+		}
 		// Going back from all-day to timed (or the other way) needs the times the other form held.
 		if (change.allDay !== undefined && change.allDay !== was.allDay) {
 			if (was.startTime) before.startTime = was.startTime;
 			if (was.endTime) before.endTime = was.endTime;
 		}
-		// A new start without a new end keeps the event as long as it was.
+		// A new start without a new end keeps the event as long as it was, past midnight if need be.
 		if (
 			change.startTime !== undefined &&
 			change.endTime === undefined &&
 			was.startTime &&
 			was.endTime &&
-			was.endTime > was.startTime
+			was.endTime !== was.startTime
 		) {
 			const minutes = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5));
-			const end = Math.min(
-				minutes(change.startTime) + minutes(was.endTime) - minutes(was.startTime),
-				23 * 60 + 59,
-			);
+			const day = 24 * 60;
+			const length = (minutes(was.endTime) - minutes(was.startTime) + day) % day;
+			const end = (minutes(change.startTime) + length) % day;
 			before.endTime = was.endTime;
 			merged.endTime = `${String(Math.floor(end / 60)).padStart(2, '0')}:${String(end % 60).padStart(2, '0')}`;
 		}

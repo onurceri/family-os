@@ -34,6 +34,8 @@ export function createRetention(deps: RetentionDeps) {
 		maxAttempts: 3,
 		async handle(ctx) {
 			const now = ctx.clock.now();
+			// The next run first, so a failing one never ends the chain.
+			await schedulePruneHistory(ctx, now + DAY_MS);
 			const db = ctx.db.withTables<CoreTables>();
 			const draftsBefore = now - DECIDED_DRAFTS_KEEP_MS;
 			// A decided draft changes no more after its last decision (an undo updates it too).
@@ -81,7 +83,6 @@ export function createRetention(deps: RetentionDeps) {
 					.execute();
 				for (const { member_id } of unread) uow.emit(notificationRead, { memberId: member_id });
 			});
-			await schedulePruneHistory(ctx, now + DAY_MS);
 		},
 	});
 	return { job };

@@ -11,6 +11,16 @@ import { type Actor, type EventDefinition, type Logger, personPresent, selfOf } 
 import type { MiddlewareHandler } from 'hono';
 import type { WSContext } from 'hono/ws';
 
+/** How often a socket is asked whether it is still there; also how long it has to answer. */
+export const HEARTBEAT_MS = 30_000;
+
+/** What the heartbeat needs of the `ws` socket under a `WSContext`; absent on other transports. */
+type Pingable = {
+	ping(): void;
+	terminate(): void;
+	on(event: 'pong', listener: () => void): void;
+};
+
 /**
  * Pushes `{ type: 'event', name, payload }` to the connected clients that may hear of it, after
  * commit. Payloads carry IDs only; clients refetch what they need.
@@ -28,19 +38,59 @@ export function createRealtimeHub(
 	events: ReadonlyMap<string, Pick<EventDefinition, 'audience'>>,
 ) {
 	const clients = new Map<WSContext, Actor>();
+	/** Whether each socket answered since it was last asked. */
+	const answered = new Map<WSContext, boolean>();
+	let heartbeat: ReturnType<typeof setInterval> | undefined;
+
+	const forget = (ws: WSContext) => {
+		clients.delete(ws);
+		answered.delete(ws);
+		if (clients.size > 0) return;
+		clearInterval(heartbeat);
+		heartbeat = undefined;
+	};
 
 	const send = (ws: WSContext, message: string) => {
 		try {
 			ws.send(message);
 		} catch (error) {
 			logger.debug({ err: error }, 'dropping websocket client');
-			clients.delete(ws);
+			forget(ws);
+		}
+	};
+	const pingable = (ws: WSContext) => {
+		const raw = ws.raw as Partial<Pingable> | undefined;
+		return typeof raw?.ping === 'function' ? (raw as Pingable) : undefined;
+	};
+	// A connection whose other end vanished (a phone out of range) closes by itself only after
+	// many minutes: one that did not answer the last ping is dropped. The client gets a message
+	// too, as a browser cannot see protocol pings and notices a dead connection by its silence.
+	const beat = () => {
+		for (const ws of clients.keys()) {
+			const raw = pingable(ws);
+			if (!raw) {
+				send(ws, JSON.stringify({ type: 'ping' }));
+				continue;
+			}
+			try {
+				if (answered.get(ws) === false) {
+					forget(ws);
+					raw.terminate();
+					continue;
+				}
+				answered.set(ws, false);
+				raw.ping();
+				send(ws, JSON.stringify({ type: 'ping' }));
+			} catch (error) {
+				logger.debug({ err: error }, 'websocket heartbeat failed');
+				forget(ws);
+			}
 		}
 	};
 	const close = (match: (actor: Actor) => boolean, reason: string) => {
 		for (const [ws, actor] of clients) {
 			if (!match(actor)) continue;
-			clients.delete(ws);
+			forget(ws);
 			try {
 				ws.close(4401, reason);
 			} catch (error) {
@@ -90,10 +140,17 @@ export function createRealtimeHub(
 		events: (actor: Actor) => ({
 			onOpen: (_event: unknown, ws: WSContext) => {
 				clients.set(ws, actor);
+				pingable(ws)?.on('pong', () => {
+					if (clients.has(ws)) answered.set(ws, true);
+				});
+				if (!heartbeat) {
+					heartbeat = setInterval(beat, HEARTBEAT_MS);
+					heartbeat.unref?.();
+				}
 				ws.send(JSON.stringify({ type: 'hello' }));
 			},
 			onClose: (_event: unknown, ws: WSContext) => {
-				clients.delete(ws);
+				forget(ws);
 			},
 		}),
 		size: () => clients.size,

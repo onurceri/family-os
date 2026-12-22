@@ -66,6 +66,50 @@ describe('changing the date of a saved repeating chore', () => {
 		expect(next.chore.assigneeId).toBe(child.id);
 	});
 
+	const move = (id: string, onlyThisTurnOn: string) =>
+		applied(k, 'chores.updateChore', { id, chore: form({}), onlyThisTurnOn }, admin.actor);
+	const tick = (id: string, dueDate: string) =>
+		applied<MarkDoneResult>(k, 'chores.markDone', { id, dueDate }, admin.actor);
+
+	it('only this one, moved earlier, does not give the replaced turn again', async () => {
+		const chore = await bins();
+		await move(chore.id, '2026-10-19');
+		const next = await tick(chore.id, '2026-10-19');
+		expect(next.chore.nextDue).toBe('2026-10-27');
+		// The turn after that is an ordinary one.
+		expect((await tick(chore.id, '2026-10-27')).chore.nextDue).toBe('2026-11-03');
+	});
+
+	it('remembers the replaced turn through a second move, and through an undo', async () => {
+		const chore = await bins();
+		await move(chore.id, '2026-10-22');
+		await move(chore.id, '2026-10-19');
+		const first = await tick(chore.id, '2026-10-19');
+		expect(first.chore.nextDue).toBe('2026-10-27');
+		await applied(k, 'chores.undoDone', { completionId: first.completion?.id }, admin.actor);
+		expect((await get(chore.id)).nextDue).toBe('2026-10-19');
+		expect((await tick(chore.id, '2026-10-19')).chore.nextDue).toBe('2026-10-27');
+	});
+
+	it('a turn moved back to its own day is not moved any more', async () => {
+		const chore = await bins();
+		await move(chore.id, '2026-10-19');
+		await move(chore.id, '2026-10-20');
+		expect((await tick(chore.id, '2026-10-20')).chore.nextDue).toBe('2026-10-27');
+	});
+
+	it('the digest does not list the replaced turn again', async () => {
+		const chore = await bins();
+		await move(chore.id, '2026-10-19');
+		const digest = await applied<{ items: { date: string }[] }>(
+			k,
+			'chores.digest',
+			{ from: '2026-10-19', to: '2026-10-27' },
+			admin.actor,
+		);
+		expect(digest.items.map((i) => i.date)).toEqual(['2026-10-19', '2026-10-27']);
+	});
+
 	it('this one and the ones after starts the repeat at the new date', async () => {
 		const chore = await bins();
 		await applied(

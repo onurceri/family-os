@@ -1,4 +1,8 @@
-import { type AddShoppingItemsInput, titleKey } from '@famos/ext-lists/contract';
+import {
+	type AddShoppingItemsInput,
+	SHOPPING_QUANTITY_MAX,
+	titleKey,
+} from '@famos/ext-lists/contract';
 import { defineAction, isFamosError, type UnitOfWork } from '@famos/sdk';
 import { z } from 'zod';
 import { AddToShoppingSchema } from '../contract/index.ts';
@@ -13,6 +17,16 @@ const lineKey = (line: string, locale: string) =>
 		.replace(/\s+/g, ' ')
 		.replace(/[\s.,;:!]+$/u, '')
 		.toLocaleLowerCase(locale);
+
+/**
+ * The amounts of two lines of one product, side by side ("200 g + 2 tbsp"): nothing is added up.
+ * Amounts that do not fit the field end in "…" so none goes missing unseen.
+ */
+function bothAmounts(first: string | null | undefined, next: string): string {
+	const both = first ? `${first} + ${next}` : next;
+	if (both.length <= SHOPPING_QUANTITY_MAX) return both;
+	return `${both.slice(0, SHOPPING_QUANTITY_MAX - 1).replace(/[\s+]+$/u, '')}…`;
+}
 
 /**
  * What is still to buy on the list (the default list when none is named), as the person sees it.
@@ -96,6 +110,12 @@ export const addIngredientsToShopping = defineAction({
 			preparation: uow.vocabulary('kitchen:words_preparation'),
 		};
 		const items = new Map<string, NonNullable<ReturnType<typeof ingredientToItem>>>();
+		// A line asked for is read as often as the recipe has it (dough and filling), no more.
+		const left = new Map<string, number>();
+		for (const line of JSON.parse(recipe.ingredients) as string[]) {
+			const key = lineKey(line, locale);
+			left.set(key, (left.get(key) ?? 0) + 1);
+		}
 		const unknownLines: string[] = [];
 		for (const line of lines) {
 			const recipeLine = known.get(lineKey(line, locale));
@@ -103,10 +123,16 @@ export const addIngredientsToShopping = defineAction({
 				unknownLines.push(line);
 				continue;
 			}
+			const times = left.get(lineKey(line, locale)) as number;
+			if (times === 0) continue;
+			left.set(lineKey(line, locale), times - 1);
 			const item = ingredientToItem(recipeLine, words, locale);
 			if (!item) continue;
 			const key = titleKey(item.title, locale);
-			if (!items.has(key)) items.set(key, item);
+			const first = items.get(key);
+			if (!first) items.set(key, item);
+			else if (item.quantity)
+				items.set(key, { ...first, quantity: bothAmounts(first.quantity, item.quantity) });
 		}
 		if (items.size === 0)
 			return { listId: listId ?? '', added: 0, alreadyThere: 0, existing: [], unknownLines };

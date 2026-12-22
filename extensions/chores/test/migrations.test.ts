@@ -65,9 +65,7 @@ it('upgrades a 0.14 database: chores stay as they were and the evening count kee
 
 it('upgrades a 0.17 database: chores earn nothing and points are off', async () => {
 	const { db } = openDatabase({ path: ':memory:' });
-	const released = Object.fromEntries(
-		Object.entries(migrations).filter(([name]) => name !== '0004_rewards'),
-	);
+	const released = Object.fromEntries(Object.entries(migrations).filter(([name]) => name < '0004'));
 	await runMigrations(db, [{ scope: 'chores', migrations: released }]);
 	await sql`insert into chores_chores (id, title, start_date, next_due, created_at, updated_at)
 		values ('c1', 'Dishes', '2026-10-06', '2026-10-06', 1, 1)`.execute(db);
@@ -80,6 +78,23 @@ it('upgrades a 0.17 database: chores earn nothing and points are off', async () 
 	expect(chore.rows).toEqual([{ title: 'Dishes', points: null }]);
 	const settings = await sql`select left_today_times, rewards_on from chores_settings`.execute(db);
 	expect(settings.rows).toEqual([{ left_today_times: '["19:00"]', rewards_on: 0 }]);
+});
+
+it('upgrades a 0.20 database: no turn counts as moved', async () => {
+	const { db } = openDatabase({ path: ':memory:' });
+	const released = Object.fromEntries(Object.entries(migrations).filter(([name]) => name < '0005'));
+	await runMigrations(db, [{ scope: 'chores', migrations: released }]);
+	await sql`insert into chores_chores (id, title, start_date, next_due, created_at, updated_at)
+		values ('c1', 'Dishes', '2026-10-06', '2026-10-06', 1, 1)`.execute(db);
+	await sql`insert into chores_completions (id, chore_id, member_id, due_date, done_at)
+		values ('d1', 'c1', 'm1', '2026-10-05', 1)`.execute(db);
+
+	await runMigrations(db, [{ scope: 'chores', migrations }]);
+
+	const chore = await sql`select next_due, moved_from from chores_chores`.execute(db);
+	expect(chore.rows).toEqual([{ next_due: '2026-10-06', moved_from: null }]);
+	const done = await sql`select due_date, moved_from from chores_completions`.execute(db);
+	expect(done.rows).toEqual([{ due_date: '2026-10-05', moved_from: null }]);
 });
 
 it('keeps one credit and one reversal per completion', async () => {

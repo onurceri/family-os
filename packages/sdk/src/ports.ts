@@ -133,6 +133,11 @@ export interface JobQueue {
 	complete(id: string): Promise<void>;
 	/** Records a failure; schedules a retry at `retryAt`, or marks the job dead when out of attempts. */
 	fail(id: string, error: string, retryAt: number): Promise<JobState>;
+	/**
+	 * Returns a running job to pending, due now, as if it had not been claimed: the attempt does
+	 * not count. For a job interrupted by a shutdown. A job that is not running is left alone.
+	 */
+	release(id: string): Promise<void>;
 	/** Returns expired leases to pending (worker crashed mid-job). Returns how many were recovered. */
 	recoverExpired(): Promise<number>;
 }

@@ -1,6 +1,6 @@
 import { defineNotificationKind } from '@famos/sdk';
 
-/** Admins are told when an off-site backup could not be uploaded. */
+/** Admins are told when the nightly backup failed, or a copy could not be uploaded. */
 export const backupFailed = defineNotificationKind({
 	id: 'core.backupFailed',
 	label: 'app:notify_kind_backup_failed',

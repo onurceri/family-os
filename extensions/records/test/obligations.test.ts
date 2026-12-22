@@ -587,6 +587,45 @@ describe('taking a completion back', () => {
 		expect(await history(o.id)).toHaveLength(0);
 	});
 
+	it('refuses to take back a completion that a newer one follows', async () => {
+		const o = await add({ title: 'Service', dueDate: '2026-10-20', every: { months: 1 } });
+		const tick = () =>
+			applied<{ before: Record<string, unknown> }>(
+				k,
+				'records.completeObligation',
+				{ id: o.id },
+				admin.actor,
+			);
+		const first = await tick();
+		k.clock.set(k.clock.now() + 1000);
+		const second = await tick();
+		const undo = (before: Record<string, unknown>) =>
+			applied(k, 'records.undoCompletion', { id: o.id, ...before }, admin.actor);
+		await expect(undo(first.before)).rejects.toMatchObject({ code: 'conflict' });
+		expect((await open())[0]).toMatchObject({ dueDate: '2026-12-20' });
+		expect(await history(o.id)).toHaveLength(2);
+		await undo(second.before);
+		await undo(first.before);
+		await undo(second.before);
+		expect((await open())[0]).toMatchObject({ dueDate: '2026-10-20' });
+	});
+
+	it('saves a duty whose assignee was removed', async () => {
+		const bob = await k.member('member', 'Gone');
+		const o = await add({ title: 'Bin', dueDate: '2026-10-20', assigneeId: bob.member.id });
+		await applied(k, 'core.archiveMember', { memberId: bob.member.id }, admin.actor);
+		await applied(
+			k,
+			'records.updateObligation',
+			{
+				id: o.id,
+				obligation: { title: 'Bins', dueDate: '2026-10-20', assigneeId: bob.member.id },
+			},
+			admin.actor,
+		);
+		expect((await open())[0]).toMatchObject({ title: 'Bins', assigneeId: bob.member.id });
+	});
+
 	it('has nothing to take back when a completion changed nothing', async () => {
 		const o = await add({ title: 'Once', dueDate: '2026-10-21' });
 		await complete(o.id);

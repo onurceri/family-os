@@ -1,6 +1,7 @@
 import { type Actor, ExternalHttpError, systemActor } from '@famos/sdk';
 import { createFakeChannel, createTestKernel, type TestKernel } from '@famos/testing';
 import { epochOf } from '@famos/time';
+import { sql } from 'kysely';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { Occurrence, Subscription } from '../src/contract/index.ts';
 import calendar from '../src/server/index.ts';
@@ -551,4 +552,25 @@ describe('subscription reminders', () => {
 		await k.worker.drain();
 		expect(channel.sent).toHaveLength(0);
 	});
+});
+
+it('a refresh that cannot even record its failure still leaves the next one planned', async () => {
+	k.http.serve(URL_SCHOOL, { text: school });
+	const sub = await add(URL_SCHOOL);
+	const planned = async () =>
+		(
+			await k.ctx.db
+				.withTables<{ queue_jobs: { run_at: number; status: string; dedupe_key: string | null } }>()
+				.selectFrom('queue_jobs')
+				.select('run_at')
+				.where('status', '=', 'pending')
+				.where('dedupe_key', 'like', `calendar.refresh:${sub.id}:%`)
+				.execute()
+		).map((r) => r.run_at);
+	const [next] = await planned();
+	await sql`create trigger calendar_broken before update on calendar_subscriptions
+		begin select raise(abort, 'broken'); end`.execute(k.ctx.db);
+	k.clock.set(next as number);
+	await k.worker.drain();
+	expect((await planned()).some((at) => at > (next as number))).toBe(true);
 });

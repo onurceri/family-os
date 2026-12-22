@@ -56,6 +56,7 @@
 	"completed_next": "Erledigt. Nächstes Mal: {{date}}",
 	"reopened": "Wieder auf der Liste",
 	"undo": "Rückgängig",
+	"undo_failed": "Das lässt sich nicht mehr rückgängig machen.",
 	"no_tasks": "Noch nichts zu tun.",
 	"no_tasks_hint": "Notiere, was zu tun ist. Alle können es sehen und abhaken.",
 	"edit_task": "Aufgabe bearbeiten",

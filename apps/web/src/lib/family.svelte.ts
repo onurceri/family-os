@@ -71,8 +71,11 @@ class Family {
 		]);
 		if (address.data) this.configuredAddress = address.data.url;
 		// The same members again keep the same array, so nothing that reads them runs again.
-		const next = (members.data ?? []).map(withPhotoUrl);
-		if (JSON.stringify(next) !== JSON.stringify(this.members)) this.members = next;
+		// A failed read keeps the members known so far.
+		if (members.data) {
+			const next = members.data.map(withPhotoUrl);
+			if (JSON.stringify(next) !== JSON.stringify(this.members)) this.members = next;
+		}
 		if (settings.data) {
 			this.timeZone = settings.data.timeZone;
 			this.locale = settings.data.locale;

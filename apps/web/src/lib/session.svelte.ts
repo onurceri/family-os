@@ -2,13 +2,17 @@ import type { paths } from '@famos/api-client';
 import { accessBook } from './access.svelte';
 import { api } from './api';
 import { withPhotoUrl } from './member-photo';
+import { createRetry, isPassing } from './session-retry';
 
 type ApiMe = paths['/api/v1/core/me']['get']['responses'][200]['content']['application/json'];
 export type Member = ApiMe & { photoUrl: string | null };
 
 async function loadMe() {
 	const res = await api.GET('/api/v1/core/me');
-	return res.data ? withPhotoUrl(res.data) : null;
+	if (res.data) return withPhotoUrl(res.data);
+	// Only a refusal means nobody is signed in; a server that fails says nothing about that.
+	if (isPassing(res.response.status)) throw new Error('session unavailable');
+	return null;
 }
 
 /**
@@ -23,6 +27,8 @@ class Session {
 	setupNeedsCode = $state(false);
 	/** The address FamilyOS expects to be opened at; named when a sign-in is refused for another one. */
 	address = $state<string | null>(null);
+
+	#retry = createRetry(() => void this.refresh());
 
 	/** Whether the signed-in member's role grants a capability. The API decides; this only shapes the UI. */
 	can(capability: string): boolean {
@@ -44,15 +50,21 @@ class Session {
 			if (setup.data.needsSetup) {
 				this.me = null;
 				this.status = 'setup';
+				this.#retry.done();
 				return;
 			}
 			// What the member may do is known before the app shows, so no control flashes in and out.
 			const [me] = await Promise.all([loadMe(), accessBook.load()]);
-			this.me = me;
+			// The same answer keeps the same object: a new one reopens the live connection, and with one
+			// that never opens (a proxy without WebSockets) each failure would start the next at once.
+			if (JSON.stringify(me) !== JSON.stringify(this.me)) this.me = me;
 			if (!me) accessBook.clear();
 			this.status = me ? 'ready' : 'anonymous';
+			this.#retry.done();
 		} catch {
-			this.status = 'offline';
+			// What is on screen stays, with its open forms; only a first load has nothing to keep.
+			if (this.status === 'loading') this.status = 'offline';
+			this.#retry.later();
 		}
 	}
 }

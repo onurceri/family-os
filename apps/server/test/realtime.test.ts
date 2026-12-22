@@ -6,7 +6,7 @@ import { Hono } from 'hono';
 import type { WSContext } from 'hono/ws';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
-import { createRealtimeHub, realtimeGuard } from '../src/http/realtime.ts';
+import { createRealtimeHub, HEARTBEAT_MS, realtimeGuard } from '../src/http/realtime.ts';
 import { discoverSourceExtensions } from './support/extensions.ts';
 
 const extensions = await discoverSourceExtensions();
@@ -442,5 +442,41 @@ describe('every event has an audience', () => {
 					unknown.push(`${event.name} -> ${target}`);
 		}
 		expect(unknown).toEqual([]);
+	});
+});
+
+describe('heartbeat', () => {
+	afterEach(() => vi.useRealTimers());
+
+	it('drops a socket that stops answering, and keeps no timer without sockets', () => {
+		vi.useFakeTimers();
+		const hub = hubOf();
+		const socket = () => {
+			let pong = () => {};
+			const raw = {
+				ping: vi.fn(),
+				terminate: vi.fn(),
+				on: (_event: string, listener: () => void) => {
+					pong = listener;
+				},
+			};
+			const ws = { send: vi.fn(), close: vi.fn(), raw } as unknown as WSContext;
+			return { ws, raw, pong: () => pong() };
+		};
+		const alive = socket();
+		const dead = socket();
+		const before = vi.getTimerCount();
+		const events = hub.events(display(['calendar.view']));
+		events.onOpen(undefined, alive.ws);
+		events.onOpen(undefined, dead.ws);
+		for (let i = 0; i < 3; i++) {
+			vi.advanceTimersByTime(HEARTBEAT_MS);
+			alive.pong();
+		}
+		expect(dead.raw.terminate).toHaveBeenCalledOnce();
+		expect(alive.raw.terminate).not.toHaveBeenCalled();
+		expect(hub.size()).toBe(1);
+		events.onClose(undefined, alive.ws);
+		expect(vi.getTimerCount()).toBe(before);
 	});
 });

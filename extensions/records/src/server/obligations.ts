@@ -222,7 +222,9 @@ export const updateObligation = defineAction({
 			lapses: was.lapses,
 		});
 		if (obligation.audience !== undefined) assertAreaExists(uow, obligation.audience);
-		await assertActiveMembers(uow, [obligation.assigneeId], 'assigneeId');
+		// Only a new assignee is checked: one removed from the family stays until someone changes it.
+		if (obligation.assigneeId !== row.assignee_id)
+			await assertActiveMembers(uow, [obligation.assigneeId], 'assigneeId');
 		const lapses = obligation.lapses ?? row.lapses === 1;
 		// Left out, the repeat stays as it is, like every other field a change may skip.
 		const { every } = obligation;
@@ -361,7 +363,8 @@ export const completeObligation = defineAction({
 /**
  * Takes a completion back (the undo of `records.completeObligation`): its history entry goes,
  * and the obligation is open again with the due date it had. Taking it back twice changes
- * nothing: once the entry is gone, there is nothing left to restore.
+ * nothing: once the entry is gone, there is nothing left to restore. Only the newest completion
+ * can be taken back.
  */
 export const undoCompletion = defineAction({
 	id: 'records.undoCompletion',
@@ -381,11 +384,24 @@ export const undoCompletion = defineAction({
 		const db = tables(uow.db);
 		const entry = await db
 			.selectFrom('records_obligation_history')
-			.select('id')
+			.select(['id', 'created_at'])
 			.where('id', '=', entryId)
 			.where('obligation_id', '=', id)
 			.executeTakeFirst();
 		if (!entry) return toObligation(row);
+		// The due date a later completion moved on to must not be rewound.
+		const newer = await db
+			.selectFrom('records_obligation_history')
+			.select('id')
+			.where('obligation_id', '=', id)
+			.where((eb) =>
+				eb.or([
+					eb('created_at', '>', entry.created_at),
+					eb.and([eb('created_at', '=', entry.created_at), eb('id', '>', entry.id)]),
+				]),
+			)
+			.executeTakeFirst();
+		if (newer) throw new FamosError('conflict', 'A newer completion exists; undo that one first');
 		await db.deleteFrom('records_obligation_history').where('id', '=', entryId).execute();
 		await db
 			.updateTable('records_obligations')

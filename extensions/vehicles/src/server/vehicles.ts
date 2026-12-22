@@ -140,7 +140,9 @@ export const updateVehicle = defineAction({
 	async run(uow, { id, vehicle }) {
 		const row = await load(uow, id);
 		const before = UpdateVehicleSchema.shape.vehicle.parse(toVehicle(row));
-		await assertActiveMembers(uow, vehicle.memberIds, 'memberIds');
+		// Only new people are checked: one removed from the family stays until someone changes it.
+		const added = vehicle.memberIds.filter((m) => !before.memberIds.includes(m));
+		await assertActiveMembers(uow, added, 'memberIds');
 		const patch = { ...fieldsOf(vehicle), updated_at: uow.clock.now() };
 		await tables(uow.db).updateTable('vehicles_vehicles').set(patch).where('id', '=', id).execute();
 		// Lists that span records ("Coming up", reminders) show the name.
@@ -213,8 +215,8 @@ export const changeVehicle = defineAction({
 			...before,
 			...Object.fromEntries(Object.entries(given).filter(([, v]) => v !== undefined)),
 		});
-		if (given.memberIds !== undefined)
-			await assertActiveMembers(uow, vehicle.memberIds, 'memberIds');
+		const added = vehicle.memberIds.filter((m) => !before.memberIds.includes(m));
+		await assertActiveMembers(uow, added, 'memberIds');
 		const patch = { ...fieldsOf(vehicle), updated_at: uow.clock.now() };
 		await tables(uow.db).updateTable('vehicles_vehicles').set(patch).where('id', '=', id).execute();
 		if (patch.name !== row.name) {

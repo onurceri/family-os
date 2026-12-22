@@ -302,3 +302,84 @@ describe('a job that runs past its timeout', () => {
 		}
 	});
 });
+
+describe('stopping the worker', () => {
+	const stoppable = (handle: Parameters<typeof defineJob>[0]['handle']) =>
+		defineTestExtension({
+			id: 'halt',
+			jobs: [defineJob({ name: 'halt.run', payload: z.object({}), maxAttempts: 1, handle })],
+		});
+
+	async function running(handle: Parameters<typeof defineJob>[0]['handle']) {
+		let started = false;
+		const kernel = await createTestKernel({
+			extensions: [
+				stoppable(async (ctx, payload, run) => {
+					started = true;
+					await handle(ctx, payload, run);
+				}),
+			],
+			worker: { stopGraceMs: 50 },
+		});
+		await kernel.queue.enqueue(kernel.ctx.db, 'halt.run', {}, { maxAttempts: 1 });
+		kernel.worker.start();
+		await vi.waitFor(() => expect(started).toBe(true));
+		return kernel;
+	}
+
+	const row = (kernel: TestKernel) =>
+		kernel.sqlite
+			.prepare("select status, attempts, last_error from queue_jobs where name = 'halt.run'")
+			.get();
+
+	const untilAborted = (signal: AbortSignal) =>
+		new Promise<void>((_, reject) => {
+			signal.addEventListener('abort', () => reject(signal.reason));
+		});
+
+	it('aborts the job in progress and hands it back without counting the attempt', async () => {
+		const kernel = await running((_ctx, _payload, run) => untilAborted(run.signal));
+		try {
+			await kernel.worker.stop();
+			expect(row(kernel)).toEqual({ status: 'pending', attempts: 0, last_error: null });
+		} finally {
+			await kernel.close();
+		}
+	});
+
+	it('completes a job that finishes during the wait', async () => {
+		const kernel = await running(
+			(_ctx, _payload, run) =>
+				new Promise<void>((resolve) => {
+					run.signal.addEventListener('abort', () => setTimeout(resolve, 5));
+				}),
+		);
+		try {
+			await kernel.worker.stop();
+			expect(row(kernel)).toMatchObject({ status: 'succeeded' });
+		} finally {
+			await kernel.close();
+		}
+	});
+
+	it('does not wait for a job that ignores the abort, nor record what it does afterwards', async () => {
+		let release!: () => void;
+		const gate = new Promise<void>((resolve) => {
+			release = resolve;
+		});
+		const kernel = await running(async () => {
+			await gate;
+			throw new Error('late');
+		});
+		try {
+			await kernel.worker.stop();
+			expect(row(kernel)).toEqual({ status: 'pending', attempts: 0, last_error: null });
+			release();
+			await new Promise((resolve) => setTimeout(resolve, 10));
+			expect(row(kernel)).toEqual({ status: 'pending', attempts: 0, last_error: null });
+		} finally {
+			release();
+			await kernel.close();
+		}
+	});
+});

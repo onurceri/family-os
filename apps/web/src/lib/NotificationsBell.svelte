@@ -168,7 +168,11 @@
 				</header>
 
 				<div class="min-h-0 flex-1 overflow-y-auto px-2 pb-2">
-					{#if groups.length === 0}
+					{#if notifications.loadFailed}
+						<p class="text-attention px-3 py-3 text-sm font-semibold" role="alert">
+							{t('error_generic')}
+						</p>
+					{:else if notifications.loaded && groups.length === 0}
 						<p class="text-ink-soft px-3 py-6 text-sm">{t('notifications_empty')}</p>
 					{/if}
 					{#each groups as group (group.id)}

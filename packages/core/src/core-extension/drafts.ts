@@ -350,9 +350,10 @@ export function createDrafts(deps: CoreExtensionDeps) {
 		payload: z.object({}),
 		maxAttempts: 3,
 		async handle(ctx) {
+			// The next run first, so a failing one never ends the chain.
+			await scheduleExpiry(ctx);
 			const count = await deps.runner().expirePassed();
 			if (count > 0) ctx.logger.info({ count }, 'suggestions about a passed day expired');
-			await scheduleExpiry(ctx);
 		},
 	});
 

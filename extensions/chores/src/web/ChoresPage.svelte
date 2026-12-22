@@ -49,15 +49,14 @@
 		doneToast,
 		emptyChore,
 		fromChore,
-		fromThisTurnOn,
 		type Group,
 		groupOf,
-		onlyThisTurn,
 		pointsOf,
 		toDetails,
 		turnChoices,
 		validate,
 	} from './form.js';
+	import { saveChanges } from './save.js';
 	import { useChores } from './i18n.js';
 	import { hasOpenChore } from './open-chores.js';
 	import { formatTimes, mineState, type PreferencesView } from './reminder-times.js';
@@ -314,17 +313,16 @@
 		saving = true;
 		try {
 			if (editing.id && editing.original) {
-				const before = editing.original.assigneeIds;
-				const saved = fromChore(editing.original);
-				const change =
-					scope === 'this'
-						? onlyThisTurn(saved, form, today)
-						: { chore: scope ? fromThisTurnOn(saved, form, today) : toDetails(form) };
-				let outcome = await updateChore({ id: editing.id, ...change }, editing.original.version);
-				if (form.assigneeIds.join() !== before.join())
-					outcome = await setAssignees(editing.id, form.assigneeIds);
-				if (pointsOn && (pointsOf(form) ?? null) !== (editing.original.points || null))
-					outcome = await setPoints(editing.id, pointsOf(form));
+				const outcome = await saveChanges(
+					{ updateChore, setAssignees, setPoints },
+					editing.original,
+					form,
+					{ scope, today, pointsOn },
+					(chore, typed) => {
+						editing = { id: chore.id, original: chore };
+						form = typed;
+					},
+				);
 				report(outcome, t('saved'));
 			} else {
 				const { outcome, id } = await createChore({
@@ -332,7 +330,19 @@
 					assigneeIds: form.assigneeIds,
 				});
 				const earns = pointsOf(form);
-				report(pointsOn && id && earns ? await setPoints(id, earns) : outcome, t('saved'));
+				let result = outcome;
+				if (pointsOn && id && earns) {
+					try {
+						result = await setPoints(id, earns);
+					} catch {
+						// The chore is added: saving the form again would add it twice.
+						app.toast(t('error'));
+						closeForm();
+						await load();
+						return;
+					}
+				}
+				report(result, t('saved'));
 			}
 			closeForm();
 			await load();

@@ -277,11 +277,12 @@ export const pruneChanges = defineJob({
 	maxAttempts: 3,
 	async handle(ctx) {
 		const now = ctx.clock.now();
+		// The next run first, so a failing one never ends the chain.
+		await schedulePruneChanges(ctx, now + DAY_MS);
 		await table(ctx.db)
 			.deleteFrom('core_changes')
 			.where('at', '<', now - CHANGES_KEEP_MS)
 			.execute();
-		await schedulePruneChanges(ctx, now + DAY_MS);
 	},
 });
 

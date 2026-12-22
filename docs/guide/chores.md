@@ -21,7 +21,7 @@
 
 **Good to know**
 - New weekly chores pick the first date's weekday and follow date changes; a line under the days names the next date.
-- Moving the date or days of a saved repeating chore asks **Only this one** (this turn moves, repeat stays) or **This one and the ones after** (repeat changes from now; done turns kept). Tasks and events ask the same.
+- Moving the date or days of a saved repeating chore asks **Only this one** (this turn moves, repeat stays; moved earlier, the day it left does not come up again) or **This one and the ones after** (repeat changes from now; done turns kept). Tasks and events ask the same.
 - Groups: **Overdue**, **Today**, **Coming up**, **Done** (finished one-offs). **Mine** shows your turns and anyone-may-do chores; **Everyone** shows all.
 - Tap a name to open, edit or **Archive** (tap again).
 - Without edit rights you see **Suggest a chore**; the change waits for approval ([Quick add](quick-add.md#when-you-may-not-approve)).
@@ -36,6 +36,7 @@ Tap its circle. The next date is set, the turn passes on, and a notice offers **
 - Ticking ahead is allowed (a weekly one a day early); the notice names the day, like **Walk the dog done for tomorrow**.
 - After a long miss, the next date is after today: chores never pile up behind a holiday.
 - A non-repeating chore moves to **Done** with who did it.
+- Someone removed from the family is skipped: their turn goes to the next person listed, or to anyone when none is left. Their place in the list is kept in case they return, until someone changes who takes turns.
 - You tick your own turns and anyone-may-do chores. Editors tick any chore, counted for the person whose turn it was (fair turns and "least done"); anyone-may-do counts for the tapper.
 - **My chores today** on Today lists your due chores to tick in place.
 

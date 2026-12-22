@@ -1,6 +1,15 @@
-import { mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
+import {
+	mkdir,
+	mkdtemp,
+	readdir,
+	readFile,
+	rm,
+	symlink,
+	utimes,
+	writeFile,
+} from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import Database from 'better-sqlite3';
 import { sql } from 'kysely';
 import * as tar from 'tar';
@@ -9,6 +18,7 @@ import {
 	clearRestoreMarker,
 	createBackup,
 	KEEP_BEFORE_UPDATE,
+	newestBackupAt,
 	pruneBackups,
 	readBackupManifest,
 	readRestoreMarker,
@@ -378,5 +388,81 @@ describe('backup', () => {
 			await rm(join(dir, 'restore-pending.json'), { recursive: true });
 			expect(await snapshot(dir)).toEqual(before);
 		});
+	});
+});
+
+describe('a backup that fails or is interrupted', () => {
+	const options = async () => {
+		const { dir, filesDir, handle } = await setup();
+		const backupsDir = join(dir, 'backups');
+		return {
+			dir,
+			handle,
+			filesDir,
+			backupsDir,
+			create: {
+				sqlite: handle.sqlite,
+				filesDir,
+				backupsDir,
+				appVersion: '0.0.0-test',
+				schema: {},
+				reason: 'scheduled' as const,
+			},
+		};
+	};
+
+	it('leaves no partial file behind', async () => {
+		const { dir, handle, backupsDir, create } = await options();
+		// Refused after the database and files are already in the archive.
+		await expect(createBackup({ ...create, themesDir: join(dir, 'wrong') })).rejects.toThrow(
+			'must be named',
+		);
+		expect(await readdir(backupsDir)).toEqual([]);
+		await handle.close();
+	});
+
+	it('sweeps a partial a killed process left, not one still being written', async () => {
+		const { handle, backupsDir, create } = await options();
+		await mkdir(backupsDir);
+		const old = 'famos-2026-01-01T03-00-00-000Z-scheduled.tar.partial';
+		const live = 'famos-2026-01-02T03-00-00-000Z-manual.tar.partial';
+		for (const name of [old, live]) await writeFile(join(backupsDir, name), 'x');
+		const twoHoursAgo = new Date(Date.now() - 2 * 60 * 60_000);
+		await utimes(join(backupsDir, old), twoHoursAgo, twoHoursAgo);
+		const { path } = await createBackup(create);
+		expect((await readdir(backupsDir)).sort()).toEqual([live, basename(path)].sort());
+		await handle.close();
+	});
+
+	it("leaves the file store's temporary files out", async () => {
+		const { handle, filesDir, create } = await options();
+		await writeFile(join(filesDir, 'inbox', '.tmp-42-1700000000000-k3j9x'), 'half an upload');
+		await writeFile(join(filesDir, '.tmp-42-1700000000000-abc'), 'half an upload');
+		const { path } = await createBackup(create);
+		const entries: string[] = [];
+		await tar.t({ file: path, onReadEntry: (entry) => void entries.push(entry.path) });
+		expect(entries).toContain('files/inbox/flyer.txt');
+		expect(entries.filter((e) => e.includes('.tmp-'))).toEqual([]);
+		await handle.close();
+	});
+
+	it('finds the newest backup of one reason by the time in its name', async () => {
+		const { handle, backupsDir } = await options();
+		const now = Date.parse('2026-03-10T12:00:00Z');
+		expect(await newestBackupAt(backupsDir, 'scheduled', now)).toBeNull();
+		await mkdir(backupsDir);
+		for (const name of [
+			'famos-2026-03-08T03-00-00-000Z-scheduled.tar',
+			'famos-2026-03-09T03-00-00-500Z-scheduled.tar',
+			'famos-2026-03-10T09-00-00-000Z-manual.tar',
+			'famos-2026-03-10T03-00-00-000Z-scheduled.tar.partial',
+			// Written while the clock was far ahead.
+			'famos-2031-01-01T03-00-00-000Z-scheduled.tar',
+		])
+			await writeFile(join(backupsDir, name), 'x');
+		expect(await newestBackupAt(backupsDir, 'scheduled', now)).toBe(
+			Date.parse('2026-03-09T03:00:00.500Z'),
+		);
+		await handle.close();
 	});
 });

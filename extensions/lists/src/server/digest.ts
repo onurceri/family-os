@@ -7,9 +7,10 @@ import {
 	memberBehind,
 	type UnitOfWork,
 } from '@famos/sdk';
-import { addDays, compareDates, expandDates, todayIn } from '@famos/time';
+import { addDays, compareDates, todayIn } from '@famos/time';
 import { sql } from 'kysely';
 import { SHOPPING_HREF, taskHref } from '../contract/index.ts';
+import { taskDates } from './repeat.ts';
 import { type TaskRow, tables } from './store.ts';
 import { listsView } from './tasks.ts';
 
@@ -25,7 +26,8 @@ const LIST_NAMES = 12;
  * since it is still to do.
  */
 export function taskDueDays(
-	task: Pick<TaskRow, 'due_date' | 'rrule' | 'rrule_start'>,
+	task: Pick<TaskRow, 'due_date' | 'rrule' | 'rrule_start'> &
+		Partial<Pick<TaskRow, 'replaced_date'>>,
 	from: string,
 	to: string,
 	today: string,
@@ -38,8 +40,9 @@ export function taskDueDays(
 	if (task.rrule && task.rrule_start) {
 		const start = compareDates(due, from) >= 0 ? addDays(due, 1) : from;
 		if (compareDates(start, to) <= 0)
-			for (const day of expandDates({ date: task.rrule_start, rrule: task.rrule }, start, to))
-				if (compareDates(day, due) > 0) days.push(day);
+			for (const day of taskDates(task.rrule_start, task.rrule, start, to))
+				if (compareDates(day, due) > 0 && compareDates(day, task.replaced_date ?? due) > 0)
+					days.push(day);
 	}
 	return days;
 }
