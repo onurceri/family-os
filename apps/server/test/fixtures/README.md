@@ -14,8 +14,8 @@ It holds made-up data only. The server's key is the fixed test string `FIXTURE_S
 After a release, from outside this repository's worktree (never from the code of `main`: the point
 is a database the old code made):
 
-1. `git worktree add --detach <scratch>/rel v<version>` and `cd` there; `npx pnpm@12.9.1 install --frozen-lockfile`
-   and `npx pnpm@12.9.1 build`.
+1. `git worktree add --detach <scratch>/rel v<version>` and `cd` there; `npx pnpm@12.30.1 install --frozen-lockfile`
+   and `npx pnpm@12.30.1 build`.
 2. Add `apps/e2e/sweep/make-fixture.spec.ts` to that checkout (not committed anywhere):
 
    ```ts
@@ -39,7 +39,7 @@ is a database the old code made):
 
    ```bash
    FAMOS_SECRET='<FIXTURE_SECRET>' FIXTURE_OUT=<scratch>/out \
-     npx pnpm@12.9.1 --filter @famos/e2e exec playwright test -c sweep.config.ts make-fixture
+     npx pnpm@12.30.1 --filter @famos/e2e exec playwright test -c sweep.config.ts make-fixture
    ```
 
 4. Make it one file and copy it here:

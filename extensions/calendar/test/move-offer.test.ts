@@ -1,5 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { moveOffer } from '../src/web/instead.js';
+
+// A day of another year is written with its year, so the tests stand in the year of their dates.
+beforeEach(() => void vi.useFakeTimers({ toFake: ['Date'], now: Date.UTC(2026, 9, 14) }));
+afterEach(() => void vi.useRealTimers());
 
 const context = {
 	t: (key: string, options?: Record<string, unknown>) =>

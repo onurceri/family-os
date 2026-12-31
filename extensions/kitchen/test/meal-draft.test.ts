@@ -1,5 +1,5 @@
 import type { PresenterContext } from '@famos/ui/slots';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mealFields, mealTitle, recipeTitles } from '../src/web/meal-draft.ts';
 
 // The presenters name icons from a Svelte package, which this plain test run cannot load.
@@ -22,6 +22,10 @@ const context = (locale: string): PresenterContext => ({
 	timeZone: 'UTC',
 });
 const c = context('en-GB');
+
+// A day of another year is written with its year, so the tests stand in the year of their dates.
+beforeEach(() => void vi.useFakeTimers({ toFake: ['Date'], now: Date.UTC(2026, 8, 1) }));
+afterEach(() => void vi.useRealTimers());
 
 describe('the meal draft card', () => {
 	it('shows the day in the family format locale with the meal', () => {

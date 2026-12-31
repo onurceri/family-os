@@ -1,7 +1,7 @@
 import { type Actor, systemActor } from '@famos/sdk';
 import { createTestKernel, type TestKernel } from '@famos/testing';
 import { epochOf } from '@famos/time';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import calendar from '../src/server/index.ts';
 import { changeEventFields, deleteEventFields, updateEventFields } from '../src/web/change.ts';
 import { wholeEvent } from './whole-event.ts';
@@ -12,12 +12,17 @@ let k: TestKernel;
 let admin: Awaited<ReturnType<TestKernel['member']>>;
 
 beforeEach(async () => {
+	// The cards write a day of another year with its year: they stand on the kernel's day too.
+	vi.useFakeTimers({ toFake: ['Date'], now: epochOf('2026-10-14', '09:00', TZ) });
 	k = await createTestKernel({ extensions: [calendar] });
 	await k.runner.invoke('core.updateFamilySettings', { timeZone: TZ }, systemActor('test'));
 	k.clock.set(epochOf('2026-10-14', '09:00', TZ));
 	admin = await k.member('admin', 'Ayse');
 });
-afterEach(() => k.close());
+afterEach(async () => {
+	await k.close();
+	vi.useRealTimers();
+});
 
 const context = {
 	t: (key: string) => key,
