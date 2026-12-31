@@ -222,7 +222,9 @@ async function addKid() {
 	return created.body.output.id as string;
 }
 
-const event = (title: string) => ({ title, allDay: true, date: '2026-12-24' });
+/** In a week: a suggestion for a day that has passed expires. */
+const nextWeek = new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10);
+const event = (title: string) => ({ title, allDay: true, date: nextWeek });
 const aiActor = { kind: 'ai' as const, mode: 'share' as const, source: 'inbox' };
 
 describe('Telegram settings and linking', () => {
