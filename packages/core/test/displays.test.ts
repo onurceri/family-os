@@ -366,6 +366,22 @@ describe('what a display can do', () => {
 		expect(listed?.name).toBe('Kitchen');
 	});
 
+	it('can still be saved when an extension it was given a permission of is off', async () => {
+		const { admin, device } = await pair();
+		await k.devices.updateDisplay(admin, device.id, { capabilities: ['peek.other'] });
+		await k.runner.invoke('core.setFeatureEnabled', { extensionId: 'peek', enabled: false }, admin);
+		const saved = await k.devices.updateDisplay(admin, device.id, {
+			name: 'Hallway',
+			capabilities: ['peek.other'],
+		});
+		expect(saved.name).toBe('Hallway');
+		// Once taken away it cannot be given again while the extension is off.
+		await k.devices.updateDisplay(admin, device.id, { capabilities: [] });
+		await expect(
+			k.devices.updateDisplay(admin, device.id, { capabilities: ['peek.other'] }),
+		).rejects.toMatchObject({ code: 'bad_request' });
+	});
+
 	it('keeps what its screen had no room for, says so only when it changes, forgets it when revoked', async () => {
 		const { admin, device } = await pair();
 		const heard: string[] = [];
