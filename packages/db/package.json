@@ -14,7 +14,7 @@
 		"@famos/sdk": "workspace:*",
 		"better-sqlite3": "13.0.3",
 		"kysely": "catalog:",
-		"tar": "8.1.2"
+		"tar": "8.1.12"
 	},
 	"devDependencies": {
 		"@types/better-sqlite3": "9.6.0"
