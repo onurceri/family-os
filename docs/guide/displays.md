@@ -38,7 +38,7 @@ A display shows **Today** in **family mode**: no "For you to check", nothing to 
 - **Look.** **Settings → Family → Family look → Displays**: each display has a **Style** (Broadsheet, Lanes or Wall, see [Appearance](appearance.md)) and a **Theme**, or **Same as the family**, and a **Text size** (Small, Normal, Large, Larger) for a screen read from across the room. With larger text, a display that runs out of room leaves out blocks before it makes the text smaller again. A person's own choice or trial never changes a display.
 - **Names and colors.** Off by default: one column (or lane, row) for everyone, chores as one total, the next thing without "for whom". **Show names and colors of family members** gives a column per person with name, color and chores. Anyone passing can read the screen.
 
-What appears depends on **What it may show**. Each tick is a permission to look; only usable ones are listed. All are ticked at first except **See how many suggestions are waiting**, which tells passers-by about the family's waiting work.
+What appears depends on **What it may show**. Each tick is a permission to look; only usable ones are listed. All are ticked at first except **See how many suggestions are waiting**, which tells passers-by about the family's waiting work, and **Show the battery level**, which is about the screen's own device.
 
 | Permission | What the screen shows |
 |---|---|
@@ -49,6 +49,7 @@ What appears depends on **What it may show**. Each tick is a permission to look;
 | **Show the weather (Today and displays)** | Temperature, next hours and a sentence linking the weather to the day. |
 | **Show family photos on a display** | A photo of the day, and the slideshow ([Photos and weather](photos.md)). |
 | **See how many suggestions are waiting** | A pill by the clock with the number of Quick add suggestions waiting. |
+| **Show the battery level** | The tablet's battery in the top right corner. Needs the [Battery level](battery.md) extension, https and Chrome or Android WebView. |
 | **See the notes on the board** and **See what needs doing and the papers of records** | The board's notes and **Coming up** (duties due soon) in the bottom band. |
 
 **Fitting the screen.** A display never scrolls. When something you allowed does not fit, the device's panel under **Settings → Family → Devices and displays** says what ("Its screen has no room for Home Assistant and the chores"). Use a larger screen, another style, or untick things.
@@ -96,6 +97,7 @@ A screen or a family device can go fully black at night, so a screen in a bedroo
 
 - Open `/display`, then full screen (Android Chrome: **Add to Home screen**; iPad: Share, **Add to Home Screen**).
 - Keep it awake and plugged in: turn off auto-lock or sleep, or use guided access or kiosk mode.
+- Full screen hides the battery: the [Battery level](battery.md) extension shows it on the display.
 - For a screen that lights a bedroom, turn on **Dark screen at night** ([Sleep hours](#sleep-hours)).
 - An old tablet, Android photo frame or fridge browser works if its browser is Chrome (or Android WebView) 106 or newer, Safari 16.4 or newer, or Firefox 114 or newer. If it says FamilyOS could not open, update the browser or the system, then tap **Try again**.
 - If it shows an old state, reload; it retries by itself when the network returns.

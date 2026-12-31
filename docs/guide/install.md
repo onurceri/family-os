@@ -77,7 +77,7 @@ Open **Settings → Family → Members** and add each person with a role (Admin,
 
 ## Choose what FamilyOS does
 
-A new family starts with the calendar, lists, Quick add, the assistant, the board, chores, records, and photos & weather. **Settings → Family → Extensions** installs the others (kitchen, pets, vehicles, home) and switches any off for everyone. See [Extensions](extensions.md).
+A new family starts with the calendar, lists, Quick add, the assistant, the board, chores, records, and photos & weather. **Settings → Family → Extensions** installs the others (kitchen, pets, vehicles, home, battery level) and switches any off for everyone. See [Extensions](extensions.md).
 
 ## Update
 

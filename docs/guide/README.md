@@ -1,6 +1,6 @@
 # FamilyOS user guide
 
-For whoever runs FamilyOS at home. Start with Install; the other pages can wait until you need them. Pages on kitchen, pets, vehicles, home, and photos and weather need that extension installed ([Extensions](extensions.md); the list is `extensions.json`).
+For whoever runs FamilyOS at home. Start with Install; the other pages can wait until you need them. Pages on kitchen, pets, vehicles, home, battery level, and photos and weather need that extension installed ([Extensions](extensions.md); the list is `extensions.json`).
 
 Writing or changing a page: see [Contributing](../../CONTRIBUTING.md#writing-a-guide-page).
 
@@ -35,6 +35,7 @@ Writing or changing a page: see [Contributing](../../CONTRIBUTING.md#writing-a-g
 
 - [Family displays](displays.md): a wall tablet with today's plans, photos and weather.
 - [Photos and weather](photos.md): the slideshow and weather on Today and displays.
+- [Battery level](battery.md): a wall tablet's battery in the corner of its display.
 - [Telegram](telegram.md): share to Quick add and approve from Telegram.
 - [Email](email.md): school notices and other mail in Quick add, from a dedicated mailbox.
 - [Siri and Shortcuts](siri.md): add to the shopping list or hear today's plans by voice.

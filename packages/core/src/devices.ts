@@ -255,9 +255,13 @@ export function createDeviceService(deps: {
 					(ownerOf(c.id) !== 'core' || c.id === CORE_CAPABILITIES.draftsWaiting.id) &&
 					deps.features().isOn(ownerOf(c.id)),
 			);
-	/** Only view capabilities of extensions that are on can be given (names go with `showNames`). */
-	const checkGrant = (capabilities: readonly string[]): string[] => {
-		const allowed = new Set(grantable().map((c) => c.id));
+	/**
+	 * Only view capabilities of extensions that are on can be given (names go with `showNames`).
+	 * What a display already holds (`held`) may stay: its extension can be off or uninstalled, and
+	 * then the admin can neither see that permission nor take it away.
+	 */
+	const checkGrant = (capabilities: readonly string[], held: readonly string[] = []): string[] => {
+		const allowed = new Set([...held, ...grantable().map((c) => c.id)]);
 		for (const id of capabilities) {
 			if (!allowed.has(id))
 				throw new FamosError('bad_request', `"${id}" cannot be given to a display`);
@@ -370,8 +374,6 @@ export function createDeviceService(deps: {
 		requireAdmin(actor);
 		const set: Partial<DeviceRow> = {};
 		if (patch.name !== undefined) set.name = cleanName(patch.name);
-		if (patch.capabilities !== undefined)
-			set.display_capabilities = JSON.stringify(checkGrant(patch.capabilities));
 		if (patch.showNames !== undefined) set.display_show_names = patch.showNames ? 1 : 0;
 		const table = db.withTables<CoreTables>();
 		const row = await table
@@ -382,6 +384,10 @@ export function createDeviceService(deps: {
 			.where('revoked_at', 'is', null)
 			.executeTakeFirst();
 		if (!row) throw new FamosError('not_found', 'Display not found');
+		if (patch.capabilities !== undefined) {
+			const held = JSON.parse(row.display_capabilities ?? '[]') as string[];
+			set.display_capabilities = JSON.stringify(checkGrant(patch.capabilities, held));
+		}
 		if (Object.keys(set).length > 0)
 			await table.updateTable('core_devices').set(set).where('id', '=', deviceId).execute();
 		return { ...row, ...set };

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { formatTime, type HourCycle } from '@famos/time';
+	import type { Snippet } from 'svelte';
 	import { t } from '#lib/i18n.svelte.js';
 	import { type Awake, isDark, nextCheck, type SleepWindow, wakesAt, wokenAt } from './sleep.js';
 
@@ -18,6 +19,7 @@
 		locale,
 		hourCycle,
 		dark = $bindable(false),
+		children,
 	}: {
 		hours: SleepWindow | null;
 		timeZone: string;
@@ -25,6 +27,8 @@
 		locale: string;
 		hourCycle: HourCycle;
 		dark?: boolean;
+		/** Drawn over the black; it takes no touch, which wakes the screen as anywhere else. */
+		children?: Snippet;
 	} = $props();
 
 	let awake: Awake = null;
@@ -158,5 +162,7 @@
 		aria-label={label}
 		oncancel={(event) => event.preventDefault()}
 		class="bg-screen-off fixed inset-0 m-0 h-full max-h-none w-full max-w-none cursor-none border-0 p-0 outline-none"
-	></dialog>
+	>
+		{@render children?.()}
+	</dialog>
 {/if}

@@ -6,7 +6,7 @@ Every FamilyOS feature is an **extension**. Only admins manage them, in **Settin
 |---|---|
 | Always there (cannot be uninstalled, can be switched off) | Calendar, Lists, Quick add, the assistant, the board, chores, records (duties and papers for vehicles, pets and the home) |
 | Installed for a new family | Photos and weather. Setup asks for your city after you create your account; **Skip** leaves it for later. |
-| Ready to install | Kitchen, pets, vehicles, home |
+| Ready to install | Kitchen, pets, vehicles, home, [battery level](battery.md) |
 | Found online | Home Assistant ([Home Assistant](home-assistant.md)); download it with **Look for more** |
 
 A family upgrading from before extensions were installable keeps every extension it used.

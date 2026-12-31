@@ -1198,6 +1198,29 @@ describe('family displays', () => {
 		);
 	});
 
+	it('lets a screen read where it shows its battery level only when it was given it', async () => {
+		const { cookie } = await setupAndSignIn();
+		const { displayCookie, deviceId } = await pairDisplay(cookie);
+		const read = () => call('GET', '/api/v1/battery/settings', undefined, displayCookie);
+		expect((await read()).status).toBe(403);
+		const given = await call(
+			'POST',
+			'/api/v1/actions/core.updateDisplay',
+			{ deviceId, capabilities: ['battery.view'] },
+			cookie,
+		);
+		expect(given.status).toBe(200);
+		expect((await read()).body).toEqual({ pages: true, slideshow: true, asleep: false });
+		const set = { pages: false, slideshow: true, asleep: true };
+		const changed = await call('POST', '/api/v1/actions/battery.updateSettings', set, cookie);
+		expect(changed.status).toBe(200);
+		expect((await read()).body).toEqual(set);
+		// A display runs no actions.
+		expect(
+			(await call('POST', '/api/v1/actions/battery.updateSettings', set, displayCookie)).status,
+		).toBe(401);
+	});
+
 	it("tells a display the pages it shows between Today's turns; it cannot choose them", async () => {
 		const { cookie } = await setupAndSignIn();
 		const { displayCookie, deviceId } = await pairDisplay(cookie);

@@ -1,0 +1,50 @@
+{
+	"name": "@famos/ext-battery",
+	"version": "0.20.0",
+	"license": "AGPL-3.0-or-later",
+	"private": true,
+	"type": "module",
+	"famos": {
+		"id": "battery",
+		"version": "0.20.0",
+		"sdk": "^0.8.0",
+		"capabilities": [
+			"battery.view",
+			"battery.manage"
+		]
+	},
+	"exports": {
+		"./messages/*": "./src/messages/*",
+		"./contract": "./src/contract/index.ts",
+		"./api": {
+			"types": "./src/web/api.gen.d.ts"
+		},
+		"./server": "./src/server/index.ts",
+		"./web": {
+			"svelte": "./src/web/index.ts",
+			"default": "./src/web/index.ts"
+		}
+	},
+	"scripts": {
+		"build": "famos-pack",
+		"typecheck": "tsc -p . && svelte-check --tsconfig ./tsconfig.web.json --fail-on-warnings"
+	},
+	"dependencies": {
+		"@famos/api-client": "workspace:*",
+		"@famos/sdk": "workspace:*",
+		"@famos/ui": "workspace:*",
+		"@lucide/svelte": "catalog:",
+		"kysely": "catalog:",
+		"zod": "catalog:"
+	},
+	"peerDependencies": {
+		"svelte": "catalog:"
+	},
+	"devDependencies": {
+		"@famos/pack": "workspace:*",
+		"@famos/testing": "workspace:*",
+		"svelte": "catalog:",
+		"svelte-check": "catalog:",
+		"typescript": "catalog:"
+	}
+}

@@ -1,6 +1,6 @@
 {
 	"always": ["calendar", "lists", "inbox", "assistant", "board", "chores", "records"],
-	"offered": ["ambient", "kitchen", "pets", "vehicles", "home"],
+	"offered": ["ambient", "kitchen", "pets", "vehicles", "home", "battery"],
 	"default": ["ambient"],
 	"independent": ["homeassistant"]
 }

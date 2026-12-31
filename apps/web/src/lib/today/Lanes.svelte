@@ -1017,6 +1017,15 @@
 		.fm > .band {
 			min-width: min-content;
 		}
+		/* The date stays whole on its line, and a row without pills does not wrap: only then does the
+		   head's narrowest width count the date, so the tiles beside it never cover it. */
+		.fm .when {
+			flex: 1 0 auto;
+			white-space: nowrap;
+		}
+		.fm .clockrow:not(:has(.status > :global(*))) {
+			flex-wrap: nowrap;
+		}
 		.fm > .band {
 			grid-column: 2;
 			grid-row: 1;

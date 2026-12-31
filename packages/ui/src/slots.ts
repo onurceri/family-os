@@ -41,6 +41,7 @@ export {
 	type SettingsSection,
 } from './slots/nav.ts';
 export type {
+	DisplayScreen,
 	SlotContribution,
 	SlotName,
 	SlotProps,

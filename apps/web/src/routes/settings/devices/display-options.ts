@@ -13,15 +13,20 @@ export interface DisplayContribution {
 const DISPLAY_SLOTS = new Set([
 	'display.widget',
 	'display.status',
+	'display.corner',
 	'display.ambient',
 	'display.page',
 ]);
 
+/** Slots whose permission a new screen starts without: not part of the day it shows. */
+const OPT_IN_SLOTS = new Set(['display.status', 'display.corner']);
+
 /**
  * The permissions a display can use (`offered`), and those a new screen starts without
- * (`optIn`): a permission only a status pill needs. A pill sits in the clock row and tells
- * passers-by about the household's waiting work rather than the day, so it is the admin's choice
- * to add, like names and colours; everything that makes up the day starts ticked.
+ * (`optIn`): a permission only a status pill or a corner mark needs. A pill tells passers-by about
+ * the household's waiting work, a corner mark about the screen's own device, neither about the
+ * day, so each is the admin's choice to add, like names and colours; everything that makes up the
+ * day starts ticked.
  */
 export function displayOptions(
 	familyMode: readonly string[],
@@ -30,7 +35,7 @@ export function displayOptions(
 	const shown = contributions.filter((c) => DISPLAY_SLOTS.has(c.slot) && c.requires);
 	const forTheDay = new Set([
 		...familyMode,
-		...shown.flatMap((c) => (c.slot === 'display.status' ? [] : [c.requires as string])),
+		...shown.flatMap((c) => (OPT_IN_SLOTS.has(c.slot) ? [] : [c.requires as string])),
 	]);
 	const offered = new Set([...forTheDay, ...shown.map((c) => c.requires as string)]);
 	return { offered, optIn: new Set([...offered].filter((id) => !forTheDay.has(id))) };

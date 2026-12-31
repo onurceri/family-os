@@ -490,6 +490,43 @@ importers:
         specifier: 'catalog:'
         version: 6.0.3
 
+  extensions/battery:
+    dependencies:
+      '@famos/api-client':
+        specifier: workspace:*
+        version: link:../../packages/api-client
+      '@famos/sdk':
+        specifier: workspace:*
+        version: link:../../packages/sdk
+      '@famos/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
+      '@lucide/svelte':
+        specifier: 'catalog:'
+        version: 1.52.0(svelte@5.57.1)
+      kysely:
+        specifier: 'catalog:'
+        version: 0.29.6
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.6
+    devDependencies:
+      '@famos/pack':
+        specifier: workspace:*
+        version: link:../../packages/pack
+      '@famos/testing':
+        specifier: workspace:*
+        version: link:../../packages/testing
+      svelte:
+        specifier: 'catalog:'
+        version: 5.57.1
+      svelte-check:
+        specifier: 'catalog:'
+        version: 4.7.6(picomatch@4.0.7)(svelte@5.57.1)(typescript@6.0.3)
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+
   extensions/board:
     dependencies:
       '@famos/api-client':

@@ -33,7 +33,7 @@ packages/ui        Shared Svelte components, <Slot/>
 packages/api-client  Generated from openapi.json (core and app routes) — never edit by hand
 packages/pack      famos-pack: builds an extension into a package (dist/); shared-module lists, platform snapshot
 apps/e2e           Playwright end-to-end tests against the production bundle
-extensions/*       Features (calendar, lists, inbox, board, records, home, pets, vehicles, chores, kitchen, assistant, ambient, homeassistant); one package each
+extensions/*       Features (calendar, lists, inbox, board, records, home, pets, vehicles, chores, kitchen, assistant, ambient, battery, homeassistant); one package each
 extensions.json    Which extension packages the image ships (always, offered, default) and which are released on their own (independent)
 languages/         Bundled language packs
 themes/            Bundled theme packs: ev-isigi (the default), coast, forest, plum, paper, high-contrast

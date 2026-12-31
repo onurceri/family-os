@@ -29,6 +29,7 @@ COPY packages/themes/package.json packages/themes/
 COPY packages/pack/package.json packages/pack/
 COPY extensions/ambient/package.json extensions/ambient/
 COPY extensions/assistant/package.json extensions/assistant/
+COPY extensions/battery/package.json extensions/battery/
 COPY extensions/board/package.json extensions/board/
 COPY extensions/calendar/package.json extensions/calendar/
 COPY extensions/chores/package.json extensions/chores/
