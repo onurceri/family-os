@@ -38,6 +38,9 @@ declare global {
 	interface FamosExtensionSlots {}
 }
 
+/** What a family display shows: Today, one of its pages, the photo slideshow, or the dark hours. */
+export type DisplayScreen = 'today' | 'page' | 'slideshow' | 'asleep';
+
 /** The slots of the app, and those extensions add (`FamosExtensionSlots`). */
 export interface SlotProps extends FamosExtensionSlots {
 	/**
@@ -108,6 +111,20 @@ export interface SlotProps extends FamosExtensionSlots {
 	 * say. Read-only, like widgets.
 	 */
 	'display.status': Record<string, never>;
+	/**
+	 * A small mark about the screen's own device in the top end corner of a family display, at most
+	 * 28 px high, several side by side in `order`. Read-only, like widgets. `screen` is what the
+	 * display shows; the contribution decides where it draws, and renders nothing where it has
+	 * nothing to show. `report` says whether it has something to draw on Today and on the pages, so
+	 * the display keeps room there, and only there, before the page is shown. The dark hours cover
+	 * the corner unless the contribution is marked `asleep`; then it is drawn over the black,
+	 * dimmed, in the night colors, and must draw no background. A screen is given such a permission
+	 * only when its admin ticks it.
+	 */
+	'display.corner': {
+		screen: DisplayScreen;
+		report?(shows: { today: boolean; page: boolean }): void;
+	};
 	/**
 	 * Covers the display's Today when nobody has touched it for a while (ambient mode). The
 	 * contribution decides itself when to show (it sees `useApp().can(…)`), and takes itself away
@@ -185,6 +202,11 @@ interface SlotContributionOf<S extends SlotName> {
 	 */
 	todo?: boolean;
 	/**
+	 * `display.corner` only: also mounted over the dark screen of the sleep hours, where it can put
+	 * light in a dark room. Leave it out unless an admin can choose that.
+	 */
+	asleep?: boolean;
+	/**
 	 * `dashboard.card` only: how much room the card wants when it has content. `hero` is only
 	 * honoured in the `day` band and only for one card (the lowest `order`).
 	 */
@@ -206,6 +228,7 @@ type DisplayRead =
 	| 'today.atmosphere'
 	| 'display.widget'
 	| 'display.status'
+	| 'display.corner'
 	| 'display.ambient'
 	| 'display.page';
 

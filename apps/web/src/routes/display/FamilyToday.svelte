@@ -39,6 +39,7 @@
 		disabledExtensions,
 		hidden,
 		reloadKey,
+		topRoom = false,
 		status,
 		foot,
 		onfit,
@@ -52,6 +53,8 @@
 		hidden: () => readonly string[];
 		/** Bumped now and then: everything is read again (a live update may have been missed). */
 		reloadKey: number;
+		/** Room is kept above the page: what fits changes, so it is measured again. */
+		topRoom?: boolean;
 		status?: Snippet;
 		/**
 		 * The widget band; `shown(i)` says whether its i-th widget is in the plan that fits, `rows()`
@@ -232,6 +235,11 @@
 			cancelAnimationFrame(frame);
 			frame = 0;
 		};
+	});
+	// Room taken above the page changes no size of its own, so no observer tells of it.
+	$effect(() => {
+		void topRoom;
+		if (!untrack(() => hold)) later();
 	});
 	$effect(() => {
 		if (!composed) return;

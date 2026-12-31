@@ -4,7 +4,7 @@
 	import { SvelteSet } from 'svelte/reactivity';
 	import { provideAppContext } from '@famos/ui/app';
 	import { trackWork } from '@famos/ui/famos';
-	import type { SlotContribution } from '@famos/ui/slots';
+	import type { DisplayScreen, SlotContribution } from '@famos/ui/slots';
 	import { api } from '#lib/api.js';
 	import SleepCover from '#lib/SleepCover.svelte';
 	import { appearance } from '#lib/appearance.svelte.js';
@@ -253,7 +253,9 @@
 	});
 
 	/** The contributions of a display slot this display may show, in `order`. */
-	function visible<S extends 'display.widget' | 'display.status' | 'display.page'>(slot: S) {
+	function visible<
+		S extends 'display.widget' | 'display.status' | 'display.page' | 'display.corner',
+	>(slot: S) {
 		const held = me?.capabilities ?? [];
 		return enabledOnly(
 			contributions.slots.filter((c) => c.slot === slot),
@@ -321,6 +323,19 @@
 	/** 0 is Today; a screen whose page is gone is Today too. */
 	const shownIndex = $derived(rotation.index <= pages.length ? rotation.index : 0);
 	const onToday = $derived(shownIndex === 0);
+
+	/* ───────────── marks in the top corner ───────────── */
+
+	const corner = $derived(visible('display.corner'));
+	const cornerScreen = $derived<DisplayScreen>(
+		asleep ? 'asleep' : covering.size > 0 ? 'slideshow' : onToday ? 'today' : 'page',
+	);
+	/** What each mark says it draws: room is kept above Today and the pages only for those. */
+	let marks = $state<Record<string, { today: boolean; page: boolean }>>({});
+	const room = $derived({
+		today: corner.some((mark) => marks[mark.id]?.today),
+		page: corner.some((mark) => marks[mark.id]?.page),
+	});
 	/** Pages are mounted the first time they are shown and stay mounted. */
 	const mounted = new SvelteSet<string>();
 	$effect(() => {
@@ -471,6 +486,7 @@
 		<!-- Today in family mode, one type step larger than on a person's screen (FamilyToday). -->
 		<div
 			class="family @container/today"
+			class:roomy={room.today}
 			class:layer={pages.length > 0}
 			class:off={pages.length > 0 && !onToday}
 			inert={pages.length > 0 && !onToday}
@@ -484,6 +500,7 @@
 						disabledExtensions={() => me?.disabledExtensions ?? []}
 						hidden={() => me?.hidden ?? []}
 						reloadKey={refreshKey}
+						topRoom={room.today}
 						{status}
 						{foot}
 						onfit={reportFit}
@@ -498,6 +515,7 @@
 				{@const current = shownIndex === i + 1}
 				<section
 					class="family layer page"
+					class:roomy={room.page}
 					class:off={!current}
 					inert={!current}
 					aria-hidden={!current}
@@ -550,6 +568,21 @@
 			{me?.name}{unreachable ? ` · ${t('display_unreachable')}` : ''}
 		</p>
 
+		{#if corner.length > 0}
+			<!-- Over ambient mode (z-60); the dark hours are a modal dialog and cover it. -->
+			<div
+				class="pointer-events-none absolute end-2 top-1 z-[61] flex gap-1"
+				class:invisible={asleep}
+				data-testid="display-corner"
+			>
+				{#each corner as mark (mark.id)}
+					{#await trackWork(mark.component()) then mod}
+						<mod.default screen={cornerScreen} report={(shows) => (marks[mark.id] = shows)} />
+					{/await}
+				{/each}
+			</div>
+		{/if}
+
 		<!-- Ambient mode: contributed by an extension, covers Today after a while idle. -->
 		{#each asleep ? [] : ambient as layer (layer.id)}
 			{#await trackWork(layer.component()) then mod}
@@ -567,7 +600,16 @@
 			locale={shownDateLocale()}
 			hourCycle={me?.hourCycle ?? 'h23'}
 			bind:dark={asleep}
-		/>
+		>
+			<!-- Only marks that ask for it: dimmed, in the night colors, so they read on black. -->
+			<div class="dark pointer-events-none absolute end-2 top-1 flex gap-1 opacity-50">
+				{#each corner.filter((mark) => mark.asleep) as mark (mark.id)}
+					{#await mark.component() then mod}
+						<mod.default screen="asleep" />
+					{/await}
+				{/each}
+			</div>
+		</SleepCover>
 	</main>
 {/if}
 
@@ -580,6 +622,10 @@
 		.family {
 			padding: 28px 40px 28px;
 		}
+	}
+	/* Room above Today or a page where something is drawn in the top corner. */
+	.family.roomy {
+		padding-top: 36px;
 	}
 	/* With pages, Today and each page are layers of one box and only one is visible; switching is a
 	   short cross-fade. The bottom keeps room for the dots. */

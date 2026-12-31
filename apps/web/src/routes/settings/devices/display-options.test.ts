@@ -36,6 +36,15 @@ describe('displayOptions', () => {
 		expect(initialGrant(options, optIn)).toEqual(['calendar.view', 'photos.view']);
 	});
 
+	it('offers a corner mark’s permission, unticked on a new screen', () => {
+		const { offered, optIn } = displayOptions(
+			['calendar.view'],
+			[{ slot: 'display.corner', requires: 'battery.view' }],
+		);
+		expect([...offered].sort()).toEqual(['battery.view', 'calendar.view']);
+		expect([...optIn]).toEqual(['battery.view']);
+	});
+
 	it('ticks a pill’s permission when the day needs it too', () => {
 		const { optIn } = displayOptions(['core.drafts.waiting'], contributions);
 		expect(optIn.size).toBe(0);

@@ -201,8 +201,10 @@ describe('starting with the installed set', () => {
 			FAMOS_DATA_DIR: dataDir,
 			FAMOS_BASE_URL: 'http://localhost',
 		});
+		// Battery level came after installing did, so no database of that time has run it.
+		const then = workspace.filter((def) => def.id !== 'battery');
 		const before = openRuntime(config, {
-			extensions: workspace,
+			extensions: then,
 			logger: silentLogger,
 			quiet: true,
 		});
@@ -210,9 +212,10 @@ describe('starting with the installed set', () => {
 		await before.close();
 
 		const { runtime, selection } = await start(dataDir);
-		expect(ids(selection)).toEqual(ALL);
+		const kept = ALL.filter((id) => id !== 'battery');
+		expect(ids(selection)).toEqual(kept);
 		expect(selection.refused).toEqual([]);
-		expect((await readExtensionState(runtime.handle.db))?.installed).toEqual(ALL);
+		expect((await readExtensionState(runtime.handle.db))?.installed).toEqual(kept);
 	});
 
 	it('loads an installed extension at the next start, with what it needs', async () => {
