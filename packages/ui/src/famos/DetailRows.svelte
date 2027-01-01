@@ -11,7 +11,7 @@
 <dl class="grid gap-3 text-sm" data-testid="detail-rows">
 	{#each shown as row (row.label)}
 		<div class="grid gap-0.5">
-			<dt class="text-ink-soft text-xs font-semibold tracking-widest uppercase">{row.label}</dt>
+			<dt class="text-ink-soft text-[0.8125rem] font-semibold">{row.label}</dt>
 			<dd class="break-words whitespace-pre-line">{row.value}</dd>
 		</div>
 	{/each}

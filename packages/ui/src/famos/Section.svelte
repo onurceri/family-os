@@ -2,7 +2,7 @@
 	import type { Snippet } from 'svelte';
 
 	/**
-	 * A section label on the wall: uppercase label, a plain count,
+	 * A section heading: the name, a plain count,
 	 * actions at the right (ghost buttons), then its content (rows or a card).
 	 */
 	let {
@@ -42,20 +42,19 @@
 		flex-wrap: wrap;
 		align-items: center;
 		gap: 0 8px;
-		min-height: 24px;
+		min-height: 36px;
 	}
 	.label {
 		margin: 0;
-		font-size: 0.75rem;
+		font-family: var(--font-title);
+		font-size: 1.1875rem;
 		font-weight: 700;
-		letter-spacing: 0.06em;
-		text-transform: uppercase;
-		color: var(--ink-soft);
+		color: var(--ink);
 		line-height: 1.2;
 	}
 	.count {
-		font-size: 0.75rem;
-		font-weight: 600;
+		font-size: 0.9375rem;
+		font-weight: 500;
 		color: var(--ink-soft);
 	}
 	.actions {

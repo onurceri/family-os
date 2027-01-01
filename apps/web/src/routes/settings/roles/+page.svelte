@@ -202,7 +202,7 @@
 					<table class="w-full text-sm" aria-label={t('roles_title')}>
 						<thead class="bg-surface sticky top-0 z-10 shadow-[0_1px_0_var(--line)]">
 							<tr class="text-left">
-								<th class="text-ink-soft px-4 py-3 text-xs font-bold tracking-[0.06em] uppercase"
+								<th class="text-ink-soft px-4 py-3 text-[0.8125rem] font-bold"
 									>{t('roles_capability')}</th
 								>
 								{#each data.roles as role (role.id)}
@@ -234,7 +234,7 @@
 											type="button"
 											aria-expanded={shown}
 											onclick={() => (shown ? open.delete(owner) : open.add(owner))}
-											class="text-ink-soft hover:text-ink flex min-h-10 w-full items-center gap-2 px-4 text-xs font-bold tracking-[0.06em] uppercase outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--info)]"
+											class="text-ink-soft hover:text-ink flex min-h-10 w-full items-center gap-2 px-4 text-[0.8125rem] font-bold outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--info)]"
 										>
 											<ChevronRight
 												class="size-4 shrink-0 transition-transform {shown ? 'rotate-90' : ''}"

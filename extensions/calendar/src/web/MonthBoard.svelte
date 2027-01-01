@@ -53,7 +53,7 @@
 	data-testid="month-board"
 >
 	<div
-		class="border-line text-ink-soft grid shrink-0 grid-cols-7 border-b text-center text-[0.6875rem] font-bold tracking-[var(--ramp-label-tracking,0.06em)] uppercase"
+		class="border-line text-ink-soft grid shrink-0 grid-cols-7 border-b text-center text-[0.8125rem] font-bold"
 	>
 		{#each dates.slice(0, 7) as date (date)}
 			<span class="py-2.5">{formatDate(date, app.dateLocale(), { weekday: 'short' })}</span>

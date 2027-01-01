@@ -5,7 +5,7 @@
 </script>
 
 <Page template="list">
-	<EmptyState art="generic" title={t('boot_failed_title')} hint={t('boot_failed_hint')}>
+	<EmptyState art="cloud" off title={t('boot_failed_title')} hint={t('boot_failed_hint')}>
 		<Button onclick={() => location.reload()}>{t('boot_failed_retry')}</Button>
 	</EmptyState>
 </Page>

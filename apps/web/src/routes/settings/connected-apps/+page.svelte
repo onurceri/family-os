@@ -341,15 +341,15 @@
 
 	{#if pageEmpty}
 		{#if enabled === false}
-			<EmptyState art="assistant" title={t('mcp_off_title')} hint={t('mcp_off')} />
+			<EmptyState art="plug" title={t('mcp_off_title')} hint={t('mcp_off')} />
 		{:else if !mayCreate}
 			<EmptyState
-				art="assistant"
+				art="plug"
 				title={t('mcp_empty_title')}
 				hint={t('sign_in_password_for_keys')}
 			/>
 		{:else}
-			<EmptyState art="assistant" title={t('mcp_empty_title')} hint={t('mcp_empty_hint')}>
+			<EmptyState art="plug" title={t('mcp_empty_title')} hint={t('mcp_empty_hint')}>
 				<Button variant="primary" href={connectHref}
 					><Plus aria-hidden="true" />{t('mcp_add')}</Button
 				>

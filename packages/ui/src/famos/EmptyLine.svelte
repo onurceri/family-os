@@ -22,7 +22,7 @@
 </script>
 
 <div
-	class="bg-idle text-ink-soft flex min-h-12 items-center gap-2.5 rounded-[var(--r-item)] px-3 text-sm"
+	class="text-ink-soft flex min-h-15 items-center gap-3 rounded-[var(--r-card)] border-[1.5px] px-4 py-2 text-[0.9375rem]"
 	data-testid={testid}
 >
 	<span class="line-icon grid shrink-0 place-items-center" aria-hidden="true">{@render icon()}</span

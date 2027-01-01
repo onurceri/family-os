@@ -25,7 +25,8 @@
 
 <Page template={settings ? 'settings' : 'list'} title={name}>
 	<EmptyState
-		art="generic"
+		art="lock"
+		off
 		title={name ? t('no_access_title', { name }) : t('no_access_title_unnamed')}
 		hint={t('no_access_hint')}
 	>

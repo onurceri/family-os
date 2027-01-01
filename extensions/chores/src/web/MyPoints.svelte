@@ -44,7 +44,7 @@
 		data-testid="my-points"
 	>
 		<div class="flex items-center gap-2">
-			<span class="text-ink-soft text-xs font-bold tracking-[0.06em] uppercase"
+			<span class="text-ink-soft text-[0.8125rem] font-bold"
 				>{t('my_points')}</span
 			>
 			<button

@@ -104,13 +104,13 @@
 	<dl class="grid gap-3 text-sm">
 		{#each rows as row (row.label)}
 			<div class="grid gap-0.5">
-				<dt class="text-ink-soft text-xs font-semibold tracking-widest uppercase">{row.label}</dt>
+				<dt class="text-ink-soft text-[0.8125rem] font-semibold">{row.label}</dt>
 				<dd class="break-words">{row.value}</dd>
 			</div>
 		{/each}
 		{#if event.tags.length}
 			<div class="grid gap-1">
-				<dt class="text-ink-soft text-xs font-semibold tracking-widest uppercase">{t('tags')}</dt>
+				<dt class="text-ink-soft text-[0.8125rem] font-semibold">{t('tags')}</dt>
 				<dd class="flex flex-wrap gap-x-3 gap-y-1">
 					{#each event.tags as name (name)}<TagChip {name} color={colorOf(tags, name)} />{/each}
 				</dd>
@@ -118,7 +118,7 @@
 		{/if}
 		{#if event.notes}
 			<div class="grid gap-0.5">
-				<dt class="text-ink-soft text-xs font-semibold tracking-widest uppercase">{t('notes')}</dt>
+				<dt class="text-ink-soft text-[0.8125rem] font-semibold">{t('notes')}</dt>
 				<dd class="max-w-prose break-words whitespace-pre-line">{event.notes}</dd>
 			</div>
 		{/if}

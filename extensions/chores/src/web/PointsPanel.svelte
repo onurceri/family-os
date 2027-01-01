@@ -139,7 +139,7 @@
 			<div class="grid grid-cols-3 gap-3">
 				{#each [[t('points_label'), String(mine?.points ?? 0)], [t('waiting_label'), waiting.coming ? `+${waiting.coming}` : '0'], [t('rewards_label'), String(rewardsGiven)]] as [label, value] (label)}
 					<div class="grid gap-1">
-						<span class="text-ink-soft text-xs font-semibold tracking-[0.06em] uppercase"
+						<span class="text-ink-soft text-[0.8125rem] font-semibold"
 							>{label}</span
 						>
 						<span class="font-display text-[1.75rem] leading-none font-semibold tabular-nums"
@@ -225,7 +225,7 @@
 				>
 					{#each days as group, g (group.day)}
 						<div
-							class="text-ink-soft px-3 pt-4 pb-1 text-xs font-bold tracking-[0.06em] uppercase {g >
+							class="text-ink-soft px-3 pt-4 pb-1 text-[0.8125rem] font-bold {g >
 							0
 								? 'border-line border-t'
 								: ''}"

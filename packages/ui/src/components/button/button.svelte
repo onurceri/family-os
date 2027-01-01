@@ -8,8 +8,8 @@
 		variants: {
 			variant: {
 				// One filled button per view: `primary` (ink) is the view's main action; the rest stay quiet.
-				primary: "bg-ink text-surface hover:bg-[color-mix(in_oklab,var(--ink)_86%,var(--surface))]",
-				secondary: "bg-idle text-ink hover:bg-[color-mix(in_oklab,var(--idle)_90%,var(--ink))]",
+				primary: "bg-primary text-primary-foreground hover:bg-[color-mix(in_srgb,var(--primary)_88%,var(--surface))]",
+				secondary: "border-line bg-surface text-ink hover:bg-idle",
 				outline: "border-line bg-transparent text-ink hover:bg-idle",
 				ghost: "bg-transparent text-ink-soft hover:bg-idle hover:text-ink aria-expanded:bg-idle aria-expanded:text-ink",
 				go: "bg-attention text-on-color hover:bg-[color-mix(in_oklab,var(--attention)_90%,var(--ink))]",

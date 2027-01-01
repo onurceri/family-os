@@ -440,7 +440,7 @@
 				? 'text-attention'
 				: 'text-ink-soft'}"
 		>
-			<h2 id="tasks-group-{group.key}" class="font-bold tracking-[0.06em] uppercase">
+			<h2 id="tasks-group-{group.key}" class="font-bold">
 				{LABELS[group.key]()}
 			</h2>
 			<span class="font-semibold">{group.tasks.length}</span>
@@ -571,7 +571,7 @@
 			{#if waitingNew.length}
 				<section class="grid gap-2.5" aria-labelledby="tasks-group-waiting">
 					<div class="text-ink-soft flex items-baseline gap-2 text-xs">
-						<h2 id="tasks-group-waiting" class="font-bold tracking-[0.06em] uppercase">
+						<h2 id="tasks-group-waiting" class="font-bold">
 							{app.t('app:draft_waiting')}
 						</h2>
 						<span class="font-semibold">{waitingNew.length}</span>
@@ -592,7 +592,7 @@
 				<section class="grid gap-2" aria-label={t('done_group')}>
 					<button
 						type="button"
-						class="text-ink-soft hover:text-ink flex min-h-11 w-fit items-center gap-1.5 text-start text-[0.8125rem] font-bold tracking-[0.06em] uppercase"
+						class="text-ink-soft hover:text-ink flex min-h-11 w-fit items-center gap-1.5 text-start text-[0.8125rem] font-bold"
 						aria-expanded={showDone}
 						onclick={() => (showDone = !showDone)}
 					>

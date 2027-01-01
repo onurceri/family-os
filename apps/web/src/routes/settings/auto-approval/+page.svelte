@@ -58,7 +58,7 @@
 		{#if error}<Notice tone="alert">{error}</Notice>{/if}
 
 		{#if loaded && actions.length === 0}
-			<EmptyState art="generic" title={t('auto_approval_empty')}></EmptyState>
+			<EmptyState art="lock" title={t('auto_approval_empty')}></EmptyState>
 		{:else if actions.length}
 			<Section label={t('auto_approval_list')}>
 				<Card rows>

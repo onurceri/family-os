@@ -91,7 +91,7 @@
 	</div>
 	<SleepField {idPrefix} bind:on={sleepOn} bind:from={sleepFrom} bind:until={sleepUntil} />
 	<fieldset class="grid gap-2">
-		<legend class="text-ink-soft mb-1 text-xs font-bold tracking-[0.06em] uppercase"
+		<legend class="text-ink-soft mb-1 text-[0.8125rem] font-bold"
 			>{t('devices_display_shows')}</legend
 		>
 		<Card rows>

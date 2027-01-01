@@ -705,7 +705,7 @@
 			<NotificationsBell mode="popover" placement="right" size={44} frame />
 			<div class="h-2"></div>
 			{@render navLink(TODAY, 'rail')}
-			{#each nav.primary as item (item.id)}{@render navLink(item, 'rail')}{/each}
+			{#each nav.primary.filter((i) => !quickTab || !i.share) as item (item.id)}{@render navLink(item, 'rail')}{/each}
 			{@render navLink(MORE, 'rail')}
 			<a
 				href="/more"
@@ -733,6 +733,7 @@
 				{label}
 				badge={badgeFor}
 				onsignout={logout}
+				quickButton={quickTab}
 			/>
 		{/if}
 

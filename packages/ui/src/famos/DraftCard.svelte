@@ -171,7 +171,7 @@
 	// Quiet (inside a conversation or a capture): an ordinary filled button at the end.
 	const filledLook = $derived(
 		quiet
-			? 'min-h-11 px-4 bg-ink text-wall ms-auto'
+			? 'min-h-11 px-4 bg-primary text-on-primary ms-auto'
 			: 'min-h-11 px-4 bg-attention text-on-color flex-1',
 	);
 	// Beside the offered change, adding it as new is a plain secondary button.
@@ -218,7 +218,7 @@
 			: 'opacity-60'}"
 		aria-busy={busy}
 	>
-		<span class="text-ink-soft text-xs font-bold tracking-wider uppercase">{kind}</span>
+		<span class="text-ink-soft text-[0.8125rem] font-bold">{kind}</span>
 		<h3 class="min-w-0 flex-1 truncate text-sm font-extrabold">{title}</h3>
 		<p
 			class="{status === 'applied' ? 'text-now' : 'text-ink-soft'} text-sm font-bold"
@@ -261,7 +261,7 @@
 			{/if}
 			<div class={picking ? 'grid min-w-0 flex-1 gap-3' : 'contents'}>
 				<div
-					class="text-ink-soft flex items-center gap-2 text-xs font-bold tracking-wider uppercase"
+					class="text-ink-soft flex items-center gap-2 text-[0.8125rem] font-bold"
 				>
 					{#if icon}{@const Icon = icon}<Icon class="size-4" aria-hidden="true" />{/if}
 					<span>{kind}</span>

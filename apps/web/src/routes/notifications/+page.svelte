@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { Button } from '@famos/ui/button';
-	import { Card, Page, PageHeader, Section } from '@famos/ui/famos';
+	import { Card, EmptyState, Page, PageHeader, Section } from '@famos/ui/famos';
 	import { t } from '#lib/i18n.svelte.js';
 	import { ago } from '#lib/ago.js';
 	import { notifications, type NotificationItem } from '#lib/notifications.svelte.js';
@@ -50,7 +50,11 @@
 
 		{#if notifications.items.length === 0}
 			{#if notifications.loaded && !notifications.loadFailed}
-				<p class="text-ink-soft max-w-prose px-1">{t('notifications_empty')}</p>
+				<EmptyState art="bell" title={t('notifications_empty_title')} hint={t('notifications_empty')}>
+					<Button variant="secondary" href="/settings/notifications"
+						>{t('notifications_settings')}</Button
+					>
+				</EmptyState>
 			{/if}
 		{:else}
 			<Section label={t('notifications_recent')}>

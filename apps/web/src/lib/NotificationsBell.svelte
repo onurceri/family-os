@@ -185,7 +185,7 @@
 					{/if}
 					{#each groups as group (group.id)}
 						<h3
-							class="text-ink-soft px-3 pt-3 pb-1 text-xs font-bold tracking-widest uppercase"
+							class="text-ink-soft px-3 pt-3 pb-1 text-[0.8125rem] font-bold"
 							id="notifications-group-{group.id}"
 						>
 							{group.title}

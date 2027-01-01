@@ -184,7 +184,7 @@
 	const paperName = (id: string | null) => (id ? papers.find((p) => p.id === id)?.name : undefined);
 	const field =
 		'border-line bg-wall text-ink focus-visible:border-info focus-visible:ring-info/25 h-[var(--ctl)] w-full rounded-[var(--r-ctl)] border px-3 text-[0.9375rem] outline-none focus-visible:ring-3';
-	const label = 'text-ink-soft text-xs font-bold tracking-[0.06em] uppercase';
+	const label = 'text-ink-soft text-[0.8125rem] font-bold';
 </script>
 
 {#snippet optional()}<span class="text-ink-soft font-normal">{t('optional')}</span>{/snippet}

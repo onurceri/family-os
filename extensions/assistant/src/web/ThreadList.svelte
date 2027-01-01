@@ -86,7 +86,7 @@
 	<div class="list">
 		<div class="head">
 			{#if heading}
-				<h2 class="text-ink-soft px-3 text-xs font-bold tracking-wide uppercase">{t('threads')}</h2>
+				<h2 class="text-ink-soft px-3 text-[0.8125rem] font-bold">{t('threads')}</h2>
 			{:else}
 				<span></span>
 			{/if}

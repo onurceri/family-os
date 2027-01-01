@@ -83,7 +83,7 @@
 		<section class="grid gap-2" aria-labelledby="detail-suggestions">
 			<h4
 				id="detail-suggestions"
-				class="text-ink-soft text-xs font-semibold tracking-widest uppercase"
+				class="text-ink-soft text-[0.8125rem] font-semibold"
 			>
 				{t('suggestions')}
 			</h4>

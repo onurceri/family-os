@@ -64,7 +64,7 @@
 
 {#if allowed && choices.length > 0}
 	<div class="grid gap-2" role="group" aria-label={t('file_target_title')}>
-		<p class="text-ink-soft text-xs font-semibold tracking-widest uppercase">
+		<p class="text-ink-soft text-[0.8125rem] font-semibold">
 			{t('file_target_title')}
 		</p>
 		<ul class="flex flex-wrap gap-2">

@@ -218,7 +218,7 @@
 				aria-label={t('share_card_colours')}
 			>
 				<span
-					class="text-ink-soft text-xs font-semibold tracking-widest uppercase"
+					class="text-ink-soft text-[0.8125rem] font-semibold"
 					aria-hidden="true">{t('share_card_colours')}</span
 				>
 				<div class="flex gap-3">

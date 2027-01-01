@@ -27,7 +27,7 @@
 
 {#if choices.length > 0}
 	<div class="grid gap-2" role="group" aria-label={title}>
-		<p class="text-ink-soft text-xs font-semibold tracking-widest uppercase">{title}</p>
+		<p class="text-ink-soft text-[0.8125rem] font-semibold">{title}</p>
 		<ul class="flex flex-wrap gap-2">
 			{#each choices as c (c.recordId)}
 				{@const on = selected?.recordId === c.recordId}

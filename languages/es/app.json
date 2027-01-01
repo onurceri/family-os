@@ -656,6 +656,8 @@
 	"nav_notifications": "Notificaciones",
 	"notifications_title": "Notificaciones",
 	"notifications_recent": "Recientes",
+	"notifications_empty_title": "Todo en calma",
+	"notifications_settings": "Ajustes de avisos",
 	"notifications_empty": "Nada nuevo. Lo que te necesite aparecerá aquí.",
 	"notifications_mark_all_read": "Marcar todo como leído",
 	"notifications_unread": "sin leer",

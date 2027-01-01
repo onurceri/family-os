@@ -89,7 +89,7 @@
 	.seg {
 		display: inline-flex;
 		padding: 3px;
-		border-radius: 999px;
+		border-radius: var(--r-ctl);
 		background: var(--idle);
 		height: var(--ctl);
 		max-width: 100%;
@@ -108,7 +108,7 @@
 		justify-content: center;
 		padding: 0 14px;
 		border: 0;
-		border-radius: 999px;
+		border-radius: calc(var(--r-ctl) - 3px);
 		background: none;
 		font: inherit;
 		font-size: 0.875rem;

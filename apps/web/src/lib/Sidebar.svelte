@@ -20,6 +20,7 @@
 		label,
 		badge,
 		onsignout,
+		quickButton = false,
 	}: {
 		nav: NavModel;
 		today: NavItem;
@@ -28,7 +29,10 @@
 		label: (item: NavItem) => string;
 		badge: (item: NavItem) => number | undefined;
 		onsignout: () => void;
+		/** The bright button is there, so the shared-things page needs no row of its own. */
+		quickButton?: boolean;
 	} = $props();
+	const rows = $derived(nav.primary.filter((item) => !quickButton || !item.share));
 
 	/** Keys shown on hover, per page (the shortcuts live in the layout). */
 	const keysFor = (item: NavItem): string[] | undefined =>
@@ -222,7 +226,7 @@
 	<div bind:this={region} class="-mx-1 flex min-h-0 flex-1 flex-col overflow-hidden px-1">
 		<div bind:this={primaryEl} class="grid shrink-0 content-start gap-0.5">
 			{@render link(today)}
-			{#each nav.primary as item (item.id)}
+			{#each rows as item (item.id)}
 				{#if item.children?.length}{@render group(item, item.children)}{:else}{@render link(
 						item,
 					)}{/if}

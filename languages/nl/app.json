@@ -640,6 +640,8 @@
 	"nav_notifications": "Meldingen",
 	"notifications_title": "Meldingen",
 	"notifications_recent": "Recent",
+	"notifications_empty_title": "Alles rustig",
+	"notifications_settings": "Meldingsinstellingen",
 	"notifications_empty": "Niets nieuws. Dingen die op jou wachten, verschijnen hier.",
 	"notifications_mark_all_read": "Alles markeren als gelezen",
 	"notifications_unread": "ongelezen",

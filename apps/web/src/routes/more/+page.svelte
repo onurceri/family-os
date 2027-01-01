@@ -76,7 +76,7 @@
 				<section class="grid gap-2" aria-labelledby="more-household">
 					<h2
 						id="more-household"
-						class="text-ink-soft px-1 text-xs font-bold tracking-wide uppercase"
+						class="text-ink-soft px-1 text-[0.8125rem] font-bold"
 					>
 						{tDynamic('app:more_group_household')}
 					</h2>
@@ -100,7 +100,7 @@
 				<section class="grid gap-2" aria-labelledby="more-settings">
 					<h2
 						id="more-settings"
-						class="text-ink-soft px-1 text-xs font-bold tracking-wide uppercase"
+						class="text-ink-soft px-1 text-[0.8125rem] font-bold"
 					>
 						{tDynamic('app:more_group_settings')}
 					</h2>

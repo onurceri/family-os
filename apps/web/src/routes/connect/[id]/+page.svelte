@@ -128,7 +128,7 @@
 
 {#snippet stop(title: string, hint: string, signOutToo = false)}
 	<Page template="capture">
-		<EmptyState art="assistant" {title} {hint}>
+		<EmptyState art="plug" {title} {hint}>
 			{#if signOutToo}
 				<Button variant="primary" onclick={switchAccount}>{t('sign_out')}</Button>
 			{:else}
@@ -294,7 +294,6 @@
 		font-size: 0.75rem;
 		font-weight: 600;
 		letter-spacing: 0.04em;
-		text-transform: uppercase;
 	}
 	dd {
 		margin: 0;

@@ -259,7 +259,7 @@
 		</form>
 		{#if editing !== 'new'}
 			<div class="mt-6 grid gap-2">
-				<h3 class="text-ink-soft text-xs font-bold tracking-[0.06em] uppercase">{t('history')}</h3>
+				<h3 class="text-ink-soft text-[0.8125rem] font-bold">{t('history')}</h3>
 				{#if history === null}
 					<p class="text-ink-soft text-sm">&hellip;</p>
 				{:else if history.length === 0}

@@ -403,7 +403,7 @@
 
 			{#if app}
 				<div class="grid gap-2" data-testid="app-keys">
-					<h3 class="text-ink-soft text-xs font-bold tracking-wide uppercase">{t('apps_keys')}</h3>
+					<h3 class="text-ink-soft text-[0.8125rem] font-bold">{t('apps_keys')}</h3>
 					<ul class="grid gap-2">
 						{#each app.tokens as token (token.id)}
 							<li

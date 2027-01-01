@@ -640,6 +640,8 @@
 	"nav_notifications": "Bildirimler",
 	"notifications_title": "Bildirimler",
 	"notifications_recent": "Son bildirimler",
+	"notifications_empty_title": "Her şey sakin",
+	"notifications_settings": "Bildirim ayarları",
 	"notifications_empty": "Yeni bir şey yok. Senden bir şey gerektiğinde burada görünür.",
 	"notifications_mark_all_read": "Tümünü okundu say",
 	"notifications_unread": "okunmadı",

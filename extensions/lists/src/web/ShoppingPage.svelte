@@ -844,7 +844,7 @@
 									<section aria-label={catLabel(section.category)}>
 										{#if sections.length > 1 || waitingAdds.length}
 											<h2
-												class="text-ink-soft px-4 pt-3.5 pb-1 text-xs font-bold tracking-[0.06em] uppercase"
+												class="text-ink-soft px-4 pt-3.5 pb-1 text-[0.8125rem] font-bold"
 											>
 												{catLabel(section.category)}
 											</h2>
@@ -866,7 +866,7 @@
 						<div class="flex min-h-11 items-center gap-2">
 							{#if twoColumns}
 								<h2 class="text-ink-soft flex items-baseline gap-2 ps-1 text-xs">
-									<span class="font-bold tracking-[0.06em] uppercase">{t('in_cart')}</span>
+									<span class="font-bold">{t('in_cart')}</span>
 									<span class="font-semibold">{bought.length}</span>
 								</h2>
 							{:else}
@@ -881,7 +881,7 @@
 											? 'rotate-90'
 											: ''}"
 									/>
-									<span class="font-bold tracking-[0.06em] uppercase">{t('in_cart')}</span>
+									<span class="font-bold">{t('in_cart')}</span>
 									<span class="font-semibold">· {bought.length}</span>
 								</button>
 							{/if}

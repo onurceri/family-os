@@ -457,7 +457,7 @@
 
 			<div class="border-line grid gap-4 border-t pt-4" data-testid="member-signin">
 				<div class="grid gap-1">
-					<h3 class="text-ink-soft text-xs font-bold tracking-[0.06em] uppercase">
+					<h3 class="text-ink-soft text-[0.8125rem] font-bold">
 						{t('members_signin_title')}
 					</h3>
 					<p class="text-ink-soft text-[0.8125rem]">{t('members_signin_intro')}</p>

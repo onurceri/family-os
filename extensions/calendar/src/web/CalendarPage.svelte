@@ -865,7 +865,7 @@
 											? 'bg-surface text-ink shadow-lit'
 											: 'text-ink-soft hover:bg-idle'}"
 									>
-										<small class="text-[0.7rem] font-semibold uppercase">{short(date)}</small>
+										<small class="text-[0.7rem] font-semibold">{short(date)}</small>
 										<b
 											class="type-day grid size-8 place-items-center rounded-full {isToday
 												? 'bg-now text-on-color'
@@ -894,7 +894,7 @@
 				{#if phoneMonth}
 					<div class="grid gap-1" data-testid="phone-month">
 						<div
-							class="text-ink-soft grid grid-cols-7 text-center text-[0.6875rem] font-bold uppercase"
+							class="text-ink-soft grid grid-cols-7 text-center text-[0.8125rem] font-bold"
 						>
 							{#each grid.slice(0, 7) as date (date)}<span>{short(date)}</span>{/each}
 						</div>

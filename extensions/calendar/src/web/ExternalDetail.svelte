@@ -63,24 +63,24 @@
 	</div>
 	<dl class="grid gap-3 text-sm">
 		<div class="grid gap-0.5">
-			<dt class="text-ink-soft text-xs font-semibold tracking-widest uppercase">{t('when')}</dt>
+			<dt class="text-ink-soft text-[0.8125rem] font-semibold">{t('when')}</dt>
 			<dd>{when}</dd>
 		</div>
 		{#if occurrence.location}
 			<div class="grid gap-0.5">
-				<dt class="text-ink-soft text-xs font-semibold tracking-widest uppercase">{t('where')}</dt>
+				<dt class="text-ink-soft text-[0.8125rem] font-semibold">{t('where')}</dt>
 				<dd class="break-words">{occurrence.location}</dd>
 			</div>
 		{/if}
 		{#if members.length}
 			<div class="grid gap-0.5">
-				<dt class="text-ink-soft text-xs font-semibold tracking-widest uppercase">{t('who')}</dt>
+				<dt class="text-ink-soft text-[0.8125rem] font-semibold">{t('who')}</dt>
 				<dd>{members.map((m) => m.displayName).join(', ')}</dd>
 			</div>
 		{/if}
 		{#if occurrence.notes}
 			<div class="grid gap-0.5">
-				<dt class="text-ink-soft text-xs font-semibold tracking-widest uppercase">{t('notes')}</dt>
+				<dt class="text-ink-soft text-[0.8125rem] font-semibold">{t('notes')}</dt>
 				<dd class="break-words whitespace-pre-line">{occurrence.notes}</dd>
 			</div>
 		{/if}

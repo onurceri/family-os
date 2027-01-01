@@ -640,6 +640,8 @@
 	"nav_notifications": "Benachrichtigungen",
 	"notifications_title": "Benachrichtigungen",
 	"notifications_recent": "Zuletzt",
+	"notifications_empty_title": "Alles ruhig",
+	"notifications_settings": "Benachrichtigungen einstellen",
 	"notifications_empty": "Nichts Neues. Was deine Aufmerksamkeit braucht, erscheint hier.",
 	"notifications_mark_all_read": "Alle als gelesen markieren",
 	"notifications_unread": "ungelesen",

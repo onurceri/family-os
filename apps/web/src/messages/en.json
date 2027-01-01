@@ -640,6 +640,8 @@
 	"nav_notifications": "Notifications",
 	"notifications_title": "Notifications",
 	"notifications_recent": "Recent",
+	"notifications_empty_title": "All is calm",
+	"notifications_settings": "Notification settings",
 	"notifications_empty": "Nothing new. Things that need you will show up here.",
 	"notifications_mark_all_read": "Mark all as read",
 	"notifications_unread": "unread",

@@ -1,6 +1,6 @@
 <script lang="ts">
 	/**
-	 * Totals of an overview: a card with two to four facts, each a 12/600 uppercase label above a
+	 * Totals of an overview: a card with two to four facts, each a small label above a
 	 * value in the style's display face (`type-figure`), so the numbers carry the page's voice.
 	 */
 	let {
@@ -42,8 +42,6 @@
 	dt {
 		font-size: 0.75rem;
 		font-weight: 600;
-		letter-spacing: 0.05em;
-		text-transform: uppercase;
 		color: var(--ink-soft);
 	}
 	dd {

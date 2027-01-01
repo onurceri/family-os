@@ -218,7 +218,7 @@
 
 {#snippet dayHead(date: string, isToday: boolean)}
 	<small
-		class="text-[0.6875rem] font-bold tracking-[var(--ramp-label-tracking,0.06em)] uppercase {isToday
+		class="text-[0.8125rem] font-bold {isToday
 			? 'text-now'
 			: 'text-ink-soft'}"
 		>{formatDate(date, app.dateLocale(), { weekday: single ? 'long' : 'short' })}</small
@@ -287,7 +287,7 @@
 				data-testid="all-day-lane"
 			>
 				<span
-					class="text-ink-soft self-center px-1 text-center text-[0.625rem] leading-tight font-bold tracking-wide uppercase"
+					class="text-ink-soft self-center px-1 text-center text-[0.8125rem] leading-tight font-bold"
 					>{t('all_day')}</span
 				>
 				{#each byDay as d (d.date)}

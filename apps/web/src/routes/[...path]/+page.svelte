@@ -96,7 +96,7 @@
 	{#if loadFailed}
 		<PageGate>
 			<PageFrame template="list">
-				<EmptyState title={t('page_load_failed_title')} hint={t('page_load_failed_hint')}>
+				<EmptyState art="cloud" off title={t('page_load_failed_title')} hint={t('page_load_failed_hint')}>
 					<Button variant="primary" onclick={() => location.reload()}
 						>{t('extensions_reload')}</Button
 					>
@@ -117,6 +117,8 @@
 	<PageGate>
 		<PageFrame template="list">
 			<EmptyState
+				art="plug"
+				off
 				title={t('feature_off_title', { name: offName })}
 				hint={maySwitch ? t('feature_off_hint_manage') : t('feature_off_hint')}
 			>
@@ -130,6 +132,8 @@
 	<PageGate>
 		<PageFrame template="list">
 			<EmptyState
+				art="cloud"
+				off
 				title={missing ? t('not_installed_title', { name: missingName }) : t('not_found')}
 				hint={missing ? t('not_installed_hint_manage') : t('not_found_hint')}
 			>
