@@ -231,7 +231,7 @@
 						class="hover:bg-idle/55 flex min-h-14 min-w-0 flex-1 items-center gap-3 px-3 py-1.5"
 					>
 						<span
-							class="bg-idle text-ink-soft grid size-9 shrink-0 place-items-center rounded-full"
+							class="bg-tint text-primary grid size-[38px] shrink-0 place-items-center rounded-[11px]"
 							aria-hidden="true"><FileText class="size-[18px]" /></span
 						>
 						<span class="grid min-w-0 flex-1 gap-px">

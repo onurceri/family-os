@@ -6,54 +6,53 @@
 	import { wide } from './wide.svelte.js';
 
 	/**
-	 * The "list and detail" page pattern, in the `list-detail`
-	 * template's frame (`Page`, the standard width). The page title and its
-	 * main action sit across the full width; below, a list column on the left (260 px at 1024-1279,
-	 * 280 px above) and the chosen item on the right (the rest of the 1200 px frame). The selection lives in the URL,
-	 * so the page passes `selected`.
+	 * The "list and detail" page pattern, in the `list-detail` template's frame (`Page`). From
+	 * 1024 px the list is a 292 px pane on `surface` that runs the window's height, with its own
+	 * title and add button, and the chosen item is beside it; the pane shows with one item too, so
+	 * the page never changes shape. Below 1024 px only one side is shown: the list (with the page
+	 * head), or the item once chosen. The selection lives in the URL, so the page passes `selected`.
 	 *
 	 * One rule for every page, so empty states look the same everywhere:
-	 * - Nothing at all (`empty`): one centred empty state with the main action.
+	 * - Nothing at all (`empty`): no pane, one centred empty state with the main action.
 	 * - Something, nothing chosen, 1024 px and wider: with `first` (the address of the first item)
 	 *   that item opens straight away, replacing this address so Back still leaves the page (after
-	 *   leaving an item, only once the list's first item is a different one);
-	 *   without it the list stands alone in one column. There is never a "choose on the left" hint.
-	 * - With exactly one item (`count` is 1) there is no list column: the item is the page, until
-	 *   there are two.
-	 * - Below 1024 px only one side is shown: the list (with the header), or the item once chosen.
+	 *   leaving an item, only once the list's first item is a different one). There is never a
+	 *   "choose on the left" hint.
+	 * - A page without items to choose (no `first`, nothing `selected`) has no pane.
 	 */
 	let {
 		title,
 		subtitle,
 		actions,
+		paneActions,
+		paneTop,
 		selected,
 		empty = false,
 		emptyState,
 		first,
-		count,
 		list,
 		detail,
 	}: {
 		/** Omit when the list renders its own header. */
 		title?: string;
 		subtitle?: string;
+		/** The main action in the page head, below 1024 px. */
 		actions?: Snippet;
+		/** The pane's own action (an add button) beside its title, from 1024 px. */
+		paneActions?: Snippet;
+		/** Under the pane's title: tabs, say. */
+		paneTop?: Snippet;
 		selected: boolean;
 		empty?: boolean;
 		/** What the page shows with nothing at all: an `EmptyState`. */
 		emptyState?: Snippet;
 		/** Where the first item opens; it opens by itself on wide windows when nothing is chosen. */
 		first?: string;
-		/** How many items there are; with exactly one, wide windows show the item alone. */
-		count?: number;
 		list: Snippet;
 		detail: Snippet;
 	} = $props();
 
-	/** Wide, with exactly one item chosen: the item is the page. */
-	const single = $derived(wide.current && selected && count === 1);
-	/** Wide, with an item chosen among several: the list beside it. */
-	const split = $derived(wide.current && selected && count !== 1);
+	const paned = $derived(wide.current && !empty && (selected || first !== undefined));
 
 	// Leaving an item (archived, removed, or closed with Back) must not open the first item again
 	// at once: the list may still hold the item that was left until its reload arrives, so the
@@ -77,43 +76,100 @@
 	{#if title}<PageHeader {title} {subtitle} {actions} />{/if}
 {/snippet}
 
-{#snippet nothing()}
-	{#if emptyState}{@render emptyState()}{/if}
-{/snippet}
-
 <Page template="list-detail">
 	<!-- One tree for every layout: the list and the item keep their place when the layout changes
 	     (the first item opening, a second item arriving), so neither is mounted, and loaded, twice. -->
-	{#if wide.current || !selected}{@render header()}{/if}
-	<div
-		class={split
-			? 'grid grid-cols-[260px_minmax(0,1fr)] items-start gap-6 xl:grid-cols-[280px_minmax(0,1fr)] xl:gap-8'
-			: 'contents'}
-	>
+	<div class={paned ? 'paned' : 'plain'}>
 		{#if wide.current || !selected}
-			<!-- With one item the list stays mounted (it keeps loading and owns the add panel) but shows no items. -->
-			<div
-				class="min-w-0"
-				class:collapsed={single}
-				data-testid={single ? 'single-item-list' : undefined}
-			>
-				{@render list()}
+			<div class="pane">
+				<div class="inner">
+					{#if paned}
+						{#if title}
+							<div class="pane-head">
+								<h2>{title}</h2>
+								{#if paneActions}{@render paneActions()}{/if}
+							</div>
+						{/if}
+						{#if paneTop}<div class="pane-top">{@render paneTop()}</div>{/if}
+					{:else}
+						{@render header()}
+					{/if}
+					{@render list()}
+				</div>
 			</div>
 		{/if}
 		{#if selected}
-			<!-- The item fills its side of the frame (at most 880 px beside the list, by the frame's
-			     own width); alone, it is the page. -->
-			<div class="min-w-0" data-testid={single ? 'single-item' : undefined}>
+			<div class="item">
 				{@render detail()}
 			</div>
 		{/if}
 	</div>
-	{#if empty && !selected}{@render nothing()}{/if}
+	{#if empty && !selected && emptyState}{@render emptyState()}{/if}
 </Page>
 
 <style>
-	.collapsed :global(ul),
-	.collapsed :global(ol) {
-		display: none;
+	.plain,
+	.plain > .pane,
+	.plain > .pane > .inner,
+	.plain > .item {
+		display: contents;
+	}
+	.paned {
+		display: grid;
+		grid-template-columns: 18.25rem minmax(0, 1fr);
+		margin: calc(-1 * var(--shell-top, 0px)) calc(-1 * var(--shell-x, 0px))
+			calc(-1 * var(--shell-bottom, 0px));
+		min-height: 100vh;
+		min-height: 100dvh;
+	}
+	.pane {
+		min-width: 0;
+		background: var(--surface);
+		border-inline-end: 1px solid var(--line);
+	}
+	/* The pane stays in view while the item scrolls, and scrolls by itself when it is taller. */
+	.inner {
+		position: sticky;
+		top: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 3px;
+		max-height: 100vh;
+		overflow-y: auto;
+		padding: 34px 14px 20px;
+	}
+	@supports (max-height: 100dvh) {
+		.inner {
+			max-height: 100dvh;
+		}
+	}
+	.pane-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 8px;
+		min-height: 54px;
+		padding: 0 10px 14px;
+	}
+	h2 {
+		margin: 0;
+		font-family: var(--font-title);
+		font-size: 1.5rem;
+		font-weight: 700;
+		line-height: 1.1;
+		overflow-wrap: anywhere;
+		min-width: 0;
+	}
+	.pane-top {
+		padding: 0 10px 10px;
+	}
+	.item {
+		min-width: 0;
+		padding: var(--shell-top, 0px) 24px var(--shell-bottom, 0px);
+	}
+	@media (min-width: 80rem) {
+		.item {
+			padding-inline: var(--shell-x, 40px);
+		}
 	}
 </style>

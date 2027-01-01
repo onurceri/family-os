@@ -47,3 +47,27 @@ export const statusClass = (status: DueStatus) =>
 		: status === 'soon'
 			? 'text-ink font-semibold'
 			: 'text-ink-soft';
+
+/**
+ * How far off a date is, in a few words for a row's end: "61 days", "4 months", "2 years". The
+ * words and their order come from `locale`.
+ */
+export function howFar(days: number, locale: string): string {
+	const [unit, count] =
+		days <= 90
+			? (['day', days] as const)
+			: days < 730
+				? (['month', Math.round(days / 30.44)] as const)
+				: (['year', Math.floor(days / 365.25)] as const);
+	return new Intl.NumberFormat(locale, { style: 'unit', unit, unitDisplay: 'long' }).format(count);
+}
+
+/** A date for a row or the lit card, with the year only when it is not this one. */
+export function shortDate(date: string, today: string, locale: string, weekday = false): string {
+	return formatDate(date, locale, {
+		day: 'numeric',
+		month: 'long',
+		...(date.slice(0, 4) === today.slice(0, 4) ? {} : { year: 'numeric' }),
+		...(weekday ? { weekday: 'long' } : {}),
+	});
+}

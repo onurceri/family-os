@@ -9,7 +9,7 @@ A duty must happen by a date (renew insurance, vaccinate Luna, service the heati
 1. **Add** your own, or tap one under **What usually needs doing** when adding a vehicle, pet or home.
 2. **Repeats:** *Does not repeat*, *Every … months* or *Every … years*, with a number (starts at 3 months or 2 years).
 3. Optionally **Who**: *Anyone* or one person.
-4. When done: **Done**, optional note ("new policy number"), **Save as done**.
+4. When done: **Done**, optional note ("new policy number"), **Save as done**. The nearest duty (late, or due within 30 days) stands in a card at the top of the page with its own **Done**; for any other, open it and press **Done** there.
 
 **Good to know**
 - Repeats count from the **first due date**, not from when you did it. A duty due on the 31st falls on the last day of a shorter month and returns to the 31st.

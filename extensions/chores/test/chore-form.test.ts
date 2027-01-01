@@ -6,6 +6,7 @@ import catalog from '../src/messages/en.json';
 import {
 	asksWhichTurns,
 	doneToast,
+	doneToday,
 	emptyChore,
 	fromChore,
 	fromThisTurnOn,
@@ -155,5 +156,26 @@ describe('saving a change to a saved weekly chore', () => {
 		expect(
 			fromThisTurnOn(saved(), { ...saved(), startDate: '2026-10-21' }, '2026-10-19'),
 		).toMatchObject({ startDate: '2026-10-21', recurrence: { byDay: ['TU'] } });
+	});
+});
+
+describe('doneToday', () => {
+	const noon = Date.parse('2026-10-15T12:00:00Z');
+	const tick = { id: 'chore_done_1', memberId: 'mem_1', doneAt: noon };
+
+	it('keeps a chore ticked today with today until its next turn is due', () => {
+		expect(doneToday({ nextDue: '2026-10-16', lastDone: tick }, '2026-10-15', 'UTC')).toBe(true);
+		expect(doneToday({ nextDue: null, lastDone: tick }, '2026-10-15', 'UTC')).toBe(true);
+	});
+
+	it('leaves a chore that still owes a turn, or was ticked another day', () => {
+		expect(doneToday({ nextDue: '2026-10-15', lastDone: tick }, '2026-10-15', 'UTC')).toBe(false);
+		expect(doneToday({ nextDue: '2026-10-17', lastDone: tick }, '2026-10-16', 'UTC')).toBe(false);
+		expect(doneToday({ nextDue: '2026-10-16', lastDone: null }, '2026-10-15', 'UTC')).toBe(false);
+	});
+
+	it("counts the day in the family's time zone", () => {
+		const chore = { nextDue: '2026-10-17', lastDone: tick };
+		expect(doneToday(chore, '2026-10-16', 'Pacific/Auckland')).toBe(true);
 	});
 });

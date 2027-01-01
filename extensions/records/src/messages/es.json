@@ -129,5 +129,19 @@
 	"agent_thing_remove_what": "Siempre te pregunta antes",
 	"agent_read_upcoming": "Ver las obligaciones que vencen pronto",
 	"agent_read_due_between": "Ver las obligaciones entre dos días",
-	"agent_read_papers": "Ver los nombres de los papeles"
+	"agent_read_papers": "Ver los nombres de los papeles",
+	"line_overdue": "{{title}}, con retraso",
+	"line_today": "{{title}} hoy",
+	"line_tomorrow": "{{title}} mañana",
+	"line_days_one": "{{title}} en {{count}} día",
+	"line_days_other": "{{title}} en {{count}} días",
+	"line_days_many": "{{title}} en {{count}} días",
+	"line_none": "Nada a la vista",
+	"lit_days_one": "día restante",
+	"lit_days_other": "días restantes",
+	"lit_days_many": "días restantes",
+	"lit_late_one": "día de retraso",
+	"lit_late_other": "días de retraso",
+	"lit_late_many": "días de retraso",
+	"lit_today": "Vence hoy"
 }

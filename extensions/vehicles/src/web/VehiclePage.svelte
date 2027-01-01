@@ -12,10 +12,9 @@
 		RecordMenu,
 		removeLabels,
 		SidePanel,
-		wide,
 	} from '@famos/ui/famos';
 	import Slot from '@famos/ui/slot';
-	import { ArrowLeft, Archive, Car, Pencil } from '@lucide/svelte';
+	import { Archive, Car, Pencil } from '@lucide/svelte';
 	import {
 		RECORD_KIND,
 		VEHICLE_AUDIENCE,
@@ -199,25 +198,20 @@
 
 <VehiclesShell selectedId={vehicleId}>
 	{#snippet item()}
-		<div class="mb-3 flex items-center gap-2 lg:hidden">
-			<Button variant="ghost" size="icon-sm" href="/vehicles" aria-label={t('back')}
-				><ArrowLeft class="size-5" aria-hidden="true" /></Button
-			>
-			{#if !wide.current}
-				<span class="ms-auto flex items-center gap-2">{@render actionButtons()}</span>
-			{/if}
-		</div>
-
 		{#if loadError}
 			<p class="text-attention font-semibold" role="alert">{t('error')}</p>
 		{:else if missing}
 			<PageHeader title={t('not_found')} />
+			<a href="/vehicles" class="text-info font-semibold underline underline-offset-4 lg:hidden"
+				>{t('back')}</a
+			>
 		{:else if vehicle}
 			<RecordHeader
 				name={vehicle.name}
 				recordId={vehicle.id}
 				{facts}
-				actions={wide.current ? actionButtons : undefined}
+				actions={actionButtons}
+				back={{ href: '/vehicles', label: t('title') }}
 			>
 				{#snippet icon()}<Car />{/snippet}
 				{#snippet people()}

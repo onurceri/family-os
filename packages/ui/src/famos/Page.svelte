@@ -25,6 +25,7 @@
 		title,
 		subtitle,
 		actions,
+		filter,
 		aside,
 		backdrop,
 		children,
@@ -34,6 +35,8 @@
 		title?: string;
 		subtitle?: string;
 		actions?: Snippet;
+		/** What narrows the page, in its head (see PageHeader). */
+		filter?: Snippet;
 		/** Chat only: a pane beside the conversation (the history), at the frame's left edge. */
 		aside?: Snippet;
 		/** Board only: what is drawn under the page, edge to edge (the cork). */
@@ -48,7 +51,7 @@
 </script>
 
 {#snippet body()}
-	{#if title}<PageHeader {title} {subtitle} {actions} />{/if}
+	{#if title}<PageHeader {title} {subtitle} {actions} {filter} />{/if}
 	{@render children?.()}
 {/snippet}
 

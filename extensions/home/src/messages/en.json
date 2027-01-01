@@ -65,7 +65,7 @@
 	"field_purchased_on": "Bought on",
 	"warranty_ends_title": "Warranty ends",
 	"field_warranty_until": "Warranty ends",
-	"warranty_ended_on": "Warranty ended on {{date}}",
+	"warranty_ended": "Warranty ended",
 	"field_warranty_hint": "Adds a “Warranty ends” reminder under What needs doing.",
 	"services_title": "Subscriptions",
 	"services_empty": "No utilities or subscriptions yet.",

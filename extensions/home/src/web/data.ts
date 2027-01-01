@@ -64,3 +64,7 @@ export const updateService = async (id: string, service: ServiceReplace): Promis
 	unwrap(await api.POST('/api/v1/actions/home.updateService', { body: { id, service } })).status;
 export const archiveService = async (id: string): Promise<Outcome> =>
 	unwrap(await api.POST('/api/v1/actions/home.archiveService', { body: { id } })).status;
+
+/** What is coming up in the records extension, for the line under each name in the list. */
+export const loadUpcoming = async () =>
+	unwrap(await api.GET('/api/v1/records/upcoming', { params: { query: { days: 60 } } }));

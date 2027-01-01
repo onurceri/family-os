@@ -28,7 +28,7 @@ export default defineWebExtension({
 			group: 'settings',
 			section: 'family',
 			// After Devices and displays.
-			order: 35,
+			order: 50,
 			requires: 'ambient.manage',
 		},
 	],

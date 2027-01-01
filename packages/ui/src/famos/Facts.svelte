@@ -25,23 +25,25 @@
 <style>
 	.facts {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-		gap: 16px 24px;
+		grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+		gap: 1px;
 		margin: 0;
-		padding: 16px 20px;
-		background: var(--surface);
+		overflow: hidden;
+		background: var(--line);
+		border: 1px solid var(--line);
 		border-radius: var(--r-card);
-		box-shadow: inset 0 0 0 1px var(--line);
 		color: var(--ink);
 	}
 	div {
 		display: grid;
+		align-content: start;
 		gap: 2px;
 		min-width: 0;
+		padding: 14px 16px;
+		background: var(--surface);
 	}
 	dt {
-		font-size: 0.75rem;
-		font-weight: 600;
+		font-size: 0.84375rem;
 		color: var(--ink-soft);
 	}
 	dd {

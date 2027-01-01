@@ -1,6 +1,6 @@
 <script lang="ts">
 	import '../app.css';
-	import { afterNavigate, goto } from '$app/navigation';
+	import { goto } from '$app/navigation';
 	import { navigating, page } from '$app/state';
 	import { ChevronLeft, Ellipsis } from '@lucide/svelte';
 	import { onMount, untrack } from 'svelte';
@@ -24,8 +24,7 @@
 	import { pendingRestart } from '#lib/pending-restart.svelte.js';
 	import NotificationsBell from '#lib/NotificationsBell.svelte';
 	import Sidebar from '#lib/Sidebar.svelte';
-	import SettingsSidebar from '#lib/SettingsSidebar.svelte';
-	import { settingsOrigin } from '#lib/settings-origin.svelte.js';
+	import SettingsPane from '#lib/SettingsPane.svelte';
 	import { signOut } from '#lib/auth.js';
 	import { rememberReturn, takeReturn } from '#lib/return-to.js';
 	import {
@@ -411,14 +410,6 @@
 		}
 	}
 
-	// "Back to FamilyOS" returns to the last page outside settings (and outside More).
-	afterNavigate(({ to }) => {
-		if (!to) return;
-		const p = to.url.pathname;
-		if (p === '/more' || isSettingsPath(p) || PUBLIC.has(p) || p.startsWith('/display')) return;
-		settingsOrigin.href = `${p}${to.url.search}`;
-	});
-
 	/**
 	 * Below 1024 px a settings page is one level of a stack: Back goes up to the group's page in
 	 * More, and from there to More itself. A page under a settings page (connecting an app) goes
@@ -688,7 +679,11 @@
 {#if isDisplay}
 	{#if bootState.failed}<BootFailed />{:else}{@render children()}{/if}
 {:else if session.status === 'ready' && session.me && shellReady}
-	<div class="min-h-viewport md:grid md:grid-cols-[5.25rem_1fr] lg:grid-cols-[14.75rem_1fr]">
+	<div
+		class="min-h-viewport md:grid md:grid-cols-[5.25rem_1fr] {settingsMode
+			? 'lg:grid-cols-[14.75rem_18.25rem_1fr]'
+			: 'lg:grid-cols-[14.75rem_1fr]'}"
+	>
 		<!-- Tablets: labelled rail -->
 		<nav
 			aria-label={t('nav_label')}
@@ -725,19 +720,19 @@
 			</a>
 		</nav>
 
+		<Sidebar
+			{nav}
+			today={TODAY}
+			more={MORE}
+			{isActive}
+			{label}
+			badge={badgeFor}
+			onsignout={logout}
+			quickButton={quickTab}
+		/>
+
 		{#if settingsMode}
-			<SettingsSidebar {nav} current={path} onsignout={logout} />
-		{:else}
-			<Sidebar
-				{nav}
-				today={TODAY}
-				more={MORE}
-				{isActive}
-				{label}
-				badge={badgeFor}
-				onsignout={logout}
-				quickButton={quickTab}
-			/>
+			<SettingsPane {nav} current={path} />
 		{/if}
 
 		<!-- The shell keeps only the gutters; every page's width and centring is its `<Page>` frame's
@@ -746,7 +741,9 @@
 		<main
 			class="w-full min-w-0 [--shell-top:1.5rem] [--shell-x:1rem] lg:[--shell-top:2rem] lg:[--shell-x:2.5rem] {previewBar
 				? '[--shell-bottom:13rem] md:[--shell-bottom:7rem]'
-				: '[--shell-bottom:9rem] md:[--shell-bottom:2.5rem]'} px-(--shell-x) pt-(--shell-top) pb-(--shell-bottom)"
+				: '[--shell-bottom:9rem] md:[--shell-bottom:2.5rem]'} {settingsMode && path !== '/more'
+				? 'max-md:[--head-pull:0px]'
+				: ''} px-(--shell-x) pt-(--shell-top) pb-(--shell-bottom)"
 		>
 			<div class="shell-notices">
 				<OfflineStatus /><PendingRestart
@@ -761,7 +758,7 @@
 					<a
 						href={stackBack.href}
 						data-testid="stack-back"
-						class="text-ink-soft hover:text-ink focus-visible:ring-ring -mt-2 mb-3 flex min-h-11 w-fit items-center gap-1 rounded-xl pe-3 text-[0.9375rem] font-semibold outline-none focus-visible:ring-2 lg:hidden"
+						class="text-ink-soft hover:text-ink focus-visible:ring-ring max-md:bg-shell max-md:text-shell-soft max-md:hover:text-on-shell -mt-2 mb-3 flex min-h-11 w-fit items-center gap-1 rounded-xl pe-3 text-[0.9375rem] font-semibold outline-none focus-visible:ring-2 max-md:-mx-(--shell-x) max-md:-mt-(--shell-top) max-md:-mb-px max-md:w-auto max-md:rounded-none max-md:px-3 max-md:pt-2 lg:hidden"
 					>
 						<ChevronLeft class="size-5" aria-hidden="true" />{stackBack.label}
 					</a>

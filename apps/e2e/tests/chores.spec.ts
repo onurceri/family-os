@@ -21,8 +21,9 @@ test('a daily chore taking turns: ticking it off hands it to the other person, a
 	await page.getByRole('button', { name: 'Save' }).click();
 
 	const row = page.getByRole('listitem').filter({ hasText: 'Dishes' });
-	await expect(row).toContainText('Today');
+	await expect(row).toContainText('Every day');
 	await expect(row).toContainText('Deniz');
+	await expect(row).not.toContainText('Tomorrow');
 
 	// One tap: done, and the turn moves on to Elif tomorrow.
 	await page.getByRole('button', { name: 'Mark “Dishes” done' }).click();
@@ -32,6 +33,7 @@ test('a daily chore taking turns: ticking it off hands it to the other person, a
 
 	// Undo from the notice gives the turn back to Deniz, due today again.
 	await page.getByRole('button', { name: 'Undo' }).click();
-	await expect(row).toContainText('Today');
+	await expect(row).not.toContainText('Tomorrow');
 	await expect(row).toContainText('Deniz');
+	await expect(page.getByRole('button', { name: 'Mark “Dishes” done' })).toBeEnabled();
 });

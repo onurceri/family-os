@@ -37,9 +37,8 @@ test('a vehicle with its insurance: a shared renewal moves the due date, and pap
 
 	// The vehicle's page: its duties come from records.
 	await expect(page.getByRole('heading', { name: 'Clio', exact: true })).toBeVisible();
-	const needs = page.getByRole('region', { name: 'What needs doing' });
-	await expect(needs.getByText('Comprehensive insurance', { exact: true })).toBeVisible();
-	await expect(needs.getByText('every 2 years')).toBeVisible();
+	// The one due within a month stands in the card at the top.
+	await expect(page.getByTestId('lit-card')).toContainText('Comprehensive insurance');
 	const vehicleUrl = page.url();
 	expect(vehicleUrl).toMatch(/\/vehicles\/vehicle_/);
 
@@ -67,11 +66,14 @@ test('a vehicle with its insurance: a shared renewal moves the due date, and pap
 	await page.goto(vehicleUrl);
 	const due = new Intl.DateTimeFormat('en', {
 		day: 'numeric',
-		month: 'short',
+		month: 'long',
 		year: 'numeric',
 		timeZone: 'UTC',
 	}).format(new Date(`${renewedUntil}T00:00:00Z`));
-	await expect(page.getByRole('region', { name: 'What needs doing' })).toContainText(due);
+	// Renewed, it is a row of the list, with its new date and how often it returns.
+	const needs = page.getByRole('region', { name: 'What needs doing' });
+	await expect(needs).toContainText(due);
+	await expect(needs).toContainText('every 2 years');
 
 	// Filing a paper by hand: "Add to…" in Quick add, no AI involved.
 	await page.goto('/add');

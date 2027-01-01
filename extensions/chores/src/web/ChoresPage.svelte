@@ -10,7 +10,7 @@
 		DetailRows,
 		EmptyState,
 		focusFirstInvalid,
-		ListDetail,
+		Page,
 		RepeatScope,
 		type RepeatScopeChoice,
 		Section,
@@ -46,6 +46,7 @@
 		type ChoreFormValue,
 		dueLabel,
 		doneToast,
+		doneToday,
 		emptyChore,
 		fromChore,
 		type Group,
@@ -187,7 +188,14 @@
 		onlyMine ? chores.filter((c) => c.assigneeId === null || c.assigneeId === me) : chores,
 	);
 	const groups: Group[] = ['overdue', 'today', 'upcoming', 'done'];
-	const inGroup = (g: Group) => visible.filter((c) => groupOf(c, today) === g);
+	const ticked = (c: Chore) => doneToday(c, today, app.timeZone());
+	// What was ticked today stays under today, after what is still open.
+	const inGroup = (g: Group) => {
+		const open = visible.filter((c) => !ticked(c) && groupOf(c, today) === g);
+		return g === 'today' ? [...open, ...visible.filter(ticked)] : open;
+	};
+	const countOf = (g: Group, items: Chore[]) =>
+		g === 'today' ? `${items.filter(ticked).length} / ${items.length}` : items.length;
 
 	let busy = $state<Record<string, true>>({});
 	async function tick(chore: Chore) {
@@ -235,6 +243,19 @@
 	const dueOf = (startDate: string | undefined) =>
 		startDate ? dueLabel(startDate, today, t, app.dateLocale()) : undefined;
 	const empty = $derived(loaded && !loadError && chores.length === 0 && waitingNew.length === 0);
+	/** Under the title: how far today is, for the whole family, and who is up next. */
+	const summary = $derived.by(() => {
+		const done = chores.filter(ticked).length;
+		const open = chores.filter((c) => !ticked(c) && groupOf(c, today) === 'today');
+		if (done + open.length === 0) return undefined;
+		const line = t('today_summary', { done, count: done + open.length });
+		const next = app.members().find((m) => m.id === open.find((c) => c.assigneeId)?.assigneeId);
+		return next ? `${line} ${t('today_next', { name: next.displayName.split(' ')[0] })}` : line;
+	});
+	const hasAside = $derived(
+		(mayApprove && pointsOn && (overview?.collectors.length ?? 0) > 0) ||
+			(forPerson && Boolean(reminderMeta)),
+	);
 	function openNew() {
 		const fresh = emptyChore(today);
 		form = fresh;
@@ -380,8 +401,11 @@
 
 {#snippet add()}
 	{#if mayAdd && !editing}
-		<Button onclick={openNew}
-			><Plus class="size-4" />{holdsEdit ? t('add_chore') : t('suggest_chore')}</Button
+		<!-- On a phone the button is the plus alone, its words kept for those who hear the page. -->
+		<Button class="max-md:size-11 max-md:p-0" onclick={openNew}
+			><Plus class="size-4 max-md:size-5" /><span class="max-md:sr-only"
+				>{holdsEdit ? t('add_chore') : t('suggest_chore')}</span
+			></Button
 		>
 	{:else if !mayAdd && !mayTick}
 		<ViewOnly />
@@ -390,6 +414,18 @@
 
 {#snippet headActions()}
 	{#if !empty}{@render add()}{/if}
+{/snippet}
+
+{#snippet filter()}
+	<Segmented
+		label={t('filter')}
+		options={[
+			{ value: 'all', label: t('filter_all') },
+			{ value: 'mine', label: t('filter_mine') },
+		]}
+		value={onlyMine ? 'mine' : 'all'}
+		onchange={(v) => (onlyMine = v === 'mine')}
+	/>
 {/snippet}
 
 {#snippet archiveButton()}
@@ -474,120 +510,120 @@
 	</form>
 {/snippet}
 
-{#snippet listBody()}
-	{#if overview && pointsOn && app.me()}
-		{#if mineCollects}
-			<MyPoints
-				{overview}
-				memberId={app.me()?.id ?? ''}
-				color={app.me()?.color ?? ''}
-				onchanged={() => void loadOverview()}
-				onhistory={() => openPoints(app.me()?.id ?? null)}
-			/>
-		{/if}
-		{#if mayApprove}
-			<div class="mb-7"><PointsSection {overview} onopen={openPoints} /></div>
-		{/if}
-	{/if}
-	{#if chores.length > 0}
-		<div class="mb-5">
-			<Segmented
-				label={t('filter')}
-				options={[
-					{ value: 'all', label: t('filter_all') },
-					{ value: 'mine', label: t('filter_mine') },
-				]}
-				value={onlyMine ? 'mine' : 'all'}
-				onchange={(v) => (onlyMine = v === 'mine')}
-			/>
-		</div>
-	{/if}
-
-	{#if loadError}
-		<p class="text-attention font-semibold" role="alert">{t('error')}</p>
-	{:else if loaded && onlyMine && !hasOpenChore(visible)}
-		<p class="text-ink-soft">{t('nothing_mine')}</p>
-	{/if}
-
-	<div class="grid gap-7">
-		{#each groups as group (group)}
-			{@const items = inGroup(group)}
-			{#if items.length > 0}
-				<Section label={t(`group_${group}`)} count={items.length}>
-					<ul class="grid grid-cols-[repeat(auto-fill,minmax(min(22rem,100%),1fr))] gap-1.5">
-						{#each items as chore (chore.id)}
-							<li class="min-w-0">
-								<ChoreRow
-									{chore}
-									{today}
-									canDo={canDo(chore)}
-									{mayTick}
-									busy={chore.id in busy}
-									waiting={waitingIds.has(chore.id)}
-									selected={chore.id === selectedId}
-									showPoints={pointsOn}
-									ondone={() => tick(chore)}
-									onopen={mayEdit ? () => openEdit(chore) : undefined}
-								/>
-							</li>
-						{/each}
-					</ul>
-				</Section>
-			{/if}
+{#snippet choreList(items: Chore[])}
+	<ul class="card-rows">
+		{#each items as chore (chore.id)}
+			<li class="min-w-0">
+				<ChoreRow
+					{chore}
+					{today}
+					canDo={canDo(chore)}
+					{mayTick}
+					busy={chore.id in busy}
+					waiting={waitingIds.has(chore.id)}
+					selected={chore.id === selectedId}
+					showPoints={pointsOn}
+					ondone={() => tick(chore)}
+					onopen={mayEdit ? () => openEdit(chore) : undefined}
+				/>
+			</li>
 		{/each}
-		{#if waitingNew.length > 0}
-			<Section label={app.t('app:draft_waiting')} count={waitingNew.length}>
-				<ul class="grid grid-cols-[repeat(auto-fill,minmax(min(22rem,100%),1fr))] gap-1.5">
-					{#each waitingNew as change, i (change.draftId ?? i)}
-						<li class="min-w-0">
-							<AwaitingRow
-								{change}
-								detail={dueOf((change.input as { startDate?: string }).startDate)}
-							/>
-						</li>
-					{/each}
-				</ul>
-			</Section>
-		{/if}
-		{#if forPerson && reminderMeta}
-			<Section label={t('reminder_section')}>
-				<div class="grid grid-cols-[repeat(auto-fill,minmax(min(22rem,100%),1fr))] gap-1.5">
-					<Row
-						tile
-						idle
-						title={t('reminder_row_title')}
-						meta={reminderMeta}
-						onclick={() => setReminderOpen(true)}
-						data-testid="chores-reminder"
-					>
-						{#snippet lead()}<Bell class="size-[18px]" aria-hidden="true" />{/snippet}
-						{#snippet trail()}<ChevronRight
-								class="text-ink-soft size-3.5"
-								aria-hidden="true"
-							/>{/snippet}
-					</Row>
-				</div>
-			</Section>
-		{/if}
-	</div>
+	</ul>
 {/snippet}
 
-<ListDetail title={t('title')} actions={headActions} selected={false}>
-	{#snippet list()}
-		{#if empty}
-			<EmptyState art="chores" title={t('empty')} hint={mayAdd ? t('empty_hint') : undefined}>
-				{#if mayAdd}
-					<Button onclick={openNew}
-						><Plus class="size-4" />{holdsEdit ? t('add_chore') : t('suggest_chore')}</Button
-					>
+<Page
+	template="list"
+	title={t('title')}
+	subtitle={summary}
+	actions={headActions}
+	filter={chores.length > 0 ? filter : undefined}
+>
+	{#if empty}
+		<EmptyState art="chores" title={t('empty')} hint={mayAdd ? t('empty_hint') : undefined}>
+			{#if mayAdd}
+				<Button onclick={openNew}
+					><Plus class="size-4" />{holdsEdit ? t('add_chore') : t('suggest_chore')}</Button
+				>
+			{/if}
+		</EmptyState>
+	{:else}
+		<div class="@container">
+			<div
+				class="grid grid-cols-[minmax(0,1fr)] items-start gap-7 {hasAside
+					? '@[52rem]:grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)] @[52rem]:gap-8'
+					: ''}"
+			>
+				<div class="grid min-w-0 gap-7">
+					{#if overview && pointsOn && mineCollects}
+						<MyPoints
+							{overview}
+							memberId={app.me()?.id ?? ''}
+							color={app.me()?.color ?? ''}
+							onchanged={() => void loadOverview()}
+							onhistory={() => openPoints(app.me()?.id ?? null)}
+						/>
+					{/if}
+					{#if loadError}
+						<p class="text-attention font-semibold" role="alert">{t('error')}</p>
+					{:else if loaded && onlyMine && !hasOpenChore(visible)}
+						<p class="text-ink-soft">{t('nothing_mine')}</p>
+					{/if}
+					{#each groups as group (group)}
+						{@const items = inGroup(group)}
+						{#if items.length > 0}
+							<Section label={t(`group_${group}`)} count={countOf(group, items)}>
+								{@render choreList(items)}
+							</Section>
+						{/if}
+					{/each}
+					{#if waitingNew.length > 0}
+						<Section label={app.t('app:draft_waiting')} count={waitingNew.length}>
+							<ul class="grid gap-1.5">
+								{#each waitingNew as change, i (change.draftId ?? i)}
+									<li class="min-w-0">
+										<AwaitingRow
+											{change}
+											detail={dueOf((change.input as { startDate?: string }).startDate)}
+										/>
+									</li>
+								{/each}
+							</ul>
+						</Section>
+					{/if}
+				</div>
+				{#if hasAside}
+					<div class="grid min-w-0 gap-7">
+						{#if overview && pointsOn && mayApprove}
+							<PointsSection {overview} onopen={openPoints} />
+						{/if}
+						{#if forPerson && reminderMeta}
+							<Section label={t('reminder_section')}>
+								<div class="card-rows">
+									<Row
+										title={t('reminder_row_title')}
+										meta={reminderMeta}
+										class="-mx-3"
+										onclick={() => setReminderOpen(true)}
+										data-testid="chores-reminder"
+									>
+										{#snippet lead()}<span
+												class="bg-tint text-primary grid size-[38px] place-items-center rounded-[11px]"
+												><Bell class="size-[18px]" aria-hidden="true" /></span
+											>{/snippet}
+										{#snippet trail()}<ChevronRight
+												class="text-ink-soft size-3.5"
+												aria-hidden="true"
+											/>{/snippet}
+									</Row>
+								</div>
+							</Section>
+						{/if}
+					</div>
 				{/if}
-			</EmptyState>
-		{:else}
-			{@render listBody()}
-		{/if}
-	{/snippet}
-	{#snippet detail()}{/snippet}
-</ListDetail>
+			</div>
+		</div>
+	{/if}
+</Page>
 
 <!-- Adding or changing a chore opens beside the list (a full-height sheet on a phone). -->
 <SidePanel
@@ -636,3 +672,18 @@
 {/if}
 
 <RepeatScope open={asking} words={scopeWords} onpick={pick} onclose={() => (asking = false)} />
+
+<style>
+	/* One lit card, its lines parted by a hairline that stops short of the edges. */
+	.card-rows {
+		background: var(--surface);
+		border: 1px solid var(--line);
+		border-radius: var(--r-card);
+		box-shadow: var(--shadow-lit);
+		padding: 0 14px;
+		min-width: 0;
+	}
+	.card-rows > li + li {
+		border-top: 1px solid var(--line);
+	}
+</style>

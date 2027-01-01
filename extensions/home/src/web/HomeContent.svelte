@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { formatDate } from '@famos/time';
 	import { Button } from '@famos/ui/button';
 	import {
 		AwaitingRow,
@@ -18,19 +19,9 @@
 		Row,
 		Section,
 		SidePanel,
-		wide,
 	} from '@famos/ui/famos';
 	import Slot from '@famos/ui/slot';
-	import {
-		ArrowLeft,
-		Archive,
-		ChevronRight,
-		House,
-		Pencil,
-		Plus,
-		Refrigerator,
-		Zap,
-	} from '@lucide/svelte';
+	import { Archive, ChevronRight, House, Pencil, Plus, Refrigerator, Zap } from '@lucide/svelte';
 	import {
 		HOME_AUDIENCE,
 		HOME_KIND,
@@ -313,7 +304,15 @@
 		}
 	}
 
-	const itemSubtitle = (i: ItemFacts) => itemLine(i);
+	const itemSubtitle = (i: ItemFacts & { warrantyUntil?: string | null }) =>
+		[
+			itemLine(i),
+			i.warrantyUntil
+				? `${t('field_warranty_until')} ${formatDate(i.warrantyUntil, app.dateLocale(), { month: 'short', year: 'numeric' })}`
+				: '',
+		]
+			.filter(Boolean)
+			.join(' · ');
 	const serviceSubtitle = (s: ServiceFacts & { kind?: ServiceKind }) =>
 		serviceLine(s, t(`service_kind_${s.kind ?? 'other'}`), (day) => t('due_day_short', { day }));
 	const facts = $derived(home ? [t(`tenure_${home.tenure}`), home.address.split('\n')[0]] : []);
@@ -340,25 +339,20 @@
 	{/if}
 {/snippet}
 
-<div class="mb-3 flex items-center gap-2 lg:hidden">
-	<Button variant="ghost" size="icon-sm" href="/home" aria-label={t('back')}
-		><ArrowLeft class="size-5" aria-hidden="true" /></Button
-	>
-	{#if !wide.current}
-		<span class="ms-auto flex items-center gap-2">{@render actionButtons()}</span>
-	{/if}
-</div>
-
 {#if loadError}
 	<p class="text-attention font-semibold" role="alert">{t('error')}</p>
 {:else if missing}
 	<PageHeader title={t('not_found')} />
+	<a href="/home" class="text-info font-semibold underline underline-offset-4 lg:hidden"
+		>{t('back')}</a
+	>
 {:else if home}
 	<RecordHeader
 		name={home.name}
 		recordId={home.id}
 		{facts}
-		actions={wide.current ? actionButtons : undefined}
+		actions={actionButtons}
+		back={{ href: '/home', label: t('title') }}
 	>
 		{#snippet icon()}<House />{/snippet}
 	</RecordHeader>
@@ -412,7 +406,8 @@
 						<div role="listitem">
 							<Row title={i.name} meta={itemSubtitle(i) || undefined} href="/home/items/{i.id}">
 								{#snippet lead()}
-									<span class="bg-idle grid size-9 place-items-center rounded-full"
+									<span
+										class="bg-tint text-primary grid size-[38px] shrink-0 place-items-center rounded-[11px]"
 										><Refrigerator class="size-[18px]" aria-hidden="true" /></span
 									>
 								{/snippet}
@@ -457,7 +452,8 @@
 						<div role="listitem">
 							<Row title={s.provider} meta={serviceSubtitle(s)} href="/home/services/{s.id}">
 								{#snippet lead()}
-									<span class="bg-idle grid size-9 place-items-center rounded-full"
+									<span
+										class="bg-tint text-primary grid size-[38px] shrink-0 place-items-center rounded-[11px]"
 										><Zap class="size-[18px]" aria-hidden="true" /></span
 									>
 								{/snippet}

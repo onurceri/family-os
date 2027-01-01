@@ -121,5 +121,16 @@
 	"agent_thing_remove_what": "Her zaman önce sana sorar",
 	"agent_read_upcoming": "Yaklaşan yükümlülükleri gör",
 	"agent_read_due_between": "İki gün arasındaki yükümlülükleri gör",
-	"agent_read_papers": "Bir kaydın belgelerinin adlarını gör"
+	"agent_read_papers": "Bir kaydın belgelerinin adlarını gör",
+	"line_overdue": "{{title}} gecikti",
+	"line_today": "{{title}} bugün",
+	"line_tomorrow": "{{title}} yarın",
+	"line_days_one": "{{title}} {{count}} gün sonra",
+	"line_days_other": "{{title}} {{count}} gün sonra",
+	"line_none": "Yaklaşan bir şey yok",
+	"lit_days_one": "gün sonra",
+	"lit_days_other": "gün sonra",
+	"lit_late_one": "gün gecikti",
+	"lit_late_other": "gün gecikti",
+	"lit_today": "Bugün son gün"
 }

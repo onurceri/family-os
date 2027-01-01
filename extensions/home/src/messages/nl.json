@@ -65,7 +65,7 @@
 	"field_purchased_on": "Gekocht op",
 	"warranty_ends_title": "Garantie loopt af",
 	"field_warranty_until": "Garantie loopt af",
-	"warranty_ended_on": "Garantie afgelopen op {{date}}",
+	"warranty_ended": "Garantie afgelopen",
 	"field_warranty_hint": "Voegt een herinnering “Garantie loopt af” toe onder Wat er moet gebeuren.",
 	"services_title": "Abonnementen",
 	"services_empty": "Nog geen nutsvoorzieningen of abonnementen.",

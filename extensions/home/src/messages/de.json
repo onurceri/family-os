@@ -65,7 +65,7 @@
 	"field_purchased_on": "Gekauft am",
 	"warranty_ends_title": "Garantieende",
 	"field_warranty_until": "Garantieende",
-	"warranty_ended_on": "Garantie endete am {{date}}",
+	"warranty_ended": "Garantie endete",
 	"field_warranty_hint": "Fügt unter „Was ansteht“ eine Erinnerung zum Garantieende hinzu.",
 	"services_title": "Abos",
 	"services_empty": "Noch keine Versorgungsverträge oder Abos.",

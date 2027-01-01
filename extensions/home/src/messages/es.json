@@ -65,7 +65,7 @@
 	"field_purchased_on": "Comprado el",
 	"warranty_ends_title": "Fin de la garantía",
 	"field_warranty_until": "Fin de la garantía",
-	"warranty_ended_on": "La garantía terminó el {{date}}",
+	"warranty_ended": "La garantía terminó",
 	"field_warranty_hint": "Añade un recordatorio «Fin de la garantía» en Lo que hace falta.",
 	"services_title": "Suscripciones",
 	"services_empty": "Aún no hay suministros ni suscripciones.",

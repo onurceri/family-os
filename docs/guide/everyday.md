@@ -2,7 +2,7 @@
 
 The pages you will use every day: Today, [Quick add](quick-add.md), the calendar, and tasks and shopping lists. The board and the meal plan have their own pages.
 
-Phone bottom bar: **Today**, **Quick add**, **Calendar**, **Lists**, **More** (the Household pages, such as the board, and also Search and the settings, are under **More**). A wide screen has the same in a side bar (Household can be folded away) with **More** at its foot. Household pages and each settings group (You, Family, AI, System) are alphabetical in your language; **Profile & sign-in** stays first in You because Settings opens there.
+Phone bottom bar: **Today**, **Quick add**, **Calendar**, **Lists**, **More** (the Household pages, such as the board, and also Search and the settings, are under **More**). A wide screen has the same in a side bar (Household can be folded away) with **More** at its foot. Household pages are alphabetical in your language; each settings group (You, Family, AI, System) lists its most used pages first, and **Profile & sign-in** leads You because Settings opens there.
 
 ## Today
 
@@ -24,7 +24,7 @@ Phone bottom bar: **Today**, **Quick add**, **Calendar**, **Lists**, **More** (t
 - **Evening:** the plan folds into one line ("The day is done."), and **Tomorrow** moves to the top.
 - **A quiet day:** a sentence says so; **Next days** shows the week.
 - **A new home:** a short list of first steps (add the family, put something on the calendar, set your city, connect an AI model). It stays until every step is done or you close it, also after your first event.
-- Tap a section's title to open its page. The **bell** (side bar on a computer, top of Today on a phone) shows what you have not read: press it for the latest notifications or the full list. Today's **Broadsheet** and **Wall** styles show a search box on a wide screen; otherwise, and on phones, **Search** is under **More** ([Search](search.md)).
+- Tap a section's title to open its page. The **bell** (side bar on a computer, top of Today on a phone) shows what you have not read: press it for the latest notifications or the full list. **Search** is the magnifier at the top of the side bar, and on phones it is under **More**; Today's **Broadsheet** and **Wall** styles also show a search box on a wide screen ([Search](search.md)).
 
 ## Quick add
 

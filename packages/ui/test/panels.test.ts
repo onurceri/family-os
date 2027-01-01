@@ -342,20 +342,21 @@ describe('ListDetail', () => {
 		...extra,
 	});
 
-	it('shows the list column and the detail side by side with two or more items', () => {
-		const el = render(ListDetail, props({ count: 2 }));
-		expect(q('#detail', el)).toBeTruthy();
-		expect(q('ul', el)).toBeTruthy();
-		expect(q('[data-testid=single-item]', el)).toBeNull();
-		expect(q('.grid-cols-\\[260px_minmax\\(0\\,1fr\\)\\]', el)).toBeTruthy();
+	it('shows the list as a pane with its title beside the item, with one item too', () => {
+		const el = render(ListDetail, props({ paneActions: html('<button>Add</button>') }));
+		expect(q('.paned .pane h2', el).textContent).toBe('Vehicles');
+		expect(q('.paned .pane ul', el)).toBeTruthy();
+		expect(q('.paned .pane button', el).textContent).toBe('Add');
+		expect(q('.paned .item #detail', el)).toBeTruthy();
 	});
 
-	it('shows the item alone when there is exactly one (the item is the page)', () => {
-		const el = render(ListDetail, props({ count: 1 }));
-		expect(q('[data-testid=single-item] #detail', el)).toBeTruthy();
-		expect(q('.grid-cols-\\[260px_minmax\\(0\\,1fr\\)\\]', el)).toBeNull();
-		// The list stays mounted (it keeps loading) but is collapsed.
-		expect(q('.collapsed', el)).toBeTruthy();
+	it('has no pane on a page with nothing to choose, or with nothing at all', () => {
+		let el = render(ListDetail, props({ selected: false }));
+		expect(q('.paned', el)).toBeNull();
+		expect(q('ul', el)).toBeTruthy();
+		cleanup();
+		el = render(ListDetail, props({ selected: false, empty: true, first: '/vehicles/v1' }));
+		expect(q('.paned', el)).toBeNull();
 	});
 
 	it('opens the first item by itself on a wide window with nothing chosen', async () => {
@@ -367,18 +368,18 @@ describe('ListDetail', () => {
 				e.preventDefault();
 			}
 		});
-		render(ListDetail, props({ selected: false, first: '/vehicles/v1', count: 1 }));
+		render(ListDetail, props({ selected: false, first: '/vehicles/v1' }));
 		await settle();
 		expect(links).toContain('/vehicles/v1');
 	});
 
 	it('shows only the list below 1024 px until an item is chosen', () => {
 		wide.current = false;
-		let el = render(ListDetail, props({ selected: false, count: 1 }));
+		let el = render(ListDetail, props({ selected: false }));
 		expect(q('ul', el)).toBeTruthy();
 		expect(q('#detail', el)).toBeNull();
 		cleanup();
-		el = render(ListDetail, props({ selected: true, count: 1 }));
+		el = render(ListDetail, props({ selected: true }));
 		expect(q('#detail', el)).toBeTruthy();
 		expect(q('ul', el)).toBeNull();
 	});

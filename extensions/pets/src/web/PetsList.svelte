@@ -1,9 +1,10 @@
 <script lang="ts">
-	import { scheduleOfPick } from '@famos/ext-records/contract';
-	import { FIELD_REASON, focusFirstInvalid, SidePanel, Tile, openPath } from '@famos/ui/famos';
+	import { nextDue, scheduleOfPick } from '@famos/ext-records/contract';
+	import { todayIn } from '@famos/time';
+	import { FIELD_REASON, focusFirstInvalid, ItemList, SidePanel, openPath } from '@famos/ui/famos';
 	import { PawPrint } from '@lucide/svelte';
 	import { type Pet, type PresetId, presetsFor } from '../contract/index.js';
-	import { addPet, loadPets } from './data.js';
+	import { addPet, loadPets, loadUpcoming } from './data.js';
 	import {
 		emptyPet,
 		freshPicks,
@@ -22,7 +23,6 @@
 		onclosepanel,
 		empty = $bindable(false),
 		first = $bindable(),
-		count = $bindable(0),
 	}: {
 		selectedId?: string;
 		/** The page's add button opens the form (in a side panel, or a sheet on phones). */
@@ -32,8 +32,6 @@
 		empty?: boolean;
 		/** Where the first one opens (the page opens it on wide windows). */
 		first?: string | undefined;
-		/** How many there are, for the page's one-item rule. */
-		count?: number;
 	} = $props();
 	const { app, t } = usePets();
 
@@ -44,7 +42,6 @@
 			const loadedItems = await loadPets();
 			pets = loadedItems;
 			empty = loadedItems.length === 0;
-			count = loadedItems.length;
 			first = loadedItems[0] ? `/pets/${loadedItems[0].id}` : undefined;
 			loadError = false;
 		} catch {
@@ -54,6 +51,17 @@
 	$effect(() => {
 		void load();
 		return app.onEvent('pets.', () => void load());
+	});
+
+	// What is coming up for each, from the records extension; the list stands without it.
+	let upcoming = $state<Awaited<ReturnType<typeof loadUpcoming>>>([]);
+	async function loadDue() {
+		if (!app.can('records.view')) return;
+		upcoming = await loadUpcoming().catch(() => []);
+	}
+	$effect(() => {
+		void loadDue();
+		return app.onEvent('records.obligation.', () => void loadDue());
 	});
 
 	let form = $state<PetFormValue>(emptyPet());
@@ -119,6 +127,19 @@
 	}
 
 	const summary = (p: Pet) => [t(`species_${p.species}`), p.breed].filter(Boolean).join(' · ');
+	const items = $derived(
+		pets.map((p) => {
+			const due = nextDue(upcoming, p.id, todayIn(app.timeZone(), Date.now()));
+			return {
+				id: p.id,
+				href: `/pets/${p.id}`,
+				title: p.name,
+				meta: due
+					? `${t(`species_${p.species}`)} · ${app.t(due.key, { title: due.title, count: due.count })}`
+					: summary(p),
+			};
+		}),
+	);
 </script>
 
 <SidePanel
@@ -149,22 +170,7 @@
 		<p class="text-attention font-semibold" role="alert">{t('error')}</p>
 	{/if}
 
-	<ul class="grid gap-1.5">
-		{#each pets as p (p.id)}
-			<li>
-				<Tile
-					title={p.name}
-					subtitle={summary(p)}
-					href="/pets/{p.id}"
-					selected={p.id === selectedId}
-				>
-					{#snippet lead()}
-						<span class="bg-idle grid size-9 place-items-center rounded-full"
-							><PawPrint class="size-[18px]" aria-hidden="true" /></span
-						>
-					{/snippet}
-				</Tile>
-			</li>
-		{/each}
-	</ul>
+	<ItemList {items} selected={selectedId}>
+		{#snippet lead()}<PawPrint />{/snippet}
+	</ItemList>
 </div>

@@ -49,11 +49,11 @@ Borrowed: Things 3 (one list, inline composer, quiet group labels) for Lists; Ap
 | ≥ 1280 | Sidebar + content, 40 px gutters | All templates. Content max 1200 px, centred (the standard width class, §3.2); reading text max 62ch. |
 | Display (`/display`) | Today in family mode: the display's style at the screen's own width, never scrolled | One type step larger than a person's Today from 1024 px, one more on a TV-sized screen. A busy day first shows fewer things per person, then leaves out blocks (the photo, the weather's hours, the extras, the chores), and only last zooms out, never below a person's size. `--ctl: 52px` for the few touchable things. |
 
-Settings mode (§7) replaces the sidebar with the settings list at ≥ 1024 and is a page stack on narrower windows.
+Settings mode (§7) keeps the sidebar and puts the settings list beside it at ≥ 1024; on narrower windows it is a page stack.
 
 ### 3.2 Page templates
 
-Every page uses exactly one template and renders inside **`<Page template=…>`** (`@famos/ui/famos`), the only page frame. `Page` owns the page's width, centring and head (`title`, `subtitle`, `actions`); a page never writes its own maximum width, `mx-auto` or negative margins, and the shell's `<main>` keeps only the gutters. An extension picks a template, never invents a frame. `ListDetail` is the `list-detail` template (it renders a `Page`); a `Page` inside a `Page` adds no second frame.
+Every page uses exactly one template and renders inside **`<Page template=…>`** (`@famos/ui/famos`), the only page frame. `Page` owns the page's width, centring and head (`title`, `subtitle`, `filter`, `actions`); a page never writes its own maximum width, `mx-auto` or negative margins, and the shell's `<main>` keeps only the gutters. An extension picks a template, never invents a frame. `ListDetail` is the `list-detail` template (it renders a `Page`); a `Page` inside a `Page` adds no second frame.
 
 **Width classes.** Each template sits in one of four classes (`PAGE_WIDTH` in `page-frame.ts`). Every class centres the same way, so within a class titles start at the same x and nothing sticks to the left:
 
@@ -71,7 +71,8 @@ Inside its frame, widths are for things (a card, a 420 px empty state, running t
 | **Day** | Today, `/display` | The style's composition. **Broadsheet** (default): three columns `280px 1fr 300px`: the atmosphere (clock, date, weather, photo, statuses, chore rings: how is everyone), the day (the accent hero, a column per person, the board, ahead), what needs doing (Needs you, shopping as a big number, the tasks, the kitchen). **Wall**: two columns `400px 1fr`: the atmosphere (clock, temperature and bars, the board, the photo) and the day (Needs you, the hero with a countdown ring, "Who, next" as a row per person with a chore ring, three tiles). **Lanes**: the head, the departure-board hero with "Then", the day chart (07:00–22:00, hourly weather on the axis, a lane per person, at most six plus "Others", one for the family, the now-line), then a band (Needs you, chore bars, shopping, ahead, the board); the sidebar stays | Broadsheet: the atmosphere as a band on top, the day and the family (300 px, with statuses and chore rings) side by side. Wall: the clock and the weather share a band, the rest in one column. Lanes: as wide | One column: Broadsheet stacks the day by person (people with something first, the rest in one line), with the family as a strip of names above it when a facet has a word about them ("Home"); Wall's rows drop the name column; Lanes turns the chart upright (at most five person columns, then "Others"). No sideways scrolling |
 | **Board** | Calendar, Board | Full width; details in the panel | Same (the calendar keeps its hour grid) | Agenda / one column; details as a page |
 | **Lists** | Tasks, Shopping (two pages: a "Lists" group in the sidebar, one Lists tab on the phone that opens the page used last) | Head with a count; the add field on top; Tasks puts what is near (Overdue, Today, This week) and what is later (Later, No date) side by side when both have something; Shopping puts "In the cart" in a column beside the list | Same | One column; the title is a switch in type ("Tasks  Shopping"); Shopping's add field sits above the tab bar |
-| **List + detail** | Vehicles, Pets, Home, Recipes (and the Meal plan tab), Chores | 280 px list column + detail (the rest of the 1200 px frame) | 260 px + detail | List page → item page |
+| **List + detail** | Vehicles, Pets, Home, Recipes | A 292 px pane against the sidebar (`surface`, a hairline at its right): the title, a `+`, the Kitchen's tabs, the rows; the chosen thing fills the rest | Same | List page → item page |
+| **Chores** | Chores (`list` template) | Head with today's count and who is next, `Everyone · Mine` beside the button; the chores in one card per group on the left, points and the daily reminder on the right | Same, one column when the content is under 52 rem | One column; the choice sits in the dark head under the title |
 | **Record** | A vehicle, a pet, a home, a recipe (the detail of the above) | Record header, sections | Same | Same, stacked |
 | **Overview** | AI usage | A facts card, then sections | Same | Stacked |
 | **Table-ish list** | AI activity, app keys | Rows with group labels (never an HTML table) | Same | Same, fewer columns |
@@ -118,7 +119,7 @@ One shape for a page with nothing yet (`EmptyState`): a centred card (0) of max 
 
 **A section with nothing** (in a record or a settings page) is not an empty state but one quiet line, `EmptyLine`: a 48 px `idle` row with the section's 18 px icon, the sentence (`No papers yet.`) and an optional quiet link or text button at the end. Today uses its own `QuietLine`.
 
-One empty state per view: an empty page shows its `EmptyState` alone, never a second one for a column or panel beside it. A column with nothing shows the empty state inside the column, not beside it; list + detail with zero items shows the empty state alone (no list frame); with one item, the item is the page (no list column) until there are two.
+One empty state per view: an empty page shows its `EmptyState` alone, never a second one for a column or panel beside it. A column with nothing shows the empty state inside the column, not beside it; list + detail with zero items shows the empty state alone (no list frame); with one item and nothing chosen yet, the pane shows it and the item opens beside it.
 
 ### 3.7 Loading
 
@@ -227,7 +228,9 @@ All of them live in `@famos/ui/famos` (vendored shadcn-svelte primitives in `@fa
 | `Switch` | The switch alone (§5.3), for a row with several: a native checkbox with `role="switch"`, in a `<label>` or with its own `label`. `SwitchRow` is built on it. |
 | `SidePanel` | Footer slot, dirty check, URL sync, 360 px at 1024–1279; renders the sheet below 1024. |
 | `Page` | The one page frame: template, width class, centring, page head (§3.2). |
-| `ListDetail` | 280 px list column; single-item rule (§3.6); the `list-detail` frame. |
+| `ListDetail` | The pane beside the sidebar from 1024 px (§3.2); the `list-detail` frame. |
+| `ItemList` | The things to choose from: rows in the pane (the chosen one tinted), card rows with a tinted tile and a chevron below 1024. |
+| `LitCard` | The one lit card of a record page: how far the nearest duty is, what and when, and **Done**. |
 | `ConfirmButton` | Two-tap confirmation with the `danger` look (`destructive` text, filled when armed). |
 | `Toast` | 44 px, `Undo` as a bold button. |
 | `DraftCard` | A suggestion: kind, title, fields, where it came from, uncertain fields marked; Reject (two-tap) · Edit · Add; applied state with Undo. Shared by every extension. |
@@ -309,7 +312,7 @@ Sidebar rows 36 px, active = `surface` + `shadow-lit`; the bell and `+` in the h
 
 ### 5.8 Record header and facts
 
-A 56 px disc (or the photo, rounded), the name in `type-record`, a meta line of facts separated by `·` in 14 px `ink-soft` with the members' avatars at the end, and at the right `Edit` (outline) + `⋯` (outline icon). Below 28 rem of container the actions move under the name. Totals use **Facts**: a card with 2–4 facts, each a 12/600 uppercase label and a value in `type-figure` (the display face).
+A 72 px tinted tile (or the photo, rounded), the name in `type-record`, a meta line of facts separated by `·` in 14 px `ink-soft` with the members' avatars at the end, and `Edit` (outline) + `⋯` (outline icon) under it. On a phone the tile is left out, the name sits on the dark frame with a way back above it, and the page rises over it. Totals use **Facts**: one card with 2–4 facts parted by hairlines, each a label and a value in `type-figure` (the display face). Under the head, the nearest duty due within 30 days (or late) is the page's `LitCard`; the rest are rows with how far off they are at the end.
 
 ### 5.9 Composer and search
 
@@ -387,7 +390,7 @@ When the weather is on, the sky behind it shows it (`WeatherSky` in `@famos/ui/f
 |---|---|
 | Phone (< 768 px) | Bottom tabs: **Today**, up to 3 primary pages, **More** |
 | Tablet (768–1023 px) | 80 px rail: mark · **+** · **bell** · Today · every primary page · More as icon tiles · the person |
-| Desktop (≥ 1024 px) | 248 px sidebar: head row (mark, **bell**, **+**), primary pages, a **Household** disclosure, More, the person. It never scrolls as a whole; Household closes itself first |
+| Desktop (≥ 1024 px) | 248 px sidebar: head row (mark, **search** when it is set up, **bell**, **+**), primary pages, a **Household** disclosure, More, the person. It never scrolls as a whole; Household closes itself first |
 | Display | No navigation; view only |
 
 - Extensions contribute pages with `placement: 'primary' | 'more'` and an optional `group` (`packages/ui/src/slots.ts`). The phone shows at most three primary pages between Today and More; the rest overflow into More, so new pages never break the layout.
@@ -402,22 +405,24 @@ Three audiences, four groups (AI is a family concern but large enough to stand a
 
 | Group | Pages (route) | What they hold |
 |---|---|---|
-| **You** | Profile & sign-in (`/settings/profile`) · Appearance (`/settings/appearance`) · Notifications (`/settings/notifications`) · Assistant memory (`/settings/memory`) · Connected apps (`/settings/connected-apps`) · Calendar on my phone (`/settings/calendar-feed`) | Name, colour, email and password, the PIN if the role has one, the person's own language, sign out and sign out everywhere; the person's own style, palette and Today; notification preferences (the list itself is the bell and `/notifications`); what the assistant remembers; app keys for their own AI agent; personal calendar feed addresses. |
-| **Family** | Members (`/settings/members`) · Roles (`/settings/roles`) · Devices & displays (`/settings/devices`) · Photos & weather (`/settings/photos-weather`) · Extensions (`/settings/extensions`) · Language & region (`/settings/region`) · Theme (`/settings/theme`) · Calendars & tags (`/settings/calendars`) | Members with a roles summary; roles (on phones, one role at a time with switches); trusted devices and displays with what each display shows; display photos and the weather place; extensions installed, uninstalled, on and off; the family language, language packs and region formats; the family's style and palette, per-display looks and theme packs; calendar subscriptions and tags. |
+| **You** | Profile & sign-in (`/settings/profile`) · Appearance (`/settings/appearance`) · Notifications (`/settings/notifications`) · Assistant memory (`/settings/memory`) · Calendar on my phone (`/settings/calendar-feed`) · Connected apps (`/settings/connected-apps`) | Name, colour, email and password, the PIN if the role has one, the person's own language, sign out and sign out everywhere; the person's own style, palette and Today; notification preferences (the list itself is the bell and `/notifications`); what the assistant remembers; app keys for their own AI agent; personal calendar feed addresses. |
+| **Family** | Members (`/settings/members`) · Roles (`/settings/roles`) · Devices & displays (`/settings/devices`) · Extensions (`/settings/extensions`) · Theme (`/settings/theme`) · Language & region (`/settings/region`) · Calendars & tags (`/settings/calendars`) · Points & rewards (`/settings/points`) · Photos & weather (`/settings/photos-weather`) | Members with a roles summary; roles (on phones, one role at a time with switches); trusted devices and displays with what each display shows; display photos and the weather place; extensions installed, uninstalled, on and off; the family language, language packs and region formats; the family's style and palette, per-display looks and theme packs; calendar subscriptions and tags. |
 | **AI** | Provider & models (`/settings/ai`) · What the AI may read (`/settings/ai/privacy`) · Usage & limits (`/settings/ai/usage`) · Auto-approval (`/settings/auto-approval`) | AI activity is a link from Usage. |
 | **System** | Backups (`/settings/backups`) · Setup status (`/settings/setup-status`) · Email (`/settings/email`) · Telegram (`/settings/telegram`) | Server-side integrations; what is set up and what is missing, one row per check (its button goes to the page that fixes it; extensions add rows with their `setupHint` facets). |
 
-A group shows only the pages the person may open (`requires`); a person with no Family, AI or System page sees only You. Extensions contribute settings pages with `group: 'settings', section: 'you' | 'family' | 'ai' | 'system'`. The settings column is up to 60 rem and centred, so a wide window shows no wide empty band; pages whose sections are independent (Members and Roles, Devices and Displays) place them side by side from 80 rem of container width (`settings-pair`).
+A group lists its pages in their `order`, the most used first. It shows only the pages the person may open (`requires`); a person with no Family, AI or System page sees only You. Extensions contribute settings pages with `group: 'settings', section: 'you' | 'family' | 'ai' | 'system'`. The settings column is up to 60 rem and centred, so a wide window shows no wide empty band; pages whose sections are independent (Members and Roles, Devices and Displays) place them side by side from 80 rem of container width (`settings-pair`).
 
 ### 7.3 Settings shell
 
-- ≥ 1024: entering settings (from More, the person menu, a link) swaps the app sidebar for the **settings list**: `‹ Back to FamilyOS`, `Settings` 20/800, a search field (`/`), the four groups as nav rows (36 px, styled like the app sidebar), the person at the foot. The content column is the settings frame (`<Page template="settings">`, §3.2) with the page head (§3.5). Back returns to the page you came from, or Today.
-- < 1024: More is the settings root (§7.4); each group is a page of rows; each settings page has a Back button. The tab bar stays visible in settings, so the person can leave in one tap.
-- Search filters the list rows as you type; Enter opens the first match. It is a list filter, not a full-text index, with no backend.
+- ≥ 1024: the app sidebar stays, and the **settings list** is a light pane beside it: `Settings`, a search field (`/`), the four groups as nav rows, the open one tinted. The content column is the settings frame (`<Page template="settings">`, §3.2) with the page head (§3.5).
+- < 1024: More is the settings root (§7.4); each group is a page of rows with a line saying what it holds; each settings page has a Back link on the dark frame. The tab bar stays visible in settings, so the person can leave in one tap.
+- The pane's field filters its rows as you type; Enter opens the first match. It is a list filter, not a full-text index, with no backend.
 
-### 7.4 More (phone)
+### 7.4 More (phone) and Search
 
-Top to bottom: the person card (avatar, name, role, `profile, appearance, language` as the hint) → You; the family search box; **Household**: the pages with `placement: 'more'` as a 2-column grid of 56 px tiles with a disc and label, including Board and Assistant when they overflow the tab bar; **Settings**: three rows `Family`, `AI`, `System`, each with a one-line summary of the pages the person may open; `Sign out`. The bell is on Today, not here.
+More, top to bottom: the person card (avatar, name, role, `profile, appearance, language` as the hint) → You; a row that opens Search; **Household**: the pages with `placement: 'more'` as a 2-column grid of 56 px tiles with a disc and label, including Board and Assistant when they overflow the tab bar; **Settings**: three rows `Family`, `AI`, `System`, each with a one-line summary of the pages the person may open; `Sign out`. The bell is on Today, not here.
+
+**Search** (`/search?q=`, `list` template) is the family search on a page of its own: the field, the matches as rows with their area's icon, and a line saying what is searched. Without a search model it says so, with a way to the AI settings for who may change them.
 
 ### 7.5 Tablet rail
 

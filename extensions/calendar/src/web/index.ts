@@ -49,7 +49,7 @@ export default defineWebExtension({
 			placement: 'more',
 			group: 'settings',
 			section: 'family',
-			order: 50,
+			order: 46,
 			requires: 'calendar.manage',
 		},
 	],

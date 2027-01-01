@@ -4,19 +4,18 @@
 	import {
 		Dialog,
 		editLabel,
+		Facts,
 		focusFirstInvalid,
 		type MenuItem,
 		openPath,
-		Page,
 		PageHeader,
 		RecordHeader,
 		RecordMenu,
 		removeLabels,
 		SidePanel,
-		wide,
 	} from '@famos/ui/famos';
 	import Slot from '@famos/ui/slot';
-	import { ArrowLeft, Archive, Pencil, Refrigerator } from '@lucide/svelte';
+	import { Archive, Pencil, Refrigerator } from '@lucide/svelte';
 	import {
 		HOME_AUDIENCE,
 		ITEM_KIND,
@@ -27,6 +26,7 @@
 	} from '../contract/index.js';
 	import { archiveItem, loadHome, loadItem, type Outcome, updateItem } from './data.js';
 	import { emptyItem, fromItem, type ItemFormValue, toItemFields, validateItem } from './form.js';
+	import HomesShell from './HomesShell.svelte';
 	import { useHome } from './i18n.js';
 	import ItemForm from './ItemForm.svelte';
 
@@ -160,19 +160,26 @@
 			: []),
 	]);
 
-	// A warranty that has ended is a plain fact of the thing, not something late.
-	const warrantyFact = (until: string) =>
-		compareDates(until, todayIn(app.timeZone(), Date.now())) < 0
-			? t('warranty_ended_on', { date: dateOf(until) })
-			: `${t('field_warranty_until')} ${dateOf(until)}`;
+	// The two dates worth a big number; a warranty that has ended is a plain fact, not something late.
+	const dates = $derived.by(() => {
+		if (!item) return [];
+		const until = item.warrantyUntil;
+		const ended = until !== null && compareDates(until, todayIn(app.timeZone(), Date.now())) < 0;
+		return [
+			...(until
+				? [{ label: t(ended ? 'warranty_ended' : 'field_warranty_until'), value: dateOf(until) }]
+				: []),
+			...(item.purchasedOn
+				? [{ label: t('field_purchased_on'), value: dateOf(item.purchasedOn) }]
+				: []),
+		];
+	});
 
 	const facts = $derived(
 		item
 			? [
 					item.room,
 					[item.brand, item.model].filter(Boolean).join(' '),
-					item.purchasedOn ? `${t('field_purchased_on')} ${dateOf(item.purchasedOn)}` : null,
-					item.warrantyUntil ? warrantyFact(item.warrantyUntil) : null,
 					item.serial ? `${t('field_serial')} ${item.serial}` : null,
 				]
 			: [],
@@ -200,31 +207,27 @@
 	{/if}
 {/snippet}
 
-<Page template="record">
-	<div class="mb-3 flex items-center gap-2">
-		<Button variant="ghost" size="sm" href={home ? `/home/${home.id}` : '/home'} class="-ms-2"
-			><ArrowLeft class="size-4" aria-hidden="true" />{home ? home.name : t('back')}</Button
-		>
-		{#if !wide.current}
-			<span class="ms-auto flex items-center gap-2">{@render actionButtons()}</span>
-		{/if}
-	</div>
-
+{#snippet body()}
 	{#if loadError}
 		<p class="text-attention font-semibold" role="alert">{t('error')}</p>
 	{:else if missing}
 		<PageHeader title={t('item_not_found')} />
+		<a href="/home" class="text-info font-semibold underline underline-offset-4 lg:hidden"
+			>{t('back')}</a
+		>
 	{:else if item}
 		<RecordHeader
 			name={item.name}
 			recordId={item.id}
 			{facts}
-			actions={wide.current ? actionButtons : undefined}
+			actions={actionButtons}
+			back={{ href: home ? `/home/${home.id}` : '/home', label: home?.name ?? t('title') }}
 		>
 			{#snippet icon()}<Refrigerator />{/snippet}
 		</RecordHeader>
 
 		<div class="grid gap-7">
+			{#if dates.length > 0}<Facts items={dates} />{/if}
 			{#if item.notes}<p class="text-ink-soft max-w-prose break-words">{item.notes}</p>{/if}
 
 			<Slot
@@ -240,7 +243,9 @@
 			/>
 		</div>
 	{/if}
-</Page>
+{/snippet}
+
+<HomesShell selectedId={item?.homeId ?? 'pending'} item={body} />
 
 <SidePanel
 	approval={app.approval('home.updateItem')}

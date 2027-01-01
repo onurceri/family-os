@@ -10,12 +10,16 @@
 		subtitle,
 		heading,
 		actions,
+		filter,
 	}: {
 		title: string;
 		subtitle?: string;
 		/** Takes the place of the title and subtitle; holds the page's `h1`, then a `.sub` line. */
 		heading?: Snippet;
 		actions?: Snippet;
+		/** A choice that narrows the page (a Segmented): beside the actions, on phones a line of its
+		 * own under the title. */
+		filter?: Snippet;
 	} = $props();
 </script>
 
@@ -28,10 +32,14 @@
 			{#if subtitle}<p class="sub text-ink-soft max-w-prose">{subtitle}</p>{/if}
 		{/if}
 	</div>
+	{#if filter}<div class="ml-auto filter">{@render filter()}</div>{/if}
 	{#if actions}<div class="actions ml-auto flex items-center gap-2">{@render actions()}</div>{/if}
 </header>
 
 <style>
+	.filter + .actions {
+		margin-inline-start: 0;
+	}
 	/* Phones: the title sits on the dark frame and the page rises over it with round corners. */
 	@media (width < 48rem) {
 		.head {
@@ -74,6 +82,23 @@
 			--line: var(--shell-2);
 			--primary: var(--on-shell);
 			--primary-foreground: var(--shell);
+		}
+		.filter {
+			order: 4;
+			flex-basis: 100%;
+			margin-top: 0.5rem;
+			/* The open option is a light piece on the dark track. */
+			--idle: var(--shell-2);
+			--surface: var(--on-shell);
+			--ink: var(--shell);
+			--ink-soft: var(--shell-soft);
+		}
+		.filter :global([role='radiogroup']) {
+			display: flex;
+			width: 100%;
+		}
+		.filter :global([role='radio']) {
+			flex: 1 1 auto;
 		}
 	}
 </style>

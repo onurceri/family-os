@@ -5,10 +5,11 @@
 		EmptyState,
 		focusFirstInvalid,
 		IconButton,
+		ItemList,
 		ListDetail,
-		Row,
 		SidePanel,
 		ViewOnly,
+		wide,
 		openPath,
 	} from '@famos/ui/famos';
 	import { CalendarPlus, CookingPot, Plus, Search } from '@lucide/svelte';
@@ -73,6 +74,8 @@
 	let busy = $state(false);
 	const errors = $derived(showErrors ? validate(form) : {});
 	const empty = $derived(loaded && !loadError && all.length === 0);
+	// From 1024 px the recipes are a pane beside the chosen one, which then holds the title.
+	const paned = $derived(wide.current && !empty && (Boolean(selectedDetail) || all.length > 0));
 
 	function openAdd() {
 		form = emptyRecipe();
@@ -114,8 +117,13 @@
 			.join(' · ');
 </script>
 
-<!-- Room at the row's end for the Plan button laid over it. -->
-{#snippet planRoom()}<span class="block size-9" aria-hidden="true"></span>{/snippet}
+{#snippet planButton(item: { recipe: RecipeSummary })}
+	<IconButton
+		size="sm"
+		label={t('plan_recipe_named', { title: item.recipe.title })}
+		onclick={() => (planning = item.recipe)}><CalendarPlus /></IconButton
+	>
+{/snippet}
 
 {#snippet listBody()}
 	{#if all.length > 1}
@@ -147,50 +155,38 @@
 		<p class="text-ink-soft">{t('no_match')}</p>
 	{/if}
 
-	<ul class="grid gap-1.5">
-		{#each shown as r (r.id)}
-			<!-- The Plan button sits on the row's end, beside the link (a button cannot be inside it). -->
-			<li class="relative">
-				<Row
-					tile
-					trail={mayPlan ? planRoom : undefined}
-					href="/kitchen/recipes/{r.id}"
-					title={r.title}
-					meta={meta(r) || undefined}
-					selected={r.id === selectedId}
-				>
-					{#snippet lead()}
-						{#if r.hasPhoto}
-							<img
-								src={recipePhotoUrl(r.id, r.updatedAt)}
-								alt=""
-								loading="lazy"
-								class="bg-idle size-9 rounded-full object-cover"
-							/>
-						{:else}
-							<span class="bg-idle text-ink-soft grid size-9 place-items-center rounded-full"
-								><CookingPot class="size-[18px]" aria-hidden="true" /></span
-							>
-						{/if}
-					{/snippet}
-				</Row>
-				{#if mayPlan}
-					<span class="absolute end-3 top-1/2 -translate-y-1/2">
-						<IconButton
-							size="sm"
-							label={t('plan_recipe_named', { title: r.title })}
-							onclick={() => (planning = r)}><CalendarPlus /></IconButton
-						>
-					</span>
-				{/if}
-			</li>
-		{/each}
-	</ul>
+	<ItemList
+		items={shown.map((r) => ({
+			id: r.id,
+			href: `/kitchen/recipes/${r.id}`,
+			title: r.title,
+			meta: meta(r) || undefined,
+			recipe: r,
+		}))}
+		selected={selectedId}
+		action={mayPlan ? planButton : undefined}
+	>
+		{#snippet lead(item)}
+			{#if item.recipe.hasPhoto}
+				<img src={recipePhotoUrl(item.id, item.recipe.updatedAt)} alt="" loading="lazy" />
+			{:else}
+				<CookingPot />
+			{/if}
+		{/snippet}
+	</ItemList>
 {/snippet}
 
 {#snippet add()}
 	{#if mayAdd}
 		<Button onclick={openAdd}><Plus class="size-4" />{t('add_recipe')}</Button>
+	{:else if !mayPlan}
+		<ViewOnly />
+	{/if}
+{/snippet}
+
+{#snippet paneAdd()}
+	{#if mayAdd}
+		<IconButton variant="outline" label={t('add_recipe')} onclick={openAdd}><Plus /></IconButton>
 	{:else if !mayPlan}
 		<ViewOnly />
 	{/if}
@@ -221,27 +217,31 @@
 
 <PlanPanel open={planning !== null} recipe={planning} onclose={() => (planning = null)} />
 
-<KitchenFrame tab="recipes" headerActions={empty ? undefined : add}>
-	<ListDetail
-		selected={!!selectedDetail}
-		count={all.length}
-		first={all[0] ? `/kitchen/recipes/${all[0].id}` : undefined}
-	>
-		{#snippet list()}
-			{#if empty}
-				<EmptyState
-					art="kitchen"
-					title={t('empty_recipes')}
-					hint={mayAdd ? t('empty_recipes_hint') : undefined}
-				>
-					{#if mayAdd}
-						<Button onclick={openAdd}><Plus class="size-4" />{t('add_recipe')}</Button>
-					{/if}
-				</EmptyState>
-			{:else}
-				{@render listBody()}
-			{/if}
-		{/snippet}
-		{#snippet detail()}{#if selectedDetail}{@render selectedDetail()}{/if}{/snippet}
-	</ListDetail>
+<KitchenFrame tab="recipes" headerActions={empty ? undefined : add} bare={paned}>
+	{#snippet children(tabs)}
+		<ListDetail
+			title={paned ? t('title') : undefined}
+			paneActions={paneAdd}
+			paneTop={tabs}
+			selected={!!selectedDetail}
+			first={all[0] ? `/kitchen/recipes/${all[0].id}` : undefined}
+		>
+			{#snippet list()}
+				{#if empty}
+					<EmptyState
+						art="kitchen"
+						title={t('empty_recipes')}
+						hint={mayAdd ? t('empty_recipes_hint') : undefined}
+					>
+						{#if mayAdd}
+							<Button onclick={openAdd}><Plus class="size-4" />{t('add_recipe')}</Button>
+						{/if}
+					</EmptyState>
+				{:else}
+					{@render listBody()}
+				{/if}
+			{/snippet}
+			{#snippet detail()}{#if selectedDetail}{@render selectedDetail()}{/if}{/snippet}
+		</ListDetail>
+	{/snippet}
 </KitchenFrame>

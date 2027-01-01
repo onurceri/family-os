@@ -10,6 +10,7 @@ import { IsoDateSchema } from '@famos/time';
 import { z } from 'zod';
 
 export * from './mentions.ts';
+export * from './next-due.ts';
 
 /**
  * Records contract: duties that come back (obligations) and papers (documents) for

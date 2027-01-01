@@ -121,5 +121,16 @@
 	"agent_thing_remove_what": "Fragt dich immer zuerst",
 	"agent_read_upcoming": "Bald fällige Pflichten sehen",
 	"agent_read_due_between": "Pflichten zwischen zwei Tagen sehen",
-	"agent_read_papers": "Die Namen der Unterlagen sehen"
+	"agent_read_papers": "Die Namen der Unterlagen sehen",
+	"line_overdue": "{{title}} überfällig",
+	"line_today": "{{title}} heute",
+	"line_tomorrow": "{{title}} morgen",
+	"line_days_one": "{{title}} in {{count}} Tag",
+	"line_days_other": "{{title}} in {{count}} Tagen",
+	"line_none": "Nichts steht an",
+	"lit_days_one": "Tag übrig",
+	"lit_days_other": "Tage übrig",
+	"lit_late_one": "Tag überfällig",
+	"lit_late_other": "Tage überfällig",
+	"lit_today": "Heute fällig"
 }

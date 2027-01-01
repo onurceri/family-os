@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { byName, settingsByName } from './nav-order.js';
+import { orderedBy, settingsBySection } from './nav-order.js';
 
 const names: Record<string, string> = {
 	nav_profile: 'Profile & sign-in',
@@ -18,53 +18,53 @@ const name = (key: string) => names[key] ?? key;
 
 const SECTIONS = ['you', 'family'] as const;
 type Part = (typeof SECTIONS)[number];
-const page = (id: string, labelKey: string, section: Part, first = false) => ({
+const page = (id: string, labelKey: string, section: Part, order: number) => ({
 	id,
 	labelKey,
 	section,
-	first,
+	order,
 });
 const items = [
-	page('core.members', 'nav_members', 'family'),
-	page('core.roles', 'nav_roles', 'family'),
-	page('ha', 'ha:nav', 'family'),
-	page('core.extensions', 'nav_extensions', 'family'),
-	page('core.language', 'nav_language_region', 'family'),
-	page('core.devices', 'nav_devices_displays', 'family'),
-	page('core.appearance', 'nav_appearance', 'you'),
-	page('core.notifications', 'nav_notifications', 'you'),
-	page('core.account', 'nav_profile', 'you', true),
-	page('core.memory', 'nav_memory', 'you'),
-	page('core.apps', 'nav_connected_apps', 'you'),
+	page('core.members', 'nav_members', 'family', 10),
+	page('core.roles', 'nav_roles', 'family', 20),
+	page('ha', 'ha:nav', 'family', 52),
+	page('core.extensions', 'nav_extensions', 'family', 40),
+	page('core.language', 'nav_language_region', 'family', 44),
+	page('core.devices', 'nav_devices_displays', 'family', 30),
+	page('core.appearance', 'nav_appearance', 'you', 20),
+	page('core.notifications', 'nav_notifications', 'you', 30),
+	page('core.account', 'nav_profile', 'you', 10),
+	page('core.memory', 'nav_memory', 'you', 40),
+	page('core.apps', 'nav_connected_apps', 'you', 55),
 ];
 
 function section(label: (key: string) => string, locale: string, id: Part): string[] {
-	const parts = settingsByName(items, SECTIONS, 'family', byName(label, locale));
+	const parts = settingsBySection(items, SECTIONS, 'family', orderedBy(label, locale));
 	return parts.find((s) => s.section === id)?.items.map((i) => label(i.labelKey)) ?? [];
 }
 
 describe('settings list', () => {
-	it('is alphabetical inside each part, with Profile first in You', () => {
+	it('keeps each part in the places its pages ask for, Profile first in You', () => {
 		expect(section(name, 'en', 'you')).toEqual([
 			'Profile & sign-in',
 			'Appearance',
+			'Notifications',
 			'Assistant memory',
 			'Connected apps',
-			'Notifications',
 		]);
-		const family = section(name, 'en', 'family');
-		expect(family).toEqual([...family].sort((a, b) => a.localeCompare(b, 'en')));
-		expect(family).toContain('Home Assistant');
+		expect(section(name, 'en', 'family')).toEqual([
+			'Members',
+			'Roles',
+			'Devices',
+			'Extensions',
+			'Language & region',
+			'Home Assistant',
+		]);
 	});
 
-	it("follows the reader's language", () => {
-		const turkish: Record<string, string> = {
-			nav_members: 'Üyeler',
-			nav_roles: 'Roller',
-			nav_extensions: 'Eklentiler',
-		};
+	it("reads the same in the reader's language", () => {
+		const turkish: Record<string, string> = { nav_members: 'Üyeler', nav_roles: 'Roller' };
 		const family = section((key) => turkish[key] ?? name(key), 'tr', 'family');
-		expect(family.indexOf('Eklentiler')).toBeLessThan(family.indexOf('Roller'));
-		expect(family.indexOf('Roller')).toBeLessThan(family.indexOf('Üyeler'));
+		expect(family.slice(0, 2)).toEqual(['Üyeler', 'Roller']);
 	});
 });

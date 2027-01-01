@@ -25,7 +25,7 @@ export default defineWebExtension({
 			group: 'settings',
 			section: 'family',
 			// After Photos and weather.
-			order: 36,
+			order: 54,
 			requires: 'battery.manage',
 		},
 	],

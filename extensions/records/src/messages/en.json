@@ -121,5 +121,16 @@
 	"agent_thing_remove_what": "Always asks you first",
 	"agent_read_upcoming": "See duties that are due soon",
 	"agent_read_due_between": "See duties due between two days",
-	"agent_read_papers": "See the names of a record’s papers"
+	"agent_read_papers": "See the names of a record’s papers",
+	"line_overdue": "{{title}} overdue",
+	"line_today": "{{title}} today",
+	"line_tomorrow": "{{title}} tomorrow",
+	"line_days_one": "{{title}} in {{count}} day",
+	"line_days_other": "{{title}} in {{count}} days",
+	"line_none": "Nothing coming up",
+	"lit_days_one": "day to go",
+	"lit_days_other": "days to go",
+	"lit_late_one": "day overdue",
+	"lit_late_other": "days overdue",
+	"lit_today": "Due today"
 }

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { formatDate, todayIn } from '@famos/time';
+	import { daysBetween, formatDate, todayIn } from '@famos/time';
 	import { Button } from '@famos/ui/button';
 	import {
 		Card,
@@ -9,6 +9,8 @@
 		EmptyLine,
 		DetailRows,
 		focusFirstInvalid,
+		LitCard,
+		Row,
 		readFirst,
 		Section,
 		SidePanel,
@@ -36,7 +38,7 @@
 	} from './form.js';
 	import { useRecords } from './i18n.js';
 	import ObligationForm from './ObligationForm.svelte';
-	import { dueLabel, dueStatus, stateTextClass, stillMatters } from './status.js';
+	import { dueLabel, dueStatus, howFar, shortDate, stillMatters } from './status.js';
 
 	/**
 	 * "What needs doing" on a record's page: duties that come back, with their due
@@ -69,6 +71,11 @@
 	// A date that only passed (a warranty ended) needs nothing more: it sits with the finished ones.
 	const open = $derived(openList.filter((o) => stillMatters(o, today)));
 	const finished = $derived([...openList.filter((o) => !stillMatters(o, today)), ...done]);
+	// The nearest duty within a month (or late) is lit above the list; the list has the others.
+	const lit = $derived(
+		open.find((o) => !o.lapses && daysBetween(today, o.dueDate) <= 30) ?? undefined,
+	);
+	const rest = $derived(open.filter((o) => o.id !== lit?.id));
 	let loaded = $state(false);
 	let loadError = $state(false);
 	async function load() {
@@ -110,6 +117,7 @@
 		try {
 			const outcome = await completeObligation(o, note.trim() || null);
 			report(outcome, t('done_saved'));
+			if (editingId === o.id) close();
 			completing = null;
 			note = '';
 			await load();
@@ -202,6 +210,10 @@
 			: undefined,
 	);
 	const formTitle = $derived(editingId === 'new' ? t('form_title_new') : t('form_title_edit'));
+	function toggleDone(id: string) {
+		completing = completing === id ? null : id;
+		note = '';
+	}
 	const statusLabel = (o: Obligation) => t(`status_${dueStatus(o, today)}`);
 	const everyLabel = (o: Obligation) =>
 		o.every?.months
@@ -254,6 +266,18 @@
 >
 	{#if form && editingId}
 		{@const editing = editingId}
+		{#if editing !== 'new' && editingObligation && !editingObligation.lapses && mayComplete}
+			{@const o = editingObligation}
+			<div class="mb-5 grid gap-2">
+				{#if completing === o.id}
+					{@render doneForm(o)}
+				{:else}
+					<Button variant="secondary" class="justify-self-start" onclick={() => toggleDone(o.id)}
+						><Check class="size-4" aria-hidden="true" />{t('mark_done')}</Button
+					>
+				{/if}
+			</div>
+		{/if}
 		<form bind:this={formEl} onsubmit={submit} class="grid gap-6" aria-label={formTitle}>
 			<ObligationForm bind:value={form} {errors} idPrefix="obl-{recordId}" />
 		</form>
@@ -293,6 +317,27 @@
 	{/snippet}
 </SidePanel>
 
+{#snippet doneForm(o: Obligation)}
+	<form
+		class="flex flex-wrap items-center gap-2"
+		onsubmit={(e) => {
+			e.preventDefault();
+			void complete(o);
+		}}
+	>
+		<label for="note-{o.id}" class="sr-only">{t('done_note')}</label>
+		<Input
+			id="note-{o.id}"
+			bind:value={note}
+			maxlength={500}
+			placeholder={t('done_note_placeholder')}
+			autocomplete="off"
+			class="min-w-0 flex-1"
+		/>
+		<Button type="submit" size="sm">{t('done_confirm')}</Button>
+	</form>
+{/snippet}
+
 {#snippet addAction()}
 	{#if mayAdd}
 		<Button variant="ghost" size="sm" onclick={() => openNew()}
@@ -302,9 +347,7 @@
 {/snippet}
 
 {#snippet chips()}
-	<span class="text-ink-soft text-[0.8125rem]"
-		>{open.length > 0 ? t('usually_also') : t('suggestions')}</span
-	>
+	<span class="sr-only">{open.length > 0 ? t('usually_also') : t('suggestions')}</span>
 	{#each suggestions as preset (preset.id)}
 		<Chip variant="preset" onclick={() => openNew(preset)}>
 			{#snippet lead()}<Plus class="size-3.5" aria-hidden="true" />{/snippet}
@@ -313,9 +356,31 @@
 	{/each}
 {/snippet}
 
+{#if lit}
+	{@const o = lit}
+	{@const days = daysBetween(today, o.dueDate)}
+	<div class="grid gap-2">
+		<LitCard
+			figure={days === 0 ? undefined : String(Math.abs(days))}
+			unit={days === 0
+				? t('lit_today')
+				: days < 0
+					? t('lit_late', { count: -days })
+					: t('lit_days', { count: days })}
+			title={o.title}
+			when={shortDate(o.dueDate, today, app.dateLocale(), true)}
+			onclick={mayEdit ? () => openEdit(o) : undefined}
+			actionLabel={mayComplete ? t('mark_done') : undefined}
+			onaction={mayComplete ? () => toggleDone(o.id) : undefined}
+			expanded={completing === o.id}
+		/>
+		{#if completing === o.id}{@render doneForm(o)}{/if}
+	</div>
+{/if}
+
 <Section
 	label={t('needs_title')}
-	count={open.length > 0 ? open.length : undefined}
+	count={rest.length > 0 ? rest.length : undefined}
 	actions={addAction}
 >
 	{#if loadError}
@@ -333,90 +398,56 @@
 		</EmptyLine>
 	{/if}
 
-	{#if open.length > 0}
+	{#if rest.length > 0}
 		<Card rows role="list">
-			{#each open as o (o.id)}
+			{#each rest as o (o.id)}
 				{@const status = dueStatus(o, today)}
+				{@const days = daysBetween(today, o.dueDate)}
 				{@const assignee = app.members().find((m) => m.id === o.assigneeId)}
-				<div role="listitem" class="grid">
-					<div class="flex items-center">
-						<button
-							type="button"
-							onclick={() => openEdit(o)}
-							disabled={!mayEdit}
-							class="enabled:hover:bg-idle/55 flex min-h-14 min-w-0 flex-1 items-center gap-3 border-0 bg-transparent px-3 py-1.5 text-start text-[length:inherit] enabled:cursor-pointer"
-						>
-							<span
-								class="bg-idle text-ink-soft grid size-9 shrink-0 place-items-center rounded-full"
-								aria-hidden="true"
+				<div role="listitem">
+					<Row
+						title={o.title}
+						meta={[
+							shortDate(o.dueDate, today, app.dateLocale()),
+							everyLabel(o),
+							assignee?.displayName,
+							o.notes,
+						]
+							.filter(Boolean)
+							.join(' · ')}
+						onclick={mayEdit ? () => openEdit(o) : undefined}
+					>
+						{#snippet lead()}
+							<span class="bg-tint text-primary grid size-[38px] place-items-center rounded-[11px]"
+								>{#if o.every}<Repeat class="size-5" aria-hidden="true" />{:else}<Clock
+										class="size-5"
+										aria-hidden="true"
+									/>{/if}</span
 							>
-								{#if o.every}<Repeat class="size-[18px]" />{:else}<Clock class="size-[18px]" />{/if}
+						{/snippet}
+						{#snippet trail()}
+							<span class="sr-only">{statusLabel(o)}: </span>
+							<span
+								class="text-[0.9375rem] font-semibold"
+								class:text-attention={status === 'overdue'}
+							>
+								{status === 'overdue'
+									? t('status_overdue')
+									: days === 0
+										? t('due_today')
+										: days === 1
+											? t('due_tomorrow')
+											: howFar(days, app.dateLocale())}
 							</span>
-							<span class="grid min-w-0 flex-1 gap-px">
-								<span class="truncate text-[0.9375rem] leading-[1.3] font-semibold">{o.title}</span>
-								<span class="text-ink-soft block overflow-hidden text-[0.8125rem]">
-									<span class="meta">
-										<span class="fact"
-											><span class="sr-only">{statusLabel(o)}: </span><span
-												class={stateTextClass(status)}
-												>{dueLabel(o, today, t, app.dateLocale())}</span
-											></span
-										>
-										{#if everyLabel(o)}<span class="fact">{everyLabel(o)}</span>{/if}
-										{#if assignee || o.notes}
-											<span class="fact min-w-0 truncate"
-												>{[assignee?.displayName, o.notes].filter(Boolean).join(' · ')}</span
-											>
-										{/if}
-									</span>
-								</span>
-							</span>
-						</button>
-						{#if mayComplete && !o.lapses}
-							<div class="pe-3">
-								<Button
-									variant="secondary"
-									size="sm"
-									onclick={() => {
-										completing = completing === o.id ? null : o.id;
-										note = '';
-									}}
-									aria-expanded={completing === o.id}>{t('mark_done')}</Button
-								>
-							</div>
-						{/if}
-					</div>
-
-					{#if completing === o.id}
-						<form
-							class="flex flex-wrap items-center gap-2 px-3 pb-3"
-							onsubmit={(e) => {
-								e.preventDefault();
-								void complete(o);
-							}}
-						>
-							<label for="note-{o.id}" class="sr-only">{t('done_note')}</label>
-							<Input
-								id="note-{o.id}"
-								bind:value={note}
-								maxlength={500}
-								placeholder={t('done_note_placeholder')}
-								autocomplete="off"
-								class="min-w-0 flex-1"
-							/>
-							<Button type="submit" size="sm">{t('done_confirm')}</Button>
-						</form>
-					{/if}
+						{/snippet}
+					</Row>
 				</div>
 			{/each}
-			{#if mayAdd && suggestions.length > 0}
-				<div role="listitem" class="flex flex-wrap items-center gap-2 px-3 py-2.5">
-					{@render chips()}
-				</div>
-			{/if}
 		</Card>
-	{:else if loaded && mayAdd && suggestions.length > 0}
-		<div class="flex flex-wrap items-center gap-2 px-1">{@render chips()}</div>
+	{/if}
+
+	{#if loaded && mayAdd && suggestions.length > 0}
+		<div class="flex flex-wrap items-center gap-2">{@render chips()}</div>
 	{/if}
 
 	{#if finished.length > 0}
@@ -437,23 +468,3 @@
 		</details>
 	{/if}
 </Section>
-
-<style>
-	/* The due date and the repeat interval wrap to a new line whole instead of being cut, and only
-	   the trailing person and notes are shortened. Each part carries the dot before it, and the row
-	   is shifted one dot to the start inside a clip, so a wrapped line never begins with a dot. */
-	.meta {
-		display: flex;
-		flex-wrap: wrap;
-		margin-inline-start: -1em;
-	}
-	.fact {
-		max-width: 100%;
-	}
-	.fact::before {
-		content: '\00b7' / '';
-		display: inline-block;
-		width: 1em;
-		text-align: center;
-	}
-</style>

@@ -1,6 +1,6 @@
 # Search
 
-Finds things by meaning: "the boiler warranty" finds the boiler in Home, "red lentil soup" the recipe. Use the search box at the top of **Today** (the **Broadsheet** and **Wall** styles on a wide screen) or the one under **More** (phones, and every other screen and style; see [Everyday use](everyday.md)). The [assistant](assistant.md) and [MCP](mcp.md) apps use it too.
+Finds things by meaning: "the boiler warranty" finds the boiler in Home, "red lentil soup" the recipe. Open **Search** from the magnifier at the top of the side bar, or from **More** on a phone (see [Everyday use](everyday.md)). Today's **Broadsheet** and **Wall** styles also have a search box on a wide screen. The [assistant](assistant.md) and [MCP](mcp.md) apps use it too.
 
 ## Turn it on
 
@@ -12,7 +12,7 @@ An admin picks an **embedding model** in **Settings → AI → Provider & models
 | OpenAI | `text-embedding-3-small` |
 | Any server | One offering `/embeddings` in the OpenAI style |
 
-- **Use AI** must be on. Until a model is set, the search box is hidden and the assistant has no search tool.
+- **Use AI** must be on. Until a model is set, search is not offered and the assistant has no search tool.
 - Setting a model reads existing data in the background (a big family: a few minutes). Changing it later rereads everything; old results stop being used.
 
 ## What is searched

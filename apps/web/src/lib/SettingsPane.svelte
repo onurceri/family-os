@@ -1,27 +1,22 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { ChevronLeft, Search } from '@lucide/svelte';
+	import { Search } from '@lucide/svelte';
 	import { t, tDynamic } from '#lib/i18n.svelte.js';
 	import { type NavItem, type NavModel, settingsOwner } from '#lib/nav.js';
-	import PersonMenu from '#lib/PersonMenu.svelte';
-	import { settingsOrigin } from '#lib/settings-origin.svelte.js';
 	import { filterSettings } from '#lib/settings-search.js';
 
 	/**
-	 * The settings list, on windows 1024 px wide and more: it
-	 * replaces the app sidebar while a settings page is open. Back to FamilyOS, the title, a search
-	 * that filters the rows (Enter opens the first match, "/" focuses it), the groups You, Family,
-	 * AI and System, and the person at the foot.
+	 * The settings list, on windows 1024 px wide and more: a pane beside the app sidebar while a
+	 * settings page is open, with the title, a search that filters the rows (Enter opens the first
+	 * match, "/" focuses it) and the groups You, Family, AI and System.
 	 */
 	let {
 		nav,
 		current,
-		onsignout,
 	}: {
 		nav: NavModel;
 		/** The path of the open page. */
 		current: string;
-		onsignout: () => void;
 	} = $props();
 
 	const label = (item: NavItem) =>
@@ -82,22 +77,15 @@
 
 <nav
 	aria-label={t('settings_title')}
-	data-testid="settings-sidebar"
-	class="bg-shell text-on-shell h-viewport border-edge sticky top-0 z-30 hidden w-59 flex-col border-r px-3 pt-4 pb-3.5 lg:flex"
+	data-testid="settings-pane"
+	class="bg-surface border-line h-viewport sticky top-0 z-20 hidden min-w-0 flex-col border-r px-3.5 pt-8.5 lg:flex"
 >
 	<div class="shrink-0">
-		<a
-			href={settingsOrigin.href}
-			data-testid="settings-back"
-			class="text-shell-soft hover:text-on-shell focus-visible:ring-ring flex min-h-9 items-center gap-1.5 rounded-xl px-2 text-sm font-semibold outline-none focus-visible:ring-2"
-		>
-			<ChevronLeft class="size-4" aria-hidden="true" />{t('settings_back')}
-		</a>
-		<h2 class="mt-2 px-2 text-xl leading-tight font-bold">
+		<h2 class="font-title px-2.5 text-2xl leading-tight font-bold">
 			{t('settings_title')}
 		</h2>
 		<div
-			class="on-frame bg-idle text-ink focus-within:ring-ring mt-3 flex min-h-10 items-center gap-2 rounded-xl px-3 focus-within:ring-2"
+			class="bg-idle text-ink focus-within:ring-ring mt-3.5 flex min-h-10 items-center gap-2 rounded-xl px-3 focus-within:ring-2"
 		>
 			<Search class="text-ink-soft size-4 shrink-0" aria-hidden="true" />
 			<input
@@ -112,19 +100,19 @@
 			/>
 			{#if !query}
 				<kbd
-					class="text-ink-soft rounded-md border px-1.5 text-[0.6875rem] leading-5 font-bold"
+					class="text-ink-soft border-line rounded-md border px-1.5 text-[0.6875rem] leading-5 font-bold"
 					aria-hidden="true">/</kbd
 				>
 			{/if}
 		</div>
 	</div>
 
-	<div bind:this={listEl} class="-mx-1 mt-3 min-h-0 flex-1 overflow-y-auto px-1">
+	<div bind:this={listEl} class="-mx-1 mt-1 min-h-0 flex-1 overflow-y-auto px-1 pb-5">
 		{#each groups as group (group.section)}
-			<section class="mb-3 grid min-w-0" aria-labelledby="settings-group-{group.section}">
+			<section class="grid min-w-0 gap-px" aria-labelledby="settings-group-{group.section}">
 				<h3
 					id="settings-group-{group.section}"
-					class="text-shell-soft px-3 pt-1 pb-1 text-[0.8125rem] font-medium"
+					class="text-ink-soft px-2.5 pt-3.5 pb-1.5 text-[0.84375rem] font-semibold"
 				>
 					{sectionTitle(group.section)}
 				</h3>
@@ -133,23 +121,22 @@
 					<a
 						href={item.path}
 						aria-current={active ? 'page' : undefined}
-						class="focus-visible:ring-ring flex min-h-9 min-w-0 items-center gap-3 rounded-xl px-3 py-1 text-[0.9375rem] font-medium outline-none focus-visible:ring-2 focus-visible:ring-inset {active
-							? 'bg-shell-2 text-on-shell font-semibold'
-							: 'text-shell-soft hover:text-on-shell'}"
+						class="focus-visible:ring-ring flex min-h-9.5 min-w-0 items-center gap-3 rounded-xl px-2.5 py-1 text-[0.9375rem] outline-none focus-visible:ring-2 focus-visible:ring-inset {active
+							? 'bg-tint font-semibold'
+							: 'hover:bg-idle/55 font-medium'}"
 					>
-						{#if item.icon}<item.icon class="size-[18px] shrink-0" aria-hidden="true" />{/if}
+						{#if item.icon}<item.icon
+								class="size-[18px] shrink-0 {active ? 'text-primary' : 'text-ink-soft'}"
+								aria-hidden="true"
+							/>{/if}
 						<span class="min-w-0 leading-tight wrap-anywhere hyphens-auto">{label(item)}</span>
 					</a>
 				{/each}
 			</section>
 		{:else}
-			<p class="text-shell-soft px-3 text-sm" data-testid="settings-none">
+			<p class="text-ink-soft mt-3 px-2.5 text-sm" data-testid="settings-none">
 				{t('settings_search_none')}
 			</p>
 		{/each}
-	</div>
-
-	<div class="border-shell-2 mt-2 shrink-0 border-t pt-2">
-		<PersonMenu {onsignout} />
 	</div>
 </nav>

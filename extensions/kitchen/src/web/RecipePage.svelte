@@ -20,7 +20,6 @@
 		SelectField,
 	} from '@famos/ui/famos';
 	import {
-		ArrowLeft,
 		Camera,
 		CalendarPlus,
 		CookingPot,
@@ -264,11 +263,13 @@
 {#snippet photoIcon()}<Camera />{/snippet}
 
 {#snippet page()}
-	<a
-		href="/kitchen"
-		class="text-ink-soft mb-3 inline-flex min-h-11 items-center gap-1 text-sm font-bold lg:hidden"
-		><ArrowLeft class="size-4" aria-hidden="true" />{t('back')}</a
-	>
+	{#if missing || loadError}
+		<a
+			href="/kitchen"
+			class="text-info mb-3 inline-flex min-h-11 items-center font-semibold underline underline-offset-4 lg:hidden"
+			>{t('back')}</a
+		>
+	{/if}
 
 	{#if missing}
 		<Notice>{t('not_found')}</Notice>
@@ -279,6 +280,7 @@
 		<RecordHeader
 			name={recipe.title}
 			recordId={recipe.id}
+			back={{ href: '/kitchen', label: t('title') }}
 			facts={[
 				recipe.servings ? t('servings_long', { servings: recipe.servings }) : null,
 				recipe.totalMinutes ? t('minutes_long', { count: recipe.totalMinutes }) : null,

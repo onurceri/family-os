@@ -24,7 +24,7 @@ import {
 import type { Component } from 'svelte';
 import { contributions, enabledOnly } from './extensions';
 import { getLocale, tDynamic } from './i18n.svelte';
-import { byName, groupedByName, orderedBy, settingsByName } from './nav-order';
+import { byName, groupedByName, orderedBy, settingsBySection } from './nav-order';
 
 /**
  * Navigation model:
@@ -43,8 +43,6 @@ export interface NavItem {
 	section?: SettingsSection;
 	/** Lower comes first. */
 	order?: number;
-	/** For settings pages: stays at the top of its part of the list, before the alphabetical rest. */
-	first?: boolean;
 	/** Capability needed to see this entry. */
 	requires?: string;
 	/** The page where things are shared with the family (its key is `n`). */
@@ -94,7 +92,6 @@ export const APP_SETTINGS: readonly NavItem[] = [
 		icon: UserRound,
 		group: 'settings',
 		section: 'you',
-		first: true,
 	},
 	{
 		id: 'core.appearance',
@@ -127,7 +124,7 @@ export const APP_SETTINGS: readonly NavItem[] = [
 	},
 	{
 		id: 'core.connectedApps',
-		order: 45,
+		order: 55,
 		path: '/settings/connected-apps',
 		labelKey: 'nav_connected_apps',
 		icon: KeyRound,
@@ -177,7 +174,7 @@ export const APP_SETTINGS: readonly NavItem[] = [
 	},
 	{
 		id: 'core.region',
-		order: 42,
+		order: 44,
 		path: '/settings/region',
 		labelKey: 'nav_language_region',
 		icon: MapPin,
@@ -187,7 +184,7 @@ export const APP_SETTINGS: readonly NavItem[] = [
 	},
 	{
 		id: 'core.theme',
-		order: 44,
+		order: 42,
 		path: '/settings/theme',
 		labelKey: 'nav_theme',
 		icon: Paintbrush,
@@ -324,7 +321,7 @@ export function buildNav(
 		...APP_SETTINGS.filter((i) => allowed(i, can)),
 		...visible.filter((c) => c.placement === 'more' && c.group === 'settings'),
 	];
-	const settings = settingsByName(settingsItems, SETTINGS_SECTIONS, 'system', name);
+	const settings = settingsBySection(settingsItems, SETTINGS_SECTIONS, 'system', byOrder);
 	return {
 		settings,
 		household: groupBy(

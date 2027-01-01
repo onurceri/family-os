@@ -1,8 +1,10 @@
 <script lang="ts">
-	import { FIELD_REASON, focusFirstInvalid, SidePanel, Tile, openPath } from '@famos/ui/famos';
+	import { nextDue } from '@famos/ext-records/contract';
+	import { todayIn } from '@famos/time';
+	import { FIELD_REASON, focusFirstInvalid, ItemList, SidePanel, openPath } from '@famos/ui/famos';
 	import { House } from '@lucide/svelte';
 	import { HOME_PRESETS, type Home, type HomePresetId } from '../contract/index.js';
-	import { addHome, loadHomes } from './data.js';
+	import { addHome, loadHomes, loadUpcoming } from './data.js';
 	import {
 		emptyHome,
 		freshPicks,
@@ -22,7 +24,6 @@
 		onclosepanel,
 		empty = $bindable(false),
 		first = $bindable(),
-		count = $bindable(0),
 	}: {
 		selectedId?: string;
 		/** The page's add button opens the form (in a side panel, or a sheet on phones). */
@@ -32,8 +33,6 @@
 		empty?: boolean;
 		/** Where the first one opens (the page opens it on wide windows). */
 		first?: string | undefined;
-		/** How many there are, for the page's one-item rule. */
-		count?: number;
 	} = $props();
 	const { app, t } = useHome();
 
@@ -44,7 +43,6 @@
 			const loadedItems = await loadHomes();
 			homes = loadedItems;
 			empty = loadedItems.length === 0;
-			count = loadedItems.length;
 			first = loadedItems[0] ? `/home/${loadedItems[0].id}` : undefined;
 			loadError = false;
 		} catch {
@@ -54,6 +52,17 @@
 	$effect(() => {
 		void load();
 		return app.onEvent('home.', () => void load());
+	});
+
+	// What is coming up for each, from the records extension; the list stands without it.
+	let upcoming = $state<Awaited<ReturnType<typeof loadUpcoming>>>([]);
+	async function loadDue() {
+		if (!app.can('records.view')) return;
+		upcoming = await loadUpcoming().catch(() => []);
+	}
+	$effect(() => {
+		void loadDue();
+		return app.onEvent('records.obligation.', () => void loadDue());
 	});
 
 	let form = $state<HomeFormValue>(emptyHome());
@@ -116,6 +125,20 @@
 			busy = false;
 		}
 	}
+	const items = $derived(
+		homes.map((h) => {
+			const due = nextDue(upcoming, h.id, todayIn(app.timeZone(), Date.now()));
+			const none = app.can('records.view')
+				? app.t('records:line_none')
+				: [t(`tenure_${h.tenure}`), h.address.split('\n')[0]].filter(Boolean).join(' · ');
+			return {
+				id: h.id,
+				href: `/home/${h.id}`,
+				title: h.name,
+				meta: due ? app.t(due.key, { title: due.title, count: due.count }) : none,
+			};
+		}),
+	);
 </script>
 
 <SidePanel
@@ -146,22 +169,7 @@
 		<p class="text-attention font-semibold" role="alert">{t('error')}</p>
 	{/if}
 
-	<ul class="grid gap-1.5">
-		{#each homes as h (h.id)}
-			<li>
-				<Tile
-					title={h.name}
-					subtitle={[t(`tenure_${h.tenure}`), h.address.split('\n')[0]].filter(Boolean).join(' · ')}
-					href="/home/{h.id}"
-					selected={h.id === selectedId}
-				>
-					{#snippet lead()}
-						<span class="bg-idle grid size-9 place-items-center rounded-full"
-							><House class="size-[18px]" aria-hidden="true" /></span
-						>
-					{/snippet}
-				</Tile>
-			</li>
-		{/each}
-	</ul>
+	<ItemList {items} selected={selectedId}>
+		{#snippet lead()}<House />{/snippet}
+	</ItemList>
 </div>

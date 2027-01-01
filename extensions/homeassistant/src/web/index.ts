@@ -29,7 +29,7 @@ export default defineWebExtension({
 			group: 'settings',
 			section: 'family',
 			// After Photos and weather.
-			order: 40,
+			order: 52,
 			requires: 'homeassistant.manage',
 		},
 		{

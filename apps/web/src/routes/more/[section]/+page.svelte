@@ -32,18 +32,21 @@
 
 <Page template="settings">
 	{#if section && !wide.current}
-		<PageHeader title={tDynamic(`app:settings_section_${section}`)} />
-		<ul class="bg-surface shadow-lit grid max-w-xl divide-y overflow-hidden rounded-xl">
+		<PageHeader
+			title={tDynamic(`app:settings_section_${section}`)}
+			subtitle={tDynamic(`app:settings_section_${section}_hint`)}
+		/>
+		<ul class="bg-surface border-line grid max-w-xl divide-y overflow-hidden rounded-2xl border">
 			{#each items as item (item.id)}
 				<li>
 					<a
 						href={item.path}
-						class="focus-visible:ring-ring flex min-h-13 items-center gap-3 px-4 py-3 outline-none focus-visible:ring-2 focus-visible:ring-inset"
+						class="focus-visible:ring-ring flex min-h-15 items-center gap-3 px-4 py-2.5 outline-none focus-visible:ring-2 focus-visible:ring-inset"
 					>
-						{#if item.icon}<item.icon
-								class="text-ink-soft size-[18px] shrink-0"
-								aria-hidden="true"
-							/>{/if}
+						{#if item.icon}<span
+								class="bg-tint text-primary grid size-[38px] shrink-0 place-items-center rounded-[11px]"
+								><item.icon class="size-5" aria-hidden="true" /></span
+							>{/if}
 						<span class="min-w-0 flex-1 truncate text-[0.9375rem] font-semibold">{label(item)}</span
 						>
 						<ChevronRight class="text-ink-soft size-4 shrink-0" aria-hidden="true" />

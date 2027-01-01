@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { Avatar, Page, PageHeader, Tile, wide } from '@famos/ui/famos';
-	import { ChevronRight, LogOut } from '@lucide/svelte';
+	import { ChevronRight, LogOut, Search } from '@lucide/svelte';
 	import { signOut } from '#lib/auth.js';
 	import { t, tDynamic } from '#lib/i18n.svelte.js';
 	import { buildNav, type NavItem } from '#lib/nav.js';
-	import SearchBox from '#lib/SearchBox.svelte';
+	import { searchStatus } from '#lib/search-status.svelte.js';
 	import { session } from '#lib/session.svelte.js';
 
 	/**
@@ -20,6 +20,10 @@
 		if (!wide.current || session.status !== 'ready') return;
 		const first = nav.settings[0]?.items[0]?.path ?? '/settings/profile';
 		void goto(first, { replace: true });
+	});
+
+	$effect(() => {
+		void searchStatus.refresh();
 	});
 
 	const label = (item: NavItem) =>
@@ -70,7 +74,12 @@
 				</a>
 			{/if}
 
-			<SearchBox />
+			{#if searchStatus.configured}
+				<a href="/search" class="{card} {rowClass}" data-testid="more-search">
+					<Search class="text-ink-soft size-[18px] shrink-0" aria-hidden="true" />
+					<span class="text-ink-soft flex-1 text-[0.9375rem]">{t('search_placeholder')}</span>
+				</a>
+			{/if}
 
 			{#if household.length > 0}
 				<section class="grid gap-2" aria-labelledby="more-household">

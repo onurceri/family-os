@@ -15,8 +15,8 @@ export const orderedBy =
 
 /**
  * The order inside a group of the sidebar and More: by name in the reader's language, then by id
- * so two pages with one name never swap. The numbers pages ask for only place the groups and the
- * rail and settings lists, never the pages inside a group.
+ * so two pages with one name never swap. The numbers pages ask for only place the groups, the
+ * rail and the settings list, never the pages inside a group of the sidebar.
  */
 export function byName(label: (key: string) => string, locale: string) {
 	const collator = new Intl.Collator(locale, { sensitivity: 'base', numeric: true });
@@ -38,25 +38,20 @@ export function groupedByName<T extends Orderable & { group?: string }>(
 }
 
 /**
- * The settings list: the parts in the order given, the pages inside each by name in the reader's
- * language. A page marked `first` stays on top of its part (Profile & sign-in is where Settings
- * opens). A page without a part belongs to `fallback`.
+ * The settings list: the parts in the order given, the pages inside each by the place each asks
+ * for, so a part reads the same in every language (Profile & sign-in, where Settings opens, is
+ * first in You). A page without a part belongs to `fallback`.
  */
-export function settingsByName<
-	S extends string,
-	T extends Orderable & { section?: S; first?: boolean },
->(
+export function settingsBySection<S extends string, T extends Orderable & { section?: S }>(
 	items: readonly T[],
 	sections: readonly S[],
 	fallback: S,
-	name: (a: Orderable, b: Orderable) => number,
+	order: (a: Orderable, b: Orderable) => number,
 ): { section: S; items: T[] }[] {
 	return sections
 		.map((section) => ({
 			section,
-			items: items
-				.filter((i) => (i.section ?? fallback) === section)
-				.toSorted((a, b) => Number(!!b.first) - Number(!!a.first) || name(a, b)),
+			items: items.filter((i) => (i.section ?? fallback) === section).toSorted(order),
 		}))
 		.filter((s) => s.items.length > 0);
 }

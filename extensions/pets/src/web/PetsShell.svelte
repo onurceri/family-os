@@ -1,14 +1,14 @@
 <script lang="ts">
 	import { Button } from '@famos/ui/button';
-	import { EmptyState, ListDetail, ViewOnly } from '@famos/ui/famos';
+	import { EmptyState, IconButton, ListDetail, ViewOnly } from '@famos/ui/famos';
 	import { Plus } from '@lucide/svelte';
 	import type { Snippet } from 'svelte';
 	import { usePets } from './i18n.js';
 	import PetsList from './PetsList.svelte';
 
 	/**
-	 * The Pets page frame: title and "Add pet" (the head button on windows from 768 px, a
-	 * floating button on phones), the list, and the chosen pet. The add form lives in the
+	 * The Pets page frame: title and "Add pet" (in the list pane from 1024 px, in the head below),
+	 * the list, and the chosen pet. The add form lives in the
 	 * panel or sheet and is reflected as `?new=1`.
 	 */
 	let { selectedId = '', item }: { selectedId?: string; item?: Snippet } = $props();
@@ -18,7 +18,6 @@
 	const adding = $derived(app.query().get('new') === '1');
 	let empty = $state(false);
 	let first = $state<string | undefined>();
-	let count = $state(0);
 	const setAdding = (on: boolean) => app.setQuery({ new: on ? '1' : null }, { replace: !on });
 </script>
 
@@ -30,13 +29,23 @@
 	{/if}
 {/snippet}
 
+{#snippet paneAdd()}
+	{#if mayAdd}
+		<IconButton variant="outline" label={t('add_pet')} onclick={() => setAdding(true)}
+			><Plus /></IconButton
+		>
+	{:else}
+		<ViewOnly />
+	{/if}
+{/snippet}
+
 <ListDetail
 	title={t('title')}
 	actions={empty ? undefined : add}
+	paneActions={paneAdd}
 	selected={Boolean(selectedId)}
 	empty={empty && !adding}
 	{first}
-	{count}
 >
 	{#snippet emptyState()}
 		<EmptyState art="pets" title={t('empty')} hint={mayAdd ? t('empty_hint') : undefined}>
@@ -51,7 +60,6 @@
 			onclosepanel={() => setAdding(false)}
 			bind:empty
 			bind:first
-			bind:count
 		/>{/snippet}
 	{#snippet detail()}{#if item}{@render item()}{/if}{/snippet}
 </ListDetail>

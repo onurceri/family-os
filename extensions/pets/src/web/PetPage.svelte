@@ -13,10 +13,9 @@
 		RecordMenu,
 		removeLabels,
 		SidePanel,
-		wide,
 	} from '@famos/ui/famos';
 	import Slot from '@famos/ui/slot';
-	import { ArrowLeft, Archive, PawPrint, Pencil } from '@lucide/svelte';
+	import { Archive, PawPrint, Pencil } from '@lucide/svelte';
 	import { PET_AUDIENCE, type Pet, presetsFor, RECORD_KIND } from '../contract/index.js';
 	import { archivePet, loadPet, type Outcome, updatePet } from './data.js';
 	import { emptyPet, fromPet, toValues, validate, type PetFormValue } from './form.js';
@@ -198,25 +197,20 @@
 
 <PetsShell selectedId={petId}>
 	{#snippet item()}
-		<div class="mb-3 flex items-center gap-2 lg:hidden">
-			<Button variant="ghost" size="icon-sm" href="/pets" aria-label={t('back')}
-				><ArrowLeft class="size-5" aria-hidden="true" /></Button
-			>
-			{#if !wide.current}
-				<span class="ms-auto flex items-center gap-2">{@render actionButtons()}</span>
-			{/if}
-		</div>
-
 		{#if loadError}
 			<p class="text-attention font-semibold" role="alert">{t('error')}</p>
 		{:else if missing}
 			<PageHeader title={t('not_found')} />
+			<a href="/pets" class="text-info font-semibold underline underline-offset-4 lg:hidden"
+				>{t('back')}</a
+			>
 		{:else if pet}
 			<RecordHeader
 				name={pet.name}
 				recordId={pet.id}
 				{facts}
-				actions={wide.current ? actionButtons : undefined}
+				actions={actionButtons}
+				back={{ href: '/pets', label: t('title') }}
 			>
 				{#snippet icon()}<PawPrint />{/snippet}
 				{#snippet people()}

@@ -71,6 +71,7 @@
 	.actions :global(button),
 	.actions :global(a) {
 		min-height: 32px;
-		font-size: 0.8125rem;
+		font-size: 0.875rem;
+		color: var(--primary);
 	}
 </style>

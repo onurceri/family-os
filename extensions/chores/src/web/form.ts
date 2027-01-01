@@ -6,6 +6,7 @@ import {
 	relativeDayLabel,
 	repeatChoices,
 	repeatEditAsks,
+	todayIn,
 	weekdayOf,
 } from '@famos/time';
 import {
@@ -170,6 +171,19 @@ export function doneToast(
 }
 
 export type Group = 'overdue' | 'today' | 'upcoming' | 'done';
+
+/**
+ * Whether the chore's turn of today is done: it was ticked today and nothing of it is left to do
+ * before tomorrow. Such a chore stays with today's, struck through, until the day is over.
+ */
+export function doneToday(
+	chore: Pick<Chore, 'nextDue' | 'lastDone'>,
+	today: string,
+	timeZone: string,
+): boolean {
+	if (!chore.lastDone || todayIn(timeZone, chore.lastDone.doneAt) !== today) return false;
+	return !chore.nextDue || compareDates(chore.nextDue, today) > 0;
+}
 
 export function groupOf(chore: Pick<Chore, 'nextDue'>, today: string): Group {
 	if (!chore.nextDue) return 'done';

@@ -1,9 +1,10 @@
 <script lang="ts">
-	import { scheduleOfPick } from '@famos/ext-records/contract';
-	import { FIELD_REASON, focusFirstInvalid, SidePanel, Tile, openPath } from '@famos/ui/famos';
+	import { nextDue, scheduleOfPick } from '@famos/ext-records/contract';
+	import { todayIn } from '@famos/time';
+	import { FIELD_REASON, focusFirstInvalid, ItemList, SidePanel, openPath } from '@famos/ui/famos';
 	import { Car } from '@lucide/svelte';
 	import { VEHICLE_PRESETS, type PresetId, type Vehicle } from '../contract/index.js';
-	import { addVehicle, loadVehicles } from './data.js';
+	import { addVehicle, loadUpcoming, loadVehicles } from './data.js';
 	import {
 		emptyVehicle,
 		freshPicks,
@@ -22,7 +23,6 @@
 		onclosepanel,
 		empty = $bindable(false),
 		first = $bindable(),
-		count = $bindable(0),
 	}: {
 		selectedId?: string;
 		/** The page's "Add vehicle" opens the form (in a side panel, or a sheet on phones). */
@@ -32,8 +32,6 @@
 		empty?: boolean;
 		/** Where the first one opens (the page opens it on wide windows). */
 		first?: string | undefined;
-		/** How many there are, for the page's one-item rule. */
-		count?: number;
 	} = $props();
 	const { app, t } = useVehicles();
 
@@ -43,7 +41,6 @@
 		try {
 			vehicles = await loadVehicles();
 			empty = vehicles.length === 0;
-			count = vehicles.length;
 			first = vehicles[0] ? `/vehicles/${vehicles[0].id}` : undefined;
 			loadError = false;
 		} catch {
@@ -53,6 +50,17 @@
 	$effect(() => {
 		void load();
 		return app.onEvent('vehicles.', () => void load());
+	});
+
+	// What is coming up for each, from the records extension; the list stands without it.
+	let upcoming = $state<Awaited<ReturnType<typeof loadUpcoming>>>([]);
+	async function loadDue() {
+		if (!app.can('records.view')) return;
+		upcoming = await loadUpcoming().catch(() => []);
+	}
+	$effect(() => {
+		void loadDue();
+		return app.onEvent('records.obligation.', () => void loadDue());
 	});
 
 	let form = $state<VehicleFormValue>(emptyVehicle());
@@ -119,6 +127,21 @@
 
 	const summary = (v: Vehicle) =>
 		[v.plate, [v.make, v.model].filter(Boolean).join(' '), v.year].filter(Boolean).join(' · ');
+	const items = $derived(
+		vehicles.map((v) => {
+			const due = nextDue(upcoming, v.id, todayIn(app.timeZone(), Date.now()));
+			// With a duty coming, the plate is enough to tell the vehicle; else everything we know.
+			const line = due
+				? [v.plate, app.t(due.key, { title: due.title, count: due.count })].filter(Boolean)
+				: [summary(v)].filter(Boolean);
+			return {
+				id: v.id,
+				href: `/vehicles/${v.id}`,
+				title: v.name,
+				meta: line.join(' · ') || (app.can('records.view') ? app.t('records:line_none') : ''),
+			};
+		}),
+	);
 </script>
 
 <SidePanel
@@ -149,22 +172,7 @@
 		<p class="text-attention font-semibold" role="alert">{t('error')}</p>
 	{/if}
 
-	<ul class="grid gap-1.5">
-		{#each vehicles as v (v.id)}
-			<li>
-				<Tile
-					title={v.name}
-					subtitle={summary(v)}
-					href="/vehicles/{v.id}"
-					selected={v.id === selectedId}
-				>
-					{#snippet lead()}
-						<span class="bg-idle grid size-9 place-items-center rounded-full"
-							><Car class="size-[18px]" aria-hidden="true" /></span
-						>
-					{/snippet}
-				</Tile>
-			</li>
-		{/each}
-	</ul>
+	<ItemList {items} selected={selectedId}>
+		{#snippet lead()}<Car />{/snippet}
+	</ItemList>
 </div>

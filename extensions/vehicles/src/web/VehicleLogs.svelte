@@ -323,7 +323,8 @@
 						onclick={() => view(log)}
 					>
 						{#snippet lead()}
-							<span class="bg-idle grid size-9 place-items-center rounded-full"
+							<span
+								class="bg-tint text-primary grid size-[38px] shrink-0 place-items-center rounded-[11px]"
 								><Wrench class="size-[18px]" aria-hidden="true" /></span
 							>
 						{/snippet}

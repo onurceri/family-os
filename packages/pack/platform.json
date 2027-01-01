@@ -1,5 +1,5 @@
 {
-	"sdk": "0.8.57",
+	"sdk": "0.8.58",
 	"svelte": "5.57",
 	"zod": "4",
 	"kysely": "0.29",
@@ -359,8 +359,10 @@
 			"HelpTip",
 			"HourlyStrip",
 			"IconButton",
+			"ItemList",
 			"LimitCounter",
 			"ListDetail",
+			"LitCard",
 			"MemberChips",
 			"MemberDay",
 			"Menu",

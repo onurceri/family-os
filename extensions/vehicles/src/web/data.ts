@@ -54,3 +54,7 @@ export const addLog = async (input: AddLogInput): Promise<Outcome> =>
 
 export const removeLog = async (id: string): Promise<Outcome> =>
 	unwrap(await api.POST('/api/v1/actions/vehicles.removeLog', { body: { id } })).status;
+
+/** What is coming up in the records extension, for the line under each name in the list. */
+export const loadUpcoming = async () =>
+	unwrap(await api.GET('/api/v1/records/upcoming', { params: { query: { days: 60 } } }));

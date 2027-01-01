@@ -27,8 +27,11 @@
 >
 	<span class="line-icon grid shrink-0 place-items-center" aria-hidden="true">{@render icon()}</span
 	>
-	<span class="min-w-0 flex-1">{text}</span>
-	{#if children}{@render children()}{/if}
+	<!-- A long action goes under the sentence rather than squeezing it into a column of words. -->
+	<span class="flex min-w-0 flex-1 flex-wrap items-center gap-x-3">
+		<span class="min-w-0 flex-[1_1_9rem]">{text}</span>
+		{#if children}{@render children()}{/if}
+	</span>
 </div>
 
 <style>

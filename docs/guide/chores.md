@@ -22,7 +22,7 @@
 **Good to know**
 - New weekly chores pick the first date's weekday and follow date changes; a line under the days names the next date.
 - Moving the date or days of a saved repeating chore asks **Only this one** (this turn moves, repeat stays; moved earlier, the day it left does not come up again) or **This one and the ones after** (repeat changes from now; done turns kept). Tasks and events ask the same.
-- Groups: **Overdue**, **Today**, **Coming up**, **Done** (finished one-offs). **Mine** shows your turns and anyone-may-do chores; **Everyone** shows all.
+- Groups: **Overdue**, **Today**, **Coming up**, **Done** (finished one-offs). A chore ticked today stays under **Today**, struck through, with who did it and when it comes again. **Mine** shows your turns and anyone-may-do chores; **Everyone** shows all.
 - Tap a name to open, edit or **Archive** (tap again).
 - Without edit rights you see **Suggest a chore**; the change waits for approval ([Quick add](quick-add.md#when-you-may-not-approve)).
 - A chore you ticked today shows "You marked this done today." with **Undo**.

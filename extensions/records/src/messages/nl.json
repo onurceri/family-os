@@ -121,5 +121,16 @@
 	"agent_thing_remove_what": "Vraagt het je altijd eerst",
 	"agent_read_upcoming": "Binnenkort vervallende verplichtingen zien",
 	"agent_read_due_between": "Verplichtingen tussen twee dagen zien",
-	"agent_read_papers": "De namen van de papieren zien"
+	"agent_read_papers": "De namen van de papieren zien",
+	"line_overdue": "{{title}} te laat",
+	"line_today": "{{title}} vandaag",
+	"line_tomorrow": "{{title}} morgen",
+	"line_days_one": "{{title}} over {{count}} dag",
+	"line_days_other": "{{title}} over {{count}} dagen",
+	"line_none": "Niets op komst",
+	"lit_days_one": "dag te gaan",
+	"lit_days_other": "dagen te gaan",
+	"lit_late_one": "dag te laat",
+	"lit_late_other": "dagen te laat",
+	"lit_today": "Vandaag"
 }

@@ -6,16 +6,14 @@
 		focusFirstInvalid,
 		type MenuItem,
 		openPath,
-		Page,
 		PageHeader,
 		RecordHeader,
 		RecordMenu,
 		removeLabels,
 		SidePanel,
-		wide,
 	} from '@famos/ui/famos';
 	import Slot from '@famos/ui/slot';
-	import { ArrowLeft, Archive, Pencil, Zap } from '@lucide/svelte';
+	import { Archive, Pencil, Zap } from '@lucide/svelte';
 	import {
 		HOME_AUDIENCE,
 		type Home,
@@ -31,6 +29,7 @@
 		toServiceFields,
 		validateService,
 	} from './form.js';
+	import HomesShell from './HomesShell.svelte';
 	import { useHome } from './i18n.js';
 	import ServiceForm from './ServiceForm.svelte';
 
@@ -191,26 +190,21 @@
 	{/if}
 {/snippet}
 
-<Page template="record">
-	<div class="mb-3 flex items-center gap-2">
-		<Button variant="ghost" size="sm" href={home ? `/home/${home.id}` : '/home'} class="-ms-2"
-			><ArrowLeft class="size-4" aria-hidden="true" />{home ? home.name : t('back')}</Button
-		>
-		{#if !wide.current}
-			<span class="ms-auto flex items-center gap-2">{@render actionButtons()}</span>
-		{/if}
-	</div>
-
+{#snippet body()}
 	{#if loadError}
 		<p class="text-attention font-semibold" role="alert">{t('error')}</p>
 	{:else if missing}
 		<PageHeader title={t('service_not_found')} />
+		<a href="/home" class="text-info font-semibold underline underline-offset-4 lg:hidden"
+			>{t('back')}</a
+		>
 	{:else if service}
 		<RecordHeader
 			name={service.provider}
 			recordId={service.id}
 			{facts}
-			actions={wide.current ? actionButtons : undefined}
+			actions={actionButtons}
+			back={{ href: home ? `/home/${home.id}` : '/home', label: home?.name ?? t('title') }}
 		>
 			{#snippet icon()}<Zap />{/snippet}
 		</RecordHeader>
@@ -230,7 +224,9 @@
 			/>
 		</div>
 	{/if}
-</Page>
+{/snippet}
+
+<HomesShell selectedId={service?.homeId ?? 'pending'} item={body} />
 
 <SidePanel
 	approval={app.approval('home.updateService')}

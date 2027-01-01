@@ -1,8 +1,10 @@
 <script lang="ts">
-	import { ChevronDown, ChevronRight } from '@lucide/svelte';
+	import { page } from '$app/state';
+	import { ChevronDown, ChevronRight, Search } from '@lucide/svelte';
 	import Slot from '@famos/ui/slot';
 	import { tick } from 'svelte';
 	import { t, tDynamic } from '#lib/i18n.svelte.js';
+	import { searchStatus } from '#lib/search-status.svelte.js';
 	import type { NavItem, NavModel } from '#lib/nav.js';
 	import NotificationsBell from '#lib/NotificationsBell.svelte';
 	import PersonMenu from '#lib/PersonMenu.svelte';
@@ -129,6 +131,10 @@
 		}
 	}
 
+	$effect(() => {
+		void searchStatus.refresh();
+	});
+
 	const quickCount = $derived(
 		nav.primary.find((i) => i.share)
 			? badge(nav.primary.find((i) => i.share) as NavItem)
@@ -222,6 +228,18 @@
 			<img src="/favicon.svg" alt="" class="size-[30px] shrink-0" />
 			<span class="truncate">{t('app_name')}</span>
 		</a>
+		{#if searchStatus.configured}
+			<a
+				href="/search"
+				aria-label={t('search_title')}
+				aria-current={page.url.pathname === '/search' ? 'page' : undefined}
+				title={t('search_title')}
+				data-testid="sidebar-search"
+				class="text-shell-soft hover:text-on-shell focus-visible:ring-ring grid size-9 shrink-0 place-items-center rounded-xl outline-none focus-visible:ring-2"
+			>
+				<Search class="size-5" aria-hidden="true" />
+			</a>
+		{/if}
 		<NotificationsBell mode="popover" placement="below" size={36} frame />
 	</div>
 	<div class="mb-3 shrink-0 empty:hidden">

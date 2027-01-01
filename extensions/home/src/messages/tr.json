@@ -65,7 +65,7 @@
 	"field_purchased_on": "Alındığı tarih",
 	"warranty_ends_title": "Garanti bitişi",
 	"field_warranty_until": "Garanti bitişi",
-	"warranty_ended_on": "Garanti {{date}} tarihinde bitti",
+	"warranty_ended": "Garanti bitti",
 	"field_warranty_hint": "Yapılması gerekenler altına “Garanti bitişi” hatırlatması ekler.",
 	"services_title": "Abonelikler",
 	"services_empty": "Henüz abonelik yok.",
