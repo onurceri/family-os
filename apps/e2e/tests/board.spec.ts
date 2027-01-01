@@ -76,6 +76,9 @@ test('a note goes up on the board, changes paper, is seen by the family on Today
 	await page.getByTestId('composer').getByRole('button', { name: 'Put it up' }).click();
 	const notes = page.getByTestId('note');
 	await expect(notes.first()).toContainText('Bins go out tonight');
+	// The notes glide to their places: take hold once they have stopped.
+	await notes.first().hover();
+	await note.hover();
 	const from = await note.boundingBox();
 	const to = await notes.first().boundingBox();
 	if (!from || !to) throw new Error('the notes are not on the page');
