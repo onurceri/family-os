@@ -533,10 +533,6 @@
 			top 200ms ease-out,
 			transform 200ms ease-out;
 	}
-	/* An open menu lies over the papers after its own. */
-	.item:focus-within {
-		z-index: 10;
-	}
 	.movable {
 		cursor: grab;
 		-webkit-touch-callout: none;

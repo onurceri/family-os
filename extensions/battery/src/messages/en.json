@@ -7,7 +7,7 @@
 	"level_charging": "Battery {{level}}, charging",
 	"nav": "Battery level",
 	"where_title": "Where it shows",
-	"where_intro": "Screens that show the battery level always show it on Today.",
+	"where_intro": "A family display with the battery level ticked always shows it on its own Today view. The Today page in the app does not show it.",
 	"on_pages": "On the pages the screen turns through",
 	"on_pages_hint": "Such as the next 7 days or the shopping list.",
 	"on_slideshow": "Over the photo slideshow",

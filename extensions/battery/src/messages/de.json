@@ -7,7 +7,7 @@
 	"level_charging": "Akku {{level}}, wird geladen",
 	"nav": "Akkustand",
 	"where_title": "Wo er erscheint",
-	"where_intro": "Bildschirme, die den Akkustand anzeigen, zeigen ihn immer auf „Heute“.",
+	"where_intro": "Ein Familiendisplay, für das der Akkustand angekreuzt ist, zeigt ihn immer in seiner eigenen Heute-Ansicht. Auf der Seite „Heute“ in der App erscheint er nicht.",
 	"on_pages": "Auf den Seiten, durch die der Bildschirm wechselt",
 	"on_pages_hint": "Zum Beispiel die nächsten 7 Tage oder die Einkaufsliste.",
 	"on_slideshow": "Über der Diashow",

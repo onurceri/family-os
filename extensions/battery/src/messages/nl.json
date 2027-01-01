@@ -7,7 +7,7 @@
 	"level_charging": "Batterij {{level}}, wordt opgeladen",
 	"nav": "Batterijniveau",
 	"where_title": "Waar het verschijnt",
-	"where_intro": "Schermen die het batterijniveau tonen, tonen het altijd op Vandaag.",
+	"where_intro": "Een gezinsscherm waarvoor het batterijniveau is aangevinkt, toont het altijd in zijn eigen weergave Vandaag. Op de pagina Vandaag in de app verschijnt het niet.",
 	"on_pages": "Op de pagina’s die het scherm afwisselt",
 	"on_pages_hint": "Zoals de komende 7 dagen of de boodschappenlijst.",
 	"on_slideshow": "Over de diavoorstelling",

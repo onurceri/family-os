@@ -7,7 +7,7 @@
 	"level_charging": "Batería {{level}}, cargando",
 	"nav": "Nivel de batería",
 	"where_title": "Dónde aparece",
-	"where_intro": "Las pantallas que muestran el nivel de batería lo muestran siempre en Hoy.",
+	"where_intro": "Una pantalla familiar con el nivel de batería marcado lo muestra siempre en su propia vista Hoy. La página Hoy de la app no lo muestra.",
 	"on_pages": "En las páginas por las que pasa la pantalla",
 	"on_pages_hint": "Como los próximos 7 días o la lista de la compra.",
 	"on_slideshow": "Sobre el pase de fotos",
