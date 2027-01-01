@@ -269,11 +269,19 @@
 								{#each shown ? capabilities : [] as capability (capability.id)}
 									<tr class="border-line border-t">
 										<td class="px-4 py-2.5">
-											<!-- The lock follows the last word, also when the name wraps. -->
-											{tDynamic(capability.label)}{#if capability.critical}<Lock
-													class="text-ink-soft ms-1.5 inline-block size-3.5 align-[-2px]"
-													aria-label={t('roles_critical')}
-												/>{/if}
+											{#if capability.critical}
+												{@const name = tDynamic(capability.label)}
+												{@const last = name.lastIndexOf(' ') + 1}
+												<!-- The lock keeps to the last word, also when the name wraps. -->
+												{name.slice(0, last)}<span class={last > 0 ? 'whitespace-nowrap' : ''}
+													>{name.slice(last)}<Lock
+														class="text-ink-soft ms-1.5 inline-block size-3.5 align-[-2px]"
+														aria-label={t('roles_critical')}
+													/></span
+												>
+											{:else}
+												{tDynamic(capability.label)}
+											{/if}
 										</td>
 										{#each data.roles as role (role.id)}
 											<td class="px-3 py-2.5 text-center">
