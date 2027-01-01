@@ -64,7 +64,7 @@ const FAR_HILL =
 const NEAR_HILL =
 	'M-1200 214q150-30 300 0t300 0t300 0T0 214c52-30 96-22 138-4s78 6 118-16q150 40 300 20t300 0t300 0t300 0V296H-1200z';
 const FRONT =
-	'M-1200 234q150-20 300 0t300 0t300 0T0 234c60-22 120-14 256-20q150 30 300 20t300 0t300 0t300 0v82H-1200z';
+	'M-1200 234q150-20 300 0t300 0t300 0T0 234c60-22 120-14 256-20q150 30 300 20t300 0t300 0t300 0v130H-1200z';
 const TREES =
 	'M98 222l13-40 13 40zM118 224l10-31 10 31zM214 208l12-38 12 38zM-190 226l13-40 13 40zM-168 228l10-31 10 31zM-420 224l12-36 12 36zM352 228l13-40 13 40zM540 222l10-31 10 31zM560 224l13-40 13 40zM-660 228l13-40 13 40zM790 226l12-36 12 36z';
 const CAPS =
@@ -129,10 +129,15 @@ export function weatherArt(code: number, phase: SkyPhase): string {
 		art += path(NEAR_HILL, token('ground-day'), 0.4);
 	}
 	const ground = token(groundToken(phase));
-	art += path(TREES, ground);
-	if (snow) art += path(CAPS, token('sky-flake'), night ? 0.7 : 1);
+	// Snow turns the hills white, so the dark ground, and what stands on it, is higher to keep the
+	// text on it, also in the low window of a phone.
+	const raised = (shapes: string) =>
+		snow ? `<g transform="translate(0 -36)">${shapes}</g>` : shapes;
+	let standing = path(TREES, ground);
+	if (snow) standing += path(CAPS, token('sky-flake'), night ? 0.7 : 1);
 	if (night || low)
-		art += `<g transform="translate(166 190) scale(1.25)"><path fill="${ground}" d="M-3 10L13-4l16 14v18H-3z"/><path fill="${token('accent')}" d="M4 13h7v7H4zM15 13h7v7h-7z"/></g>`;
+		standing += `<g transform="translate(166 190) scale(1.25)"><path fill="${ground}" d="M-3 10L13-4l16 14v18H-3z"/><path fill="${token('accent')}" d="M4 13h7v7H4zM15 13h7v7h-7z"/></g>`;
+	art += raised(standing);
 	if (kind === 'fog') {
 		for (const [x, y, width] of [
 			[-20, 120, 170],
@@ -187,7 +192,5 @@ export function weatherArt(code: number, phase: SkyPhase): string {
 			flakes += dot(((i * 67 + 11) % 1024) - 384, 84 + ((i * 41) % 142), 1.5 + (i % 4) * 0.7);
 		art += `<path class="fall" fill="${token('sky-flake')}" d="${flakes}"/>`;
 	}
-	// Snow turns the hills white, so the dark ground stands higher to keep the text on it.
-	const front = path(FRONT, ground);
-	return art + (snow ? `<g transform="translate(0 -18)">${front}</g>` : front);
+	return art + raised(path(FRONT, ground));
 }

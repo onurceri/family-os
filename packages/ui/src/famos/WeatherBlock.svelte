@@ -154,6 +154,11 @@
 		.range {
 			display: none;
 		}
+		/* Stacked, the figures reach higher, so the picture moves up and its ground goes on down
+		   under them in the window's own ground colour. */
+		svg {
+			height: calc(100% - 3.5rem);
+		}
 		.ground {
 			inset: auto 12px 12px;
 			flex-direction: column;

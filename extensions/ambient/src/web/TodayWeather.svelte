@@ -83,8 +83,9 @@
 	const range = $derived.by(() => {
 		if (!forecast) return '';
 		const rain = forecast.precipitationProbability;
+		const snowing = describeWeather(forecast.weatherCode).label === 'wmo_snow';
 		return rain
-			? t('today_range_rain', {
+			? t(snowing ? 'today_range_snow' : 'today_range_rain', {
 					max: deg(forecast.max),
 					min: deg(forecast.min),
 					percent: formatWhole(rain, app.formatLocale()),

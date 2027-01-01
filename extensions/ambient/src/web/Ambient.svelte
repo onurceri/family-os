@@ -324,7 +324,7 @@
 			</p>
 			{#if forecast.precipitationProbability !== null && forecast.precipitationProbability >= 20}
 				<p class="text-xl font-semibold">
-					{t('weather_rain_chance', {
+					{t(sky.label === 'wmo_snow' ? 'weather_snow_chance' : 'weather_rain_chance', {
 						percent: formatWhole(forecast.precipitationProbability, app.formatLocale()),
 					})}
 				</p>
@@ -355,7 +355,7 @@
 					min: formatWhole(forecast.min, app.formatLocale()),
 					max: formatWhole(forecast.max, app.formatLocale()),
 				})}{#if forecast.precipitationProbability !== null && forecast.precipitationProbability >= 20}
-					· {t('weather_rain_chance', {
+					· {t(sky.label === 'wmo_snow' ? 'weather_snow_chance' : 'weather_rain_chance', {
 						percent: formatWhole(forecast.precipitationProbability, app.formatLocale()),
 					})}{/if}
 			</p>
