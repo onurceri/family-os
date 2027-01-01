@@ -46,6 +46,7 @@
 	"done_note": "Notiz zur Erledigung",
 	"done_note_placeholder": "Eine Notiz, z. B. die neue Versicherungsnummer (optional)",
 	"done_confirm": "Als erledigt speichern",
+	"last_done": "Zuletzt erledigt: {{date}}",
 	"history": "Verlauf",
 	"history_empty": "Noch nicht erledigt.",
 	"finished_one": "{{count}} erledigt",

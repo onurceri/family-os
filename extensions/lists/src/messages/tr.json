@@ -229,5 +229,12 @@
 	"draft_title_restore_shopping_item": "Bir alışveriş öğesini geri koy",
 	"draft_title_restore_shopping_items": "Alışveriş öğelerini geri koy",
 	"agent_read_tasks": "Açık görevleri gör",
-	"agent_read_shopping": "Alışveriş listelerini gör"
+	"agent_read_shopping": "Alışveriş listelerini gör",
+	"tasks_open_one": "{{count}} görev açık.",
+	"tasks_open_other": "{{count}} görev açık.",
+	"tasks_late_one": "{{count}} tanesi gecikti.",
+	"tasks_late_other": "{{count}} tanesi gecikti.",
+	"done_show": "Hepsini göster",
+	"done_hide": "Daha az göster",
+	"shopping_summary": "{{list}}: {{count}} alınacak, {{done}} sepette."
 }

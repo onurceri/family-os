@@ -1,5 +1,5 @@
 {
-	"sdk": "0.8.58",
+	"sdk": "0.8.59",
 	"svelte": "5.57",
 	"zod": "4",
 	"kysely": "0.29",
@@ -376,6 +376,7 @@
 			"PAGE_WIDTH",
 			"Page",
 			"PageHeader",
+			"PageSwitch",
 			"PageTabs",
 			"PhotoTile",
 			"Pill",

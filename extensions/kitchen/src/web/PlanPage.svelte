@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { addDays, formatDate, todayIn, weekOf } from '@famos/time';
-	import { Card, IconButton, Pill, Section } from '@famos/ui/famos';
+	import { IconButton, wide } from '@famos/ui/famos';
 	import { Button } from '@famos/ui/button';
 	import { latestOnly } from '@famos/ui/latest-only';
-	import { ChevronLeft, ChevronRight, Plus, X } from '@lucide/svelte';
+	import { ChevronDown, ChevronLeft, ChevronRight, Plus, X } from '@lucide/svelte';
 	import type { MealEntry, MealSlot, RecipeSummary } from '../contract/index.js';
 	import { loadMeals, loadRecipes, type Outcome, removeMeal } from './data.js';
 	import { useKitchen } from './i18n.js';
@@ -73,6 +73,21 @@
 			? `${formatDate(days[0], app.dateLocale(), { day: 'numeric', month: 'short' })} – ${formatDate(days[6], app.dateLocale(), { day: 'numeric', month: 'short' })}`
 			: '',
 	);
+	/** Under the title: how much of the week is planned, and what there is tonight. */
+	const summary = $derived.by(() => {
+		const line = meals.length ? t('plan_summary', { count: meals.length }) : t('plan_nothing');
+		const tonight = meals.find((m) => m.date === today && m.slot === 'dinner');
+		return tonight ? `${line} ${t('plan_tonight', { title: tonight.title })}` : line;
+	});
+	// A narrow screen lists the days one under another: this week's past days start folded.
+	let showEarlier = $state(false);
+	const earlier = $derived(offset === 0 ? days.filter((d) => d < today).length : 0);
+	const dayName = (date: string) =>
+		date === today
+			? t('today')
+			: date === addDays(today, 1)
+				? t('tomorrow')
+				: formatDate(date, app.dateLocale(), { weekday: 'long' });
 	const report = (outcome: Outcome, message?: string) => {
 		if (outcome === 'drafted') app.sentForApproval();
 		else if (message) app.toast(message);
@@ -94,90 +109,125 @@
 	}
 </script>
 
-<KitchenFrame tab="plan">
-	<div class="mb-1 flex flex-wrap items-center gap-1" role="group" aria-label={t('week_nav')}>
+{#snippet addMeal()}
+	<Button class="max-md:size-11 max-md:p-0" onclick={() => openAdd(offset === 0 ? today : days[0]!)}
+		><Plus class="size-4 max-md:size-5" aria-hidden="true" /><span class="max-md:sr-only"
+			>{t('plan_meal')}</span
+		></Button
+	>
+{/snippet}
+
+<KitchenFrame
+	tab="plan"
+	title={wide.current ? rangeLabel : undefined}
+	subtitle={summary}
+	headerActions={mayPlan ? addMeal : undefined}
+>
+	<div class="flex flex-wrap items-center gap-2" role="group" aria-label={t('week_nav')}>
 		<IconButton label={t('prev_week')} variant="outline" onclick={() => (offset -= 1)}
 			><ChevronLeft /></IconButton
 		>
-		<b class="min-w-40 text-center text-[0.9375rem]" aria-live="polite" data-testid="week-label"
-			>{rangeLabel}</b
+		<!-- A wide window has the week as the page's title. -->
+		<b
+			class="min-w-32 text-center text-[0.9375rem] {wide.current ? 'sr-only' : ''}"
+			aria-live="polite"
+			data-testid="week-label">{rangeLabel}</b
 		>
 		<IconButton label={t('next_week')} variant="outline" onclick={() => (offset += 1)}
 			><ChevronRight /></IconButton
 		>
 		{#if offset !== 0}
-			<Button variant="ghost" onclick={() => (offset = 0)}>{t('this_week')}</Button>
+			<Button variant="outline" onclick={() => (offset = 0)}>{t('this_week')}</Button>
 		{/if}
 	</div>
 
 	{#if loadError}<p class="text-attention font-semibold" role="alert">{t('error')}</p>{/if}
 
+	{#if earlier > 0}
+		<Button
+			variant="ghost"
+			class="justify-self-start xl:hidden"
+			aria-expanded={showEarlier}
+			onclick={() => (showEarlier = !showEarlier)}
+		>
+			<ChevronDown class="size-4 {showEarlier ? 'rotate-180' : ''}" aria-hidden="true" />{t(
+				'earlier_days',
+			)}
+		</Button>
+	{/if}
+
 	<!-- Seven columns from 1280 px, a day after the other below. The panel covers the right side at 1024-1279. -->
-	<ul class="grid gap-x-3 gap-y-6 xl:grid-cols-7 xl:items-start" data-testid="week-board">
+	<ul class="week grid gap-x-2.5 gap-y-5 xl:grid-cols-7" data-testid="week-board">
 		{#each days as date (date)}
-			<li class="min-w-0" aria-label={label(date)}>
-				<Section label={columnLabel(date)} level={2}>
-					{#snippet actions()}
-						{#if date === today}<Pill tone="info">{t('today')}</Pill>{/if}
-						{#if mayPlan}
-							<IconButton
+			<li
+				class="day min-w-0 {offset === 0 && date < today && !showEarlier ? 'max-xl:hidden' : ''}"
+				class:today={date === today}
+				aria-label={label(date)}
+			>
+				<div class="flex min-h-9 items-center gap-2">
+					<h2 class="font-title flex min-w-0 items-baseline gap-2 text-[1.0625rem] font-bold">
+						<span class="xl:hidden">{dayName(date)}</span>
+						<span class="date max-xl:text-ink-soft max-xl:text-[0.9375rem] max-xl:font-medium"
+							>{columnLabel(date)}</span
+						>
+					</h2>
+					{#if mayPlan}
+						<span class="ms-auto"
+							><IconButton
 								size="sm"
 								label={t('plan_for', { date: label(date) })}
 								onclick={() => openAdd(date)}><Plus /></IconButton
-							>
-						{/if}
-					{/snippet}
-					<Card variant={date === today ? 'lit' : 'plain'} rows>
-						{#each slotLines(date, meals) as line (line.slot)}
-							{#each line.meals as m (m.id)}
-								<div class="flex min-h-12 items-center gap-2 px-3 py-1.5">
-									<div class="grid min-w-0 flex-1 gap-px">
-										<span class="text-ink-soft text-[0.75rem] font-bold">{t(`slot_${m.slot}`)}</span
-										>
-										{#if m.recipeId}
-											<a
-												href="/kitchen/recipes/{m.recipeId}"
-												class="text-[0.9375rem] leading-snug font-semibold hover:underline"
-												>{m.title}</a
-											>
-										{:else}
-											<span class="text-[0.9375rem] leading-snug font-semibold">{m.title}</span>
-										{/if}
-									</div>
+							></span
+						>
+					{/if}
+				</div>
+				<div class="slots">
+					{#each slotLines(date, meals) as line (line.slot)}
+						{#each line.meals as m (m.id)}
+							<div class="slot filled" class:now={date === today && m.slot === 'dinner'}>
+								<div class="flex items-start gap-1">
+									<span class="name min-w-0 flex-1">{t(`slot_${m.slot}`)}</span>
 									{#if mayUnplan}
-										<IconButton
-											size="sm"
-											label={app.access('kitchen.removeMealPlanEntry') === 'suggest'
+										<button
+											type="button"
+											class="drop"
+											aria-label={app.access('kitchen.removeMealPlanEntry') === 'suggest'
 												? app.t('app:suggest_remove')
 												: t('remove_meal', { title: m.title })}
-											onclick={() => remove(m)}><X /></IconButton
+											onclick={() => remove(m)}><X class="size-3.5" aria-hidden="true" /></button
 										>
 									{/if}
 								</div>
-							{:else}
-								<!-- An empty meal: tap to fill it. -->
-								{#if mayPlan}
-									<button
-										type="button"
-										class="text-ink-soft hover:text-ink flex min-h-11 w-full items-center gap-2 px-3 py-1.5 text-start text-[0.875rem] font-medium"
-										aria-label={t('plan_slot_on', {
-											slot: t(`slot_${line.slot}`),
-											date: label(date),
-										})}
-										onclick={() => openAdd(date, line.slot)}
-										><Plus class="size-3.5 shrink-0" aria-hidden="true" />{t(
-											`slot_${line.slot}`,
-										)}</button
-									>
+								{#if m.recipeId}
+									<a href="/kitchen/recipes/{m.recipeId}" class="meal hover:underline">{m.title}</a>
 								{:else}
-									<p class="text-ink-soft flex min-h-11 items-center px-3 py-1.5 text-[0.875rem]">
-										{t(`slot_${line.slot}`)} · {t('plan_nothing')}
-									</p>
+									<span class="meal">{m.title}</span>
 								{/if}
-							{/each}
+							</div>
+						{:else}
+							<!-- An empty meal: tap to fill it. -->
+							{#if mayPlan}
+								<button
+									type="button"
+									class="slot empty"
+									aria-label={t('plan_slot_on', {
+										slot: t(`slot_${line.slot}`),
+										date: label(date),
+									})}
+									onclick={() => openAdd(date, line.slot)}
+								>
+									<span class="name">{t(`slot_${line.slot}`)}</span>
+									<span class="add">+ {t('plan_add')}</span>
+								</button>
+							{:else}
+								<p class="slot empty">
+									<span class="name">{t(`slot_${line.slot}`)}</span>
+									<span class="add">{t('plan_nothing')}</span>
+								</p>
+							{/if}
 						{/each}
-					</Card>
-				</Section>
+					{/each}
+				</div>
 			</li>
 		{/each}
 	</ul>
@@ -192,3 +242,108 @@
 		onadded={() => void load()}
 	/>
 </KitchenFrame>
+
+<style>
+	/* Below seven columns a day's meals stand side by side; as columns they stack in a card. */
+	.slots {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+		gap: 8px;
+		align-content: start;
+	}
+	.slot {
+		display: grid;
+		align-content: start;
+		gap: 2px;
+		width: 100%;
+		min-height: 4.5rem;
+		min-width: 0;
+		margin: 0;
+		padding: 7px 8px;
+		border: 1px solid var(--line);
+		border-radius: 10px;
+		background: var(--surface);
+		color: var(--ink);
+		font: inherit;
+		text-align: start;
+		overflow-wrap: anywhere;
+	}
+	button.slot {
+		cursor: pointer;
+	}
+	.filled {
+		background: var(--tint);
+		border-color: var(--tint);
+	}
+	.filled.now {
+		background: var(--accent);
+		border-color: var(--accent);
+		color: var(--on-accent);
+	}
+	.name {
+		font-size: 0.75rem;
+		font-weight: 600;
+		line-height: 1.3;
+		color: var(--ink-soft);
+	}
+	.now .name {
+		color: var(--on-accent);
+	}
+	.meal {
+		font-size: 0.875rem;
+		font-weight: 700;
+		line-height: 1.25;
+	}
+	.add {
+		font-size: 0.875rem;
+		color: var(--ink-soft);
+	}
+	.drop {
+		display: grid;
+		place-items: center;
+		width: 24px;
+		height: 24px;
+		margin: -3px -6px 0 -4px;
+		border: 0;
+		border-radius: 6px;
+		background: none;
+		color: inherit;
+		opacity: 0.65;
+		cursor: pointer;
+	}
+	.drop:hover {
+		opacity: 1;
+	}
+	@media (pointer: coarse) {
+		.drop {
+			width: 36px;
+			height: 36px;
+			margin: -8px -8px -6px -10px;
+		}
+	}
+	button:focus-visible,
+	a:focus-visible {
+		outline: 2px solid var(--info);
+		outline-offset: 2px;
+	}
+	@media (width >= 80rem) {
+		.day {
+			display: flex;
+			flex-direction: column;
+			gap: 8px;
+			padding: 8px;
+			background: var(--surface);
+			border: 1px solid var(--line);
+			border-radius: var(--r-card);
+		}
+		.slots {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.today .date {
+			padding: 2px 8px;
+			border-radius: 8px;
+			background: var(--primary);
+			color: var(--primary-foreground);
+		}
+	}
+</style>

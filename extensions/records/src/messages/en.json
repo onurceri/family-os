@@ -46,6 +46,7 @@
 	"done_note": "Note about what was done",
 	"done_note_placeholder": "A note, e.g. the new policy number (optional)",
 	"done_confirm": "Save as done",
+	"last_done": "Last done {{date}}",
 	"history": "History",
 	"history_empty": "Not done yet.",
 	"finished_one": "{{count}} finished",

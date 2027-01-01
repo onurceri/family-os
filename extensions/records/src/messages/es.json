@@ -48,6 +48,7 @@
 	"done_note": "Nota sobre lo que se hizo",
 	"done_note_placeholder": "Una nota, por ejemplo el nuevo número de póliza (opcional)",
 	"done_confirm": "Guardar como hecho",
+	"last_done": "Hecho por última vez: {{date}}",
 	"history": "Historial",
 	"history_empty": "Aún no está hecho.",
 	"finished_one": "{{count}} terminado",

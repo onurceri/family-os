@@ -41,7 +41,7 @@
 	const repeats = $derived(Boolean(task.recurrence || task.rrule));
 </script>
 
-<div class="flex min-h-14 items-center gap-1 ps-1 pe-3 {done ? 'text-ink-soft' : 'text-ink'}">
+<div class="flex min-h-14 items-center gap-1 {done ? 'text-ink-soft' : 'text-ink'}">
 	{#if mayTick}
 		<button
 			type="button"

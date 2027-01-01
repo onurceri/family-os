@@ -10,7 +10,8 @@
 	import { loadNotes, markSeen, moveNote, notePhotoUrl, pinNote, removeNote } from './data.js';
 	import { useBoard } from './i18n.js';
 	import NoteCard from './NoteCard.svelte';
-	import { type Box, gapAt, moveLocal, type Place, placeAt, stepPlace } from './order.js';
+	import { columnsFor, layout, slotAt } from './masonry.js';
+	import { moveLocal, type Place, placeAt, stepPlace } from './order.js';
 
 	/**
 	 * The board: the family's notes as flat papers in columns, pinned ones first. The page's button
@@ -117,14 +118,51 @@
 		await moving;
 	}
 
-	// Dragging: the note follows the pointer by `transform` only, and the boxes of the other notes
-	// are measured once when it starts, so a pointer move reads no layout. A mouse drags after a
-	// few pixels; a finger after holding the note for a moment (before that, it scrolls the page).
+	// The papers are laid out by their measured heights (masonry.ts). While one is dragged, the
+	// others already stand as they will after the drop; a dashed place shows where it lands.
 	let boardEl = $state<HTMLElement | null>(null);
+	let notesEl = $state<HTMLElement | null>(null);
+	let width = $state(0);
+	/** Each paper's height, by note id (`writing` is the new one). */
+	let heights = $state<Record<string, number>>({});
+	const WRITING = 'writing';
 	let draggingId = $state<string | null>(null);
-	let dropAt = $state<{ id: string; edge: 'before' | 'after' } | null>(null);
-	/** The notes below the gap in its column: they step down to open it (by transform). */
-	let shifted = $state<ReadonlySet<string>>(new Set());
+	let dragPlace = $state<Place | null>(null);
+	const order = $derived(draggingId && dragPlace ? moveLocal(notes, draggingId, dragPlace) : notes);
+	const columns = $derived(columnsFor(width));
+	const gap = $derived(width < 560 ? 12 : 14);
+	const keys = $derived([...(writing ? [WRITING] : []), ...order.map((note) => note.id)]);
+	// On a phone the paper being written takes the whole width: a column is too narrow for it.
+	const isFull = (key: string) => width < 560 && (key === WRITING || key === editingId);
+	const placed = $derived(
+		layout(
+			keys.map((key) => ({ height: heights[key] ?? 0, full: isFull(key) })),
+			columns,
+			width,
+			gap,
+		),
+	);
+	const boxOf = $derived(new Map(keys.map((key, i) => [key, placed.boxes[i]])));
+	// Set one by one, so writing them never clears the transform of a lifted paper.
+	function at(key: string, side: 'left' | 'top' | 'width'): string | undefined {
+		const box = width > 0 ? boxOf.get(key) : undefined;
+		return box && `${box[side]}px`;
+	}
+	const measured = (key: string) => (el: HTMLElement) => {
+		const observer = new ResizeObserver(() => (heights[key] = el.offsetHeight));
+		observer.observe(el);
+		return () => observer.disconnect();
+	};
+	// Papers glide to their places, but not on their first laying out.
+	let settled = $state(false);
+	$effect(() => {
+		if (settled || width === 0 || placed.height === 0) return;
+		const frame = requestAnimationFrame(() => (settled = true));
+		return () => cancelAnimationFrame(frame);
+	});
+
+	// A mouse drags after a few pixels; a finger after holding the note for a moment (before that,
+	// it scrolls the page).
 	type Drag = {
 		id: string;
 		item: HTMLElement;
@@ -132,11 +170,14 @@
 		touch: boolean;
 		x0: number;
 		y0: number;
-		scroll0: number;
 		x: number;
 		y: number;
-		boxes: Box[];
-		place: Place | null;
+		/** Where on the paper it was taken hold of. */
+		dx: number;
+		dy: number;
+		/** The place last chosen, and where the pointer was then. */
+		slot: number;
+		at: { x: number; y: number };
 		holdTimer?: ReturnType<typeof setTimeout>;
 		frame?: number;
 	};
@@ -145,9 +186,12 @@
 	const HOLD_MS = 350;
 	const SLOP = 8;
 	const EDGE = 64;
+	/** The pointer travels this far before the papers rearrange again, so they never flicker. */
+	const SETTLE = 16;
 
 	function onPointerDown(event: PointerEvent) {
-		if (drag || event.button !== 0 || !event.isPrimary) return;
+		// Nothing is rearranged while a note is being written.
+		if (drag || writing || editingId || event.button !== 0 || !event.isPrimary) return;
 		const target = event.target as HTMLElement;
 		const item = target.closest<HTMLElement>('[data-note-id]');
 		const note = item ? notes.find((n) => n.id === item.dataset.noteId) : undefined;
@@ -161,11 +205,12 @@
 			touch,
 			x0: event.clientX,
 			y0: event.clientY,
-			scroll0: window.scrollY,
 			x: event.clientX,
 			y: event.clientY,
-			boxes: [],
-			place: null,
+			dx: 0,
+			dy: 0,
+			slot: -1,
+			at: { x: event.clientX, y: event.clientY },
 		};
 		if (touch) drag.holdTimer = setTimeout(startDrag, HOLD_MS);
 		else event.preventDefault(); // no text selection while a mouse drags a note
@@ -178,20 +223,9 @@
 		if (!drag || draggingId) return;
 		const d = drag;
 		clearTimeout(d.holdTimer);
-		const sx = window.scrollX;
-		const sy = window.scrollY;
-		d.boxes = [...(boardEl?.querySelectorAll<HTMLElement>('[data-note-id]') ?? [])]
-			.filter((el) => el.dataset.noteId !== d.id)
-			.map((el) => {
-				const r = el.getBoundingClientRect();
-				return {
-					id: el.dataset.noteId ?? '',
-					left: r.left + sx,
-					right: r.right + sx,
-					top: r.top + sy,
-					bottom: r.bottom + sy,
-				};
-			});
+		const rect = d.item.getBoundingClientRect();
+		d.dx = d.x0 - rect.left;
+		d.dy = d.y0 - rect.top;
 		try {
 			d.item.setPointerCapture(d.pointerId);
 		} catch {
@@ -220,40 +254,34 @@
 		else if (far) startDrag();
 	}
 
-	/** One frame of a drag: scroll near the edges, move the paper, find the gap under it. */
+	/** One frame of a drag: scroll near the edges, find the place under the pointer, move the paper. */
 	function frame() {
 		const d = drag;
-		if (!d || !draggingId) return;
+		if (!d || !draggingId || !notesEl) return;
 		if (d.y < EDGE) window.scrollBy(0, -Math.ceil((EDGE - d.y) / 4));
 		else if (d.y > window.innerHeight - EDGE)
 			window.scrollBy(0, Math.ceil((d.y - window.innerHeight + EDGE) / 4));
-		const dy = d.y - d.y0 + window.scrollY - d.scroll0;
-		d.item.style.transform = `translate(${d.x - d.x0}px, ${dy}px) scale(1.02)`;
-		const place = placeAt(notes, d.id, gapAt(d.boxes, d.x + window.scrollX, d.y + window.scrollY));
-		const next =
-			place === null
-				? null
-				: 'before' in place
-					? { id: place.before, edge: 'before' as const }
-					: { id: place.after, edge: 'after' as const };
-		if (next?.id !== dropAt?.id || next?.edge !== dropAt?.edge) {
-			dropAt = next;
-			const at = next?.edge === 'before' ? d.boxes.find((b) => b.id === next.id) : undefined;
-			shifted = new Set(
-				at
-					? d.boxes
-							.filter((b) => Math.abs(b.left - at.left) < 4 && b.top >= at.top)
-							.map((b) => b.id)
-					: [],
-			);
+		const board = notesEl.getBoundingClientRect();
+		const x = d.x - board.left;
+		const y = d.y - board.top;
+		if (d.slot < 0 || Math.hypot(d.x - d.at.x, d.y - d.at.y) > SETTLE) {
+			const slot = slotAt(placed.boxes, columns, width, gap, x, y);
+			if (slot !== d.slot) {
+				d.slot = slot;
+				d.at = { x: d.x, y: d.y };
+				dragPlace = placeAt(notes, d.id, slot);
+			}
 		}
-		d.place = place;
+		const box = boxOf.get(d.id);
+		if (box)
+			d.item.style.transform = `translate(${x - d.dx - box.left}px, ${y - d.dy - box.top}px) scale(1.03)`;
 		d.frame = requestAnimationFrame(frame);
 	}
 
 	function onPointerUp(event: PointerEvent) {
 		if (!drag || event.pointerId !== drag.pointerId) return;
-		const { id, place } = drag;
+		const { id } = drag;
+		const place = dragPlace;
 		const moved = draggingId !== null;
 		endDrag();
 		if (!moved) return;
@@ -282,8 +310,7 @@
 		if (d.frame !== undefined) cancelAnimationFrame(d.frame);
 		d.item.style.transform = '';
 		draggingId = null;
-		dropAt = null;
-		shifted = new Set();
+		dragPlace = null;
 		window.removeEventListener('pointermove', onPointerMove);
 		window.removeEventListener('pointerup', onPointerUp);
 		window.removeEventListener('pointercancel', cancelDrag);
@@ -377,13 +404,34 @@
 				{:else}
 					<!-- svelte-ignore a11y_no_static_element_interactions -->
 					<div
+						bind:this={notesEl}
+						bind:clientWidth={width}
 						class="notes"
-						class:dragging={draggingId !== null}
+						class:laid={width > 0}
+						class:settled
+						style:height={width > 0 ? `${placed.height}px` : undefined}
 						onpointerdown={onPointerDown}
 						onclickcapture={onClickCapture}
 					>
+						{#if draggingId}
+							<div
+								class="item landing"
+								style:left={at(draggingId, 'left')}
+								style:top={at(draggingId, 'top')}
+								style:width={at(draggingId, 'width')}
+								style:height="{heights[draggingId] ?? 0}px"
+								aria-hidden="true"
+								data-testid="drop-gap"
+							></div>
+						{/if}
 						{#if writing}
-							<div class="item writing">
+							<div
+								class="item"
+								style:left={at(WRITING, 'left')}
+								style:top={at(WRITING, 'top')}
+								style:width={at(WRITING, 'width')}
+								{@attach measured(WRITING)}
+							>
 								<Composer ondone={done} oncancel={() => (writing = false)} />
 							</div>
 						{/if}
@@ -393,13 +441,12 @@
 								class="item"
 								class:movable={movable && notes.length > 1}
 								class:lifted={draggingId === note.id}
-								class:writing={editingId === note.id}
-								class:shift={shifted.has(note.id)}
 								data-note-id={note.id}
+								style:left={at(note.id, 'left')}
+								style:top={at(note.id, 'top')}
+								style:width={at(note.id, 'width')}
+								{@attach measured(note.id)}
 							>
-								{#if dropAt?.id === note.id}
-									<span class="drop {dropAt.edge}" aria-hidden="true" data-testid="drop-gap"></span>
-								{/if}
 								{#if editingId === note.id}
 									<Composer {note} ondone={done} oncancel={() => (editingId = null)} />
 								{:else}
@@ -466,42 +513,29 @@
 	.board {
 		container: cork / inline-size;
 	}
-	/* Masonry columns: two on a phone, up to five on a wide screen (by the board's own width). */
+	/* Before the board's width is known the papers stand in a plain grid. */
 	.notes {
-		columns: 2;
-		column-gap: 0.75rem;
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+		align-items: start;
+		gap: 0.75rem;
 	}
-	@container cork (width >= 560px) {
-		.notes {
-			columns: 3;
-			column-gap: 0.875rem;
-		}
-	}
-	@container cork (width >= 820px) {
-		.notes {
-			columns: 4;
-		}
-	}
-	@container cork (width >= 1080px) {
-		.notes {
-			columns: 5;
-		}
-	}
-	.item {
+	.notes.laid {
+		display: block;
 		position: relative;
-		break-inside: avoid;
-		margin-bottom: 0.75rem;
 	}
-	@container cork (width >= 560px) {
-		.item {
-			margin-bottom: 0.875rem;
-		}
+	.laid .item {
+		position: absolute;
 	}
-	/* On a phone the paper being written takes the whole width (a column is too narrow for it). */
-	@container cork (width < 560px) {
-		.item.writing {
-			column-span: all;
-		}
+	.settled .item {
+		transition:
+			left 200ms ease-out,
+			top 200ms ease-out,
+			transform 200ms ease-out;
+	}
+	/* An open menu lies over the papers after its own. */
+	.item:focus-within {
+		z-index: 10;
 	}
 	.movable {
 		cursor: grab;
@@ -512,47 +546,30 @@
 			user-select: none;
 		}
 	}
-	/* While a note is dragged, the notes below the gap step down to open it. */
-	.dragging .item {
-		transition: transform 120ms ease-out;
-	}
-	.item.shift {
-		transform: translateY(1.5rem);
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.dragging .item {
-			transition: none;
-		}
-	}
-	/* The lifted note: above the others, with a shadow; it moves by transform only. */
-	.dragging .item.lifted,
-	.lifted {
+	/* The lifted note: above the others, with a shadow; it follows the pointer at once. */
+	.settled .item.lifted {
 		transition: none;
+	}
+	.item.lifted {
 		z-index: 20;
 		cursor: grabbing;
 		will-change: transform;
 	}
-	.lifted :global(.paper) {
+	.item.lifted :global(.paper.board) {
 		box-shadow:
 			var(--shadow-pop),
 			0 22px 30px -12px color-mix(in srgb, var(--backdrop) 45%, transparent);
 	}
-	/* Where the note will land: an empty slot in the gap above (or below) a note. */
-	.drop {
-		position: absolute;
-		left: 0;
-		right: 0;
-		height: 0.55rem;
-		border-radius: 999px;
-		background: color-mix(in srgb, var(--ink) 22%, transparent);
-		outline: 2px dashed color-mix(in srgb, var(--ink) 55%, transparent);
-		outline-offset: -1px;
+	/* Where the note will land. */
+	.landing {
+		border: 2px dashed color-mix(in srgb, var(--ink) 45%, transparent);
+		border-radius: var(--radius-lg);
+		background: color-mix(in srgb, var(--ink) 7%, transparent);
 		pointer-events: none;
 	}
-	.drop.before {
-		top: -0.7rem;
-	}
-	.drop.after {
-		bottom: -0.7rem;
+	@media (prefers-reduced-motion: reduce) {
+		.settled .item {
+			transition: none;
+		}
 	}
 </style>

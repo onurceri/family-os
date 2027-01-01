@@ -243,5 +243,14 @@
 	"draft_title_restore_shopping_item": "Volver a poner un artículo de la compra",
 	"draft_title_restore_shopping_items": "Volver a poner artículos de la compra",
 	"agent_read_tasks": "Ver las tareas pendientes",
-	"agent_read_shopping": "Ver las listas de la compra"
+	"agent_read_shopping": "Ver las listas de la compra",
+	"tasks_open_one": "{{count}} tarea pendiente.",
+	"tasks_open_other": "{{count}} tareas pendientes.",
+	"tasks_open_many": "{{count}} tareas pendientes.",
+	"tasks_late_one": "{{count}} está atrasada.",
+	"tasks_late_other": "{{count}} están atrasadas.",
+	"tasks_late_many": "{{count}} están atrasadas.",
+	"done_show": "Mostrar todo",
+	"done_hide": "Mostrar menos",
+	"shopping_summary": "{{list}}: {{count}} por comprar, {{done}} en el carro."
 }

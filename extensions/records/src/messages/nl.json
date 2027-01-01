@@ -46,6 +46,7 @@
 	"done_note": "Notitie over wat er gedaan is",
 	"done_note_placeholder": "Een notitie, bijv. het nieuwe polisnummer (optioneel)",
 	"done_confirm": "Opslaan als klaar",
+	"last_done": "Laatst gedaan: {{date}}",
 	"history": "Geschiedenis",
 	"history_empty": "Nog niet gedaan.",
 	"finished_one": "{{count}} afgerond",

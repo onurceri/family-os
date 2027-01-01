@@ -175,7 +175,7 @@ test('tasks: create, assign to someone else, set a due date, complete and uncomp
 	await expect(page.getByText('Buy a birthday present')).toBeVisible();
 
 	// Complete it on the Tasks page (the Lists tab opens it now): it leaves the open list and
-	// moves to "Done" (folded).
+	// moves to "Done", where the latest tick stays in sight.
 	await listsTab.click();
 	await expect(page).toHaveURL(/\/lists\/tasks$/);
 	await dueToday
@@ -184,9 +184,7 @@ test('tasks: create, assign to someone else, set a due date, complete and uncomp
 		.getByRole('button', { name: 'Mark “Sign the school form” done', pressed: false })
 		.click();
 	const done = page.getByRole('region', { name: 'Done', exact: true });
-	await expect(done.getByRole('button', { name: /^Done/ })).toContainText('1');
 	await expect(dueToday.getByText('Sign the school form')).toHaveCount(0);
-	await done.getByRole('button', { name: /^Done/ }).click();
 	await expect(done.getByText('Sign the school form')).toBeVisible();
 	expect(
 		(await api<Task[]>(page, 'GET', '/api/v1/lists/tasks')).find((t) => t.id === form?.id)?.doneAt,
@@ -198,10 +196,6 @@ test('tasks: create, assign to someone else, set a due date, complete and uncomp
 
 	// Uncomplete: it is back in "Today" and on the Today page.
 	await page.goto('/lists/tasks');
-	await page
-		.getByRole('region', { name: 'Done', exact: true })
-		.getByRole('button', { name: /^Done/ })
-		.click();
 	await page
 		.getByRole('region', { name: 'Done', exact: true })
 		.getByRole('button', { name: 'Mark “Sign the school form” done', pressed: true })

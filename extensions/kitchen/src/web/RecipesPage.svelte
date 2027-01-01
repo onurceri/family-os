@@ -178,7 +178,10 @@
 
 {#snippet add()}
 	{#if mayAdd}
-		<Button onclick={openAdd}><Plus class="size-4" />{t('add_recipe')}</Button>
+		<Button class="max-md:size-11 max-md:p-0" onclick={openAdd}>
+			<Plus class="size-4" aria-hidden="true" />
+			<span class="max-md:sr-only">{t('add_recipe')}</span>
+		</Button>
 	{:else if !mayPlan}
 		<ViewOnly />
 	{/if}

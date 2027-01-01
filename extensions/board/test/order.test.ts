@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type Box, gapAt, moveLocal, placeAt, stepPlace } from '../src/web/order.ts';
+import { moveLocal, placeAt, stepPlace } from '../src/web/order.ts';
 
 /** p1 p2 are pinned; a b c are not. */
 const board = [
@@ -53,30 +53,5 @@ describe('moveLocal', () => {
 		expect(ids(moveLocal(board, 'c', { before: 'a' }))).toBe('p1 p2 c a b');
 		expect(ids(moveLocal(board, 'a', { after: 'c' }))).toBe('p1 p2 b c a');
 		expect(ids(moveLocal(board, 'a', { after: 'gone' }))).toBe('p1 p2 a b c');
-	});
-});
-
-describe('gapAt', () => {
-	// Two columns: x 0–100 holds n0 n1, x 120–220 holds n2 n3.
-	const boxes: Box[] = [
-		{ id: 'n0', left: 0, right: 100, top: 0, bottom: 100 },
-		{ id: 'n1', left: 0, right: 100, top: 110, bottom: 210 },
-		{ id: 'n2', left: 120, right: 220, top: 0, bottom: 60 },
-		{ id: 'n3', left: 120, right: 220, top: 70, bottom: 300 },
-	];
-
-	it('finds the note whose middle is below the pointer, in the column under it', () => {
-		expect(gapAt(boxes, 50, 10)).toBe(0);
-		expect(gapAt(boxes, 50, 120)).toBe(1);
-		expect(gapAt(boxes, 150, 10)).toBe(2);
-		expect(gapAt(boxes, 150, 100)).toBe(3);
-	});
-
-	it('takes the gap after the last note of a column, and the nearest column outside them', () => {
-		expect(gapAt(boxes, 50, 400)).toBe(2);
-		expect(gapAt(boxes, 150, 400)).toBe(4);
-		expect(gapAt(boxes, 500, 10)).toBe(2);
-		expect(gapAt(boxes, -40, 160)).toBe(2);
-		expect(gapAt([], 0, 0)).toBe(0);
 	});
 });

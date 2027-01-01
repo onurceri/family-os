@@ -44,31 +44,3 @@ export function moveLocal<T extends Ordered>(notes: readonly T[], id: string, pl
 	const index = 'before' in place ? target : target + 1;
 	return [...others.slice(0, index), moved, ...others.slice(index)];
 }
-
-/** A note's box on the page, measured once when a drag starts (page coordinates). */
-export type Box = { id: string; left: number; right: number; top: number; bottom: number };
-
-/**
- * The gap under the pointer, as an index among the boxes of the other notes (in board order):
- * the column under the pointer (or the nearest one), then the first note whose middle is below it.
- * Notes flow down each column and on into the next, so "after the last note of a column" is the
- * index after it.
- */
-export function gapAt(boxes: readonly Box[], x: number, y: number): number {
-	if (boxes.length === 0) return 0;
-	// Columns: boxes that share a left edge (within a few pixels).
-	const columns: { left: number; right: number; items: number[] }[] = [];
-	boxes.forEach((box, i) => {
-		const column = columns.find((c) => Math.abs(c.left - box.left) < 4);
-		if (column) column.items.push(i);
-		else columns.push({ left: box.left, right: box.right, items: [i] });
-	});
-	const distance = (c: { left: number; right: number }) =>
-		x < c.left ? c.left - x : x > c.right ? x - c.right : 0;
-	const column = columns.reduce((best, c) => (distance(c) < distance(best) ? c : best));
-	for (const i of column.items) {
-		const box = boxes[i] as Box;
-		if (y < (box.top + box.bottom) / 2) return i;
-	}
-	return (column.items.at(-1) ?? boxes.length - 1) + 1;
-}

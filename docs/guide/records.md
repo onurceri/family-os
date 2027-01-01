@@ -13,7 +13,7 @@ A duty must happen by a date (renew insurance, vaccinate Luna, service the heati
 
 **Good to know**
 - Repeats count from the **first due date**, not from when you did it. A duty due on the 31st falls on the last day of a shorter month and returns to the 31st.
-- A repeating duty moves to its next date; the old one goes to **History**. If late, the next date is the first after today. A non-repeating duty is finished and listed under "finished".
+- A repeating duty moves to its next date; the old one goes to **History**, at the foot of the duty's panel, and its row says when it was last done. If late, the next date is the first after today. A non-repeating duty is finished and listed under "finished".
 - **Edit** changes it; **Remove** (tap again) deletes it.
 - **Overdue** when late; **Due soon** inside the reminder window.
 - **Today** shows overdue duties (four rows, then "and N more") and **Coming up**: duties due within the next 30 days (four rows). A wall display shows up to two **Coming up** rows ([Family displays](displays.md)).

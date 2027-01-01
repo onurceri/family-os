@@ -410,6 +410,9 @@
 						meta={[
 							shortDate(o.dueDate, today, app.dateLocale()),
 							everyLabel(o),
+							// A repeating duty moves on when done: the row says it was, and when.
+							o.lastDoneOn &&
+								t('last_done', { date: shortDate(o.lastDoneOn, today, app.dateLocale()) }),
 							assignee?.displayName,
 							o.notes,
 						]

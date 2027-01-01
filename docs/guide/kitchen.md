@@ -1,6 +1,6 @@
 # Kitchen
 
-**Household → Kitchen**: recipes and a simple meal plan, in tabs **Recipes** and **Meal plan**. No units or conversions; ingredients are lines of text. This is an extension an admin installs ([Extensions](extensions.md)).
+**Household → Kitchen**: recipes and a simple meal plan, with a **Recipes** / **Meal plan** switch between them. No units or conversions; ingredients are lines of text. This is an extension an admin installs ([Extensions](extensions.md)).
 
 ## Recipes
 

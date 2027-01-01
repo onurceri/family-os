@@ -139,5 +139,10 @@
 	"agent_thing_remove_what": "Her zaman önce sana sorar",
 	"draft_title_add_ingredients_to_shopping": "Malzemeleri alışveriş listesine ekle",
 	"agent_read_recipes": "Tarifleri gör",
-	"agent_read_meal_plan": "Yemek planını gör"
+	"agent_read_meal_plan": "Yemek planını gör",
+	"plan_summary_one": "Bu hafta {{count}} öğün planlı.",
+	"plan_summary_other": "Bu hafta {{count}} öğün planlı.",
+	"plan_tonight": "Bu akşam: {{title}}.",
+	"tomorrow": "Yarın",
+	"earlier_days": "Haftanın önceki günleri"
 }

@@ -93,11 +93,13 @@
 			--ink: var(--shell);
 			--ink-soft: var(--shell-soft);
 		}
-		.filter :global([role='radiogroup']) {
+		.filter :global([role='radiogroup']),
+		.filter :global(nav) {
 			display: flex;
 			width: 100%;
 		}
-		.filter :global([role='radio']) {
+		.filter :global([role='radio']),
+		.filter :global(nav > a) {
 			flex: 1 1 auto;
 		}
 	}

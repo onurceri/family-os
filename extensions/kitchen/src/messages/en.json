@@ -139,5 +139,10 @@
 	"agent_thing_remove_what": "Always asks you first",
 	"draft_title_add_ingredients_to_shopping": "Put ingredients on the shopping list",
 	"agent_read_recipes": "See the recipes",
-	"agent_read_meal_plan": "See the meal plan"
+	"agent_read_meal_plan": "See the meal plan",
+	"plan_summary_one": "{{count}} meal planned this week.",
+	"plan_summary_other": "{{count}} meals planned this week.",
+	"plan_tonight": "Tonight: {{title}}.",
+	"tomorrow": "Tomorrow",
+	"earlier_days": "Earlier this week"
 }

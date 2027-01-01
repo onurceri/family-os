@@ -1,53 +1,43 @@
 <script lang="ts">
-	import { PageHeader, wide } from '@famos/ui/famos';
+	import { PageHeader, PageSwitch, wide } from '@famos/ui/famos';
 	import type { Snippet } from 'svelte';
 	import { useLists } from './i18n.js';
 	import { LIST_PAGES, type ListPage, listPagePath, rememberListPage } from './lists-page.js';
 
 	/**
 	 * The head of the Tasks and Shopping pages. On a wide window the sidebar has both pages, so the
-	 * head is the title and its count. Narrower (one Lists tab), the title is a switch in type:
-	 * "Tasks  Shopping", the open page large in `ink`, the other smaller in `ink-soft`; tapping it
-	 * opens that page. The open page is remembered for the Lists tab.
+	 * head is the page's name, a line on how it stands, and its actions. Narrower (one Lists tab) the
+	 * title is "Lists" with a switch between the two under it. The open page is remembered for the
+	 * Lists tab.
 	 */
-	let { page, count, actions }: { page: ListPage; count: string; actions?: Snippet } = $props();
+	let {
+		page,
+		subtitle,
+		actions,
+		filter,
+	}: {
+		page: ListPage;
+		subtitle?: string;
+		actions?: Snippet;
+		/** What narrows the page: in the head on a wide window, under it on a narrower one. */
+		filter?: Snippet;
+	} = $props();
 	const { t } = useLists();
 	const titleOf = (p: ListPage) => t(p === 'tasks' ? 'tasks' : 'shopping');
+	const pages = $derived(
+		LIST_PAGES.map((p) => ({ href: listPagePath(p), label: titleOf(p), current: p === page })),
+	);
 
 	$effect(() => rememberListPage(page));
 </script>
 
+{#snippet switcher()}
+	<PageSwitch {pages} label={t('nav')} />
+{/snippet}
+
 {#if wide.current}
-	<header class="mb-6 flex min-h-11 flex-wrap items-center gap-x-4 gap-y-2">
-		<div class="flex min-w-0 items-baseline gap-3">
-			<h1 class="type-page">{titleOf(page)}</h1>
-			{#if count}<span
-					class="text-ink-soft text-[1.0625rem] font-semibold"
-					data-testid="lists-count">{count}</span
-				>{/if}
-		</div>
-		{#if actions}<div class="ms-auto flex items-center gap-2">{@render actions()}</div>{/if}
-	</header>
+	<PageHeader title={titleOf(page)} {subtitle} {actions} {filter} />
 {:else}
-	<PageHeader title={titleOf(page)} {actions}>
-		{#snippet heading()}
-			<nav class="flex items-baseline gap-4" aria-label={t('nav')}>
-				{#each LIST_PAGES as p (p)}
-					{#if p === page}
-						<h1 class="type-page">{titleOf(p)}</h1>
-					{:else}
-						<a
-							href={listPagePath(p)}
-							class="text-ink-soft hover:text-ink focus-visible:ring-ring -my-2 rounded-lg py-2 text-xl font-bold tracking-tight outline-none focus-visible:ring-2"
-							>{titleOf(p)}</a
-						>
-					{/if}
-				{/each}
-			</nav>
-			{#if count}<span
-					class="sub text-ink-soft text-[0.9375rem] font-semibold"
-					data-testid="lists-count">{count}</span
-				>{/if}
-		{/snippet}
-	</PageHeader>
+	<PageHeader title={t('nav')} {subtitle} {actions} filter={switcher} />
+	{#if filter}<div class="mb-4 flex justify-end">{@render filter()}</div>{/if}
 {/if}

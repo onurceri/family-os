@@ -139,5 +139,10 @@
 	"agent_thing_remove_what": "Vraagt het je altijd eerst",
 	"draft_title_add_ingredients_to_shopping": "Ingrediënten op de boodschappenlijst zetten",
 	"agent_read_recipes": "De recepten zien",
-	"agent_read_meal_plan": "Het maaltijdplan zien"
+	"agent_read_meal_plan": "Het maaltijdplan zien",
+	"plan_summary_one": "{{count}} maaltijd gepland deze week.",
+	"plan_summary_other": "{{count}} maaltijden gepland deze week.",
+	"plan_tonight": "Vanavond: {{title}}.",
+	"tomorrow": "Morgen",
+	"earlier_days": "Eerder deze week"
 }

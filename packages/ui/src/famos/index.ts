@@ -79,6 +79,7 @@ export { openPath } from './open-path.js';
 export { inertBeneath, overlayOpen } from './overlay.js';
 export { default as Page } from './Page.svelte';
 export { default as PageHeader } from './PageHeader.svelte';
+export { default as PageSwitch } from './PageSwitch.svelte';
 export { default as PageTabs } from './PageTabs.svelte';
 export { default as PhotoTile } from './PhotoTile.svelte';
 export { default as Pill } from './Pill.svelte';

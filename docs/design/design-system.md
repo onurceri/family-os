@@ -70,8 +70,8 @@ Inside its frame, widths are for things (a card, a 420 px empty state, running t
 |---|---|---|---|---|
 | **Day** | Today, `/display` | The style's composition. **Broadsheet** (default): three columns `280px 1fr 300px`: the atmosphere (clock, date, weather, photo, statuses, chore rings: how is everyone), the day (the accent hero, a column per person, the board, ahead), what needs doing (Needs you, shopping as a big number, the tasks, the kitchen). **Wall**: two columns `400px 1fr`: the atmosphere (clock, temperature and bars, the board, the photo) and the day (Needs you, the hero with a countdown ring, "Who, next" as a row per person with a chore ring, three tiles). **Lanes**: the head, the departure-board hero with "Then", the day chart (07:00–22:00, hourly weather on the axis, a lane per person, at most six plus "Others", one for the family, the now-line), then a band (Needs you, chore bars, shopping, ahead, the board); the sidebar stays | Broadsheet: the atmosphere as a band on top, the day and the family (300 px, with statuses and chore rings) side by side. Wall: the clock and the weather share a band, the rest in one column. Lanes: as wide | One column: Broadsheet stacks the day by person (people with something first, the rest in one line), with the family as a strip of names above it when a facet has a word about them ("Home"); Wall's rows drop the name column; Lanes turns the chart upright (at most five person columns, then "Others"). No sideways scrolling |
 | **Board** | Calendar, Board | Full width; details in the panel | Same (the calendar keeps its hour grid) | Agenda / one column; details as a page |
-| **Lists** | Tasks, Shopping (two pages: a "Lists" group in the sidebar, one Lists tab on the phone that opens the page used last) | Head with a count; the add field on top; Tasks puts what is near (Overdue, Today, This week) and what is later (Later, No date) side by side when both have something; Shopping puts "In the cart" in a column beside the list | Same | One column; the title is a switch in type ("Tasks  Shopping"); Shopping's add field sits above the tab bar |
-| **List + detail** | Vehicles, Pets, Home, Recipes | A 292 px pane against the sidebar (`surface`, a hairline at its right): the title, a `+`, the Kitchen's tabs, the rows; the chosen thing fills the rest | Same | List page → item page |
+| **Lists** | Tasks, Shopping (two pages: a "Lists" group in the sidebar, one Lists tab on the phone that opens the page used last) | Head with a line that counts what is open; the add field on top; Tasks puts what is near (Overdue, Today, This week) and what is later (Later, No date) side by side when both have something, and shows the last finished task with the rest behind "Show all"; Shopping puts "In the cart" in a column beside the list, "Clear the cart" under it | Same | One column; the head reads "Lists" with a `PageSwitch` (Tasks, Shopping) in it; Shopping's add field sits above the tab bar |
+| **List + detail** | Vehicles, Pets, Home, Recipes | A 292 px pane against the sidebar (`surface`, a hairline at its right): the title, a `+`, the Kitchen's `PageSwitch`, the rows; the chosen thing fills the rest | Same | List page → item page |
 | **Chores** | Chores (`list` template) | Head with today's count and who is next, `Everyone · Mine` beside the button; the chores in one card per group on the left, points and the daily reminder on the right | Same, one column when the content is under 52 rem | One column; the choice sits in the dark head under the title |
 | **Record** | A vehicle, a pet, a home, a recipe (the detail of the above) | Record header, sections | Same | Same, stacked |
 | **Overview** | AI usage | A facts card, then sections | Same | Stacked |
@@ -223,6 +223,7 @@ All of them live in `@famos/ui/famos` (vendored shadcn-svelte primitives in `@fa
 | `RepeatPicker`, `ScheduleFields` | Presets as a segmented control (`Never · Daily · Weekly · More…`); custom in a half sheet / inline below. |
 | `PageHeader` | §3.5; count prop; subtitle discouraged. |
 | `PageTabs` | Underline tabs for page sections only. |
+| `PageSwitch` | A few sibling pages of one area (Tasks and Shopping; Recipes and Meal plan): links that look like a segmented control, the open one marked `aria-current`. In the head; `grow` in a pane or on a phone. |
 | `Tile` | The tile of §5.6 (48/56 px, title 600). |
 | `SettingRow`, `SwitchRow` | Inside `Card`; control column 20 rem, up to 26 rem when its words need it; `inline` variant on phones for switches. |
 | `Switch` | The switch alone (§5.3), for a row with several: a native checkbox with `role="switch"`, in a `<label>` or with its own `label`. `SwitchRow` is built on it. |
@@ -243,7 +244,7 @@ All of them live in `@famos/ui/famos` (vendored shadcn-svelte primitives in `@fa
 | `Section` | §5.5 label row with count and actions. |
 | `Composer` | §5.9. |
 | `Segmented` | §5.3. |
-| `Chip` | filter / member / preset variants (§5.3). |
+| `Chip` | filter / member / preset variants (§5.3). Off: `surface` with a 1.5 px `line` ring. On: `tint` with a 2 px `primary` ring and `primary` text; a member chip keeps `surface` with the member's ring. |
 | `Pill` | Status pill (§5.7). |
 | `Menu` / `ActionSheet` | §5.11. |
 | `Sheet` | The phone form container (§4.4); `SidePanel` delegates to it. |
@@ -284,6 +285,9 @@ Height `--ctl`; radius 10; 1 px `line` inset; `surface` on the wall, `wall` insi
 - **Level slider**: how much of something (a brightness, a position, a target, a volume) in a sheet, as a labelled group: the label at the left and, at the right, − and + buttons around the value; under them a native `<input type="range">` at full width, with `accent-color` from the `now` token and optional end labels (Closed, Open). Nothing is sent while the thumb moves: a release commits at once, − and + after a short quiet so several taps are one change. Until the real state shows, the value reads "Switching…", and it goes back if the change fails; a live read never moves a thumb that is held. Where the sheet asks first (Cancel and Set), every pick only stages.
 - **Chips** (36 px, 40 on touch, pill): *filter* `idle`/`ink-soft`, on = `surface` + 2 px `ink` inset ring; *member* has the avatar and the member colour as the ring; *preset* is outlined with a `+` and adds something when tapped (a button, not a toggle).
 - **Check** (26 px circle, 2 px `ink-soft` 55 % ring; done = `now` fill with `on-color` check; a member-coloured ring when assigned): tasks, shopping, chores. **Checkbox** (20 px, radius 6, `ink` fill when on): forms and multi-select. **Switch** (44 × 26, `now` when on): settings. **Radio** only where a native radio is semantically right (rare).
+
+- **Meal plan**: seven days, each with a tile per meal: empty ("+ Add") or filled (`tint`; today's dinner `accent`) with a remove button. Seven columns from 1280 px; below it the days stack, the meals of a day side by side, and this week's past days fold under "Earlier this week".
+- **Board**: notes are dealt to the columns in turn (2 below 560 px of board, then 3, 4 and 5 from 1080), so the order reads left to right. While one is dragged the others already stand as they will after the drop, a dashed place shows where it lands, and Escape cancels.
 
 ### 5.4 Nav rows, tabs, phone tabs
 

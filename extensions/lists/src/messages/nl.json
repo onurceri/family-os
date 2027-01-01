@@ -229,5 +229,12 @@
 	"draft_title_restore_shopping_item": "Een boodschap terugzetten",
 	"draft_title_restore_shopping_items": "Boodschappen terugzetten",
 	"agent_read_tasks": "De open taken zien",
-	"agent_read_shopping": "De boodschappenlijsten zien"
+	"agent_read_shopping": "De boodschappenlijsten zien",
+	"tasks_open_one": "{{count}} taak open.",
+	"tasks_open_other": "{{count}} taken open.",
+	"tasks_late_one": "{{count}} is te laat.",
+	"tasks_late_other": "{{count}} zijn te laat.",
+	"done_show": "Alles tonen",
+	"done_hide": "Minder tonen",
+	"shopping_summary": "{{list}}: {{count}} te kopen, {{done}} in de kar."
 }

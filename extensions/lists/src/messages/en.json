@@ -229,5 +229,12 @@
 	"draft_title_restore_shopping_item": "Put a shopping item back",
 	"draft_title_restore_shopping_items": "Put shopping items back",
 	"agent_read_tasks": "See the open tasks",
-	"agent_read_shopping": "See the shopping lists"
+	"agent_read_shopping": "See the shopping lists",
+	"tasks_open_one": "{{count}} task open.",
+	"tasks_open_other": "{{count}} tasks open.",
+	"tasks_late_one": "{{count}} is overdue.",
+	"tasks_late_other": "{{count}} are overdue.",
+	"done_show": "Show all",
+	"done_hide": "Show less",
+	"shopping_summary": "{{list}}: {{count}} to get, {{done}} in the cart."
 }

@@ -46,6 +46,7 @@
 	"done_note": "Yapılanla ilgili not",
 	"done_note_placeholder": "Bir not, örn. yeni poliçe numarası (isteğe bağlı)",
 	"done_confirm": "Yapıldı olarak kaydet",
+	"last_done": "Son yapılan: {{date}}",
 	"history": "Geçmiş",
 	"history_empty": "Henüz yapılmadı.",
 	"finished_one": "{{count}} tamamlandı",

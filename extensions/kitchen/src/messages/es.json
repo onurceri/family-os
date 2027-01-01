@@ -143,5 +143,11 @@
 	"agent_thing_remove_what": "Siempre te pregunta antes",
 	"draft_title_add_ingredients_to_shopping": "Poner ingredientes en la lista de la compra",
 	"agent_read_recipes": "Ver las recetas",
-	"agent_read_meal_plan": "Ver el plan de comidas"
+	"agent_read_meal_plan": "Ver el plan de comidas",
+	"plan_summary_one": "{{count}} comida planificada esta semana.",
+	"plan_summary_other": "{{count}} comidas planificadas esta semana.",
+	"plan_summary_many": "{{count}} comidas planificadas esta semana.",
+	"plan_tonight": "Esta noche: {{title}}.",
+	"tomorrow": "Mañana",
+	"earlier_days": "Antes, esta semana"
 }

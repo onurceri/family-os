@@ -23,6 +23,7 @@
 		SidePanel,
 		ViewOnly,
 		SelectField,
+		wide,
 	} from '@famos/ui/famos';
 	import { Input } from '@famos/ui/input';
 	import { Label } from '@famos/ui/label';
@@ -608,9 +609,7 @@
 	<AwaitingMark id={item.id} />
 	{#if item.quantity}
 		<span
-			class="{done
-				? 'bg-surface'
-				: 'bg-idle'} text-ink-soft ms-auto shrink-0 rounded-full px-2.5 py-0.5 text-[0.8125rem] font-semibold tabular-nums"
+			class="bg-idle text-ink-soft ms-auto shrink-0 rounded-full px-2.5 py-0.5 text-[0.8125rem] font-semibold tabular-nums"
 			>{item.quantity}</span
 		>
 	{/if}
@@ -666,6 +665,12 @@
 	<ViewOnly />
 {/snippet}
 
+{#snippet newList()}
+	<Button variant="outline" onclick={() => (listForm = { mode: 'new', name: '' })}
+		><Plus class="size-4" aria-hidden="true" />{t('new_list')}</Button
+	>
+{/snippet}
+
 {#snippet listMenuTrigger(attrs: Record<string, unknown>)}
 	<IconButton label={t('list_options', { name: list ? listName(list) : '' })} {...attrs}>
 		<MoreHorizontal class="size-5" />
@@ -676,8 +681,14 @@
 	<div class="@container" bind:clientWidth={width}>
 		<ListsHeader
 			page="shopping"
-			count={toGet ? t('to_get', { count: toGet }) : ''}
-			actions={mayAdd || mayTick ? undefined : viewOnly}
+			subtitle={list && (toGet || bought.length)
+				? t('shopping_summary', { list: listName(list), count: toGet, done: bought.length })
+				: undefined}
+			actions={wide.current && mayCreateList && !listForm
+				? newList
+				: mayAdd || mayTick
+					? undefined
+					: viewOnly}
 		/>
 
 		<div class="grid gap-6">
@@ -735,7 +746,7 @@
 							>{listName(list)}</span
 						>
 					{/if}
-					{#if mayCreateList}
+					{#if mayCreateList && !wide.current}
 						<!-- Written out: a bare "+" beside the list's name reads as "add an item". -->
 						<Chip
 							variant="preset"
@@ -810,8 +821,14 @@
 					{/if}
 
 					{#if waitingAdds.length || sections.length}
+						<h2
+							class="font-title text-ink -mb-3 flex min-h-11 items-center gap-2 text-[1.1875rem] font-bold"
+						>
+							{t('to_get_label')}
+							<span class="text-ink-soft font-sans text-[0.9375rem] font-medium">{toGet}</span>
+						</h2>
 						<ul
-							class="bg-surface divide-line grid grid-cols-[minmax(0,1fr)] divide-y rounded-[var(--r-card)] shadow-[inset_0_0_0_1px_var(--line)]"
+							class="bg-surface divide-line border-line shadow-lit grid grid-cols-[minmax(0,1fr)] divide-y rounded-[var(--r-card)] border"
 							aria-label={t('to_get_label')}
 						>
 							{#if waitingAdds.length}
@@ -860,18 +877,32 @@
 					{/if}
 				</div>
 
+				{#snippet clearCart()}
+					{#if list && mayClear}
+						{@const listId = list.id}
+						<span class="ms-auto text-[0.8125rem]"
+							><ConfirmButton
+								{...removal('lists.clearBought', t('clear_cart'), t('clear_bought_confirm'))}
+								onconfirm={() => clear(listId)}
+							/></span
+						>
+					{/if}
+				{/snippet}
+
 				{#if bought.length}
 					<section class="grid gap-2" aria-label={t('in_cart')}>
-						<div class="flex min-h-11 items-center gap-2">
+						<div class="flex min-h-11 flex-wrap items-center gap-x-2">
 							{#if twoColumns}
-								<h2 class="text-ink-soft flex items-baseline gap-2 ps-1 text-xs">
-									<span class="font-bold">{t('in_cart')}</span>
-									<span class="font-semibold">{bought.length}</span>
+								<h2 class="font-title text-ink flex items-center gap-2 text-[1.1875rem] font-bold">
+									{t('in_cart')}
+									<span class="text-ink-soft font-sans text-[0.9375rem] font-medium"
+										>{bought.length}</span
+									>
 								</h2>
 							{:else}
 								<button
 									type="button"
-									class="text-ink-soft hover:text-ink flex min-h-11 items-center gap-1.5 text-start text-xs"
+									class="font-title text-ink flex min-h-11 items-center gap-1.5 text-start text-[1.1875rem] font-bold"
 									aria-expanded={showBought}
 									onclick={() => (showBought = !showBought)}
 								>
@@ -880,29 +911,24 @@
 											? 'rotate-90'
 											: ''}"
 									/>
-									<span class="font-bold">{t('in_cart')}</span>
-									<span class="font-semibold">· {bought.length}</span>
+									<span>{t('in_cart')}</span>
+									<span class="text-ink-soft font-sans text-[0.9375rem] font-medium"
+										>{bought.length}</span
+									>
 								</button>
 							{/if}
-							{#if list && mayClear}
-								{@const listId = list.id}
-								<span class="ms-auto text-[0.8125rem]"
-									><ConfirmButton
-										{...removal('lists.clearBought', t('clear_cart'), t('clear_bought_confirm'))}
-										onconfirm={() => clear(listId)}
-									/></span
-								>
-							{/if}
+							{#if !twoColumns}{@render clearCart()}{/if}
 						</div>
 						{#if cartOpen}
 							<ul
-								class="bg-idle divide-line grid grid-cols-[minmax(0,1fr)] divide-y rounded-[var(--r-card)]"
+								class="bg-surface divide-line border-line shadow-lit grid grid-cols-[minmax(0,1fr)] divide-y rounded-[var(--r-card)] border"
 							>
 								{#each bought as item (item.id)}
 									<li transition:move={{ id: item.id }}>{@render itemRow(item)}</li>
 								{/each}
 							</ul>
 						{/if}
+						{#if twoColumns}<div class="flex">{@render clearCart()}</div>{/if}
 					</section>
 				{/if}
 			</div>

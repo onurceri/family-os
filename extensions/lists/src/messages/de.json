@@ -229,5 +229,12 @@
 	"draft_title_restore_shopping_item": "Einen Einkaufsartikel zurücklegen",
 	"draft_title_restore_shopping_items": "Einkaufsartikel zurücklegen",
 	"agent_read_tasks": "Die offenen Aufgaben sehen",
-	"agent_read_shopping": "Die Einkaufslisten sehen"
+	"agent_read_shopping": "Die Einkaufslisten sehen",
+	"tasks_open_one": "{{count}} Aufgabe offen.",
+	"tasks_open_other": "{{count}} Aufgaben offen.",
+	"tasks_late_one": "{{count}} ist überfällig.",
+	"tasks_late_other": "{{count}} sind überfällig.",
+	"done_show": "Alle zeigen",
+	"done_hide": "Weniger zeigen",
+	"shopping_summary": "{{list}}: {{count}} zu kaufen, {{done}} im Wagen."
 }

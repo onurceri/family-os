@@ -6,6 +6,7 @@
 		AwaitingRow,
 		Composer,
 		ConfirmButton,
+		Section,
 		removeLabels,
 		DetailRows,
 		EmptyArt,
@@ -18,7 +19,6 @@
 		SidePanel,
 		ViewOnly,
 	} from '@famos/ui/famos';
-	import { ChevronRight } from '@lucide/svelte';
 	import { TASK_TITLE_MAX, type Task } from '../contract/index.js';
 	import {
 		addTask,
@@ -34,6 +34,7 @@
 	import { dueLabel, groupTasks, type Urgency } from './format.js';
 	import { revealRow } from './reveal.js';
 	import { useLists } from './i18n.js';
+	import { Button } from '@famos/ui/button';
 	import { latestOnly } from '@famos/ui/latest-only';
 	import ListsHeader from './ListsHeader.svelte';
 	import TaskForm from './TaskForm.svelte';
@@ -118,7 +119,19 @@
 		groupTasks(tasks, today, app.weekStart(), mine ? (me?.id ?? null) : null),
 	);
 	const openCount = $derived(groups.reduce((n, g) => n + g.tasks.length, 0));
-	const done = $derived(tasks.filter((task) => task.doneAt !== null));
+	/** Under the title: how much is open and how much of it is late. */
+	const summary = $derived.by(() => {
+		if (!openCount) return undefined;
+		const line = t('tasks_open', { count: openCount });
+		const late = groups.find((g) => g.key === 'overdue')?.tasks.length ?? 0;
+		return late ? `${line} ${t('tasks_late', { count: late })}` : line;
+	});
+	// The latest tick first: the fold shows that one, the rest on asking.
+	const done = $derived(
+		tasks
+			.filter((task) => task.doneAt !== null)
+			.toSorted((a, b) => (b.doneAt ?? 0) - (a.doneAt ?? 0)),
+	);
 	// On a wide page (container 70 rem) what is near and what is later sit side by side, but only
 	// when both sides have something: never a half-empty column.
 	const near = $derived(
@@ -414,7 +427,7 @@
 
 {#snippet taskList(list: Task[], receded: boolean)}
 	<ul
-		class="bg-surface divide-line grid grid-cols-[minmax(0,1fr)] divide-y rounded-[var(--r-card)] shadow-[inset_0_0_0_1px_var(--line)]"
+		class="bg-surface divide-line border-line shadow-lit grid grid-cols-[minmax(0,1fr)] divide-y rounded-[var(--r-card)] border px-3.5"
 	>
 		{#each list as task (task.id)}
 			<li data-task-id={task.id}>
@@ -434,19 +447,28 @@
 {/snippet}
 
 {#snippet groupSection(group: { key: Urgency; tasks: Task[] })}
-	<section class="grid gap-2.5" aria-labelledby="tasks-group-{group.key}">
-		<div
-			class="flex items-baseline gap-2 text-xs {group.key === 'overdue'
-				? 'text-attention'
-				: 'text-ink-soft'}"
-		>
-			<h2 id="tasks-group-{group.key}" class="font-bold">
-				{LABELS[group.key]()}
-			</h2>
-			<span class="font-semibold">{group.tasks.length}</span>
-		</div>
+	<Section label={LABELS[group.key]()} count={group.tasks.length}>
 		{@render taskList(group.tasks, false)}
-	</section>
+	</Section>
+{/snippet}
+
+{#snippet doneSection()}
+	{#if done.length}
+		<!-- The latest tick stays in sight (to take back); the older ones open on asking. -->
+		<Section
+			label={t('done_group')}
+			count={done.length}
+			actions={done.length > 1 ? doneFold : undefined}
+		>
+			{@render taskList(showDone ? done : done.slice(0, 1), true)}
+		</Section>
+	{/if}
+{/snippet}
+
+{#snippet doneFold()}
+	<Button variant="ghost" aria-expanded={showDone} onclick={() => (showDone = !showDone)}
+		>{showDone ? t('done_hide') : t('done_show')}</Button
+	>
 {/snippet}
 
 {#snippet taskDetails()}
@@ -521,8 +543,9 @@
 	<div class="@container">
 		<ListsHeader
 			page="tasks"
-			count={openCount ? t('today_open', { count: openCount }) : ''}
-			actions={tasks.length ? filter : mayAdd || mayTick ? undefined : viewOnly}
+			subtitle={summary}
+			filter={tasks.length ? filter : undefined}
+			actions={mayAdd || mayTick ? undefined : viewOnly}
 		/>
 
 		<div class="grid gap-7">
@@ -563,21 +586,16 @@
 					{#if split}
 						<div class="grid gap-7">
 							{#each far as group (group.key)}{@render groupSection(group)}{/each}
+							{@render doneSection()}
 						</div>
 					{/if}
 				</div>
 			{/if}
 
 			{#if waitingNew.length}
-				<section class="grid gap-2.5" aria-labelledby="tasks-group-waiting">
-					<div class="text-ink-soft flex items-baseline gap-2 text-xs">
-						<h2 id="tasks-group-waiting" class="font-bold">
-							{app.t('app:draft_waiting')}
-						</h2>
-						<span class="font-semibold">{waitingNew.length}</span>
-					</div>
+				<Section label={app.t('app:draft_waiting')} count={waitingNew.length}>
 					<ul
-						class="bg-surface divide-line grid grid-cols-[minmax(0,1fr)] divide-y rounded-[var(--r-card)] shadow-[inset_0_0_0_1px_var(--line)]"
+						class="bg-surface divide-line border-line shadow-lit grid grid-cols-[minmax(0,1fr)] divide-y rounded-[var(--r-card)] border"
 					>
 						{#each waitingNew as change, i (change.draftId ?? i)}
 							<li>
@@ -585,27 +603,10 @@
 							</li>
 						{/each}
 					</ul>
-				</section>
+				</Section>
 			{/if}
 
-			{#if done.length}
-				<section class="grid gap-2" aria-label={t('done_group')}>
-					<button
-						type="button"
-						class="text-ink-soft hover:text-ink flex min-h-11 w-fit items-center gap-1.5 text-start text-[0.8125rem] font-bold"
-						aria-expanded={showDone}
-						onclick={() => (showDone = !showDone)}
-					>
-						<ChevronRight
-							class="size-4 transition-transform motion-reduce:transition-none {showDone
-								? 'rotate-90'
-								: ''}"
-						/>
-						{t('done_group')} · {done.length}
-					</button>
-					{#if showDone}{@render taskList(done, true)}{/if}
-				</section>
-			{/if}
+			{#if !split}{@render doneSection()}{/if}
 		</div>
 	</div>
 </Page>

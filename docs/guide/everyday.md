@@ -67,7 +67,7 @@ Timed events remind 30 minutes before. All-day events remind at the family's rem
 
 ## Shopping lists and tasks
 
-**Lists** has **Tasks** and **Shopping**: both in the side bar on a wide screen; on a phone the **Lists** tab opens the one you used last and the name at the top switches.
+**Lists** has **Tasks** and **Shopping**: both in the side bar on a wide screen; on a phone the **Lists** tab opens the one you used last and the **Tasks** / **Shopping** switch at the top changes between them.
 
 ### Shopping
 
@@ -86,7 +86,7 @@ A task is one person's to-do with an optional date ("sign the school form"). Sha
 
 - **Add:** type a title in the top box and press Enter (goes under **Anyone**). **Add details** gives **Who**, **Due date**, **Time**, **Repeats** (needs a due date) and **Notes**, then **Save**. If you may not add tasks for others, a quick task is yours.
 - **Groups:** **Overdue**, **Today**, **This week** (to the last day of the family's week, see [Region](region.md)), **Next week**, **Later**, **No date**, each with the face of whom it is for. **Everyone | Mine** filters.
-- **Tick:** tap the circle (**Undo** shows). A repeating task moves to its next date (**Done. Next: …**). A monthly task on the 29th to 31st falls on the last day of a shorter month and returns. Moving **Only this one** to an earlier day still counts as that turn. Finished tasks are under **Done**; tap the circle to put one back.
+- **Tick:** tap the circle (**Undo** shows). A repeating task moves to its next date (**Done. Next: …**). A monthly task on the 29th to 31st falls on the last day of a shorter month and returns. Moving **Only this one** to an earlier day still counts as that turn. The last finished task shows under **Done** (**Show all** for the others); tap its circle to put it back.
 - **Change or delete:** tap a task to change it in the panel (sheet on a phone) or **Delete** it (then **Tap again to delete**).
 - **Reminders:** a dated task reminds whom it is for (everyone for **Anyone**) at its time, or at the family's [reminder time](region.md) when it has none; moved to a later time the same day, it reminds again. A task of someone removed from the family reminds as if it were for **Anyone**.
 

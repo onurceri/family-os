@@ -4,7 +4,8 @@
 	import { colorVars } from '../colors.js';
 
 	/**
-	 * A small rounded choice or shortcut. `filter`: idle, an ink ring when on (a toggle, aria-pressed).
+	 * A small rounded choice or shortcut. `filter`: outlined, tinted with a `primary` ring when on
+	 * (a toggle, aria-pressed).
 	 * `member`: avatar in `lead`, the member `color` is the ring when on (a toggle). `preset`:
 	 * outlined, a "+" in `lead`; it adds something when tapped (a plain button).
 	 */
@@ -52,8 +53,9 @@
 		padding: 2px 12px;
 		border: 0;
 		border-radius: 999px;
-		background: var(--idle);
-		color: var(--ink-soft);
+		background: var(--surface);
+		box-shadow: inset 0 0 0 1.5px var(--line);
+		color: var(--ink);
 		font: inherit;
 		font-size: 0.875rem;
 		font-weight: 600;
@@ -71,24 +73,22 @@
 		}
 	}
 	.on {
-		background: var(--surface);
-		color: var(--ink);
-		box-shadow:
-			var(--shadow-lit),
-			inset 0 0 0 2px var(--ink);
+		background: var(--tint);
+		color: var(--primary);
+		box-shadow: inset 0 0 0 2px var(--primary);
 	}
 	.member {
 		padding-inline-start: 4px;
 	}
 	.member.on {
+		background: var(--surface);
+		color: var(--ink);
 		box-shadow:
 			var(--shadow-lit),
 			inset 0 0 0 2px var(--m, var(--ink));
 	}
 	.preset {
 		background: transparent;
-		box-shadow: inset 0 0 0 1px var(--line);
-		color: var(--ink);
 	}
 	@media (hover: hover) {
 		.preset:hover {

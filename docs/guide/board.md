@@ -24,7 +24,8 @@ Find it under **Household** in the side bar, or **More → Household** on a phon
 
 - Pinned notes come first, with tape; others follow in the family's order; a new note goes first.
 - A note shows the writer, how long ago, and **Until Fri** when it ends. Its foot says "Seen by Ayşe and Ece" (3 names at most) or "Seen by 4"; the writer is not counted. Tap a photo to enlarge.
-- Drag a note to move it (touch: hold a moment first). The order is the same for everyone and on Today.
+- Notes read left to right, row by row.
+- Drag a note to move it (touch: hold a moment first). The others make room as you go, and a dashed outline shows where it lands; **Escape** puts it back. The order is the same for everyone and on Today.
 - **…** has **Move earlier** and **Move later** for keyboard and screen readers. Notes move among the pinned or among the others; pinning puts a note at the top of the pinned.
 
 ## The … menu
