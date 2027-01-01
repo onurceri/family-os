@@ -126,7 +126,7 @@ describe('WeatherSky', () => {
 	});
 });
 
-describe('WeatherBlock with a sky', () => {
+describe('the weather window', () => {
 	const format: TodayFormat = {
 		formatLocale: 'en-GB',
 		dateLocale: 'en-GB',
@@ -134,21 +134,16 @@ describe('WeatherBlock with a sky', () => {
 		timeZone: 'UTC',
 	};
 
-	it('draws the sky behind the block only when given one', () => {
-		let el = render(WeatherBlock, { temperature: 14, format, stripLabel: 'Next hours' });
-		expect(el.querySelector('[data-testid="weather-sky"]')).toBeNull();
-		cleanup();
-		el = render(WeatherBlock, {
-			temperature: 14,
+	it('shows the sky alone without a forecast, with what it needs as a link', () => {
+		const el = render(WeatherBlock, {
 			format,
 			stripLabel: 'Next hours',
-			summary: 'Rain',
-			sky: { code: 63, isDay: false },
+			phase: 'night',
+			action: { href: '/settings/photos-weather', label: 'Add your city' },
 		});
-		const block = q('[data-testid="weather-block"]', el);
-		expect(block.classList.contains('has-sky')).toBe(true);
-		expect(block.style.getPropertyValue('--sky-soft')).toContain('var(--ink-soft)');
-		expect(q('[data-testid="weather-sky"]', block).dataset.sky).toBe('rain');
-		expect(block.textContent).toContain('Rain');
+		expect(el.querySelector('.temp')).toBeNull();
+		expect(q('svg', el).getAttribute('aria-hidden')).toBe('true');
+		expect(q('a', el).getAttribute('href')).toBe('/settings/photos-weather');
+		expect(q('.window', el).style.background).toBe('var(--ground-night)');
 	});
 });

@@ -1051,6 +1051,10 @@ export interface operations {
                             weatherCode: number;
                             /** @default true */
                             isDay: boolean;
+                            /** @default null */
+                            sunrise: number | null;
+                            /** @default null */
+                            sunset: number | null;
                             min: number;
                             max: number;
                             precipitationProbability: number | null;

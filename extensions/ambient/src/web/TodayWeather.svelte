@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { HOUR_MS } from '@famos/time';
-	import { CloudSun } from '@lucide/svelte';
-	import { WeatherBlock } from '@famos/ui/famos';
+	import { skyPhase, WeatherBlock } from '@famos/ui/famos';
 	import { useNow } from '@famos/ui/now';
 	import type { Weather } from '../contract/index.js';
 	import type { SentenceItem } from '../contract/sentence.js';
@@ -109,7 +108,8 @@
 			stripLabel={t('today_hourly')}
 			condition={(code) => t(describeWeather(code).label)}
 			{variant}
-			sky={{ code: forecast.weatherCode, isDay: forecast.isDay }}
+			sky={{ code: forecast.weatherCode }}
+			phase={skyPhase(now, app.timeZone(), forecast.sunrise, forecast.sunset)}
 		/>
 		<!-- Open-Meteo's licence (CC BY 4.0) asks for this attribution where the data is shown. -->
 		{#if familyMode}
@@ -124,12 +124,13 @@
 		{/if}
 	</div>
 {:else if showHint}
-	<a
-		href="/settings/photos-weather"
-		class="text-ink-soft hover:text-ink inline-flex items-center gap-1.5 text-sm font-semibold"
-		data-testid="atmosphere"
-	>
-		<CloudSun class="text-sun size-4 shrink-0" aria-hidden="true" />
-		{t('atmosphere_hint')}
-	</a>
+	<div data-testid="atmosphere">
+		<WeatherBlock
+			{format}
+			strip="none"
+			stripLabel={t('today_hourly')}
+			phase={skyPhase(now, app.timeZone())}
+			action={{ href: '/settings/photos-weather', label: t('atmosphere_hint') }}
+		/>
+	</div>
 {/if}

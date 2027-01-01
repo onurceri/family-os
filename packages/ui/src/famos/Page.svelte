@@ -83,7 +83,7 @@
 	.page {
 		width: 100%;
 		min-width: 0;
-		margin-inline: auto;
+		margin-inline: 0 auto;
 	}
 	.narrow {
 		max-width: 760px;
@@ -92,7 +92,7 @@
 		max-width: 60rem;
 	}
 	.standard {
-		max-width: 1200px;
+		max-width: 1320px;
 	}
 	.zone {
 		container-type: inline-size;

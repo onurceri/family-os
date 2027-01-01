@@ -149,5 +149,6 @@ export { default as ViewOnly } from './ViewOnly.svelte';
 export { default as WeatherBlock } from './WeatherBlock.svelte';
 export { default as WeatherIcon, type WeatherShape, weatherShape } from './WeatherIcon.svelte';
 export { default as WeatherSky } from './WeatherSky.svelte';
+export { minutesOfDay, type SkyPhase, skyPhase, weatherArt } from './weather-art.js';
 export { wide } from './wide.svelte.js';
 export { beginWork, pendingWork, trackWork } from './work.svelte.js';

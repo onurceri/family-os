@@ -222,7 +222,7 @@ describe('EmptyState', () => {
 			const el = render(EmptyState, { title: 'Nothing yet', art: name, icon: html('<i></i>') });
 			const svg = q(`svg[data-art="${name}"]`, el);
 			expect(svg.getAttribute('aria-hidden')).toBe('true');
-			expect(svg.getAttribute('viewBox')).toBe('0 0 120 88');
+			expect(svg.getAttribute('viewBox')).toBe('0 0 200 140');
 			expect(svg.querySelectorAll('path, rect, circle, ellipse').length).toBeGreaterThan(2);
 			expect(svg.outerHTML).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(/i);
 			expect(el.querySelector('.disc')).toBeNull();

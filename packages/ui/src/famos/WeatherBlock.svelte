@@ -1,17 +1,13 @@
 <script lang="ts">
 	import HourlyStrip, { type HourlyPoint } from './HourlyStrip.svelte';
-	import { skySoftVars } from './sky.js';
-	import WeatherSky from './WeatherSky.svelte';
+	import { groundToken, type SkyPhase, WEATHER_VIEW_BOX, weatherArt } from './weather-art.js';
 	import type { TodayFormat } from './today-v3.js';
 
 	/**
-	 * The weather on Today: the temperature as a big number in the display face
-	 * (`--ramp-big`), a caps summary and range beside it, the sentence that links the weather to
-	 * the day (serif in Broadsheet, `variant="serif"`), then the hourly strip. Texts arrive
+	 * The weather on Today: an arched window with the weather outside (`weather-art.ts`), the
+	 * temperature and one short sentence on its ground, then the hourly strip. Texts arrive
 	 * translated (the sentence from ambient's `sayWeather`); the numbers are formatted here.
-	 * With `sky` (the forecast's WMO code and whether it is day) the block becomes a panel with
-	 * the weather sky behind it (`WeatherSky`); its secondary text is then a little darker, so it
-	 * keeps 4.5:1 on the sky in every theme.
+	 * Without a forecast the window is only the sky, with a line saying what it needs.
 	 */
 	let {
 		temperature,
@@ -26,8 +22,10 @@
 		source,
 		variant = 'serif',
 		sky,
+		phase = 'day',
+		action,
 	}: {
-		temperature: number;
+		temperature?: number | undefined;
 		format: TodayFormat;
 		/** "Partly cloudy". */
 		summary?: string;
@@ -42,32 +40,41 @@
 		/** The attribution line ("Weather: Open-Meteo"). */
 		source?: string;
 		variant?: 'serif' | 'plain';
-		/** The sky behind the block: the current WMO weather code and whether it is day. */
-		sky?: { code: number; isDay: boolean } | undefined;
+		/** The current WMO weather code; without one the window shows a clear sky. */
+		sky?: { code: number } | undefined;
+		/** The time of day the picture shows (`skyPhase`). */
+		phase?: SkyPhase;
+		/** What stands on the ground in place of the temperature (a link to set the city). */
+		action?: { href: string; label: string } | undefined;
 	} = $props();
 
 	const degrees = $derived(
-		`${new Intl.NumberFormat(format.formatLocale, { maximumFractionDigits: 0 }).format(Math.round(temperature) || 0)}°`,
+		temperature === undefined
+			? null
+			: `${new Intl.NumberFormat(format.formatLocale, { maximumFractionDigits: 0 }).format(Math.round(temperature) || 0)}°`,
 	);
+	const art = $derived(weatherArt(sky?.code ?? 0, phase));
+	const words = $derived([sentence ?? summary, range].filter(Boolean));
 </script>
 
-<div
-	class="weather {variant}"
-	class:has-sky={Boolean(sky)}
-	style={sky ? skySoftVars() : undefined}
-	data-testid="weather-block"
->
-	{#if sky}<WeatherSky code={sky.code} isDay={sky.isDay} />{/if}
-	<div class="head">
-		<span class="temp font-display">{degrees}</span>
-		{#if summary || range}
-			<span class="facts">
-				{#if summary}<span class="caps">{summary}</span>{/if}
-				{#if range}<span class="caps">{range}</span>{/if}
-			</span>
-		{/if}
+<div class="weather {variant}" data-testid="weather-block">
+	<div class="window" style:background="var(--{groundToken(phase)})">
+		<svg viewBox={WEATHER_VIEW_BOX} preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+			<!-- The picture is built from this file's own shapes and theme tokens, never from data. -->
+			<!-- eslint-disable-next-line svelte/no-at-html-tags -->
+			{@html art}
+		</svg>
+		<div class="ground">
+			{#if degrees !== null}
+				<span class="temp font-display">{degrees}</span>
+			{/if}
+			<div class="say">
+				{#if words[0]}<p class="lead">{words[0]}</p>{/if}
+				{#if words[1]}<p class="range">{words[1]}</p>{/if}
+				{#if action}<a href={action.href}>{action.label}</a>{/if}
+			</div>
+		</div>
 	</div>
-	{#if sentence}<p class="say" class:font-serif={variant === 'serif'}>{sentence}</p>{/if}
 	{#if strip !== 'none' && hours.length > 0}
 		<HourlyStrip {hours} {format} variant={strip} label={stripLabel} {condition} />
 	{/if}
@@ -77,75 +84,121 @@
 <style>
 	.weather {
 		display: grid;
-		gap: 8px;
+		gap: 10px;
 		min-width: 0;
 		color: var(--ink);
 	}
-	/* A panel with the sky behind it (the sky sits under the content, inside the rounded box). */
-	.has-sky {
+	.window {
 		position: relative;
-		isolation: isolate;
 		overflow: hidden;
-		padding: 16px 18px 14px;
-		border-radius: var(--r-card);
+		height: 296px;
+		border-radius: 128px 128px 18px 18px;
+		box-shadow: inset 0 0 0 2px var(--edge);
+		color: var(--on-ground);
+		container-type: inline-size;
 	}
-	.has-sky > :global(:not([data-sky])) {
-		--ink-soft: var(--sky-soft);
+	svg {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
 	}
-	.head {
+	.ground {
+		position: absolute;
+		inset: auto 18px 14px;
 		display: flex;
-		align-items: baseline;
+		align-items: flex-end;
 		gap: 12px;
 	}
-	.plain .head {
-		align-items: flex-end;
-	}
 	.temp {
-		font-size: var(--ramp-big, 4rem);
+		font-size: var(--ramp-big, 4.625rem);
 		font-weight: 600;
-		line-height: 0.85;
-		letter-spacing: -0.01em;
+		line-height: 0.8;
 		font-variant-numeric: tabular-nums;
 	}
 	.plain .temp {
 		font-weight: 800;
 		letter-spacing: -0.05em;
 	}
-	.facts {
+	.say {
 		display: grid;
 		gap: 2px;
 		min-width: 0;
-	}
-	.caps {
-		font-size: 0.75rem;
-		font-weight: 700;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
-		color: var(--ink-soft);
-	}
-	.plain .caps {
 		font-size: 0.875rem;
-		font-weight: 600;
-		letter-spacing: 0;
-		text-transform: none;
-	}
-	.say {
-		margin: 0;
-		max-width: 32ch;
-		font-size: var(--ramp-sentence, 1.25rem);
-		line-height: 1.25;
-	}
-	.serif .say {
-		font-style: italic;
-		font-weight: 400;
-	}
-	.plain .say {
-		font-size: 1.125rem;
-		font-weight: 500;
 		line-height: 1.3;
+		font-weight: 600;
+	}
+	.say p {
+		margin: 0;
+	}
+	.lead {
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 3;
+		line-clamp: 3;
+		overflow: hidden;
+	}
+	.range {
+		font-weight: 500;
+		opacity: 0.9;
+	}
+	.say a {
+		color: inherit;
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+	.say a:focus-visible {
+		outline: 2px solid var(--on-ground);
+		outline-offset: 3px;
 	}
 	.source {
 		font-size: 0.75rem;
 		color: var(--ink-soft);
+	}
+	/* A narrow column: a smaller window and smaller figures. */
+	@container (max-width: 11rem) {
+		.temp {
+			font-size: 2.75rem;
+		}
+		.say {
+			font-size: 0.75rem;
+		}
+		.range {
+			display: none;
+		}
+	}
+	@media (width < 48rem) {
+		.window {
+			height: 200px;
+			border-radius: 90px 90px 14px 14px;
+		}
+	}
+	.window :global(.drift) {
+		animation: drift 24s ease-in-out infinite alternate;
+	}
+	.window :global(.fall) {
+		animation: fall 1.6s linear infinite;
+	}
+	@keyframes drift {
+		from {
+			translate: -6px 0;
+		}
+		to {
+			translate: 10px 0;
+		}
+	}
+	@keyframes fall {
+		from {
+			translate: 0 -14px;
+		}
+		to {
+			translate: -4px 14px;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.window :global(.drift),
+		.window :global(.fall) {
+			animation: none;
+		}
 	}
 </style>

@@ -18,8 +18,8 @@ describe('buttonVariants', () => {
 		expect(buttonVariants({ size: 'icon' })).toContain('size-[var(--ctl)]');
 	});
 
-	it('the go variant is the attention fill and danger arms to a destructive fill', () => {
-		expect(buttonVariants({ variant: 'go' })).toContain('bg-attention');
+	it('the go variant is the quiet tinted yes and danger arms to a destructive fill', () => {
+		expect(buttonVariants({ variant: 'go' })).toContain('bg-tint');
 		expect(buttonVariants({ variant: 'danger' })).toContain('data-[armed=true]:bg-destructive');
 	});
 });

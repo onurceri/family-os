@@ -118,6 +118,9 @@ export const ForecastSchema = z.object({
 	weatherCode: z.number().int(),
 	/** Whether the sun is up at the place right now (Open-Meteo `is_day`). */
 	isDay: z.boolean().default(true),
+	/** Today's sunrise and sunset at the place (epoch ms); null when the forecast had none. */
+	sunrise: z.number().nullable().default(null),
+	sunset: z.number().nullable().default(null),
 	min: z.number(),
 	max: z.number(),
 	precipitationProbability: z.number().nullable(),

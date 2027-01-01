@@ -44,6 +44,9 @@ const Current = z.object({
 		temperature_2m_max: z.array(z.number()).min(1),
 		temperature_2m_min: z.array(z.number()).min(1),
 		precipitation_probability_max: z.array(z.number().nullable()).optional(),
+		// Seconds, as every time in the answer.
+		sunrise: z.array(z.number().nullable()).optional(),
+		sunset: z.array(z.number().nullable()).optional(),
 	}),
 	/** Asked for with `timeformat=unixtime`: `time` is in seconds. Optional so a reply without it still works. */
 	hourly: z
@@ -61,7 +64,8 @@ export function forecastUrl(place: Place, unit: TemperatureUnit = 'celsius'): st
 		latitude: String(roundCoordinate(place.latitude)),
 		longitude: String(roundCoordinate(place.longitude)),
 		current: 'temperature_2m,weather_code,is_day',
-		daily: 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max',
+		daily:
+			'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset',
 		hourly: 'temperature_2m,weather_code,precipitation_probability',
 		timezone: 'auto',
 		timeformat: 'unixtime',
@@ -71,6 +75,8 @@ export function forecastUrl(place: Place, unit: TemperatureUnit = 'celsius'): st
 	});
 	return `https://api.open-meteo.com/v1/forecast?${params}`;
 }
+
+const millis = (seconds: number | null | undefined) => (seconds ? seconds * 1000 : null);
 
 /** Open-Meteo's answer as a `Forecast`, or null when it does not have the expected shape. */
 export function parseForecast(
@@ -100,6 +106,8 @@ export function parseForecast(
 		unit,
 		weatherCode: Math.trunc(current.weather_code),
 		isDay: current.is_day !== 0,
+		sunrise: millis(daily.sunrise?.[0]),
+		sunset: millis(daily.sunset?.[0]),
 		min: daily.temperature_2m_min[0] as number,
 		max: daily.temperature_2m_max[0] as number,
 		precipitationProbability: daily.precipitation_probability_max?.[0] ?? null,

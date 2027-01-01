@@ -1821,6 +1821,20 @@
 													"type": "boolean",
 													"default": true
 												},
+												"sunrise": {
+													"type": [
+														"number",
+														"null"
+													],
+													"default": null
+												},
+												"sunset": {
+													"type": [
+														"number",
+														"null"
+													],
+													"default": null
+												},
 												"min": {
 													"type": "number"
 												},

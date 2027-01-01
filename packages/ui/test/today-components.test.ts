@@ -299,7 +299,7 @@ describe('the rest of the kit', () => {
 			condition: (code: number) => (code === 61 ? 'Rain' : 'Clear'),
 		});
 		expect(q('.temp', el).textContent).toBe('17°');
-		expect(q('.say', el).textContent).toBe('Rain from 14:00.');
+		expect(q('.lead', el).textContent).toBe('Rain from 14:00.');
 		const strip = q('[data-testid="hourly-strip"]', el);
 		expect(strip.getAttribute('aria-label')).toBe('Next hours');
 		const li = qa('li', strip);
