@@ -7,23 +7,23 @@
 @layer components {
 	/* Page titles: the body face, at the style's size. */
 	.type-page {
-		font-family: var(--font-family);
-		font-size: var(--ramp-page, 1.5rem);
-		font-weight: 800;
+		font-family: var(--font-title);
+		font-size: 2.125rem;
+		font-weight: 700;
 		letter-spacing: var(--ramp-page-tracking, -0.015em);
 		line-height: 1.15;
 	}
 	@media (width < 48rem) {
 		.type-page {
-			font-size: var(--ramp-page-phone, 1.5rem);
+			font-size: 1.875rem;
 		}
 	}
 
 	/* A record's name. */
 	.type-record {
-		font-family: var(--font-family);
+		font-family: var(--font-title);
 		font-size: var(--ramp-record, 1.625rem);
-		font-weight: 800;
+		font-weight: 700;
 		letter-spacing: var(--ramp-page-tracking, -0.015em);
 		line-height: 1.15;
 	}

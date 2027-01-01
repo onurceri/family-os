@@ -36,3 +36,13 @@
 		--fab-bottom: 4rem;
 	}
 }
+
+/*
+ * Phones: a page title sits on the dark frame and reaches the top of the window, unless a notice
+ * or a back link is above it.
+ */
+@media (width < 48rem) {
+	.shell-notices:not(:empty) ~ * {
+		--head-pull: 0px;
+	}
+}

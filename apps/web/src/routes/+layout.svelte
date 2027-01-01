@@ -611,6 +611,20 @@
 	}
 	/** Pages with a count (Quick add); the bell carries the unread notifications. */
 	const badgeFor = (item: NavItem) => badges[item.id];
+	/** The page a shared thing goes to: the middle of the tab bar and the bright button. */
+	const shareItem = $derived(nav.primary.find((item) => item.share));
+	const quickCount = $derived(shareItem ? badges[shareItem.id] : undefined);
+	const quickTab = $derived(
+		enabledOnly(
+			contributions.slots.filter(
+				(c) => c.slot === 'nav.action' && (!c.requires || session.can(c.requires)),
+			),
+			session.disabledExtensions,
+		).length > 0,
+	);
+	const tabs = $derived(
+		nav.phonePrimary.filter((item) => !quickTab || item.id !== shareItem?.id).slice(0, 2),
+	);
 	/** On phones the bell lives on Today, so "More" keeps the count as well. */
 	const tabBadge = (item: NavItem) => (item.id === MORE.id ? notifications.unread : badgeFor(item));
 	async function refreshBadges() {
@@ -651,10 +665,10 @@
 		href={item.path}
 		aria-current={active ? 'page' : undefined}
 		class={variant === 'tab'
-			? 'flex min-h-12 flex-col items-center justify-center gap-0.5 text-[0.6875rem] font-semibold ' +
-				(active ? 'text-ink' : 'text-ink-soft')
-			: 'flex w-16 flex-col items-center gap-1 rounded-xl px-1 py-2 text-[0.6875rem] font-semibold ' +
-				(active ? 'bg-surface text-ink shadow-lit' : 'text-ink-soft hover:text-ink')}
+			? 'flex min-h-12 flex-col items-center justify-center gap-0.5 text-[0.78125rem] font-semibold ' +
+				(active ? 'text-primary' : 'text-ink-soft')
+			: 'flex w-18 flex-col items-center gap-1 rounded-xl px-1 py-2 text-[0.75rem] font-semibold ' +
+				(active ? 'bg-shell-2 text-on-shell' : 'text-shell-soft hover:text-on-shell')}
 	>
 		<span class="relative">
 			{#if item.icon}<item.icon class="size-5" aria-hidden="true" />{/if}
@@ -674,11 +688,11 @@
 {#if isDisplay}
 	{#if bootState.failed}<BootFailed />{:else}{@render children()}{/if}
 {:else if session.status === 'ready' && session.me && shellReady}
-	<div class="min-h-viewport md:grid md:grid-cols-[5rem_1fr] lg:grid-cols-[15.5rem_1fr]">
+	<div class="min-h-viewport md:grid md:grid-cols-[5.25rem_1fr] lg:grid-cols-[14.75rem_1fr]">
 		<!-- Tablets: labelled rail -->
 		<nav
 			aria-label={t('nav_label')}
-			class="bg-wall h-viewport sticky top-0 z-30 hidden flex-col items-center gap-1 border-r py-4 md:flex lg:hidden"
+			class="bg-shell text-on-shell h-viewport border-edge sticky top-0 z-30 hidden flex-col items-center gap-1 border-r py-4 md:flex lg:hidden"
 		>
 			<a
 				href="/"
@@ -687,15 +701,15 @@
 			>
 				<img src="/favicon.svg" alt="" class="size-[30px] shrink-0" />
 			</a>
-			<Slot name="nav.action" props={{ variant: 'rail' }} />
-			<NotificationsBell mode="popover" placement="right" size={44} />
+			<Slot name="nav.action" props={{ variant: 'rail', count: quickCount }} />
+			<NotificationsBell mode="popover" placement="right" size={44} frame />
 			<div class="h-2"></div>
 			{@render navLink(TODAY, 'rail')}
 			{#each nav.primary as item (item.id)}{@render navLink(item, 'rail')}{/each}
 			{@render navLink(MORE, 'rail')}
 			<a
 				href="/more"
-				class="text-ink-soft mt-auto flex flex-col items-center gap-1 text-[0.6875rem] font-semibold"
+				class="text-shell-soft mt-auto flex flex-col items-center gap-1 text-[0.75rem] font-semibold"
 				aria-label={session.me.displayName}
 			>
 				<Avatar
@@ -730,8 +744,7 @@
 				? '[--shell-bottom:13rem] md:[--shell-bottom:7rem]'
 				: '[--shell-bottom:9rem] md:[--shell-bottom:2.5rem]'} px-(--shell-x) pt-(--shell-top) pb-(--shell-bottom)"
 		>
-			<OfflineStatus />
-			<PendingRestart
+			<div class="shell-notices"><OfflineStatus /><PendingRestart
 				show={showsRestartLine({
 					can: session.can('core.extensions.manage'),
 					needed: pendingRestart.needed,
@@ -739,8 +752,7 @@
 					today: TODAY.path,
 					settingsMode,
 				})}
-			/>
-			{#if settingsMode && path !== '/more'}
+			/>{#if settingsMode && path !== '/more'}
 				<a
 					href={stackBack.href}
 					data-testid="stack-back"
@@ -748,7 +760,7 @@
 				>
 					<ChevronLeft class="size-5" aria-hidden="true" />{stackBack.label}
 				</a>
-			{/if}
+			{/if}</div>
 			{@render routed()}
 		</main>
 
@@ -756,10 +768,16 @@
 		<nav
 			aria-label={t('nav_label')}
 			class="bg-surface fixed inset-x-0 bottom-0 grid grid-cols-5 border-t px-1 pt-1 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:hidden"
-			style:grid-template-columns="repeat({nav.phonePrimary.length + 2}, minmax(0, 1fr))"
+			style:grid-template-columns="repeat({tabs.length + (quickTab ? 3 : 2)}, minmax(0, 1fr))"
 		>
 			{@render navLink(TODAY, 'tab')}
-			{#each nav.phonePrimary as item (item.id)}{@render navLink(item, 'tab')}{/each}
+			{#each tabs.slice(0, 1) as item (item.id)}{@render navLink(item, 'tab')}{/each}
+			{#if quickTab}
+				<div class="grid place-items-center">
+					<Slot name="nav.action" props={{ variant: 'tab', count: quickCount }} />
+				</div>
+			{/if}
+			{#each tabs.slice(1) as item (item.id)}{@render navLink(item, 'tab')}{/each}
 			{@render navLink(MORE, 'tab')}
 		</nav>
 

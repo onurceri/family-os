@@ -83,21 +83,21 @@
 <nav
 	aria-label={t('settings_title')}
 	data-testid="settings-sidebar"
-	class="bg-wall h-viewport sticky top-0 z-30 hidden w-62 flex-col border-r px-3 py-3 lg:flex"
+	class="bg-shell text-on-shell h-viewport border-edge sticky top-0 z-30 hidden w-59 flex-col border-r px-3 pt-4 pb-3.5 lg:flex"
 >
 	<div class="shrink-0">
 		<a
 			href={settingsOrigin.href}
 			data-testid="settings-back"
-			class="text-ink-soft hover:text-ink focus-visible:ring-ring flex min-h-9 items-center gap-1.5 rounded-xl px-2 text-sm font-semibold outline-none focus-visible:ring-2"
+			class="text-shell-soft hover:text-on-shell focus-visible:ring-ring flex min-h-9 items-center gap-1.5 rounded-xl px-2 text-sm font-semibold outline-none focus-visible:ring-2"
 		>
 			<ChevronLeft class="size-4" aria-hidden="true" />{t('settings_back')}
 		</a>
-		<h2 class="mt-2 px-2 text-xl leading-tight font-extrabold tracking-tight">
+		<h2 class="mt-2 px-2 text-xl leading-tight font-bold">
 			{t('settings_title')}
 		</h2>
 		<div
-			class="bg-idle focus-within:ring-ring mt-3 flex min-h-10 items-center gap-2 rounded-xl px-3 focus-within:ring-2"
+			class="on-frame bg-idle text-ink focus-within:ring-ring mt-3 flex min-h-10 items-center gap-2 rounded-xl px-3 focus-within:ring-2"
 		>
 			<Search class="text-ink-soft size-4 shrink-0" aria-hidden="true" />
 			<input
@@ -124,7 +124,7 @@
 			<section class="mb-3 grid min-w-0" aria-labelledby="settings-group-{group.section}">
 				<h3
 					id="settings-group-{group.section}"
-					class="text-ink-soft px-3 pt-1 pb-1 text-xs font-bold tracking-wide uppercase"
+					class="text-shell-soft px-3 pt-1 pb-1 text-[0.8125rem] font-medium"
 				>
 					{sectionTitle(group.section)}
 				</h3>
@@ -133,9 +133,9 @@
 					<a
 						href={item.path}
 						aria-current={active ? 'page' : undefined}
-						class="focus-visible:ring-ring flex h-9 min-w-0 items-center gap-3 rounded-xl px-3 text-[0.9375rem] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-inset {active
-							? 'bg-surface text-ink shadow-lit font-bold'
-							: 'text-ink-soft hover:text-ink'}"
+						class="focus-visible:ring-ring flex h-9 min-w-0 items-center gap-3 rounded-xl px-3 text-[0.9375rem] font-medium outline-none focus-visible:ring-2 focus-visible:ring-inset {active
+							? 'bg-shell-2 text-on-shell font-semibold'
+							: 'text-shell-soft hover:text-on-shell'}"
 					>
 						{#if item.icon}<item.icon class="size-[18px] shrink-0" aria-hidden="true" />{/if}
 						<span class="truncate">{label(item)}</span>
@@ -143,13 +143,13 @@
 				{/each}
 			</section>
 		{:else}
-			<p class="text-ink-soft px-3 text-sm" data-testid="settings-none">
+			<p class="text-shell-soft px-3 text-sm" data-testid="settings-none">
 				{t('settings_search_none')}
 			</p>
 		{/each}
 	</div>
 
-	<div class="mt-2 shrink-0 border-t pt-2">
+	<div class="border-shell-2 mt-2 shrink-0 border-t pt-2">
 		<PersonMenu {onsignout} />
 	</div>
 </nav>

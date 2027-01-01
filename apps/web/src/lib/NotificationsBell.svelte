@@ -20,7 +20,14 @@
 		mode = 'link',
 		placement = 'below',
 		size = 36,
-	}: { mode?: 'link' | 'popover'; placement?: 'below' | 'right'; size?: 36 | 44 } = $props();
+		frame = false,
+	}: {
+		mode?: 'link' | 'popover';
+		placement?: 'below' | 'right';
+		size?: 36 | 44;
+		/** On the dark frame (sidebar, rail): the trigger takes the frame's colors. */
+		frame?: boolean;
+	} = $props();
 
 	const LIMIT = 30;
 	let open = $state(false);
@@ -96,7 +103,8 @@
 	const box = $derived(size === 44 ? 'size-11' : 'size-9');
 	const buttonClass = $derived(
 		`focus-visible:ring-ring relative grid ${box} shrink-0 place-items-center rounded-xl outline-none focus-visible:ring-2 ` +
-			(open ? 'bg-surface text-ink shadow-lit' : 'text-ink-soft hover:bg-idle hover:text-ink'),
+			(open ? 'bg-surface text-ink shadow-lit' : 'text-ink-soft hover:bg-idle hover:text-ink') +
+			(frame ? ' on-frame' : ''),
 	);
 </script>
 

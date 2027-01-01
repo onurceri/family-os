@@ -15,7 +15,7 @@
 	 * capture: Reading…, its suggestions, Add selected. On the Quick add page itself the button
 	 * only moves to the box that is already there.
 	 */
-	let { variant }: SlotProps['nav.action'] = $props();
+	let { variant, count }: SlotProps['nav.action'] = $props();
 	const { app, t } = useInbox();
 
 	let open = $state(false);
@@ -47,21 +47,50 @@
 	}
 </script>
 
-<!-- An icon button, never a filled one: the sidebar head row (36 px) and the tablet rail (44 px). -->
-<button
-	type="button"
-	onclick={toggle}
-	aria-label={t('button')}
-	title={variant === 'sidebar' ? `${t('button')} · n` : t('button')}
-	aria-keyshortcuts="n"
-	data-testid="quick-add-button"
-	class="text-ink-soft hover:bg-idle hover:text-ink focus-visible:ring-ring grid shrink-0 place-items-center rounded-xl outline-none focus-visible:ring-2 {variant ===
-	'sidebar'
-		? 'size-9'
-		: 'size-11'} {open ? 'bg-surface text-ink shadow-lit' : ''}"
->
-	<Plus class="size-5" aria-hidden="true" />
-</button>
+<!-- On the frame: a bright button in the sidebar, an icon button in the rail, and the raised
+     button in the middle of the phone's tab bar. -->
+{#if variant === 'sidebar'}
+	<div class="relative">
+		<button
+			type="button"
+			onclick={toggle}
+			title={`${t('button')} · n`}
+			aria-keyshortcuts="n"
+			data-testid="quick-add-button"
+			class="bg-on-shell text-shell focus-visible:ring-ring flex h-11 w-full items-center gap-2.5 rounded-xl px-3 font-semibold outline-none focus-visible:ring-2"
+		>
+			<Plus class="size-5" aria-hidden="true" />{t('button')}
+		</button>
+		{#if count}
+			<a
+				href="/add"
+				class="bg-attention text-on-color focus-visible:ring-ring absolute top-1/2 right-2.5 grid h-6 min-w-6 -translate-y-1/2 place-items-center rounded-full px-1.5 text-xs font-bold tabular-nums outline-none focus-visible:ring-2"
+				>{count}<span class="sr-only"> · {t('title')}</span></a
+			>
+		{/if}
+	</div>
+{:else}
+	<button
+		type="button"
+		onclick={toggle}
+		aria-label={count ? `${t('button')} (${count})` : t('button')}
+		title={t('button')}
+		aria-keyshortcuts="n"
+		data-testid="quick-add-button"
+		class="focus-visible:ring-ring relative grid shrink-0 place-items-center outline-none focus-visible:ring-2 {variant ===
+		'rail'
+			? 'bg-on-shell text-shell size-11 rounded-xl'
+			: 'bg-primary text-on-primary size-13.5 rounded-[18px]'}"
+	>
+		<Plus class={variant === 'tab' ? 'size-6' : 'size-5'} aria-hidden="true" />
+		{#if count}
+			<span
+				class="bg-attention text-on-color ring-surface absolute -top-1 -right-1 grid h-5.5 min-w-5.5 place-items-center rounded-full px-1 text-xs font-bold ring-2"
+				aria-hidden="true">{count}</span
+			>
+		{/if}
+	</button>
+{/if}
 
 <SidePanel
 	{open}

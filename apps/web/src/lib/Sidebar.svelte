@@ -125,11 +125,13 @@
 		}
 	}
 
+	const quickCount = $derived(nav.primary.find((i) => i.share) ? badge(nav.primary.find((i) => i.share) as NavItem) : undefined);
+
 	const itemClass =
-		'group flex min-h-9 items-center gap-3 rounded-xl px-3 text-[0.9375rem] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring ';
+		'group flex min-h-9.5 items-center gap-3 rounded-[10px] px-3 text-[0.9375rem] font-medium outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring ';
 	const linkClass = (active: boolean) =>
 		itemClass +
-		(active ? 'bg-surface text-ink shadow-lit font-bold' : 'text-ink-soft hover:text-ink');
+		(active ? 'bg-shell-2 text-on-shell font-semibold' : 'text-shell-soft hover:text-on-shell');
 </script>
 
 {#snippet group(item: NavItem, children: NavItem[])}
@@ -183,7 +185,7 @@
 			>
 				{#each keys as key (key)}
 					<kbd
-						class="text-ink-soft rounded-md border px-1.5 text-[0.6875rem] leading-5 font-bold uppercase"
+						class="text-shell-soft border-shell-2 rounded-md border px-1.5 text-[0.6875rem] leading-5 font-bold uppercase"
 						>{key}</kbd
 					>
 				{/each}
@@ -201,20 +203,20 @@
 <nav
 	aria-label={t('nav_label')}
 	data-testid="sidebar"
-	class="bg-wall h-viewport sticky top-0 z-30 hidden w-62 flex-col border-r px-3 py-3 lg:flex"
+	class="bg-shell text-on-shell h-viewport border-edge sticky top-0 z-30 hidden w-59 flex-col border-r px-3 pt-5 pb-3.5 lg:flex"
 >
 	<!-- Head: the mark on the left, the bell and Quick add's + on the right. -->
-	<div class="mb-2 flex min-h-11 shrink-0 items-center gap-1">
+	<div class="mb-3.5 flex min-h-9 shrink-0 items-center gap-1">
 		<a
 			href="/"
-			class="focus-visible:ring-ring flex min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded-xl px-2 text-lg font-extrabold tracking-tight outline-none focus-visible:ring-2"
+			class="focus-visible:ring-ring font-title flex min-h-9 min-w-0 flex-1 items-center gap-2 rounded-xl px-1.5 text-lg font-bold outline-none focus-visible:ring-2"
 		>
 			<img src="/favicon.svg" alt="" class="size-[30px] shrink-0" />
 			<span class="truncate">{t('app_name')}</span>
 		</a>
-		<NotificationsBell mode="popover" placement="below" size={36} />
-		<Slot name="nav.action" props={{ variant: 'sidebar' }} />
+		<NotificationsBell mode="popover" placement="below" size={36} frame />
 	</div>
+	<div class="mb-3 shrink-0 empty:hidden"><Slot name="nav.action" props={{ variant: 'sidebar', count: quickCount }} /></div>
 
 	<!-- Only Household's list ever scrolls; the sidebar as a whole does not. -->
 	<div bind:this={region} class="-mx-1 flex min-h-0 flex-1 flex-col overflow-hidden px-1">
@@ -236,7 +238,7 @@
 					aria-controls="sidebar-household"
 					data-testid="household-toggle"
 					onclick={toggleHousehold}
-					class="text-ink-soft hover:text-ink focus-visible:ring-ring flex min-h-7 shrink-0 items-center gap-1 rounded-lg px-3 text-xs font-bold tracking-wide uppercase outline-none focus-visible:ring-2 focus-visible:ring-inset"
+					class="text-shell-soft hover:text-on-shell focus-visible:ring-ring flex min-h-8 shrink-0 items-center gap-1 rounded-lg px-3 text-[0.8125rem] font-medium outline-none focus-visible:ring-2 focus-visible:ring-inset"
 				>
 					<span>{tDynamic('app:more_group_household')}</span>
 					{#if !expanded}
@@ -266,7 +268,7 @@
 		{/if}
 	</div>
 
-	<div class="mt-2 grid shrink-0 gap-0.5 border-t pt-2">
+	<div class="border-shell-2 mt-2 grid shrink-0 gap-0.5 border-t pt-2">
 		{@render link(more, tDynamic('app:more_group_settings'))}
 		<PersonMenu {onsignout} />
 	</div>

@@ -123,7 +123,7 @@
 			aria-haspopup="menu"
 			aria-expanded={menuOpen}
 			onclick={() => (menuOpen ? close() : open())}
-			class="hover:bg-idle focus-visible:ring-ring flex min-h-13 w-full items-center gap-3 rounded-xl px-3 text-left outline-none focus-visible:ring-2"
+			class="on-frame text-ink hover:bg-idle focus-visible:ring-ring flex min-h-13 w-full items-center gap-3 rounded-xl px-3 text-left outline-none focus-visible:ring-2"
 		>
 			<Avatar
 				name={session.me.displayName}

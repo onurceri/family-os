@@ -93,9 +93,13 @@ export interface SlotProps extends FamosExtensionSlots {
 	 * An icon button in the head row of the sidebar (windows 1024 px and more, `variant: 'sidebar'`,
 	 * 36 px) or at the top of the tablet rail (`'rail'`, 44 px), for an action that works from any page (Quick
 	 * add opens its capture box in a side panel). The contribution renders its own button and
-	 * whatever it opens; phones use the navigation entry only.
+	 * whatever it opens. `'tab'` is the raised button in the middle of the phone's tab bar.
 	 */
-	'nav.action': { variant: 'sidebar' | 'rail' };
+	'nav.action': {
+		variant: 'sidebar' | 'rail' | 'tab';
+		/** What waits behind the action (the count of the entry it belongs to). */
+		count?: number | undefined;
+	};
 	/**
 	 * A tile in the band at the foot of a family display (`/display`), for
 	 * what the display's Today does not show (Today in family mode already has the day, chores,

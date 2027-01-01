@@ -322,10 +322,27 @@ html[data-text-size="larger"] {
 	html {
 		@apply bg-background font-sans;
 	}
+	h1,
+	h2,
+	h3 {
+		font-family: var(--font-title);
+	}
 	body {
 		@apply text-foreground;
 		font-variant-numeric: tabular-nums;
 	}
+}
+
+/*
+ * Controls that sit on the dark frame (sidebar, phone header) take the frame's colors. Only the
+ * control itself is scoped: what it opens keeps the page's colors.
+ */
+@utility on-frame {
+	--ink: var(--on-shell);
+	--ink-soft: var(--shell-soft);
+	--idle: var(--shell-2);
+	--surface: var(--shell-2);
+	--wall: var(--shell);
 }
 
 /*
