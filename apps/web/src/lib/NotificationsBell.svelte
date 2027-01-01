@@ -155,7 +155,7 @@
 				style:top="{pos.top}px"
 				style:left="{pos.left}px"
 				style:max-height="{pos.maxHeight}px"
-				class="bg-surface shadow-pop fixed z-50 flex w-[380px] max-w-[calc(100vw-24px)] flex-col overflow-hidden rounded-2xl border"
+				class="bg-surface text-ink shadow-pop fixed z-50 flex w-[380px] max-w-[calc(100vw-24px)] flex-col overflow-hidden rounded-2xl border"
 			>
 				<header class="flex min-h-14 shrink-0 items-center gap-2 px-5 pt-2">
 					<h2 class="text-[1.0625rem] font-extrabold">{t('nav_notifications')}</h2>

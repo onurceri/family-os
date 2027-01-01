@@ -76,7 +76,7 @@
 				tabindex="-1"
 				aria-label={session.me.displayName}
 				onkeydown={onmenukeydown}
-				class="bg-surface shadow-pop absolute inset-x-0 bottom-full mb-2 grid gap-0.5 rounded-xl border p-1.5"
+				class="bg-surface text-ink shadow-pop absolute inset-x-0 bottom-full mb-2 grid gap-0.5 rounded-xl border p-1.5"
 			>
 				<a
 					role="menuitem"
