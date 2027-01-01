@@ -15,8 +15,8 @@
 	import PaletteSample from '#lib/PaletteSample.svelte';
 	import { onEvent } from '#lib/realtime.js';
 	import { session } from '#lib/session.svelte.js';
+	import StyleTile from '#lib/StyleTile.svelte';
 	import ThemeTile from '#lib/ThemeTile.svelte';
-	import StylePreview from '#lib/today/StylePreview.svelte';
 	import TodayBlocksList from '#lib/today/TodayBlocksList.svelte';
 	import { availableTodayBlocks } from '#lib/today/today-data.svelte.js';
 	import { MODES } from '#lib/day-night.js';
@@ -129,32 +129,8 @@
 					{@const inUse = appearance.style === id}
 					{@const tryingThis = appearance.previewingStyle === id}
 					{@const following = !appearance.myStyle && familyStyle === id}
-					<li
-						class="bg-surface grid content-start gap-3 rounded-[var(--r-card)] p-3 {inUse
-							? 'shadow-[inset_0_0_0_2px_var(--ink)]'
-							: tryingThis
-								? 'shadow-[inset_0_0_0_2px_var(--info)]'
-								: 'shadow-[inset_0_0_0_1px_var(--line)]'}"
-						data-testid="style-{id}"
-						aria-current={inUse ? 'true' : undefined}
-					>
-						<div class="overflow-hidden rounded-[var(--r-item)] border">
-							{#key family.timeZone}<StylePreview style={id} />{/key}
-						</div>
-						<div class="flex flex-wrap items-center gap-x-2 gap-y-1.5 px-0.5">
-							<span class="text-[0.9375rem] font-bold">{styleName(id)}</span>
-							{#if inUse}
-								<span class="ms-auto" data-testid="style-in-use">
-									<Pill tone="now">
-										{#snippet icon()}<Check aria-hidden="true" />{/snippet}
-										{t('appearance_in_use')}
-									</Pill>
-								</span>
-							{:else if familyStyle === id}
-								<span class="ms-auto"><Pill>{t('appearance_family_badge')}</Pill></span>
-							{/if}
-						</div>
-						<div class="flex flex-wrap items-center gap-2">
+					<StyleTile {id} {inUse} trying={tryingThis} familyDefault={familyStyle === id}>
+						{#snippet actions()}
 							{#if following}
 								<span
 									class="text-ink-soft grid min-h-10 flex-1 place-items-center text-sm font-semibold"
@@ -164,7 +140,7 @@
 								<Button
 									type="button"
 									variant="secondary"
-									class="flex-1"
+									class="grow"
 									data-testid="use-style-{id}"
 									onclick={() => chooseMyStyle(id)}>{t('appearance_use')}</Button
 								>
@@ -174,34 +150,18 @@
 									type="button"
 									size="sm"
 									variant="ghost"
+									class="grow"
 									data-testid="try-style-{id}"
 									aria-label={t('appearance_try_named', { name: styleName(id) })}
 									onclick={() => tryStyle(id)}
 									><Eye class="size-4" aria-hidden="true" />{t('appearance_preview')}</Button
 								>
 							{/if}
-						</div>
-					</li>
+						{/snippet}
+					</StyleTile>
 				{/each}
 			</ul>
 		</Section>
-
-		<div id="today-blocks" class="scroll-mt-6">
-			<Section label={t('blocks_title')} count={t('appearance_yours_everywhere')}>
-				<p class="text-ink-soft max-w-prose px-1 text-[0.8125rem]">{t('blocks_hint')}</p>
-				<TodayBlocksList
-					id="my-blocks"
-					{blocks}
-					hidden={appearance.hidden}
-					onchange={chooseBlocks}
-					follow={{
-						own: appearance.myHidden !== null,
-						followLabel: t('blocks_follow'),
-						ownLabel: t('blocks_own'),
-					}}
-				/>
-			</Section>
-		</div>
 
 		<Section label={t('appearance_themes')} count={t('appearance_yours_everywhere')}>
 			{#snippet actions()}
@@ -257,7 +217,7 @@
 								<Button
 									type="button"
 									variant="secondary"
-									class="flex-1"
+									class="grow"
 									data-testid="use-{theme.id}"
 									onclick={() => chooseMine(theme.id)}>{t('appearance_use')}</Button
 								>
@@ -267,6 +227,7 @@
 									type="button"
 									size="sm"
 									variant="ghost"
+									class="grow"
 									data-testid="preview-{theme.id}"
 									onclick={() => appearance.preview(theme.id)}
 									><Eye class="size-4" aria-hidden="true" />{t('appearance_preview')}</Button
@@ -277,6 +238,23 @@
 				{/each}
 			</ul>
 		</Section>
+
+		<div id="today-blocks" class="scroll-mt-6">
+			<Section label={t('blocks_title')} count={t('appearance_yours_everywhere')}>
+				<p class="text-ink-soft max-w-prose px-1 text-[0.8125rem]">{t('blocks_hint')}</p>
+				<TodayBlocksList
+					id="my-blocks"
+					{blocks}
+					hidden={appearance.hidden}
+					onchange={chooseBlocks}
+					follow={{
+						own: appearance.myHidden !== null,
+						followLabel: t('blocks_follow'),
+						ownLabel: t('blocks_own'),
+					}}
+				/>
+			</Section>
+		</div>
 
 		{#if manage}
 			<p class="text-ink-soft px-1 text-[0.8125rem]">

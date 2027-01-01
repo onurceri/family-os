@@ -28,7 +28,7 @@
 </script>
 
 <li
-	class="bg-surface grid content-start gap-3 rounded-[var(--r-card)] p-3 {inUse
+	class="bg-surface flex min-w-0 flex-col gap-3 rounded-[var(--r-card)] p-3 {inUse
 		? 'shadow-[inset_0_0_0_2px_var(--ink)]'
 		: trying
 			? 'shadow-[inset_0_0_0_2px_var(--info)]'
@@ -64,5 +64,5 @@
 	{#if theme.overridesBundled}
 		<p class="text-ink-soft px-0.5 text-xs">{t('appearance_overrides')}</p>
 	{/if}
-	{#if actions}<div class="flex flex-wrap items-center gap-2">{@render actions()}</div>{/if}
+	{#if actions}<div class="mt-auto flex flex-wrap items-center gap-2">{@render actions()}</div>{/if}
 </li>

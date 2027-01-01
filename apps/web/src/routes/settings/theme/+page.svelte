@@ -6,7 +6,6 @@
 		Page,
 		PageHeader,
 		Section,
-		Segmented,
 		SettingRow,
 		SidePanel,
 		SelectField,
@@ -24,6 +23,7 @@
 	import { session } from '#lib/session.svelte.js';
 	import { TEXT_SIZES, type TextSize } from '#lib/text-size.js';
 	import { toasts } from '#lib/toast.svelte.js';
+	import StyleTile from '#lib/StyleTile.svelte';
 	import ThemeTile from '#lib/ThemeTile.svelte';
 	import TodayBlocksList from '#lib/today/TodayBlocksList.svelte';
 	import { availableTodayBlocks } from '#lib/today/today-data.svelte.js';
@@ -83,7 +83,6 @@
 	};
 
 	const styleName = (id: StyleId) => t(STYLES[id].nameKey);
-	const styleOptions = $derived(STYLE_IDS.map((id) => ({ value: id, label: styleName(id) })));
 	const familyTheme = $derived(appearance.themes.find((th) => th.id === appearance.family));
 	/** The family's style: its own choice, else its theme's suggestion, else the default. */
 	const familyStyle = $derived<StyleId>(
@@ -256,37 +255,31 @@
 
 	<div class="grid gap-7">
 		<Section label={t('theme_style_title')} count={t('theme_family_hint')}>
-			<Card>
-				<SettingRow
-					label={t('theme_style_label')}
-					hint={appearance.familyStyle === null && familyTheme?.style
-						? t('theme_style_suggested', {
-								theme: familyTheme.name,
-								style: styleName(familyTheme.style),
-							})
-						: t('theme_style_hint')}
-				>
-					{#snippet control()}
-						<Segmented
-							grow
-							label={t('theme_style_label')}
-							options={styleOptions}
-							value={familyStyle}
-							onchange={(style) => chooseFamilyStyle(style as StyleId)}
-						/>
-					{/snippet}
-				</SettingRow>
-			</Card>
-		</Section>
-
-		<Section label={t('blocks_title')} count={t('theme_family_hint')}>
-			<p class="text-ink-soft max-w-prose px-1 text-[0.8125rem]">{t('blocks_family_hint')}</p>
-			<TodayBlocksList
-				id="family-blocks"
-				blocks={familyBlocks}
-				hidden={appearance.familyHidden}
-				onchange={chooseFamilyBlocks}
-			/>
+			<p class="text-ink-soft max-w-prose px-1 text-[0.8125rem]">
+				{appearance.familyStyle === null && familyTheme?.style
+					? t('theme_style_suggested', {
+							theme: familyTheme.name,
+							style: styleName(familyTheme.style),
+						})
+					: t('theme_style_hint')}
+			</p>
+			<ul class="grid gap-3 @3xl:grid-cols-3" aria-label={t('theme_style_title')}>
+				{#each STYLE_IDS as id (id)}
+					<StyleTile {id} inUse={familyStyle === id}>
+						{#snippet actions()}
+							{#if familyStyle !== id}
+								<Button
+									type="button"
+									variant="secondary"
+									class="grow"
+									data-testid="family-style-{id}"
+									onclick={() => chooseFamilyStyle(id)}>{t('appearance_make_family')}</Button
+								>
+							{/if}
+						{/snippet}
+					</StyleTile>
+				{/each}
+			</ul>
 		</Section>
 
 		<Section label={t('theme_family_title')} count={t('theme_family_hint')}>
@@ -309,7 +302,7 @@
 								<Button
 									type="button"
 									variant="secondary"
-									class="flex-1"
+									class="grow"
 									data-testid="family-{theme.id}"
 									onclick={() => chooseFamily(theme.id)}>{t('appearance_make_family')}</Button
 								>
@@ -319,6 +312,7 @@
 									type="button"
 									size="sm"
 									variant="ghost"
+									class="grow"
 									data-testid="preview-{theme.id}"
 									onclick={() => appearance.preview(theme.id, { forFamily: true })}
 									>{t('appearance_preview')}</Button
@@ -335,6 +329,16 @@
 					</ThemeTile>
 				{/each}
 			</ul>
+		</Section>
+
+		<Section label={t('blocks_title')} count={t('theme_family_hint')}>
+			<p class="text-ink-soft max-w-prose px-1 text-[0.8125rem]">{t('blocks_family_hint')}</p>
+			<TodayBlocksList
+				id="family-blocks"
+				blocks={familyBlocks}
+				hidden={appearance.familyHidden}
+				onchange={chooseFamilyBlocks}
+			/>
 		</Section>
 
 		{#if displays.length > 0}
