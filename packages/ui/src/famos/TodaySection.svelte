@@ -33,7 +33,7 @@
 		{#if dot}<span class="bg-attention size-2 shrink-0 self-center rounded-full" aria-hidden="true"
 			></span>{/if}
 		<h2
-			class="text-ink-soft min-w-0 truncate text-[length:var(--ramp-label,13px)] font-bold tracking-[var(--ramp-label-tracking,0.06em)] uppercase"
+			class="text-ink-soft min-w-0 text-[length:var(--ramp-label,13px)] font-bold tracking-[var(--ramp-label-tracking,0.06em)] break-words uppercase"
 		>
 			{title}{#if count}<span class="ml-2 font-semibold tracking-normal normal-case">{count}</span
 				>{/if}
@@ -63,7 +63,7 @@
 	}
 	/* With a mouse the ⋯ only shows while the section is hovered or focused. It sits just before
 	   the link, out of the flow, so the link ("Calendar") stays at the column's edge and nothing
-	   moves when it appears; the title keeps room for it, so a long one truncates before it. It
+	   moves when it appears; the title keeps room for it, so a long one wraps before it. It
 	   stays inside its own column: past the row's end it would cover the next column's label
 	   wherever the gap between them is narrower than the button. On touch it is always there,
 	   after the link. */

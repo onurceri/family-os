@@ -105,5 +105,7 @@
 	"draft_idle_minutes": "Foto's na (minuten niet gebruikt)",
 	"draft_slide_seconds": "Elke foto blijft (seconden)",
 	"agent_thing_display": "Weer en tijden",
-	"agent_thing_display_what": "Wanneer schermen rustig worden, welk weer ze tonen"
+	"agent_thing_display_what": "Wanneer schermen rustig worden, welk weer ze tonen",
+	"atmosphere_title": "Weer",
+	"atmosphere_setup": "Kies je plaats, dan verschijnt het hier"
 }

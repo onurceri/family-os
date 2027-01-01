@@ -105,5 +105,7 @@
 	"draft_idle_minutes": "Fotoğraflar (boşta kalınan dakika) sonra",
 	"draft_slide_seconds": "Her fotoğraf kalır (saniye)",
 	"agent_thing_display": "Hava durumu ve zamanlama",
-	"agent_thing_display_what": "Ekranların ne zaman sakinleştiği, gösterdikleri hava durumu"
+	"agent_thing_display_what": "Ekranların ne zaman sakinleştiği, gösterdikleri hava durumu",
+	"atmosphere_title": "Hava durumu",
+	"atmosphere_setup": "Şehrini seç, burada görünsün"
 }

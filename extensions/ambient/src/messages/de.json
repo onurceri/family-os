@@ -105,5 +105,7 @@
 	"draft_idle_minutes": "Fotos nach (Minuten ohne Bedienung)",
 	"draft_slide_seconds": "Jedes Foto bleibt (Sekunden)",
 	"agent_thing_display": "Wetter und Zeiten",
-	"agent_thing_display_what": "Wann Bildschirme ruhig werden, welches Wetter sie zeigen"
+	"agent_thing_display_what": "Wann Bildschirme ruhig werden, welches Wetter sie zeigen",
+	"atmosphere_title": "Wetter",
+	"atmosphere_setup": "Ort wählen, dann erscheint es hier"
 }

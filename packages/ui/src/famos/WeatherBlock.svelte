@@ -7,7 +7,7 @@
 	 * The weather on Today: an arched window with the weather outside (`weather-art.ts`), the
 	 * temperature and one short sentence on its ground, then the hourly strip. Texts arrive
 	 * translated (the sentence from ambient's `sayWeather`); the numbers are formatted here.
-	 * Without a forecast the window is only the sky, with a line saying what it needs.
+	 * Without a forecast the window is only the sky.
 	 */
 	let {
 		temperature,
@@ -23,7 +23,6 @@
 		variant = 'serif',
 		sky,
 		phase = 'day',
-		action,
 	}: {
 		temperature?: number | undefined;
 		format: TodayFormat;
@@ -44,8 +43,6 @@
 		sky?: { code: number } | undefined;
 		/** The time of day the picture shows (`skyPhase`). */
 		phase?: SkyPhase;
-		/** What stands on the ground in place of the temperature (a link to set the city). */
-		action?: { href: string; label: string } | undefined;
 	} = $props();
 
 	const degrees = $derived(
@@ -59,7 +56,7 @@
 
 <div class="weather {variant}" data-testid="weather-block">
 	<div class="window" style:background="var(--{groundToken(phase)})">
-		<svg viewBox={WEATHER_VIEW_BOX} preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+		<svg viewBox={WEATHER_VIEW_BOX} preserveAspectRatio="xMidYMax meet" aria-hidden="true">
 			<!-- The picture is built from this file's own shapes and theme tokens, never from data. -->
 			<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 			{@html art}
@@ -71,7 +68,6 @@
 			<div class="say">
 				{#if words[0]}<p class="lead">{words[0]}</p>{/if}
 				{#if words[1]}<p class="range">{words[1]}</p>{/if}
-				{#if action}<a href={action.href}>{action.label}</a>{/if}
 			</div>
 		</div>
 	</div>
@@ -83,6 +79,7 @@
 
 <style>
 	.weather {
+		container: weather / inline-size;
 		display: grid;
 		gap: 10px;
 		min-width: 0;
@@ -142,15 +139,6 @@
 		font-weight: 500;
 		opacity: 0.9;
 	}
-	.say a {
-		color: inherit;
-		text-decoration: underline;
-		text-underline-offset: 3px;
-	}
-	.say a:focus-visible {
-		outline: 2px solid var(--on-ground);
-		outline-offset: 3px;
-	}
 	.source {
 		font-size: 0.75rem;
 		color: var(--ink-soft);
@@ -165,6 +153,19 @@
 		}
 		.range {
 			display: none;
+		}
+		.ground {
+			inset: auto 12px 12px;
+			flex-direction: column;
+			align-items: flex-start;
+			gap: 6px;
+		}
+	}
+	/* Across a whole band the window is a lower, square-cornered view of the same landscape. */
+	@container weather (min-width: 34rem) {
+		.window {
+			height: 224px;
+			border-radius: 24px;
 		}
 	}
 	@media (width < 48rem) {

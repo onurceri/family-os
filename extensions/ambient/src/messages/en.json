@@ -105,5 +105,7 @@
 	"draft_idle_minutes": "Photos after (minutes idle)",
 	"draft_slide_seconds": "Each photo stays (seconds)",
 	"agent_thing_display": "Weather and timing",
-	"agent_thing_display_what": "When displays go quiet, the weather they show"
+	"agent_thing_display_what": "When displays go quiet, the weather they show",
+	"atmosphere_title": "Weather",
+	"atmosphere_setup": "Choose your city and it shows here"
 }

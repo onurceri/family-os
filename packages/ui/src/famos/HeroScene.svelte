@@ -59,8 +59,9 @@
 	.house {
 		width: 7.5rem;
 		height: 4.25rem;
-		left: 46%;
-		bottom: 0.75rem;
+		/* Above the row of the time and place, and left of the countdown: never under either. */
+		right: 10.5rem;
+		bottom: 3.5rem;
 	}
 	@container (max-width: 30rem) {
 		.sun {
@@ -75,8 +76,8 @@
 		.house {
 			width: 5rem;
 			height: 2.75rem;
-			left: 40%;
-			bottom: 0.25rem;
+			right: 8rem;
+			bottom: 3.5rem;
 		}
 	}
 </style>

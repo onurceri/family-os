@@ -606,19 +606,23 @@
 
 	/* A phone: the clock and date on the left, the weather window beside them. */
 	@media (width < 40rem) {
-		.bs:not(.fm):has(> .atm > .weather:not(:empty)) {
+		.bs:not(.fm):has(> .atm > .weather :global([data-testid='weather-block'])) {
 			grid-template-columns: minmax(0, 1fr) 8.75rem;
 			column-gap: 14px;
 		}
-		.bs:not(.fm):has(> .atm > .weather:not(:empty)) > .col > * {
+		.bs:not(.fm):has(> .atm > .weather :global([data-testid='weather-block'])) > .col > * {
 			grid-column: 1 / -1;
 		}
-		.bs:not(.fm):has(> .atm > .weather:not(:empty)) .head {
+		.bs:not(.fm):has(> .atm > .weather :global([data-testid='weather-block'])) .head {
 			grid-column: 1;
 		}
-		.bs:not(.fm):has(> .atm > .weather:not(:empty)) .weather {
+		.bs:not(.fm):has(> .atm > .weather :global([data-testid='weather-block'])) .weather {
 			grid-column: 2;
 			align-self: start;
+		}
+		/* The next hours do not fit the narrow window; the day's range in it says enough. */
+		.bs:not(.fm) .atm > .weather :global([data-testid='hourly-strip']) {
+			display: none;
 		}
 	}
 
@@ -804,13 +808,11 @@
 	/* ── the family ── */
 	.label {
 		min-width: 0;
-		overflow: hidden;
+		overflow-wrap: anywhere;
 		font-size: var(--ramp-label, 13px);
 		font-weight: 700;
 		letter-spacing: var(--ramp-label-tracking, 0.06em);
-		text-overflow: ellipsis;
 		text-transform: uppercase;
-		white-space: nowrap;
 		color: var(--ink-soft);
 	}
 	.labelrow {

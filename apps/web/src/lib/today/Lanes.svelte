@@ -764,13 +764,11 @@
 	/* ── the band ── */
 	.label {
 		min-width: 0;
-		overflow: hidden;
+		overflow-wrap: anywhere;
 		font-size: var(--ramp-label, 11.5px);
 		font-weight: 700;
 		letter-spacing: var(--ramp-label-tracking, 0.16em);
-		text-overflow: ellipsis;
 		text-transform: uppercase;
-		white-space: nowrap;
 		color: var(--ink-soft);
 	}
 	.chart-title {

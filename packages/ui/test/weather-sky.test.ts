@@ -134,16 +134,14 @@ describe('the weather window', () => {
 		timeZone: 'UTC',
 	};
 
-	it('shows the sky alone without a forecast, with what it needs as a link', () => {
+	it('shows the sky alone without a forecast', () => {
 		const el = render(WeatherBlock, {
 			format,
 			stripLabel: 'Next hours',
 			phase: 'night',
-			action: { href: '/settings/photos-weather', label: 'Add your city' },
 		});
 		expect(el.querySelector('.temp')).toBeNull();
 		expect(q('svg', el).getAttribute('aria-hidden')).toBe('true');
-		expect(q('a', el).getAttribute('href')).toBe('/settings/photos-weather');
 		expect(q('.window', el).style.background).toBe('var(--ground-night)');
 	});
 });

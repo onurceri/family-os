@@ -839,13 +839,11 @@
 	/* ── Needs you ── */
 	.label {
 		min-width: 0;
-		overflow: hidden;
+		overflow-wrap: anywhere;
 		font-size: var(--ramp-label, 13px);
 		font-weight: 700;
 		letter-spacing: var(--ramp-label-tracking, 0.06em);
-		text-overflow: ellipsis;
 		text-transform: uppercase;
-		white-space: nowrap;
 		color: var(--ink-soft);
 	}
 	.labelrow {

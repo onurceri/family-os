@@ -2,6 +2,7 @@
 	import { HOUR_MS } from '@famos/time';
 	import { skyPhase, WeatherBlock } from '@famos/ui/famos';
 	import { useNow } from '@famos/ui/now';
+	import { ChevronRight, CloudSun } from '@lucide/svelte';
 	import type { Weather } from '../contract/index.js';
 	import type { SentenceItem } from '../contract/sentence.js';
 	import { loadWeather } from './data.js';
@@ -66,11 +67,11 @@
 	});
 
 	const forecast = $derived(weather?.enabled ? weather.forecast : null);
-	// Without a forecast the window still shows the sky for the time of day; with no city set,
-	// someone who may set one also gets the link to do it.
-	const showSky = $derived(weather !== null && !forecast);
+	// With no city set there is no weather to show: someone who may set one gets a small card that
+	// leads there, everyone else nothing. A city whose forecast did not come keeps the window.
+	const showSky = $derived(weather !== null && weather.enabled && !forecast);
 	const showHint = $derived(
-		showSky && !familyMode && !weather?.enabled && app.can('ambient.manage'),
+		!familyMode && weather !== null && !weather.enabled && app.can('ambient.manage'),
 	);
 	const format = $derived({
 		formatLocale: app.formatLocale(),
@@ -95,7 +96,7 @@
 	const sentence = $derived(forecast ? sayWeather(forecast, items, now, app, t) : null);
 
 	$effect(() => {
-		if (loaded) report?.({ shown: Boolean(forecast) || showSky });
+		if (loaded) report?.({ shown: Boolean(forecast) || showSky || showHint });
 	});
 </script>
 
@@ -134,9 +135,22 @@
 			strip="none"
 			stripLabel={t('today_hourly')}
 			phase={skyPhase(now, app.timeZone())}
-			action={showHint
-				? { href: '/settings/photos-weather', label: t('atmosphere_hint') }
-				: undefined}
 		/>
 	</div>
+{:else if showHint}
+	<a
+		href="/settings/photos-weather"
+		class="bg-surface shadow-lit focus-visible:ring-ring flex min-h-14 items-center gap-3 rounded-[var(--r-item)] px-2.5 py-2 focus-visible:ring-2 focus-visible:outline-none"
+		data-testid="atmosphere"
+	>
+		<span
+			class="bg-tint text-primary grid size-9 shrink-0 place-items-center rounded-full"
+			aria-hidden="true"><CloudSun class="size-5" /></span
+		>
+		<span class="grid min-w-0 flex-1 gap-0.5">
+			<b class="text-[0.9375rem] leading-snug font-semibold">{t('atmosphere_title')}</b>
+			<small class="text-ink-soft text-[0.8125rem] leading-snug">{t('atmosphere_setup')}</small>
+		</span>
+		<ChevronRight class="text-ink-soft size-4 shrink-0 rtl:-scale-x-100" aria-hidden="true" />
+	</a>
 {/if}

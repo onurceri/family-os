@@ -108,5 +108,7 @@
 	"draft_idle_minutes": "Fotos tras (minutos sin uso)",
 	"draft_slide_seconds": "Cada foto se queda (segundos)",
 	"agent_thing_display": "Tiempo y horarios",
-	"agent_thing_display_what": "Cuándo se calman las pantallas, el tiempo que muestran"
+	"agent_thing_display_what": "Cuándo se calman las pantallas, el tiempo que muestran",
+	"atmosphere_title": "El tiempo",
+	"atmosphere_setup": "Elige tu ciudad y aparecerá aquí"
 }
