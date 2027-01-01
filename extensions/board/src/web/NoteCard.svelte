@@ -194,13 +194,14 @@
 	<div class="relative">
 		{#if showMenu}
 			<!-- In the paper's top corner. The
-			     actions open over the board, so the card never changes height. -->
-			<div class="menu absolute z-10">
+			     actions open over the board, so the card never changes height. At night the menu is
+			     dark like any other, while its button keeps the paper's ink. -->
+			<div class="menu night absolute z-10">
 				<Menu bind:open={menuOpen} {items} label={t('note_menu')} cancelLabel={t('cancel')}>
 					{#snippet trigger({ attrs })}
 						<button
 							type="button"
-							class="text-note-ink hover:bg-note-ink/10 focus-visible:ring-ring grid size-11 place-items-center rounded-lg focus-visible:ring-2"
+							class="day text-note-ink hover:bg-note-ink/10 focus-visible:ring-ring grid size-11 place-items-center rounded-lg focus-visible:ring-2"
 							aria-label={t('note_menu')}
 							data-menu
 							{...attrs}

@@ -18,7 +18,10 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* `.day` pins the day palette inside the night theme (a QR code needs dark on light). */
+/*
+ * `.day` pins the day palette inside the night theme (a QR code needs dark on light); `.night`
+ * inside it goes back to the night palette at night (the menu of a paper on the board).
+ */
 :root,
 .day {
 	/* Ev Işığı — day */
@@ -126,6 +129,7 @@
 	--accent-shade: #6e4200;
 }
 
+.dark .night,
 .dark {
 	/* Ev Işığı — night */
 	--wall: #17181a;

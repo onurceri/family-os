@@ -287,7 +287,7 @@ Height `--ctl`; radius 10; 1 px `line` inset; `surface` on the wall, `wall` insi
 - **Check** (26 px circle, 2 px `ink-soft` 55 % ring; done = `now` fill with `on-color` check; a member-coloured ring when assigned): tasks, shopping, chores. **Checkbox** (20 px, radius 6, `ink` fill when on): forms and multi-select. **Switch** (44 × 26, `now` when on): settings. **Radio** only where a native radio is semantically right (rare).
 
 - **Meal plan**: seven days, each with a tile per meal: empty ("+ Add") or filled (`tint`; today's dinner `accent`) with a remove button. Seven columns from 1280 px; below it the days stack, the meals of a day side by side, and this week's past days fold under "Earlier this week".
-- **Board**: notes are dealt to the columns in turn (2 below 560 px of board, then 3, 4 and 5 from 1080), so the order reads left to right. While one is dragged the others already stand as they will after the drop, a dashed place shows where it lands, and Escape cancels.
+- **Board**: notes are dealt to the columns in turn (2 below 560 px of board, then 3, 4 and 5 from 1080), so the order reads left to right. A paper keeps the day palette at night; its menu does not. While one is dragged the others already stand as they will after the drop, a dashed place shows where it lands, and Escape cancels.
 
 ### 5.4 Nav rows, tabs, phone tabs
 

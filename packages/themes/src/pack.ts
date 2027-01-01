@@ -557,7 +557,7 @@ function tokenLines(name: ModeToken, value: string, channels: boolean): string[]
 
 /**
  * The stylesheet for a pack: custom properties for the day palette (`:root`, `.day`) and the
- * night palette (`html.dark`). The selectors are one step more specific than the app's own
+ * night palette (`html.dark`, and `.night` inside a `.day` part of the night page). The selectors are one step more specific than the app's own
  * (`:root`, `.dark`), so the theme wins wherever its stylesheet sits, plus `@font-face` rules for the pack's own fonts. Built only from
  * validated, canonical values, so nothing a pack wrote reaches the browser as text.
  * `fontUrl` turns a font file name into the address it is served from.
@@ -591,7 +591,7 @@ export function renderStylesheet(
 		`/* ${pack.manifest.id} ${pack.manifest.version} (generated from a validated theme pack) */`,
 		...faces,
 		`html:root,\nhtml .day {\n${block(tokens.day)}\n\t${cssVariable('radius')}: ${tokens.radius};\n${fonts}\n}`,
-		`html.dark {\n${block(tokens.night)}\n}`,
+		`html.dark .night,\nhtml.dark {\n${block(tokens.night)}\n}`,
 		'',
 	].join('\n');
 }
