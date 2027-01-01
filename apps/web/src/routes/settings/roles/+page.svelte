@@ -211,7 +211,7 @@
 									>{t('roles_capability')}</th
 								>
 								{#each data.roles as role (role.id)}
-									<th class="px-3 py-3 text-center font-bold">
+									<th class="w-24 px-3 py-3 text-center font-bold">
 										{#if role.builtIn}
 											{roleName(role)}
 										{:else}
@@ -223,7 +223,7 @@
 												>{roleName(role)}<Pencil class="size-3.5" aria-hidden="true" /></button
 											>
 										{/if}
-										<small class="text-ink-soft block font-normal"
+										<small class="text-ink-soft block font-normal whitespace-nowrap"
 											>{t('roles_people', { count: role.members })}</small
 										>
 									</th>
@@ -269,13 +269,11 @@
 								{#each shown ? capabilities : [] as capability (capability.id)}
 									<tr class="border-line border-t">
 										<td class="px-4 py-2.5">
-											<span class="inline-flex items-center gap-1.5">
-												{tDynamic(capability.label)}
-												{#if capability.critical}<Lock
-														class="text-ink-soft size-3.5"
-														aria-label={t('roles_critical')}
-													/>{/if}
-											</span>
+											<!-- The lock follows the last word, also when the name wraps. -->
+											{tDynamic(capability.label)}{#if capability.critical}<Lock
+													class="text-ink-soft ms-1.5 inline-block size-3.5 align-[-2px]"
+													aria-label={t('roles_critical')}
+												/>{/if}
 										</td>
 										{#each data.roles as role (role.id)}
 											<td class="px-3 py-2.5 text-center">
