@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Button } from '@famos/ui/button';
 	import { Section } from '@famos/ui/famos';
 	import { Mail, Send, Smartphone } from '@lucide/svelte';
 	import { loadWays, type Ways } from './data.js';
@@ -6,9 +7,8 @@
 	import { type WayStatus, wayStatus } from './ways.js';
 
 	/**
-	 * "Other ways in" under the capture box: the phone's share sheet, Telegram and email, each a
-	 * quiet tile with one line. A way that is not set up says so, with a "Set up" link for the
-	 * people who may set it up.
+	 * "Other ways in": the phone's share sheet, Telegram and email, each a row with one line. A way
+	 * that is not set up says so, with a "Set up" button for the people who may set it up.
 	 */
 	const { app, t } = useInbox();
 
@@ -68,25 +68,30 @@
 </script>
 
 <Section label={t('ways_title')}>
-	<ul class="grid gap-x-6 gap-y-4 sm:grid-cols-3" data-testid="quick-add-ways">
+	<ul
+		class="bg-surface shadow-lit divide-line ring-line grid divide-y rounded-[var(--r-panel)] ring-1"
+		data-testid="quick-add-ways"
+	>
 		{#each tiles as tile (tile.id)}
-			<li class="flex min-w-0 items-start gap-3" data-way={tile.id}>
-				<span class="bg-idle text-ink-soft grid size-9 shrink-0 place-items-center rounded-full">
-					<tile.icon class="size-[18px]" aria-hidden="true" />
+			<li class="flex min-w-0 items-center gap-3 px-3 py-2.5" data-way={tile.id}>
+				<span
+					class="bg-tint text-primary grid size-9 shrink-0 place-items-center rounded-lg"
+					aria-hidden="true"
+				>
+					<tile.icon class="size-[18px]" />
 				</span>
-				<div class="grid min-w-0 gap-0.5 text-[0.8125rem] leading-snug">
+				<div class="grid min-w-0 flex-1 gap-0.5 text-[0.8125rem] leading-snug">
 					<b class="text-[0.875rem] font-bold">{tile.name}</b>
 					<span class="text-ink-soft text-pretty">{tile.line}</span>
-					{#if tile.status === 'setup' || tile.status === 'link'}
-						<a
-							href={tile.setUp}
-							class="text-ink justify-self-start font-semibold underline underline-offset-4"
-							>{tile.status === 'link' ? t('way_link') : t('way_set_up')}</a
-						>
-					{:else if tile.status === 'waiting'}
+					{#if tile.status === 'waiting'}
 						<span class="text-ink-soft italic">{t('way_not_set_up')}</span>
 					{/if}
 				</div>
+				{#if tile.status === 'setup' || tile.status === 'link'}
+					<Button size="sm" variant="secondary" href={tile.setUp}
+						>{tile.status === 'link' ? t('way_link') : t('way_set_up')}</Button
+					>
+				{/if}
 			</li>
 		{/each}
 	</ul>

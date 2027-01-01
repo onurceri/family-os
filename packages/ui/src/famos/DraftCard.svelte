@@ -168,12 +168,8 @@
 				? labels.addAsNew
 				: labels.approve,
 	);
-	// Quiet (inside a conversation or a capture): an ordinary filled button at the end.
-	const filledLook = $derived(
-		quiet
-			? 'min-h-11 px-4 bg-primary text-on-primary ms-auto'
-			: 'min-h-11 px-4 bg-attention text-on-color flex-1',
-	);
+	/** The approval in a card: tinted, so the page's one filled button stays the group's. */
+	const filledLook = 'min-h-11 px-4 bg-tint text-primary';
 	// Beside the offered change, adding it as new is a plain secondary button.
 	const approveLook = $derived(
 		buttons.approve === 'secondary-confirm' ? 'min-h-11 px-4 bg-idle text-ink' : filledLook,
@@ -193,20 +189,15 @@
 							? (labels.withdrawn ?? labels.rejected)
 							: labels.rejected,
 	);
+	// One calm card for every suggestion; what is ticked, applied or closed shows inside it.
 	const ring = $derived(
-		quiet && (status === 'pending' || status === 'failed')
+		status === 'pending' || status === 'failed'
 			? picking && !selectable?.checked
-				? 'bg-idle ring-1 ring-border'
-				: picking
-					? 'ring-2 ring-ink/20'
-					: 'ring-1 ring-border'
-			: status === 'pending' || status === 'failed'
-				? picking && !selectable?.checked
-					? 'ring-1 ring-border opacity-80'
-					: 'ring-2 ring-attention'
-				: status === 'applied'
-					? 'ring-2 ring-now'
-					: 'opacity-60',
+				? 'bg-idle ring-1 ring-line [&_button.bg-idle]:bg-surface'
+				: 'bg-surface ring-1 ring-line'
+			: status === 'applied'
+				? 'bg-surface ring-2 ring-now'
+				: 'bg-surface opacity-60',
 	);
 </script>
 
@@ -247,7 +238,7 @@
 		{/if}
 	</article>
 {:else}
-	<article class="bg-surface shadow-lit grid gap-3 rounded-xl p-4 {ring}" aria-busy={busy}>
+	<article class="shadow-lit grid gap-3 rounded-[var(--r-panel)] p-4 {ring}" aria-busy={busy}>
 		<div class={picking ? 'flex items-start gap-3' : 'contents'}>
 			{#if picking && selectable}
 				<input
@@ -256,12 +247,15 @@
 					onchange={(e) => selectable.onchange(e.currentTarget.checked)}
 					aria-label={selectable.label}
 					disabled={busy}
-					class="accent-ink mt-0.5 size-6 shrink-0"
+					class="accent-primary mt-0.5 size-5 shrink-0"
 				/>
 			{/if}
 			<div class={picking ? 'grid min-w-0 flex-1 gap-3' : 'contents'}>
 				<div class="text-ink-soft flex items-center gap-2 text-[0.8125rem] font-bold">
-					{#if icon}{@const Icon = icon}<Icon class="size-4" aria-hidden="true" />{/if}
+					{#if icon}{@const Icon = icon}<span
+							class="bg-tint text-primary grid size-8 place-items-center rounded-lg"
+							><Icon class="size-4" aria-hidden="true" /></span
+						>{/if}
 					<span>{kind}</span>
 				</div>
 				<h3 class="text-lg leading-snug font-extrabold text-balance">
@@ -392,22 +386,6 @@
 				{/if}
 			{:else}
 				<div class="flex flex-wrap items-center gap-2">
-					<ConfirmButton
-						label={labels.reject}
-						confirmLabel={labels.rejectConfirm}
-						onconfirm={onreject}
-						disabled={busy}
-					/>
-					{#if onsave && editor}
-						<button
-							type="button"
-							disabled={busy}
-							class="bg-idle min-h-11 rounded-lg px-4 font-bold disabled:opacity-50"
-							onclick={() => (editing = true)}
-						>
-							{labels.edit}
-						</button>
-					{/if}
 					{#if (buttons.approve === 'primary-confirm' || buttons.approve === 'secondary-confirm') && status === 'pending' && labels.approveConfirm}
 						<ConfirmButton
 							label={approveLabel}
@@ -436,6 +414,24 @@
 							{offered.action}
 						</button>
 					{/if}
+					{#if onsave && editor}
+						<button
+							type="button"
+							disabled={busy}
+							class="bg-idle min-h-11 rounded-lg px-4 font-bold disabled:opacity-50"
+							onclick={() => (editing = true)}
+						>
+							{labels.edit}
+						</button>
+					{/if}
+					<span class="ms-auto">
+						<ConfirmButton
+							label={labels.reject}
+							confirmLabel={labels.rejectConfirm}
+							onconfirm={onreject}
+							disabled={busy}
+						/>
+					</span>
 				</div>
 			{/if}
 		{/if}

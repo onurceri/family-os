@@ -59,9 +59,9 @@ Every page uses exactly one template and renders inside **`<Page template=…>`*
 
 | Class | Width | Templates (`template=`) |
 |---|---|---|
-| Narrow | 760 px, centred | `chat` (Assistant), `capture` (Quick add, Share) |
+| Narrow | 760 px, centred | `chat` (Assistant), `capture` (Share) |
 | Medium | 60 rem, centred; 76 rem from 80 rem of room when the page has `settings-pair` sections (§7) | `settings` (every settings page, More) |
-| Standard | 1200 px, centred | `list` (Tasks, Shopping, Notifications), `list-detail` (Vehicles, Pets, Home, Chores, Kitchen with its Meal plan tab), `record` (a home's item or service) |
+| Standard | 1200 px, centred | `list` (Tasks, Shopping, Notifications, Quick add: the capture box and what waits, with the other ways in and recent ones beside them from 1024 px), `list-detail` (Vehicles, Pets, Home, Chores, Kitchen with its Meal plan tab), `record` (a home's item or service) |
 | Full | the whole content area between the gutters | `day` (Today), `calendar` (Calendar), `board` (Board: also bleeds into the gutters, edge to edge, over its `backdrop`) |
 
 Inside its frame, widths are for things (a card, a 420 px empty state, running text at `max-w-prose`), never for the page. Two frames do more: `board` bleeds into the shell's gutters and gives them back as padding, and `chat` fills the window so its message box sits at the bottom, with the history as an `aside` pane from 1280 px (hugging the frame's left edge, full height, behind a hairline; the 760 px conversation centred beside it). The shell passes its gutters as `--shell-x`, `--shell-top` and `--shell-bottom` (preview bar included), so these are handled once. `scripts/page-frame.test.ts` fails, naming the file and saying to use `<Page template=…>`, when a page in `apps/web/src/routes` or `extensions/*/src/web` sets a page-level width (`max-w-[…]` of 40 rem or more, `max-w-4xl` and up, a CSS `max-width` of 40 rem or more), centres or bleeds its outermost element, or (an app route) renders no `Page`.
@@ -77,7 +77,7 @@ Inside its frame, widths are for things (a card, a 420 px empty state, running t
 | **Table-ish list** | AI activity, app keys | Rows with group labels (never an HTML table) | Same | Same, fewer columns |
 | **Chat** | Assistant | 760 px centred column; the history a pane at the left edge, the column centred beside it | Same | Full width; history as a sheet |
 | **Settings** | Every settings page | Settings list + content column up to 60 rem, centred (§7) | Same | Page stack |
-| **Capture** | Quick add | 760 px centred column | Same | Same |
+| **Capture** | Share | 760 px centred column | Same | Same |
 | **Empty** | Any page with nothing | One empty state in the content area (§3.6) | Same | Same |
 
 **Where Today's parts come from**: the Day template names no extension. The day comes from timeline contributions; the cards from `dashboard.card`; the chore rings and bars, the word beside a person's name ("Home"), the photo, the weather's hours and the first steps from Today **facets** an extension provides (`perMember`, `memberStatus`, `photo`, `weather`, `setupHint`); the meals' list from the block that claims the day's meals. A style draws a facet in its own shape and leaves its place out when no enabled extension provides it or the viewer may not read it, so a missing extension never leaves a gap or an empty heading.

@@ -389,8 +389,8 @@ describe('a suggestion that offers to change what is already there', () => {
 		const el = offered();
 		const move = button(el, 'Move it to Sat 14 Nov 09:00 instead');
 		const addNew = button(el, 'Add as new');
-		expect(move.className).toContain('bg-attention');
-		expect(addNew.className).not.toContain('bg-attention');
+		expect(move.className).toContain('bg-tint');
+		expect(addNew.className).not.toContain('bg-tint');
 		expect(addNew.className).toContain('bg-idle');
 	});
 

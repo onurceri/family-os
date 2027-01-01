@@ -209,7 +209,7 @@
 	"quiet_waiting_adult_one": "{{count}} sugerencia esperando a un adulto",
 	"quiet_waiting_adult_other": "{{count}} sugerencias esperando a un adulto",
 	"quiet_waiting_adult_many": "{{count}} sugerencias esperando a un adulto",
-	"lead": "Escribe o pega un mensaje, o añade una foto, un PDF o una nota de voz. FamilyOS sugiere eventos, tareas y compras a partir de ello. No se añade nada hasta que digas que sí.",
+	"lead": "Escribe, pega o añade una foto. Nada se añade hasta que digas que sí.",
 	"way_phone_line": "Compartir → FamilyOS en un mensaje, una foto o un documento.",
 	"way_telegram_line": "Envíalo al bot de la familia.",
 	"way_telegram_bot": "Envíalo a @{{bot}}.",

@@ -49,7 +49,7 @@
 
 <article class="grid gap-3" aria-label={line} data-testid="request-group">
 	<header class="flex items-start gap-3">
-		<span class="text-ink-soft bg-idle grid size-9 shrink-0 place-items-center rounded-full">
+		<span class="bg-tint text-primary grid size-9 shrink-0 place-items-center rounded-lg">
 			<Icon class="size-4" aria-hidden="true" />
 		</span>
 		<div class="grid min-w-0 flex-1 gap-0.5">
@@ -70,10 +70,7 @@
 			</p>
 		</div>
 	</header>
-	<div
-		class="grid grid-cols-[repeat(auto-fit,minmax(min(18rem,100%),1fr))] items-start gap-3"
-		data-testid="suggestions"
-	>
+	<div class="grid gap-3" data-testid="suggestions">
 		{#each group.drafts as draft (draft.id)}<DraftView {draft} byline={false} />{/each}
 	</div>
 </article>

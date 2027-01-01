@@ -189,7 +189,7 @@
 	"voice_unavailable": "Mikrofon kullanılamıyor. Tarayıcıda izin ver ya da sesli notu dosya olarak ekle.",
 	"quiet_waiting_adult_one": "{{count}} öneri bir yetişkini bekliyor",
 	"quiet_waiting_adult_other": "{{count}} öneri bir yetişkini bekliyor",
-	"lead": "Bir mesaj yaz ya da yapıştır, veya bir fotoğraf, PDF ya da sesli not ekle. FamilyOS bundan etkinlik, görev ve alışveriş önerir. Sen evet demeden hiçbir şey eklenmez.",
+	"lead": "Yaz, yapıştır ya da fotoğrafını ekle. Sen onaylamadan hiçbir şey eklenmez.",
 	"way_phone_line": "Bir mesajda, fotoğrafta ya da belgede Paylaş → FamilyOS.",
 	"way_telegram_line": "Aile botuna gönder.",
 	"way_telegram_bot": "@{{bot}} hesabına gönder.",

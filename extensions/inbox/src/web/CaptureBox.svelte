@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Button } from '@famos/ui/button';
 	import { isApiError } from '@famos/api-client';
 	import { LimitCounter, lengthState } from '@famos/ui/famos';
 	import { ArrowUp, Mic, Paperclip, Square, X } from '@lucide/svelte';
@@ -198,8 +199,8 @@
 	{ondragleave}
 	{ondrop}
 	class="box bg-surface @container relative grid gap-2 {hero
-		? 'shadow-pop min-h-[180px] rounded-[24px] p-3 sm:p-4'
-		: 'shadow-lit rounded-[20px] p-3'}"
+		? 'shadow-lit ring-line rounded-[var(--r-panel)] p-3 ring-1 sm:p-4'
+		: 'shadow-lit rounded-[var(--r-panel)] p-3'}"
 	class:dragging
 	data-testid="capture-box"
 >
@@ -212,11 +213,9 @@
 		placeholder={t('compose_placeholder')}
 		{onkeydown}
 		{onpaste}
-		class="placeholder:text-ink-soft max-h-viewport-40 w-full resize-none bg-transparent px-2 pt-1.5 outline-none placeholder:font-serif placeholder:italic {hero
-			? 'min-h-28 text-lg leading-8 placeholder:text-xl sm:text-xl sm:placeholder:text-2xl'
-			: compact
-				? 'min-h-16 text-base leading-7 placeholder:text-lg'
-				: 'min-h-20 text-[1.0625rem] leading-7 placeholder:text-xl'}"></textarea>
+		class="placeholder:text-ink-soft max-h-viewport-40 w-full resize-none bg-transparent px-2 pt-1.5 text-[1.0625rem] leading-7 outline-none {compact
+			? 'min-h-16'
+			: 'min-h-20'}"></textarea>
 	<LimitCounter
 		{text}
 		max={TEXT_MAX}
@@ -279,26 +278,10 @@
 				{clock}
 			</span>
 		{/if}
-		{#if ready}
-			<button
-				type="submit"
-				disabled={sending}
-				class="bg-accent text-on-accent focus-visible:ring-ring ml-auto flex h-11 shrink-0 items-center gap-2 rounded-full pr-5 pl-4 text-[0.9375rem] font-bold outline-none focus-visible:ring-2 disabled:opacity-70"
-			>
-				<ArrowUp class="size-5" aria-hidden="true" />
-				{sendLabel}
-			</button>
-		{:else}
-			<!-- Nothing to read yet: a quiet round button, never a grey text button that looks broken. -->
-			<button
-				type="submit"
-				disabled
-				aria-label={sendLabel}
-				class="bg-idle text-ink-soft ml-auto grid size-11 shrink-0 place-items-center rounded-full"
-			>
-				<ArrowUp class="size-5" aria-hidden="true" />
-			</button>
-		{/if}
+		<Button type="submit" class="ml-auto shrink-0" disabled={!ready || sending}>
+			<ArrowUp aria-hidden="true" />
+			{sendLabel}
+		</Button>
 	</div>
 	{#if dragging}
 		<div

@@ -157,7 +157,7 @@
 >
 	<header class="grid gap-2">
 		<div class="flex items-start gap-3">
-			<span class="text-ink-soft bg-idle grid size-9 shrink-0 place-items-center rounded-full">
+			<span class="bg-tint text-primary grid size-9 shrink-0 place-items-center rounded-lg">
 				<CaptureIcon {item} />
 			</span>
 			<div class="grid min-w-0 flex-1 gap-0.5">
@@ -202,13 +202,10 @@
 	<CaptureStatus {item} />
 
 	{#if drafts.length}
-		<div
-			class="grid grid-cols-[repeat(auto-fit,minmax(min(18rem,100%),1fr))] items-start gap-3"
-			data-testid="suggestions"
-		>
+		<div class="grid gap-3" data-testid="suggestions">
 			{#each drafts as draft (draft.id)}
 				{@const open = draft.status === 'pending' || draft.status === 'failed'}
-				<div class={!open || editing.has(draft.id) ? 'col-span-full' : ''}>
+				<div>
 					<DraftView
 						{draft}
 						compact

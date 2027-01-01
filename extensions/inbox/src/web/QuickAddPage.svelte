@@ -15,11 +15,11 @@
 	import WaysIn from './WaysIn.svelte';
 
 	/**
-	 * Quick add: give it something, check what it found, add it. One column: the capture card
-	 * (the hero), the other ways in, then what waits for this person (one group per capture, and one
-	 * for the requests from each other place: an assistant answer, a connected app, a person) and a
-	 * short history (the person's captures, and their requests somebody decided lately), each only
-	 * when it has something. Every suggestion waits here: the badge counts what is here, and the
+	 * Quick add: give it something, check what it found, add it. The capture box with what waits for
+	 * this person under it (one group per capture, and one for the requests from each other place: an
+	 * assistant answer, a connected app, a person); beside them, on a wide window, the other ways in
+	 * and a short history (the person's captures, and their requests somebody decided lately), each
+	 * only when it has something. Every suggestion waits here: the badge counts what is here, and the
 	 * notifications link here.
 	 * Not a mailbox: nothing here is shared with the family.
 	 */
@@ -59,38 +59,47 @@
 	const close = () => app.setQuery({ capture: null, request: null }, { replace: true });
 </script>
 
-<Page template="capture" title={t('title')} subtitle={t('lead')}>
-	<div class="grid content-start gap-10">
-		<div class="grid gap-7">
+<Page template="list" title={t('title')} subtitle={t('lead')}>
+	<div
+		class="grid grid-cols-[minmax(0,1fr)] items-start gap-x-8 gap-y-10 lg:grid-cols-[minmax(0,1fr)_20rem]"
+	>
+		<div class="grid content-start gap-8">
 			<div class="grid gap-4">
 				<CaptureBox onsent={sent} hero />
 				<NoAiNote />
 			</div>
-			<WaysIn />
+			{#if feed.loaded}
+				{#if feed.failed && entries.length === 0}
+					<p class="text-attention font-semibold" role="alert">{t('error')}</p>
+				{/if}
+				{#if entries.length}
+					<Section
+						label={t(canDecide ? 'section_waiting' : 'section_waiting_approval')}
+						count={feed.waitingSuggestions || undefined}
+					>
+						<div class="grid gap-8">
+							{#each entries as entry (entry.key)}
+								{#if entry.kind === 'capture'}
+									<CaptureGroup capture={entry.capture} onchanged={() => void feed.load()} />
+								{:else}
+									<RequestGroup group={entry.group} />
+								{/if}
+							{/each}
+						</div>
+					</Section>
+				{/if}
+			{/if}
 		</div>
-
-		{#if feed.loaded}
-			{#if feed.failed && entries.length === 0}
-				<p class="text-attention font-semibold" role="alert">{t('error')}</p>
+		<div class="grid content-start gap-8">
+			<WaysIn />
+			{#if feed.loaded}
+				<RecentList
+					entries={recent}
+					selectedId={selected?.item.id ?? request?.id}
+					onselect={open}
+				/>
 			{/if}
-			{#if entries.length}
-				<Section
-					label={t(canDecide ? 'section_waiting' : 'section_waiting_approval')}
-					count={feed.waitingSuggestions || undefined}
-				>
-					<div class="grid gap-9">
-						{#each entries as entry (entry.key)}
-							{#if entry.kind === 'capture'}
-								<CaptureGroup capture={entry.capture} onchanged={() => void feed.load()} />
-							{:else}
-								<RequestGroup group={entry.group} />
-							{/if}
-						{/each}
-					</div>
-				</Section>
-			{/if}
-			<RecentList entries={recent} selectedId={selected?.item.id ?? request?.id} onselect={open} />
-		{/if}
+		</div>
 	</div>
 </Page>
 

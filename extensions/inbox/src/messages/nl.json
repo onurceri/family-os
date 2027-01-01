@@ -189,7 +189,7 @@
 	"voice_unavailable": "De microfoon is niet beschikbaar. Sta hem toe in de browser, of voeg een spraakbericht toe als bestand.",
 	"quiet_waiting_adult_one": "{{count}} voorstel wacht op een volwassene",
 	"quiet_waiting_adult_other": "{{count}} voorstellen wachten op een volwassene",
-	"lead": "Typ of plak een bericht, of voeg een foto, pdf of spraakbericht toe. FamilyOS stelt er afspraken, taken en boodschappen uit voor. Er wordt niets toegevoegd tot jij ja zegt.",
+	"lead": "Typ, plak of voeg een foto toe. Er komt niets bij voordat jij ja zegt.",
 	"way_phone_line": "Delen → FamilyOS bij een bericht, foto of document.",
 	"way_telegram_line": "Stuur het naar de gezinsbot.",
 	"way_telegram_bot": "Stuur het naar @{{bot}}.",

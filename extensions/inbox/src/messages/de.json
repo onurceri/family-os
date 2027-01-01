@@ -189,7 +189,7 @@
 	"voice_unavailable": "Das Mikrofon ist nicht verfügbar. Erlaube den Zugriff im Browser oder hänge eine Sprachnotiz als Datei an.",
 	"quiet_waiting_adult_one": "{{count}} Vorschlag wartet auf eine erwachsene Person",
 	"quiet_waiting_adult_other": "{{count}} Vorschläge warten auf eine erwachsene Person",
-	"lead": "Tippe eine Nachricht, füge sie ein oder füge ein Foto, eine PDF oder eine Sprachnotiz hinzu. FamilyOS schlägt daraus Termine, Aufgaben und Einkäufe vor. Erst wenn du zustimmst, wird etwas hinzugefügt.",
+	"lead": "Schreiben, einfügen oder ein Foto hinzufügen. Nichts wird übernommen, bevor du Ja sagst.",
 	"way_phone_line": "Wähle bei einer Nachricht, einem Foto oder einem Dokument „Teilen → FamilyOS“.",
 	"way_telegram_line": "Sende es an den Familien-Bot.",
 	"way_telegram_bot": "Sende es an @{{bot}}.",

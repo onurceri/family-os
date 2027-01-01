@@ -189,7 +189,7 @@
 	"voice_unavailable": "The microphone is not available. Allow it in the browser, or attach a voice note as a file.",
 	"quiet_waiting_adult_one": "{{count}} suggestion waiting for an adult",
 	"quiet_waiting_adult_other": "{{count}} suggestions waiting for an adult",
-	"lead": "Type or paste a message, or add a photo, a PDF or a voice note. FamilyOS suggests events, tasks and shopping from it. Nothing is added until you say yes.",
+	"lead": "Type, paste or add a photo. Nothing is added until you say yes.",
 	"way_phone_line": "Share → FamilyOS on a message, photo or document.",
 	"way_telegram_line": "Send it to the family bot.",
 	"way_telegram_bot": "Send it to @{{bot}}.",
