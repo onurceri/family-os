@@ -2211,6 +2211,33 @@
 												"type": "string"
 											}
 										},
+										"layout": {
+											"type": [
+												"object",
+												"null"
+											],
+											"properties": {
+												"columns": {
+													"type": "array",
+													"items": {
+														"type": "array",
+														"items": {
+															"type": "string",
+															"pattern": "^[a-z][a-zA-Z0-9._-]{0,79}$"
+														},
+														"maxItems": 100
+													}
+												},
+												"phone": {
+													"type": "array",
+													"items": {
+														"type": "string",
+														"pattern": "^[a-z][a-zA-Z0-9._-]{0,79}$"
+													},
+													"maxItems": 100
+												}
+											}
+										},
 										"rotation": {
 											"type": [
 												"object",
@@ -2294,6 +2321,7 @@
 										"theme",
 										"style",
 										"hidden",
+										"layout",
 										"rotation",
 										"textSize",
 										"sleep"
@@ -27010,6 +27038,87 @@
 												"type": "string"
 											}
 										},
+										"layout": {
+											"type": [
+												"object",
+												"null"
+											],
+											"properties": {
+												"columns": {
+													"type": "array",
+													"items": {
+														"type": "array",
+														"items": {
+															"type": "string",
+															"pattern": "^[a-z][a-zA-Z0-9._-]{0,79}$"
+														},
+														"maxItems": 100
+													}
+												},
+												"phone": {
+													"type": "array",
+													"items": {
+														"type": "string",
+														"pattern": "^[a-z][a-zA-Z0-9._-]{0,79}$"
+													},
+													"maxItems": 100
+												}
+											}
+										},
+										"familyLayout": {
+											"type": [
+												"object",
+												"null"
+											],
+											"properties": {
+												"columns": {
+													"type": "array",
+													"items": {
+														"type": "array",
+														"items": {
+															"type": "string",
+															"pattern": "^[a-z][a-zA-Z0-9._-]{0,79}$"
+														},
+														"maxItems": 100
+													}
+												},
+												"phone": {
+													"type": "array",
+													"items": {
+														"type": "string",
+														"pattern": "^[a-z][a-zA-Z0-9._-]{0,79}$"
+													},
+													"maxItems": 100
+												}
+											}
+										},
+										"myLayout": {
+											"type": [
+												"object",
+												"null"
+											],
+											"properties": {
+												"columns": {
+													"type": "array",
+													"items": {
+														"type": "array",
+														"items": {
+															"type": "string",
+															"pattern": "^[a-z][a-zA-Z0-9._-]{0,79}$"
+														},
+														"maxItems": 100
+													}
+												},
+												"phone": {
+													"type": "array",
+													"items": {
+														"type": "string",
+														"pattern": "^[a-z][a-zA-Z0-9._-]{0,79}$"
+													},
+													"maxItems": 100
+												}
+											}
+										},
 										"textSize": {
 											"type": "string",
 											"enum": [
@@ -27031,6 +27140,9 @@
 										"hidden",
 										"familyHidden",
 										"myHidden",
+										"layout",
+										"familyLayout",
+										"myLayout",
 										"textSize"
 									]
 								}
@@ -28137,6 +28249,288 @@
 										"type": "array",
 										"items": {
 											"type": "string"
+										}
+									}
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"error": {
+											"type": "object",
+											"properties": {
+												"code": {
+													"type": "string"
+												},
+												"message": {
+													"type": "string"
+												},
+												"details": {}
+											},
+											"required": [
+												"code",
+												"message"
+											]
+										}
+									},
+									"required": [
+										"error"
+									]
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Not signed in",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"error": {
+											"type": "object",
+											"properties": {
+												"code": {
+													"type": "string"
+												},
+												"message": {
+													"type": "string"
+												},
+												"details": {}
+											},
+											"required": [
+												"code",
+												"message"
+											]
+										}
+									},
+									"required": [
+										"error"
+									]
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Not allowed",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"error": {
+											"type": "object",
+											"properties": {
+												"code": {
+													"type": "string"
+												},
+												"message": {
+													"type": "string"
+												},
+												"details": {},
+												"reason": {
+													"type": "string",
+													"enum": [
+														"capability",
+														"approval",
+														"display",
+														"sign_in",
+														"ai",
+														"critical",
+														"area"
+													]
+												},
+												"capability": {
+													"type": "string"
+												}
+											},
+											"required": [
+												"code",
+												"message"
+											]
+										}
+									},
+									"required": [
+										"error"
+									]
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"error": {
+											"type": "object",
+											"properties": {
+												"code": {
+													"type": "string"
+												},
+												"message": {
+													"type": "string"
+												},
+												"details": {}
+											},
+											"required": [
+												"code",
+												"message"
+											]
+										}
+									},
+									"required": [
+										"error"
+									]
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "Conflict",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"error": {
+											"type": "object",
+											"properties": {
+												"code": {
+													"type": "string"
+												},
+												"message": {
+													"type": "string"
+												},
+												"details": {}
+											},
+											"required": [
+												"code",
+												"message"
+											]
+										}
+									},
+									"required": [
+										"error"
+									]
+								}
+							}
+						}
+					},
+					"422": {
+						"description": "The Idempotency-Key was used for a different action",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"error": {
+											"type": "object",
+											"properties": {
+												"code": {
+													"type": "string"
+												},
+												"message": {
+													"type": "string"
+												},
+												"details": {}
+											},
+											"required": [
+												"code",
+												"message"
+											]
+										}
+									},
+									"required": [
+										"error"
+									]
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Limit reached",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"error": {
+											"type": "object",
+											"properties": {
+												"code": {
+													"type": "string"
+												},
+												"message": {
+													"type": "string"
+												},
+												"details": {}
+											},
+											"required": [
+												"code",
+												"message"
+											]
+										}
+									},
+									"required": [
+										"error"
+									]
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/v1/core/today/displays/layouts": {
+			"get": {
+				"operationId": "core.listDisplayTodayLayouts",
+				"summary": "How each display's Today is arranged; missing follows the family",
+				"tags": [
+					"core"
+				],
+				"security": [
+					{
+						"session": []
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "How each display's Today is arranged; missing follows the family",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"additionalProperties": {
+										"type": "object",
+										"properties": {
+											"columns": {
+												"type": "array",
+												"items": {
+													"type": "array",
+													"items": {
+														"type": "string",
+														"pattern": "^[a-z][a-zA-Z0-9._-]{0,79}$"
+													},
+													"maxItems": 100
+												}
+											},
+											"phone": {
+												"type": "array",
+												"items": {
+													"type": "string",
+													"pattern": "^[a-z][a-zA-Z0-9._-]{0,79}$"
+												},
+												"maxItems": 100
+											}
 										}
 									}
 								}
@@ -47778,6 +48172,1325 @@
 													"required": [
 														"deviceId",
 														"hidden"
+													]
+												}
+											},
+											"required": [
+												"status",
+												"output"
+											]
+										},
+										{
+											"type": "object",
+											"properties": {
+												"status": {
+													"type": "string",
+													"enum": [
+														"drafted"
+													]
+												},
+												"draftId": {
+													"type": "string"
+												}
+											},
+											"required": [
+												"status",
+												"draftId"
+											]
+										}
+									]
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"error": {
+											"type": "object",
+											"properties": {
+												"code": {
+													"type": "string"
+												},
+												"message": {
+													"type": "string"
+												},
+												"details": {}
+											},
+											"required": [
+												"code",
+												"message"
+											]
+										}
+									},
+									"required": [
+										"error"
+									]
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Not signed in",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"error": {
+											"type": "object",
+											"properties": {
+												"code": {
+													"type": "string"
+												},
+												"message": {
+													"type": "string"
+												},
+												"details": {}
+											},
+											"required": [
+												"code",
+												"message"
+											]
+										}
+									},
+									"required": [
+										"error"
+									]
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Not allowed",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"error": {
+											"type": "object",
+											"properties": {
+												"code": {
+													"type": "string"
+												},
+												"message": {
+													"type": "string"
+												},
+												"details": {},
+												"reason": {
+													"type": "string",
+													"enum": [
+														"capability",
+														"approval",
+														"display",
+														"sign_in",
+														"ai",
+														"critical",
+														"area"
+													]
+												},
+												"capability": {
+													"type": "string"
+												}
+											},
+											"required": [
+												"code",
+												"message"
+											]
+										}
+									},
+									"required": [
+										"error"
+									]
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"error": {
+											"type": "object",
+											"properties": {
+												"code": {
+													"type": "string"
+												},
+												"message": {
+													"type": "string"
+												},
+												"details": {}
+											},
+											"required": [
+												"code",
+												"message"
+											]
+										}
+									},
+									"required": [
+										"error"
+									]
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "Conflict",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"error": {
+											"type": "object",
+											"properties": {
+												"code": {
+													"type": "string"
+												},
+												"message": {
+													"type": "string"
+												},
+												"details": {}
+											},
+											"required": [
+												"code",
+												"message"
+											]
+										}
+									},
+									"required": [
+										"error"
+									]
+								}
+							}
+						}
+					},
+					"412": {
+						"description": "Changed since the version in `If-Match`; nothing was changed",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"error": {
+											"type": "object",
+											"properties": {
+												"code": {
+													"type": "string"
+												},
+												"message": {
+													"type": "string"
+												},
+												"details": {}
+											},
+											"required": [
+												"code",
+												"message"
+											]
+										}
+									},
+									"required": [
+										"error"
+									]
+								}
+							}
+						}
+					},
+					"422": {
+						"description": "The Idempotency-Key was used for a different action",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"error": {
+											"type": "object",
+											"properties": {
+												"code": {
+													"type": "string"
+												},
+												"message": {
+													"type": "string"
+												},
+												"details": {}
+											},
+											"required": [
+												"code",
+												"message"
+											]
+										}
+									},
+									"required": [
+										"error"
+									]
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Limit reached",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"error": {
+											"type": "object",
+											"properties": {
+												"code": {
+													"type": "string"
+												},
+												"message": {
+													"type": "string"
+												},
+												"details": {}
+											},
+											"required": [
+												"code",
+												"message"
+											]
+										}
+									},
+									"required": [
+										"error"
+									]
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/v1/actions/core.setFamilyTodayLayout": {
+			"post": {
+				"operationId": "core.setFamilyTodayLayout",
+				"summary": "Arrange the family's Today",
+				"tags": [
+					"actions",
+					"core"
+				],
+				"security": [
+					{
+						"session": []
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "string",
+							"pattern": "^[A-Za-z0-9_-]{1,100}$",
+							"description": "Makes the call safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same action returns the first result without running it again (response header `Idempotent-Replayed: true`); for another action it is refused with 422. Keys are kept 7 days."
+						},
+						"required": false,
+						"description": "Makes the call safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same action returns the first result without running it again (response header `Idempotent-Replayed: true`); for another action it is refused with 422. Keys are kept 7 days.",
+						"name": "idempotency-key",
+						"in": "header"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"pattern": "^\\s*(?:W\\/)?\"?v?(\\d+)\"?\\s*$",
+							"description": "The `version` of the thing as the caller read it. When someone changed it since, nothing changes and the answer is 412 with the current `version`; an action that cannot check it answers 400."
+						},
+						"required": false,
+						"description": "The `version` of the thing as the caller read it. When someone changed it since, nothing changes and the answer is 412 with the current `version`; an action that cannot check it answers 400.",
+						"name": "if-match",
+						"in": "header"
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"layout": {
+										"type": [
+											"object",
+											"null"
+										],
+										"properties": {
+											"columns": {
+												"type": "array",
+												"items": {
+													"type": "array",
+													"items": {
+														"type": "string",
+														"pattern": "^[a-z][a-zA-Z0-9._-]{0,79}$"
+													},
+													"maxItems": 100
+												}
+											},
+											"phone": {
+												"type": "array",
+												"items": {
+													"type": "string",
+													"pattern": "^[a-z][a-zA-Z0-9._-]{0,79}$"
+												},
+												"maxItems": 100
+											}
+										}
+									}
+								},
+								"required": [
+									"layout"
+								]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "Applied, or stored as a draft for approval",
+						"content": {
+							"application/json": {
+								"schema": {
+									"oneOf": [
+										{
+											"type": "object",
+											"properties": {
+												"status": {
+													"type": "string",
+													"enum": [
+														"applied"
+													]
+												},
+												"output": {
+													"type": "object",
+													"properties": {
+														"layout": {
+															"type": [
+																"object",
+																"null"
+															],
+															"properties": {
+																"columns": {
+																	"type": "array",
+																	"items": {
+																		"type": "array",
+																		"items": {
+																			"type": "string",
+																			"pattern": "^[a-z][a-zA-Z0-9._-]{0,79}$"
+																		},
+																		"maxItems": 100
+																	}
+																},
+																"phone": {
+																	"type": "array",
+																	"items": {
+																		"type": "string",
+																		"pattern": "^[a-z][a-zA-Z0-9._-]{0,79}$"
+																	},
+																	"maxItems": 100
+																}
+															}
+														}
+													},
+													"required": [
+														"layout"
+													]
+												}
+											},
+											"required": [
+												"status",
+												"output"
+											]
+										},
+										{
+											"type": "object",
+											"properties": {
+												"status": {
+													"type": "string",
+													"enum": [
+														"drafted"
+													]
+												},
+												"draftId": {
+													"type": "string"
+												}
+											},
+											"required": [
+												"status",
+												"draftId"
+											]
+										}
+									]
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"error": {
+											"type": "object",
+											"properties": {
+												"code": {
+													"type": "string"
+												},
+												"message": {
+													"type": "string"
+												},
+												"details": {}
+											},
+											"required": [
+												"code",
+												"message"
+											]
+										}
+									},
+									"required": [
+										"error"
+									]
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Not signed in",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"error": {
+											"type": "object",
+											"properties": {
+												"code": {
+													"type": "string"
+												},
+												"message": {
+													"type": "string"
+												},
+												"details": {}
+											},
+											"required": [
+												"code",
+												"message"
+											]
+										}
+									},
+									"required": [
+										"error"
+									]
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Not allowed",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"error": {
+											"type": "object",
+											"properties": {
+												"code": {
+													"type": "string"
+												},
+												"message": {
+													"type": "string"
+												},
+												"details": {},
+												"reason": {
+													"type": "string",
+													"enum": [
+														"capability",
+														"approval",
+														"display",
+														"sign_in",
+														"ai",
+														"critical",
+														"area"
+													]
+												},
+												"capability": {
+													"type": "string"
+												}
+											},
+											"required": [
+												"code",
+												"message"
+											]
+										}
+									},
+									"required": [
+										"error"
+									]
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"error": {
+											"type": "object",
+											"properties": {
+												"code": {
+													"type": "string"
+												},
+												"message": {
+													"type": "string"
+												},
+												"details": {}
+											},
+											"required": [
+												"code",
+												"message"
+											]
+										}
+									},
+									"required": [
+										"error"
+									]
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "Conflict",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"error": {
+											"type": "object",
+											"properties": {
+												"code": {
+													"type": "string"
+												},
+												"message": {
+													"type": "string"
+												},
+												"details": {}
+											},
+											"required": [
+												"code",
+												"message"
+											]
+										}
+									},
+									"required": [
+										"error"
+									]
+								}
+							}
+						}
+					},
+					"412": {
+						"description": "Changed since the version in `If-Match`; nothing was changed",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"error": {
+											"type": "object",
+											"properties": {
+												"code": {
+													"type": "string"
+												},
+												"message": {
+													"type": "string"
+												},
+												"details": {}
+											},
+											"required": [
+												"code",
+												"message"
+											]
+										}
+									},
+									"required": [
+										"error"
+									]
+								}
+							}
+						}
+					},
+					"422": {
+						"description": "The Idempotency-Key was used for a different action",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"error": {
+											"type": "object",
+											"properties": {
+												"code": {
+													"type": "string"
+												},
+												"message": {
+													"type": "string"
+												},
+												"details": {}
+											},
+											"required": [
+												"code",
+												"message"
+											]
+										}
+									},
+									"required": [
+										"error"
+									]
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Limit reached",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"error": {
+											"type": "object",
+											"properties": {
+												"code": {
+													"type": "string"
+												},
+												"message": {
+													"type": "string"
+												},
+												"details": {}
+											},
+											"required": [
+												"code",
+												"message"
+											]
+										}
+									},
+									"required": [
+										"error"
+									]
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/v1/actions/core.setMyTodayLayout": {
+			"post": {
+				"operationId": "core.setMyTodayLayout",
+				"summary": "Arrange my own Today",
+				"tags": [
+					"actions",
+					"core"
+				],
+				"security": [
+					{
+						"session": []
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "string",
+							"pattern": "^[A-Za-z0-9_-]{1,100}$",
+							"description": "Makes the call safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same action returns the first result without running it again (response header `Idempotent-Replayed: true`); for another action it is refused with 422. Keys are kept 7 days."
+						},
+						"required": false,
+						"description": "Makes the call safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same action returns the first result without running it again (response header `Idempotent-Replayed: true`); for another action it is refused with 422. Keys are kept 7 days.",
+						"name": "idempotency-key",
+						"in": "header"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"pattern": "^\\s*(?:W\\/)?\"?v?(\\d+)\"?\\s*$",
+							"description": "The `version` of the thing as the caller read it. When someone changed it since, nothing changes and the answer is 412 with the current `version`; an action that cannot check it answers 400."
+						},
+						"required": false,
+						"description": "The `version` of the thing as the caller read it. When someone changed it since, nothing changes and the answer is 412 with the current `version`; an action that cannot check it answers 400.",
+						"name": "if-match",
+						"in": "header"
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"layout": {
+										"type": [
+											"object",
+											"null"
+										],
+										"properties": {
+											"columns": {
+												"type": "array",
+												"items": {
+													"type": "array",
+													"items": {
+														"type": "string",
+														"pattern": "^[a-z][a-zA-Z0-9._-]{0,79}$"
+													},
+													"maxItems": 100
+												}
+											},
+											"phone": {
+												"type": "array",
+												"items": {
+													"type": "string",
+													"pattern": "^[a-z][a-zA-Z0-9._-]{0,79}$"
+												},
+												"maxItems": 100
+											}
+										}
+									}
+								},
+								"required": [
+									"layout"
+								]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "Applied, or stored as a draft for approval",
+						"content": {
+							"application/json": {
+								"schema": {
+									"oneOf": [
+										{
+											"type": "object",
+											"properties": {
+												"status": {
+													"type": "string",
+													"enum": [
+														"applied"
+													]
+												},
+												"output": {
+													"type": "object",
+													"properties": {
+														"layout": {
+															"type": [
+																"object",
+																"null"
+															],
+															"properties": {
+																"columns": {
+																	"type": "array",
+																	"items": {
+																		"type": "array",
+																		"items": {
+																			"type": "string",
+																			"pattern": "^[a-z][a-zA-Z0-9._-]{0,79}$"
+																		},
+																		"maxItems": 100
+																	}
+																},
+																"phone": {
+																	"type": "array",
+																	"items": {
+																		"type": "string",
+																		"pattern": "^[a-z][a-zA-Z0-9._-]{0,79}$"
+																	},
+																	"maxItems": 100
+																}
+															}
+														},
+														"before": {
+															"type": "object",
+															"properties": {
+																"layout": {
+																	"type": [
+																		"object",
+																		"null"
+																	],
+																	"properties": {
+																		"columns": {
+																			"type": "array",
+																			"items": {
+																				"type": "array",
+																				"items": {
+																					"type": "string",
+																					"pattern": "^[a-z][a-zA-Z0-9._-]{0,79}$"
+																				},
+																				"maxItems": 100
+																			}
+																		},
+																		"phone": {
+																			"type": "array",
+																			"items": {
+																				"type": "string",
+																				"pattern": "^[a-z][a-zA-Z0-9._-]{0,79}$"
+																			},
+																			"maxItems": 100
+																		}
+																	}
+																}
+															},
+															"required": [
+																"layout"
+															]
+														}
+													},
+													"required": [
+														"layout"
+													]
+												}
+											},
+											"required": [
+												"status",
+												"output"
+											]
+										},
+										{
+											"type": "object",
+											"properties": {
+												"status": {
+													"type": "string",
+													"enum": [
+														"drafted"
+													]
+												},
+												"draftId": {
+													"type": "string"
+												}
+											},
+											"required": [
+												"status",
+												"draftId"
+											]
+										}
+									]
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"error": {
+											"type": "object",
+											"properties": {
+												"code": {
+													"type": "string"
+												},
+												"message": {
+													"type": "string"
+												},
+												"details": {}
+											},
+											"required": [
+												"code",
+												"message"
+											]
+										}
+									},
+									"required": [
+										"error"
+									]
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Not signed in",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"error": {
+											"type": "object",
+											"properties": {
+												"code": {
+													"type": "string"
+												},
+												"message": {
+													"type": "string"
+												},
+												"details": {}
+											},
+											"required": [
+												"code",
+												"message"
+											]
+										}
+									},
+									"required": [
+										"error"
+									]
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Not allowed",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"error": {
+											"type": "object",
+											"properties": {
+												"code": {
+													"type": "string"
+												},
+												"message": {
+													"type": "string"
+												},
+												"details": {},
+												"reason": {
+													"type": "string",
+													"enum": [
+														"capability",
+														"approval",
+														"display",
+														"sign_in",
+														"ai",
+														"critical",
+														"area"
+													]
+												},
+												"capability": {
+													"type": "string"
+												}
+											},
+											"required": [
+												"code",
+												"message"
+											]
+										}
+									},
+									"required": [
+										"error"
+									]
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"error": {
+											"type": "object",
+											"properties": {
+												"code": {
+													"type": "string"
+												},
+												"message": {
+													"type": "string"
+												},
+												"details": {}
+											},
+											"required": [
+												"code",
+												"message"
+											]
+										}
+									},
+									"required": [
+										"error"
+									]
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "Conflict",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"error": {
+											"type": "object",
+											"properties": {
+												"code": {
+													"type": "string"
+												},
+												"message": {
+													"type": "string"
+												},
+												"details": {}
+											},
+											"required": [
+												"code",
+												"message"
+											]
+										}
+									},
+									"required": [
+										"error"
+									]
+								}
+							}
+						}
+					},
+					"412": {
+						"description": "Changed since the version in `If-Match`; nothing was changed",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"error": {
+											"type": "object",
+											"properties": {
+												"code": {
+													"type": "string"
+												},
+												"message": {
+													"type": "string"
+												},
+												"details": {}
+											},
+											"required": [
+												"code",
+												"message"
+											]
+										}
+									},
+									"required": [
+										"error"
+									]
+								}
+							}
+						}
+					},
+					"422": {
+						"description": "The Idempotency-Key was used for a different action",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"error": {
+											"type": "object",
+											"properties": {
+												"code": {
+													"type": "string"
+												},
+												"message": {
+													"type": "string"
+												},
+												"details": {}
+											},
+											"required": [
+												"code",
+												"message"
+											]
+										}
+									},
+									"required": [
+										"error"
+									]
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Limit reached",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"error": {
+											"type": "object",
+											"properties": {
+												"code": {
+													"type": "string"
+												},
+												"message": {
+													"type": "string"
+												},
+												"details": {}
+											},
+											"required": [
+												"code",
+												"message"
+											]
+										}
+									},
+									"required": [
+										"error"
+									]
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/v1/actions/core.setDisplayTodayLayout": {
+			"post": {
+				"operationId": "core.setDisplayTodayLayout",
+				"summary": "Arrange a display's Today",
+				"tags": [
+					"actions",
+					"core"
+				],
+				"security": [
+					{
+						"session": []
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "string",
+							"pattern": "^[A-Za-z0-9_-]{1,100}$",
+							"description": "Makes the call safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same action returns the first result without running it again (response header `Idempotent-Replayed: true`); for another action it is refused with 422. Keys are kept 7 days."
+						},
+						"required": false,
+						"description": "Makes the call safe to repeat (1-100 characters: letters, digits, `_`, `-`). The same key for the same action returns the first result without running it again (response header `Idempotent-Replayed: true`); for another action it is refused with 422. Keys are kept 7 days.",
+						"name": "idempotency-key",
+						"in": "header"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"pattern": "^\\s*(?:W\\/)?\"?v?(\\d+)\"?\\s*$",
+							"description": "The `version` of the thing as the caller read it. When someone changed it since, nothing changes and the answer is 412 with the current `version`; an action that cannot check it answers 400."
+						},
+						"required": false,
+						"description": "The `version` of the thing as the caller read it. When someone changed it since, nothing changes and the answer is 412 with the current `version`; an action that cannot check it answers 400.",
+						"name": "if-match",
+						"in": "header"
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"deviceId": {
+										"type": "string",
+										"maxLength": 80
+									},
+									"layout": {
+										"type": [
+											"object",
+											"null"
+										],
+										"properties": {
+											"columns": {
+												"type": "array",
+												"items": {
+													"type": "array",
+													"items": {
+														"type": "string",
+														"pattern": "^[a-z][a-zA-Z0-9._-]{0,79}$"
+													},
+													"maxItems": 100
+												}
+											},
+											"phone": {
+												"type": "array",
+												"items": {
+													"type": "string",
+													"pattern": "^[a-z][a-zA-Z0-9._-]{0,79}$"
+												},
+												"maxItems": 100
+											}
+										}
+									}
+								},
+								"required": [
+									"deviceId",
+									"layout"
+								]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "Applied, or stored as a draft for approval",
+						"content": {
+							"application/json": {
+								"schema": {
+									"oneOf": [
+										{
+											"type": "object",
+											"properties": {
+												"status": {
+													"type": "string",
+													"enum": [
+														"applied"
+													]
+												},
+												"output": {
+													"type": "object",
+													"properties": {
+														"deviceId": {
+															"type": "string"
+														},
+														"layout": {
+															"type": [
+																"object",
+																"null"
+															],
+															"properties": {
+																"columns": {
+																	"type": "array",
+																	"items": {
+																		"type": "array",
+																		"items": {
+																			"type": "string",
+																			"pattern": "^[a-z][a-zA-Z0-9._-]{0,79}$"
+																		},
+																		"maxItems": 100
+																	}
+																},
+																"phone": {
+																	"type": "array",
+																	"items": {
+																		"type": "string",
+																		"pattern": "^[a-z][a-zA-Z0-9._-]{0,79}$"
+																	},
+																	"maxItems": 100
+																}
+															}
+														}
+													},
+													"required": [
+														"deviceId",
+														"layout"
 													]
 												}
 											},

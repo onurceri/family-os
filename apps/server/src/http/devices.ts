@@ -9,6 +9,7 @@ import {
 	STYLE_IDS,
 	sleepOf,
 	TEXT_SIZES,
+	TodayLayoutSchema,
 	toDevice,
 } from '@famos/core';
 import { FamosError, personPresent, systemActor, type TrustedDevice } from '@famos/sdk';
@@ -338,6 +339,8 @@ function mountDisplayRoutes(
 						style: z.enum(STYLE_IDS),
 						/** The blocks this display's Today hides: its own choice, else the family's. */
 						hidden: z.array(z.string()),
+						/** Where its blocks stand: its own arrangement, else the family's; null is the style's. */
+						layout: TodayLayoutSchema.nullable(),
 						/** The pages this display shows between Today's turns; null shows only Today. */
 						rotation: RotationSchema.nullable(),
 						/** This display's text size, chosen in Settings (Theme, Displays). */
@@ -382,6 +385,7 @@ function mountDisplayRoutes(
 				theme: look.theme,
 				style: look.style,
 				hidden: look.hidden,
+				layout: look.layout,
 				textSize: look.textSize,
 				sleep: await sleepOf(kernel.ctx.db, actor.deviceId),
 				rotation: await kernel.themes.rotationOf(kernel.ctx.db, actor.deviceId),

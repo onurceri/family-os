@@ -17,6 +17,7 @@
 		TodayRow,
 		TodaySection,
 	} from '@famos/ui/famos';
+	import { LayoutDashboard, X } from '@lucide/svelte';
 	import Slot from '@famos/ui/slot';
 	import { groupOf } from '@famos/ui/timeline';
 	import type { TimelineItem } from '@famos/ui/slots';
@@ -25,7 +26,16 @@
 	import FirstSteps from '#lib/FirstSteps.svelte';
 	import { t } from '#lib/i18n.svelte.js';
 	import SearchBox from '#lib/SearchBox.svelte';
+	import { Arrange } from './arrange.svelte.js';
+	import ArrangeGrip from './ArrangeGrip.svelte';
+	import ArrangeList from './ArrangeList.svelte';
+	import { blockOfCard } from './blocks.js';
 	import { byTightness, type CompositionProps, type FitDrop, endedFirst } from './display-fit.js';
+	import { keepColumns, resolveColumns } from './layout.js';
+	import { still } from './still.js';
+	import type { Card } from './today-data.svelte.js';
+	import { sayMove, unitName } from './unit-name.js';
+	import { blockCards, broadsheetUnits, movableUnits, phoneOrder } from './units.js';
 
 	/**
 	 * Broadsheet: Today in three voices on three
@@ -44,6 +54,10 @@
 	 * the status list and the rings (plain components) and the tasks (a card, which keeps its
 	 * last report while it moves).
 	 *
+	 * Where each thing stands is the style's own (`units.ts`) until someone arranges it: then the
+	 * columns, and the phone's order, are theirs. While arranging (`edit`) every unit has a grip
+	 * and a ✕, its content is inert, and below 1024 px a list takes the page's place.
+	 *
 	 * In family mode (a display) there is no person: no sentence, no Needs you, no toggle, no
 	 * search and no links; `status` (the display's pills) takes the bell's place in the head. With
 	 * names off the day is one column of everything.
@@ -55,7 +69,7 @@
 	 * family's column instead. On a tablet held upright (640 to 1023 px) a display keeps the
 	 * columns per person and pairs the smaller blocks.
 	 */
-	let { data, status, fit, band }: CompositionProps = $props();
+	let { data, status, fit, edit, band }: CompositionProps = $props();
 
 	const wide = new MediaQuery('(min-width: 1024px)', false);
 	const upright = new MediaQuery('(min-width: 640px)', false);
@@ -139,7 +153,296 @@
 		{ value: 'family', label: words.nextUp.family },
 		{ value: 'me', label: words.nextUp.me },
 	]);
+
+	/* ───────────── where things stand ───────────── */
+
+	const editing = $derived(edit?.editing ?? false);
+	/** Arranging the columns in place (wide), or as one list (narrow). */
+	const boarded = $derived(editing && wide.current);
+	const listed = $derived(editing && !wide.current);
+	const units = $derived(broadsheetUnits(data, threeCols));
+	const movable = $derived(new Set(movableUnits(data, units).map((u) => u.id)));
+	const resolved = $derived(resolveColumns(data.layout?.columns, units));
+	const order = $derived(phoneOrder(units, data.layout, data.familyMode));
+	const unitOf = (id: string) => units.find((u) => u.id === id);
+	const nameOf = (id: string) => {
+		const unit = unitOf(id);
+		return unit ? unitName(data, unit) : id;
+	};
+
+	let root = $state<HTMLElement>();
+	const arrange = new Arrange({
+		columns: () => resolved.map((ids) => ids.filter((id) => movable.has(id))),
+		save: (columns) => void edit?.arrange({ columns: keepColumns(data.layout?.columns, columns) }),
+		name: nameOf,
+		root: () => root,
+		say: (what, id, place) => sayMove(nameOf(id), what, place, 3),
+	});
+	const shownColumns = $derived(boarded ? arrange.columns : resolved);
+
+	/** A unit's place in a phone's one column. */
+	function o(id: string): number {
+		const own = unitOf(id)?.o ?? 50;
+		if (!order) return own;
+		const at = order.indexOf(id);
+		if (at >= 0) return at * 2 + 10;
+		// What is not dragged: the first steps stay after Needs you, the rest at the end.
+		return id === 'steps' ? order.indexOf('needs') * 2 + 11 : 1000 + own;
+	}
+	/** The weather stands beside the clock on a phone only when it comes right after it. */
+	const paired = $derived(!order || order[order.indexOf('clock') + 1] === 'weather');
+
+	const cardsOf = (id: string) => blockCards(data).filter((c) => blockOfCard(c) === id);
+	const cardProps = (c: Card) =>
+		data.glanceCards.includes(c)
+			? data.propsFor(c, 'wide', 'glance')
+			: data.propsFor(c, data.dayCards.includes(c) ? 'wide' : rowSize);
+
+	/** Whether a unit has anything to put on the page now (without it, no element). */
+	function present(id: string): boolean {
+		switch (id) {
+			case 'photo':
+				return Boolean(data.photoOfTheDay);
+			case 'steps':
+				return data.showSteps;
+			case 'next':
+				return (
+					data.shows('next') &&
+					Boolean(data.hero || data.nothingForMe || data.showEvening || data.quietDay)
+				);
+			case 'day':
+				return showDay;
+			case 'family':
+				return data.members.length > 0 && data.shows('family') && (wide.current || data.hasNotes);
+			case 'nextDays':
+				return data.showNext;
+			case 'done':
+				return Boolean(data.doneLine);
+			case 'search':
+				return !data.familyMode;
+			case 'capture':
+				return data.showCapture;
+			case 'quiet':
+				return Boolean(data.quiet);
+			case 'foot':
+				return data.footCards.length > 0;
+			case data.mealsBlock?.id:
+				return data.meals.length > 0 || cardsOf(id).length > 0;
+			case data.countsBlock:
+				return data.rings.length > 0 || cardsOf(id).length > 0;
+			default:
+				return true;
+		}
+	}
+
+	/** The element a unit stands in. */
+	function frame(id: string) {
+		const blk = (rest = '') => ({ tag: 'div', class: rest ? `blk ${rest}` : 'blk' });
+		const section = (rest = '') => ({ ...blk(rest), tag: 'section' });
+		switch (id) {
+			case 'clock':
+				return { tag: 'header', class: 'head' };
+			case 'weather':
+				return blk('weather empty:hidden');
+			case 'photo':
+				return { ...blk('photo'), drop: 'photo' as const };
+			case 'next':
+				return data.hero
+					? blk('hero')
+					: data.nothingForMe
+						? { ...blk('none-for-me'), testid: 'next-up-none' }
+						: {
+								...section('serif-note'),
+								testid: data.showEvening ? 'evening' : 'quiet-day',
+							};
+			case 'day':
+				return blk('dayblk');
+			case 'needs':
+				return {
+					...section(data.needsTotal === 0 && !boarded ? 'hidden' : ''),
+					labelledby: 'needs-title',
+					testid: 'needs-you',
+				};
+			case 'ahead':
+				return {
+					...section(data.aheadTotal === 0 && !boarded ? 'hidden' : ''),
+					labelledby: 'ahead-title',
+					drop: 'extras' as const,
+				};
+			case 'family':
+				return { ...blk(), drop: 'family' as const };
+			case 'nextDays':
+				return { ...blk(), drop: 'extras' as const };
+			case 'search':
+				return blk('search');
+			case 'capture':
+				return blk('max-md:hidden');
+			case 'foot':
+				return { ...blk('foot'), testid: 'today-foot' };
+			case 'steps':
+			case 'done':
+			case 'quiet':
+				return blk();
+			case data.mealsBlock?.id:
+				return { ...blk(), drop: 'extras' as const };
+			case data.countsBlock:
+				return { ...blk('chores empty:hidden'), drop: 'chores' as const };
+			default:
+				return cardsOf(id).some((c) => data.glanceCards.includes(c))
+					? { ...blk('empty:hidden'), drop: 'extras' as const }
+					: blk('empty:hidden');
+		}
+	}
 </script>
+
+{#snippet head()}
+	<div class="clockrow">
+		{#if data.shows('clock')}
+			<div class="time" style:--clock-em={clockEm}>
+				<Clock now={data.now} format={data.format} />
+				<DateLine now={data.now} format={data.format} heading />
+			</div>
+		{/if}
+		{#if status}
+			<div class="status" data-testid="display-status">{@render status()}</div>
+		{:else}
+			<div class="bell empty:hidden md:hidden">
+				{#if edit && !editing}
+					<button
+						type="button"
+						class="text-ink-soft hover:bg-idle grid size-11 place-items-center rounded-xl"
+						aria-label={t('edit_today')}
+						onclick={edit.start}
+					>
+						<LayoutDashboard class="size-5" aria-hidden="true" />
+					</button>
+				{/if}
+				<Slot name="today.head" />
+			</div>
+		{/if}
+	</div>
+	{#if !data.familyMode && data.shows('greeting')}
+		<p class="sentence" aria-live="polite" data-testid="day-sentence">
+			{#if data.settled}{#each data.sentence as run}{#if run.bold}<b>{run.text}</b
+						>{:else}{run.text}{/if}{/each}{:else}&nbsp;{/if}
+		</p>
+	{/if}
+{/snippet}
+
+{#snippet next()}
+	{#if !data.shows('next')}
+		<!-- The next thing is hidden here: nothing takes its place. -->
+	{:else if data.hero}
+		<NextUpHero
+			item={data.hero}
+			now={data.now}
+			format={data.format}
+			words={words.nextUp}
+			member={data.heroMember}
+			mode={data.mode}
+			onmode={(mode: NextUpMode) => void data.setMode(mode)}
+			familyMode={data.familyMode}
+		/>
+	{:else if data.nothingForMe}
+		<p class="font-serif">{words.noneForMe}</p>
+		<Segmented
+			options={modes}
+			value={data.mode}
+			label={words.nextUp.toggle}
+			size="sm"
+			onchange={(mode) => void data.setMode(mode as NextUpMode)}
+		/>
+	{:else if data.showEvening}
+		<h2 class="font-serif">{t('home_evening_title')}</h2>
+		<p class="font-serif">{data.eveningText}</p>
+	{:else if data.quietDay}
+		<h2 class="font-serif">{t('home_quiet_title')}</h2>
+		<p class="font-serif">
+			{data.quietText}
+		</p>
+	{/if}
+{/snippet}
+
+{#snippet day()}
+	{#if showDay}
+		<TodayBlock block={data.menuFor('day')}>
+			<TodaySection title={dayTitle} href={data.dayHref} more={t('home_day_link')}>
+				{#if columns}
+					<div class="mcols" data-testid="member-days">
+						{#each data.days.people as person (person.memberId)}
+							{@const m = memberOf(person.memberId)}
+							{#if m}
+								<MemberDay
+									member={m}
+									items={dayOf(person.items, perPerson)}
+									now={data.now}
+									format={data.format}
+									words={personWords(m.displayName)}
+									nextId={data.hero?.id ?? null}
+									meta={choresMeta(m.id)}
+									max={fit ? perPerson : undefined}
+								/>
+							{/if}
+						{/each}
+					</div>
+					{#if data.days.family.length > 0}
+						<!-- What is for everyone runs across, under the people, on their colors. -->
+						<div class="together" data-testid="member-days-together">
+							<div class="colors" aria-hidden="true">
+								{#each data.members as m (m.id)}<i style={colorVars('m', m.color)}></i>{/each}
+							</div>
+							<MemberDay
+								member={anyone}
+								items={dayOf(data.days.family, anyoneMax ?? 3)}
+								now={data.now}
+								format={data.format}
+								words={words.day}
+								nextId={data.hero?.id ?? null}
+								max={anyoneMax}
+								flow
+							/>
+						</div>
+					{/if}
+				{:else}
+					<div class="mstack" data-testid="member-days">
+						{#each busy as person (person.memberId)}
+							{@const m = memberOf(person.memberId)}
+							{#if m}
+								<MemberDay
+									member={m}
+									items={person.items}
+									now={data.now}
+									format={data.format}
+									words={words.day}
+									variant="stack"
+									nextId={data.hero?.id ?? null}
+								/>
+							{/if}
+						{/each}
+						{#if data.days.family.length > 0}
+							<MemberDay
+								member={anyone}
+								items={data.days.family}
+								now={data.now}
+								format={data.format}
+								words={words.day}
+								variant="stack"
+								nextId={data.hero?.id ?? null}
+							/>
+						{/if}
+						{#if free.length > 0}
+							<p class="free font-serif">
+								{data.days.family.length > 0
+									? words.nothingOwn(words.names(free))
+									: words.nothingFor(words.names(free))}
+							</p>
+						{/if}
+					</div>
+				{/if}
+			</TodaySection>
+		</TodayBlock>
+	{/if}
+{/snippet}
 
 {#snippet nextDaysList()}
 	<ol class="nextdays" data-testid="next-days">
@@ -160,405 +463,260 @@
 	</ol>
 {/snippet}
 
-{#snippet glance()}
-	<!-- Phones leave the family's statuses out: the stacked day below already says what each one
-	     does. What it cannot say (where they are) stands in a strip, when there is something. -->
-	{#if data.members.length > 0 && wide.current && data.shows('family')}
-		<div class="blk" class:gone={gone('family')} data-drop="family" style:--o="6">
-			<TodayBlock block={data.menuFor('family')}>
-				<TodaySection title={words.family}>
-					<FamilyList people={data.statuses} label={words.family} />
-				</TodaySection>
-			</TodayBlock>
-		</div>
-	{:else if data.members.length > 0 && data.hasNotes && data.shows('family')}
-		<div class="blk" class:gone={gone('family')} data-drop="family" style:--o="6">
-			<TodayBlock block={data.menuFor('family')}>
-				<TodaySection title={words.family}>
-					<FamilyList people={data.statuses} label={words.family} variant="strip" />
-				</TodaySection>
-			</TodayBlock>
-		</div>
-	{/if}
+{#snippet needs()}
+	<div class="labelrow">
+		<span class="dot" aria-hidden="true"></span>
+		<h2 id="needs-title" class="label">
+			{t('home_needs_title')}<span class="count">{data.needsTotal}</span>
+		</h2>
+		<!-- The link fits what is listed: none for the AI setup row alone. -->
+		{#if share && data.needsCardsTotal > 0}
+			<a href={share.path} class="more">{t('home_needs_link')}</a>
+		{/if}
+		<TodayBlock block={data.menuFor('needs')}><TodayBlockMenu /></TodayBlock>
+	</div>
+	<div class="needs">
+		{#each data.needsCards as c (c.id)}
+			<Slot name="dashboard.card" contributions={[c]} props={data.propsFor(c, 'wide')} />
+		{/each}
+		{#if data.showAiRow}
+			<TodayRow
+				variant="needs"
+				title={t('home_ai_row_title')}
+				meta={t('home_ai_missing_text')}
+				wrap
+				href="/settings/ai"
+			>
+				{#snippet trailing()}
+					<button type="button" class="ghost" onclick={() => data.dismissAi()}
+						>{t('home_ai_row_dismiss')}</button
+					>
+					<a href="/settings/ai" class="soft">{t('home_ai_missing_action')}</a>
+				{/snippet}
+			</TodayRow>
+		{/if}
+	</div>
+{/snippet}
 
-	{#if data.rings.length > 0}
-		<div class="blk chores" class:gone={gone('chores')} data-drop="chores" style:--o="8">
-			<TodayBlock block={data.menuFor(data.countsBlock)}>
-				<TodaySection title={words.choresToday} href={data.countsHref} more={words.chores}>
-					<ChoreRings
-						rings={data.rings}
-						label={words.chores}
-						name={(r) => words.choreRing(r.name, r.done, r.total)}
-					/>
+<!-- Phones leave the family's statuses out: the stacked day below already says what each one
+     does. What it cannot say (where they are) stands in a strip, when there is something. -->
+{#snippet family()}
+	<TodayBlock block={data.menuFor('family')}>
+		<TodaySection title={words.family}>
+			<FamilyList
+				people={data.statuses}
+				label={words.family}
+				variant={wide.current ? 'list' : 'strip'}
+			/>
+		</TodaySection>
+	</TodayBlock>
+{/snippet}
+
+{#snippet cards(id: string)}
+	{#if id === data.countsBlock && data.rings.length > 0}
+		<TodayBlock block={data.menuFor(data.countsBlock)}>
+			<TodaySection title={words.choresToday} href={data.countsHref} more={words.chores}>
+				<ChoreRings
+					rings={data.rings}
+					label={words.chores}
+					name={(r) => words.choreRing(r.name, r.done, r.total)}
+				/>
+			</TodaySection>
+		</TodayBlock>
+	{/if}
+	{#each cardsOf(id) as c (c.id)}
+		<TodayBlock block={data.menuForCard(c)}>
+			<Slot name="dashboard.card" contributions={[c]} props={cardProps(c)} />
+		</TodayBlock>
+	{/each}
+{/snippet}
+
+{#snippet content(id: string)}
+	{#if id === 'clock'}
+		{@render head()}
+	{:else if id === 'weather'}
+		{#each data.atmosphere as c (c.id)}
+			<Slot
+				name="today.atmosphere"
+				contributions={[c]}
+				props={{
+					form: 'block',
+					variant: 'serif',
+					strip: gone('atmosphere') ? 'none' : 'tiles',
+					familyMode: data.familyMode,
+					report: data.atmosphereReporter(c.id),
+				}}
+			/>
+		{/each}
+	{:else if id === 'photo'}
+		{#if data.photoOfTheDay}
+			<PhotoTile
+				src={data.photoOfTheDay.src}
+				label={data.photoOfTheDay.label}
+				height={wide.current ? 150 : 180}
+			/>
+		{/if}
+	{:else if id === 'steps'}
+		<FirstSteps steps={data.steps} onhide={() => data.hideSteps()} />
+	{:else if id === 'next'}
+		{@render next()}
+	{:else if id === 'day'}
+		{@render day()}
+	{:else if id === 'needs'}
+		{@render needs()}
+	{:else if id === 'family'}
+		{#if data.members.length > 0}{@render family()}{/if}
+	{:else if id === 'nextDays'}
+		{#if data.showNext}
+			<TodayBlock block={data.menuFor('nextDays')}>
+				<TodaySection title={t('home_next_title')} href={data.dayHref} more={t('home_next_link')}>
+					{@render nextDaysList()}
 				</TodaySection>
 			</TodayBlock>
+		{/if}
+	{:else if id === 'ahead'}
+		<TodayBlock block={aheadMenu}>
+			<div class="labelrow">
+				<h2 id="ahead-title" class="label">{t('home_ahead_title')}</h2>
+				<TodayBlockMenu />
+			</div>
+		</TodayBlock>
+		<div class="ahead">
+			{#each data.aheadCards as c (c.id)}
+				<TodayBlock block={data.menuForCard(c)}>
+					<Slot name="dashboard.card" contributions={[c]} props={data.propsFor(c, 'wide')} />
+				</TodayBlock>
+			{/each}
 		</div>
+	{:else if id === 'done'}
+		{#if data.doneLine}<QuietLine text={data.doneLine} testid="done-line" />{/if}
+	{:else if id === 'search'}
+		<SearchBox floating />
+	{:else if id === 'capture'}
+		<!-- The capture box is a desktop shortcut (phones have the Quick add tab). -->
+		<TodaySection title={t('home_capture_title')}>
+			<Slot name="today.capture" />
+		</TodaySection>
+	{:else if id === 'quiet'}
+		{#if data.quiet}<QuietLine text={data.quiet} />{/if}
+	{:else if id === 'foot'}
+		{#each data.footCards as c (c.id)}
+			<TodayBlock block={data.menuForCard(c)}>
+				<Slot name="dashboard.card" contributions={[c]} props={data.propsFor(c, 'wide')} />
+			</TodayBlock>
+		{/each}
+	{:else if id === data.mealsBlock?.id}
+		{#if data.meals.length > 0}
+			<TodayBlock block={data.menuFor(id)}>
+				<TodaySection title={words.kitchen}>
+					<ul class="meals">
+						{#each data.meals as meal (meal.id)}
+							<li>
+								<svelte:element
+									this={meal.href ? 'a' : 'span'}
+									href={meal.href || undefined}
+									class="meal">{meal.title}</svelte:element
+								>
+							</li>
+						{/each}
+					</ul>
+				</TodaySection>
+			</TodayBlock>
+		{/if}
+		{@render cards(id)}
+	{:else}
+		{@render cards(id)}
 	{/if}
 {/snippet}
+
+{#snippet unit(id: string)}
+	{@const f = frame(id)}
+	{@const drag = boarded && arrange.drag?.id === id ? arrange.drag : null}
+	<svelte:element
+		this={f.tag}
+		class={f.class}
+		class:gone={'drop' in f && gone(f.drop as FitDrop)}
+		class:dragged={drag}
+		data-drop={'drop' in f ? f.drop : undefined}
+		data-testid={'testid' in f ? f.testid : undefined}
+		aria-labelledby={'labelledby' in f ? f.labelledby : undefined}
+		data-unit={boarded ? id : undefined}
+		style={drag ? `left:${drag.left}px;top:${drag.top}px;width:${drag.width}px` : undefined}
+		style:--o={o(id)}
+		use:still={boarded}
+	>
+		{@render content(id)}
+		{#if boarded}
+			<span class="unit-name" data-tools aria-hidden="true">{nameOf(id)}</span>
+			<div class="tools" data-tools>
+				<ArrangeGrip {arrange} {id} class="bg-primary text-primary-foreground !size-9" />
+				<button
+					type="button"
+					class="border-line bg-surface text-ink hover:bg-idle grid size-9 place-items-center rounded-xl border"
+					aria-label={t('edit_remove', { name: nameOf(id) })}
+					onclick={() => edit?.hide(unitOf(id)?.blocks ?? [id])}
+				>
+					<X class="size-5" aria-hidden="true" />
+				</button>
+			</div>
+		{/if}
+	</svelte:element>
+{/snippet}
+
+{#snippet stack(column: number)}
+	{@const before = boarded ? arrange.slotBefore(column) : null}
+	{#each shownColumns[column] ?? [] as id (id)}
+		{#if before === id}{@render dropSlot()}{/if}
+		{#if boarded || present(id)}{@render unit(id)}{/if}
+	{/each}
+	{#if before === ''}{@render dropSlot()}{/if}
+	<!-- Keeps an emptied column standing, as a place to drop into. -->
+	{#if boarded}<div class="blk floor" aria-hidden="true"><span></span></div>{/if}
+{/snippet}
+
+{#snippet dropSlot()}
+	<div
+		class="blk drop"
+		style:height="{Math.min(arrange.drag?.height ?? 64, 200)}px"
+		aria-hidden="true"
+	>
+		{t('edit_drop_here')}
+	</div>
+{/snippet}
+
+{#if listed && edit}
+	<ArrangeList {data} {edit} {units} {order} />
+{/if}
 
 <div
 	class="bs"
 	class:fm={data.familyMode}
 	class:shift={fit?.shift}
 	class:pending={!shown}
+	class:paired
+	class:editing={boarded}
+	class:away={listed}
+	bind:this={root}
 	aria-busy={!shown}
 	data-testid="today-body"
 	data-settled={shown}
 	data-layout="broadsheet"
 >
-	<!-- ───────────── the atmosphere ───────────── -->
-	<div class="col atm" data-column="atmosphere">
-		<header class="head" style:--o="1">
-			<div class="clockrow">
-				{#if data.shows('clock')}
-					<div class="time" style:--clock-em={clockEm}>
-						<Clock now={data.now} format={data.format} />
-						<DateLine now={data.now} format={data.format} heading />
-					</div>
-				{/if}
-				{#if status}
-					<div class="status" data-testid="display-status">{@render status()}</div>
-				{:else}
-					<div class="bell empty:hidden md:hidden"><Slot name="today.head" /></div>
-				{/if}
-			</div>
-			{#if !data.familyMode && data.shows('greeting')}
-				<p class="sentence" aria-live="polite" data-testid="day-sentence">
-					{#if data.settled}{#each data.sentence as run}{#if run.bold}<b>{run.text}</b
-								>{:else}{run.text}{/if}{/each}{:else}&nbsp;{/if}
-				</p>
-			{/if}
-		</header>
-
-		<div class="blk weather empty:hidden" style:--o="2">
-			{#each data.atmosphere as c (c.id)}
-				<Slot
-					name="today.atmosphere"
-					contributions={[c]}
-					props={{
-						form: 'block',
-						variant: 'serif',
-						strip: gone('atmosphere') ? 'none' : 'tiles',
-						familyMode: data.familyMode,
-						report: data.atmosphereReporter(c.id),
-					}}
-				/>
-			{/each}
-		</div>
-
-		{#if data.photoOfTheDay}
-			<div class="blk photo" class:gone={gone('photo')} data-drop="photo" style:--o="15">
-				<PhotoTile
-					src={data.photoOfTheDay.src}
-					label={data.photoOfTheDay.label}
-					height={wide.current ? 150 : 180}
-				/>
-			</div>
-		{/if}
-
-		{#if threeCols}{@render glance()}{/if}
-
-		<!-- 1024–1279 px and phones keep search on More; a display has none. -->
-		{#if !data.familyMode}
-			<div class="blk search"><SearchBox floating /></div>
-		{/if}
+	<div class="col atm" data-column="atmosphere" data-drop-column="0">
+		{@render stack(0)}
 	</div>
-
-	<!-- ───────────── the day ───────────── -->
-	<div class="col plan" data-column="day">
-		{#if data.showSteps}
-			<div class="blk" style:--o="4">
-				<FirstSteps steps={data.steps} onhide={() => data.hideSteps()} />
-			</div>
-		{/if}
-
-		{#if !data.shows('next')}
-			<!-- The next thing is hidden here: nothing takes its place. -->
-		{:else if data.hero}
-			<div class="blk hero" style:--o="5">
-				<NextUpHero
-					item={data.hero}
-					now={data.now}
-					format={data.format}
-					words={words.nextUp}
-					member={data.heroMember}
-					mode={data.mode}
-					onmode={(mode: NextUpMode) => void data.setMode(mode)}
-					familyMode={data.familyMode}
-				/>
-			</div>
-		{:else if data.nothingForMe}
-			<div class="blk none-for-me" style:--o="5" data-testid="next-up-none">
-				<p class="font-serif">{words.noneForMe}</p>
-				<Segmented
-					options={modes}
-					value={data.mode}
-					label={words.nextUp.toggle}
-					size="sm"
-					onchange={(mode) => void data.setMode(mode as NextUpMode)}
-				/>
-			</div>
-		{:else if data.showEvening}
-			<section class="blk serif-note" style:--o="5" data-testid="evening">
-				<h2 class="font-serif">{t('home_evening_title')}</h2>
-				<p class="font-serif">{data.eveningText}</p>
-			</section>
-		{:else if data.quietDay}
-			<section class="blk serif-note" style:--o="5" data-testid="quiet-day">
-				<h2 class="font-serif">{t('home_quiet_title')}</h2>
-				<p class="font-serif">
-					{data.quietText}
-				</p>
-			</section>
-		{/if}
-
-		{#if showDay}
-			<div class="blk dayblk" style:--o="7">
-				<TodayBlock block={data.menuFor('day')}>
-					<TodaySection title={dayTitle} href={data.dayHref} more={t('home_day_link')}>
-						{#if columns}
-							<div class="mcols" data-testid="member-days">
-								{#each data.days.people as person (person.memberId)}
-									{@const m = memberOf(person.memberId)}
-									{#if m}
-										<MemberDay
-											member={m}
-											items={dayOf(person.items, perPerson)}
-											now={data.now}
-											format={data.format}
-											words={personWords(m.displayName)}
-											nextId={data.hero?.id ?? null}
-											meta={choresMeta(m.id)}
-											max={fit ? perPerson : undefined}
-										/>
-									{/if}
-								{/each}
-							</div>
-							{#if data.days.family.length > 0}
-								<!-- What is for everyone runs across, under the people, on their colors. -->
-								<div class="together" data-testid="member-days-together">
-									<div class="colors" aria-hidden="true">
-										{#each data.members as m (m.id)}<i style={colorVars('m', m.color)}></i>{/each}
-									</div>
-									<MemberDay
-										member={anyone}
-										items={dayOf(data.days.family, anyoneMax ?? 3)}
-										now={data.now}
-										format={data.format}
-										words={words.day}
-										nextId={data.hero?.id ?? null}
-										max={anyoneMax}
-										flow
-									/>
-								</div>
-							{/if}
-						{:else}
-							<div class="mstack" data-testid="member-days">
-								{#each busy as person (person.memberId)}
-									{@const m = memberOf(person.memberId)}
-									{#if m}
-										<MemberDay
-											member={m}
-											items={person.items}
-											now={data.now}
-											format={data.format}
-											words={words.day}
-											variant="stack"
-											nextId={data.hero?.id ?? null}
-										/>
-									{/if}
-								{/each}
-								{#if data.days.family.length > 0}
-									<MemberDay
-										member={anyone}
-										items={data.days.family}
-										now={data.now}
-										format={data.format}
-										words={words.day}
-										variant="stack"
-										nextId={data.hero?.id ?? null}
-									/>
-								{/if}
-								{#if free.length > 0}
-									<p class="free font-serif">
-										{data.days.family.length > 0
-											? words.nothingOwn(words.names(free))
-											: words.nothingFor(words.names(free))}
-									</p>
-								{/if}
-							</div>
-						{/if}
-					</TodaySection>
-				</TodayBlock>
-			</div>
-		{/if}
-
-		{#each data.dayCards as c (c.id)}
-			<div class="blk empty:hidden" style:--o="9">
-				<TodayBlock block={data.menuForCard(c)}>
-					<Slot name="dashboard.card" contributions={[c]} props={data.propsFor(c, 'wide')} />
-				</TodayBlock>
-			</div>
-		{/each}
-
-		{#each data.rowCards.filter((c) => !(threeCols && c.todo)) as c (c.id)}
-			<div class="blk empty:hidden" style:--o="10">
-				<TodayBlock block={data.menuForCard(c)}>
-					<Slot name="dashboard.card" contributions={[c]} props={data.propsFor(c, rowSize)} />
-				</TodayBlock>
-			</div>
-		{/each}
-
-		{#if data.showNext}
-			<div class="blk" class:gone={gone('extras')} data-drop="extras" style:--o="11">
-				<TodayBlock block={data.menuFor('nextDays')}>
-					<TodaySection title={t('home_next_title')} href={data.dayHref} more={t('home_next_link')}>
-						{@render nextDaysList()}
-					</TodaySection>
-				</TodayBlock>
-			</div>
-		{/if}
-
-		<section
-			class="blk {data.aheadTotal === 0 ? 'hidden' : ''}"
-			class:gone={gone('extras')}
-			data-drop="extras"
-			style:--o="12"
-			aria-labelledby="ahead-title"
-		>
-			<TodayBlock block={aheadMenu}>
-				<div class="labelrow">
-					<h2 id="ahead-title" class="label">{t('home_ahead_title')}</h2>
-					<TodayBlockMenu />
-				</div>
-			</TodayBlock>
-			<div class="ahead">
-				{#each data.aheadCards as c (c.id)}
-					<TodayBlock block={data.menuForCard(c)}>
-						<Slot name="dashboard.card" contributions={[c]} props={data.propsFor(c, 'wide')} />
-					</TodayBlock>
-				{/each}
-			</div>
-		</section>
-
-		{#if data.doneLine}
-			<div class="blk" style:--o="14"><QuietLine text={data.doneLine} testid="done-line" /></div>
-		{/if}
+	<div class="col plan" data-column="day" data-drop-column="1">
+		{@render stack(1)}
 	</div>
-
-	<!-- ───────────── the family ───────────── -->
-	<div class="col fam" data-column="family">
-		<section
-			class="blk {data.needsTotal === 0 ? 'hidden' : ''}"
-			style:--o="3"
-			aria-labelledby="needs-title"
-			data-testid="needs-you"
-		>
-			<div class="labelrow">
-				<span class="dot" aria-hidden="true"></span>
-				<h2 id="needs-title" class="label">
-					{t('home_needs_title')}<span class="count">{data.needsTotal}</span>
-				</h2>
-				<!-- The link fits what is listed: none for the AI setup row alone. -->
-				{#if share && data.needsCardsTotal > 0}
-					<a href={share.path} class="more">{t('home_needs_link')}</a>
-				{/if}
-				<TodayBlock block={data.menuFor('needs')}><TodayBlockMenu /></TodayBlock>
-			</div>
-			<div class="needs">
-				{#each data.needsCards as c (c.id)}
-					<Slot name="dashboard.card" contributions={[c]} props={data.propsFor(c, 'wide')} />
-				{/each}
-				{#if data.showAiRow}
-					<TodayRow
-						variant="needs"
-						title={t('home_ai_row_title')}
-						meta={t('home_ai_missing_text')}
-						wrap
-						href="/settings/ai"
-					>
-						{#snippet trailing()}
-							<button type="button" class="ghost" onclick={() => data.dismissAi()}
-								>{t('home_ai_row_dismiss')}</button
-							>
-							<a href="/settings/ai" class="soft">{t('home_ai_missing_action')}</a>
-						{/snippet}
-					</TodayRow>
-				{/if}
-			</div>
-		</section>
-
-		{#if !threeCols}{@render glance()}{/if}
-
-		{#each data.glanceCards as c (c.id)}
-			<div class="blk empty:hidden" class:gone={gone('extras')} data-drop="extras" style:--o="8">
-				<TodayBlock block={data.menuForCard(c)}>
-					<Slot
-						name="dashboard.card"
-						contributions={[c]}
-						props={data.propsFor(c, 'wide', 'glance')}
-					/>
-				</TodayBlock>
-			</div>
-		{/each}
-
-		{#if threeCols}
-			{#each data.todoCards as c (c.id)}
-				<div class="blk empty:hidden" style:--o="10">
-					<TodayBlock block={data.menuForCard(c)}>
-						<Slot name="dashboard.card" contributions={[c]} props={data.propsFor(c, rowSize)} />
-					</TodayBlock>
-				</div>
-			{/each}
-		{/if}
-
-		{#if data.meals.length > 0}
-			<div class="blk" class:gone={gone('extras')} data-drop="extras" style:--o="13">
-				<TodayBlock block={data.menuFor(data.mealsBlock?.id ?? '')}>
-					<TodaySection title={words.kitchen}>
-						<ul class="meals">
-							{#each data.meals as meal (meal.id)}
-								<li>
-									<svelte:element
-										this={meal.href ? 'a' : 'span'}
-										href={meal.href || undefined}
-										class="meal">{meal.title}</svelte:element
-									>
-								</li>
-							{/each}
-						</ul>
-					</TodaySection>
-				</TodayBlock>
-			</div>
-		{/if}
-
-		<!-- The capture box is a desktop shortcut (phones have the Quick add tab). -->
-		{#if data.showCapture}
-			<div class="blk max-md:hidden" style:--o="16">
-				<TodaySection title={t('home_capture_title')}>
-					<Slot name="today.capture" />
-				</TodaySection>
-			</div>
-		{/if}
-
-		{#if data.quiet}
-			<div class="blk" style:--o="17"><QuietLine text={data.quiet} /></div>
-		{/if}
-		{#if data.footCards.length > 0}
-			<div class="blk foot" style:--o="18" data-testid="today-foot">
-				{#each data.footCards as c (c.id)}
-					<TodayBlock block={data.menuForCard(c)}>
-						<Slot name="dashboard.card" contributions={[c]} props={data.propsFor(c, 'wide')} />
-					</TodayBlock>
-				{/each}
-			</div>
-		{/if}
+	<div class="col fam" data-column="family" data-drop-column="2">
+		{@render stack(2)}
 	</div>
 
 	{#if band}
 		<!-- A display's widgets: after the day, or from 1280 px under the column with room. -->
-		<div class="widgets" style:--o="19">{@render band()}</div>
+		<div class="widgets" style:--o={order ? 2000 : 19}>{@render band()}</div>
 	{/if}
+	{#if boarded}<p class="sr-only" aria-live="assertive">{arrange.message}</p>{/if}
 </div>
 
 <style>
@@ -606,24 +764,86 @@
 
 	/* A phone: the clock and date on the left, the weather window beside them. */
 	@media (width < 40rem) {
-		.bs:not(.fm):has(> .atm > .weather :global([data-testid='weather-block'])) {
+		.bs.paired:not(.fm):has(> .col > .weather :global([data-testid='weather-block'])) {
 			grid-template-columns: minmax(0, 1fr) 8.75rem;
 			column-gap: 14px;
 		}
-		.bs:not(.fm):has(> .atm > .weather :global([data-testid='weather-block'])) > .col > * {
+		.bs.paired:not(.fm):has(> .col > .weather :global([data-testid='weather-block'])) > .col > * {
 			grid-column: 1 / -1;
 		}
-		.bs:not(.fm):has(> .atm > .weather :global([data-testid='weather-block'])) .head {
+		.bs.paired:not(.fm):has(> .col > .weather :global([data-testid='weather-block'])) .head {
 			grid-column: 1;
 		}
-		.bs:not(.fm):has(> .atm > .weather :global([data-testid='weather-block'])) .weather {
+		.bs.paired:not(.fm):has(> .col > .weather :global([data-testid='weather-block'])) .weather {
 			grid-column: 2;
 			align-self: start;
 		}
 		/* The next hours do not fit the narrow window; the day's range in it says enough. */
-		.bs:not(.fm) .atm > .weather :global([data-testid='hourly-strip']) {
+		.bs.paired:not(.fm) .weather :global([data-testid='hourly-strip']) {
 			display: none;
 		}
+	}
+
+	/* ── arranging ── */
+	.away {
+		display: none;
+	}
+	.editing {
+		position: relative;
+		/* Room for the tools that stand over a block's corner. */
+		padding-block-start: 10px;
+	}
+	.editing .col {
+		gap: 34px;
+	}
+	.editing .col > [data-unit] {
+		position: relative;
+		min-height: 64px;
+		border-radius: 16px;
+		outline: 1.5px dashed var(--primary);
+		outline-offset: 6px;
+	}
+	.editing .col > [data-unit].dragged {
+		position: absolute;
+		z-index: 20;
+		background: var(--wall);
+		rotate: -2deg;
+		box-shadow: 0 18px 40px color-mix(in srgb, var(--ink) 25%, transparent);
+	}
+	.editing .col > [data-unit].hidden {
+		display: block;
+	}
+	.tools {
+		position: absolute;
+		z-index: 5;
+		inset-block-start: -16px;
+		inset-inline-end: -10px;
+		display: flex;
+		gap: 4px;
+	}
+	/* A block with nothing in it now still says what it is. */
+	.unit-name {
+		display: none;
+		padding: 20px 12px;
+		font-size: 0.875rem;
+		font-weight: 700;
+		color: var(--ink-soft);
+	}
+	.editing .col > [data-unit]:not(:has(> :not([data-tools]))) > .unit-name {
+		display: block;
+	}
+	.drop {
+		display: grid;
+		place-items: center;
+		border: 2px dashed var(--primary);
+		border-radius: 16px;
+		background: var(--tint);
+		font-size: 0.875rem;
+		font-weight: 700;
+		color: var(--primary);
+	}
+	.floor {
+		min-height: 48px;
 	}
 
 	/* ── the head ── */
@@ -631,6 +851,11 @@
 		display: grid;
 		gap: 10px;
 		min-width: 0;
+	}
+	.bell:not(:empty) {
+		display: flex;
+		align-items: center;
+		gap: 2px;
 	}
 	.clockrow {
 		display: flex;

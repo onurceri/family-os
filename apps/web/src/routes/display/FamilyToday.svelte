@@ -3,6 +3,7 @@
 	import type { StyleId } from '@famos/ui/styles';
 	import { flushSync, type Snippet, untrack } from 'svelte';
 	import { SvelteSet } from 'svelte/reactivity';
+	import type { TodayLayout } from '#lib/today/layout.js';
 	import { compositionFor } from '#lib/today/compositions.js';
 	import type { DisplayFit, FitDrop } from '#lib/today/display-fit.js';
 	import {
@@ -38,6 +39,7 @@
 		showNames,
 		disabledExtensions,
 		hidden,
+		layout,
 		reloadKey,
 		topRoom = false,
 		status,
@@ -51,6 +53,8 @@
 		disabledExtensions: () => readonly string[];
 		/** The blocks this display's Today hides (its own choice, else the family's). */
 		hidden: () => readonly string[];
+		/** Where its blocks stand, as arranged for this display. */
+		layout: () => TodayLayout | null;
 		/** Bumped now and then: everything is read again (a live update may have been missed). */
 		reloadKey: number;
 		/** Room is kept above the page: what fits changes, so it is measured again. */
@@ -72,6 +76,7 @@
 			disabledExtensions: () => disabledExtensions(),
 		},
 		hidden: () => hidden(),
+		layout: () => layout(),
 	});
 	const Composition = $derived(compositionFor(style));
 

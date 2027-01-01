@@ -1,6 +1,7 @@
 import { isTimed } from '@famos/ui/famos';
 import type { TimelineItem } from '@famos/ui/slots';
 import type { Snippet } from 'svelte';
+import type { TodayEditor } from './editor.svelte.js';
 import type { FitDrop } from './fit-plan.js';
 import type { TodayData } from './today-data.svelte.js';
 
@@ -33,6 +34,8 @@ export interface CompositionProps {
 	data: TodayData;
 	status?: Snippet;
 	fit?: DisplayFit;
+	/** A person arranging their own Today; only a style whose blocks move takes it. */
+	edit?: TodayEditor | undefined;
 	/** A display's widget band: the style puts it where it has room (after the day). */
 	band?: Snippet;
 }

@@ -141,6 +141,31 @@ export async function forgetExtension(
 		}),
 	);
 	cleaned(
+		'where Today stands',
+		await setting('today.layout', (value) => {
+			if (!isRecord(value)) return value;
+			const one = (layout: unknown) =>
+				isRecord(layout)
+					? {
+							...(Array.isArray(layout.columns) && {
+								columns: layout.columns.map((column) => withoutItems(column, owned)),
+							}),
+							...(Array.isArray(layout.phone) && { phone: withoutItems(layout.phone, owned) }),
+						}
+					: layout;
+			const each = (choices: unknown) =>
+				isRecord(choices)
+					? Object.fromEntries(Object.entries(choices).map(([who, layout]) => [who, one(layout)]))
+					: choices;
+			return {
+				...value,
+				family: one(value.family),
+				members: each(value.members),
+				displays: each(value.displays),
+			};
+		}),
+	);
+	cleaned(
 		'installed extensions',
 		await setting('extensions', (value) => {
 			if (!isRecord(value)) return value;

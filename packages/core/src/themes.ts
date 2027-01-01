@@ -55,6 +55,33 @@ const hiddenOf = (value: unknown): string[] | null =>
 		: null;
 
 /**
+ * Where Today's blocks stand, as someone dragged them: the three columns of a wide screen, and
+ * the order of a phone's one column, each kept by itself. The app knows the blocks; core keeps
+ * their ids, so one it does not know now keeps its place.
+ */
+export const TodayLayoutSchema = z.object({
+	columns: z.array(HiddenBlocksSchema).length(3).optional(),
+	phone: HiddenBlocksSchema.optional(),
+});
+export type TodayLayout = z.infer<typeof TodayLayoutSchema>;
+
+/** A layout with each block once and only real ids; null when nothing of it is left. */
+function layoutOf(value: unknown): TodayLayout | null {
+	if (typeof value !== 'object' || value === null) return null;
+	const { columns, phone } = value as Record<string, unknown>;
+	const out: TodayLayout = {};
+	if (Array.isArray(columns) && columns.length === 3) {
+		const seen = new Set<string>();
+		out.columns = columns.map((column) =>
+			(hiddenOf(column) ?? []).filter((id) => !seen.has(id) && seen.add(id)),
+		);
+	}
+	const single = hiddenOf(phone);
+	if (single) out.phone = single;
+	return out.columns || out.phone ? out : null;
+}
+
+/**
  * What a family display shows between Today's turns: pages other extensions offer (their
  * `display.page` contributions, which only the web app knows, so the ids are not checked here;
  * the display skips one it cannot show). Today always comes first and comes back after
@@ -160,6 +187,8 @@ const CHOICES_KEY = 'themes.choices';
 const STYLE_CHOICES_KEY = 'styles.choices';
 /** The blocks hidden from Today, of the same shape: the family's, each person's, each display's. */
 const TODAY_CHOICES_KEY = 'today.hidden';
+/** Where Today's blocks stand, of the same shape as what is hidden. */
+const LAYOUT_CHOICES_KEY = 'today.layout';
 /** The pages each display shows between Today's turns: `{ displays: { <device id>: Rotation } }`. */
 const PAGES_KEY = 'displays.pages';
 /** Each display's text size: `{ displays: { <device id>: TextSize } }`; a missing one is normal. */
@@ -219,6 +248,12 @@ const AppearanceSchema = z.object({
 	familyHidden: z.array(z.string()),
 	/** The caller's own choice of what Today hides; null follows the family. */
 	myHidden: z.array(z.string()).nullable(),
+	/** Where Today's blocks stand for this caller; null is the style's own arrangement. */
+	layout: TodayLayoutSchema.nullable(),
+	/** The family's arrangement; null when it never made one. */
+	familyLayout: TodayLayoutSchema.nullable(),
+	/** The caller's own arrangement; null follows the family. */
+	myLayout: TodayLayoutSchema.nullable(),
 	/** A display's own text size; normal for everyone else, whose size is kept on their device. */
 	textSize: TextSizeSchema,
 });
@@ -300,6 +335,27 @@ export function createThemes(deps: ThemesDeps) {
 		return { hidden: own ?? familyHidden, familyHidden, myHidden };
 	}
 
+	/** Arrangements are stored like what is hidden: the family's, each person's, each display's. */
+	const readLayouts = async (db: DbExecutor): Promise<HiddenChoices> => {
+		const stored = await readJson<Partial<HiddenChoices>>(db, LAYOUT_CHOICES_KEY, {});
+		return {
+			family: stored.family ?? null,
+			members: stored.members ?? {},
+			displays: stored.displays ?? {},
+		};
+	};
+
+	/** Where blocks stand for a caller: a display's own → the member's own → the family's. */
+	async function effectiveLayout(db: DbExecutor, actor: Actor | undefined) {
+		const choices = await readLayouts(db);
+		const familyLayout = layoutOf(choices.family);
+		let myLayout: TodayLayout | null = null;
+		let own: TodayLayout | null = null;
+		if (actor?.kind === 'display') own = layoutOf(choices.displays[actor.deviceId]);
+		else if (actor?.kind === 'member') own = myLayout = layoutOf(choices.members[actor.memberId]);
+		return { layout: own ?? familyLayout, familyLayout, myLayout };
+	}
+
 	/** The text size chosen per display; an unknown value is left out, so it reads as normal. */
 	async function readTextSizes(db: DbExecutor): Promise<Record<string, TextSize>> {
 		const stored = await readJson<{ displays?: Record<string, unknown> }>(db, TEXT_SIZE_KEY, {});
@@ -357,6 +413,7 @@ export function createThemes(deps: ThemesDeps) {
 			mine,
 			...(await effectiveStyle(db, actor, theme)),
 			...(await effectiveHidden(db, actor)),
+			...(await effectiveLayout(db, actor)),
 			textSize:
 				actor?.kind === 'display'
 					? ((await readTextSizes(db))[actor.deviceId] ?? 'normal')
@@ -479,6 +536,24 @@ export function createThemes(deps: ThemesDeps) {
 			for (const [deviceId, value] of Object.entries(displays)) {
 				const hidden = hiddenOf(value);
 				if (hidden) out[deviceId] = hidden;
+			}
+			return out;
+		},
+	});
+
+	const displayLayouts = defineRoute({
+		method: 'get',
+		path: '/today/displays/layouts',
+		operationId: 'core.listDisplayTodayLayouts',
+		summary: "How each display's Today is arranged; missing follows the family",
+		requires: CORE_CAPABILITIES.devicesManage.id,
+		response: z.record(z.string(), TodayLayoutSchema),
+		async handle(ctx) {
+			const { displays } = await readLayouts(ctx.db);
+			const out: Record<string, TodayLayout> = {};
+			for (const [deviceId, value] of Object.entries(displays)) {
+				const layout = layoutOf(value);
+				if (layout) out[deviceId] = layout;
 			}
 			return out;
 		},
@@ -897,6 +972,97 @@ export function createThemes(deps: ThemesDeps) {
 		},
 	});
 
+	const setFamilyTodayLayout = defineAction({
+		id: 'core.setFamilyTodayLayout',
+		draftTitle: 'app:draft_title_set_family_today_layout',
+		ai: {
+			agentsOnly: true,
+			thing: 'core.family',
+			description: "Arrange the blocks of the family's Today; null is the style's own arrangement",
+		},
+		title: "Arrange the family's Today",
+		input: z.object({ layout: TodayLayoutSchema.nullable() }),
+		output: z.object({ layout: TodayLayoutSchema.nullable() }),
+		requires: CORE_CAPABILITIES.settingsManage.id,
+		approval: 'ai',
+		async run(uow, input) {
+			const layout = layoutOf(input.layout);
+			const choices = await readLayouts(uow.db);
+			await writeJson(uow.db, LAYOUT_CHOICES_KEY, { ...choices, family: layout }, uow.clock.now());
+			uow.emit(themesChanged, { id: null });
+			return { layout };
+		},
+	});
+
+	const setMyTodayLayout = defineAction({
+		id: 'core.setMyTodayLayout',
+		title: 'Arrange my own Today',
+		input: z.object({ layout: TodayLayoutSchema.nullable() }),
+		output: z.object({
+			layout: TodayLayoutSchema.nullable(),
+			before: z.object({ layout: TodayLayoutSchema.nullable() }).optional(),
+		}),
+		// Everyone may arrange their own Today; it changes nothing for anyone else.
+		requires: CORE_CAPABILITIES.notificationsReceive.id,
+		draftTitle: 'app:draft_title_set_my_today_layout',
+		approval: 'ai',
+		ai: {
+			thing: 'core.mySettings',
+			agentsOnly: true,
+			addressToMember: true,
+			direct: true,
+			description:
+				"Arrange the blocks of the person's own Today; null follows the family's arrangement.",
+		},
+		undo: ({ before }) =>
+			before ? { actionId: 'core.setMyTodayLayout', input: { layout: before.layout } } : null,
+		async run(uow, input) {
+			if (!personPresent(uow.actor))
+				throw new FamosError('bad_request', 'Only a person can arrange their own Today');
+			const layout = layoutOf(input.layout);
+			const choices = await readLayouts(uow.db);
+			const before = { layout: layoutOf(choices.members?.[uow.actor.memberId]) };
+			const members = { ...choices.members };
+			if (layout) members[uow.actor.memberId] = layout;
+			else delete members[uow.actor.memberId];
+			await writeJson(uow.db, LAYOUT_CHOICES_KEY, { ...choices, members }, uow.clock.now());
+			uow.emit(themesChanged, { id: null });
+			return { layout, before };
+		},
+	});
+
+	const setDisplayTodayLayout = defineAction({
+		id: 'core.setDisplayTodayLayout',
+		draftTitle: 'app:draft_title_set_display_today_layout',
+		ai: {
+			agentsOnly: true,
+			thing: 'core.displays',
+			description: "Arrange the blocks of a display's Today; null follows the family's",
+		},
+		title: "Arrange a display's Today",
+		input: z.object({ deviceId: z.string().max(80), layout: TodayLayoutSchema.nullable() }),
+		output: z.object({ deviceId: z.string(), layout: TodayLayoutSchema.nullable() }),
+		requires: CORE_CAPABILITIES.devicesManage.id,
+		approval: 'ai',
+		async run(uow, input) {
+			const device = await uow.db
+				.withTables<CoreTables>()
+				.selectFrom('core_devices')
+				.select('kind')
+				.where('id', '=', input.deviceId)
+				.executeTakeFirst();
+			if (device?.kind !== 'kiosk') throw new FamosError('not_found', 'No such display');
+			const layout = layoutOf(input.layout);
+			const choices = await readLayouts(uow.db);
+			const displays = { ...choices.displays };
+			if (layout) displays[input.deviceId] = layout;
+			else delete displays[input.deviceId];
+			await writeJson(uow.db, LAYOUT_CHOICES_KEY, { ...choices, displays }, uow.clock.now());
+			uow.emit(themesChanged, { id: null });
+			return { deviceId: input.deviceId, layout };
+		},
+	});
+
 	const setDisplayTextSize = defineAction({
 		id: 'core.setDisplayTextSize',
 		draftTitle: 'app:draft_title_set_display_text_size',
@@ -1029,6 +1195,9 @@ export function createThemes(deps: ThemesDeps) {
 			setFamilyTodayBlocks,
 			setMyTodayBlocks,
 			setDisplayTodayBlocks,
+			setFamilyTodayLayout,
+			setMyTodayLayout,
+			setDisplayTodayLayout,
 			setDisplayPages,
 			setDisplayTextSize,
 		],
@@ -1039,6 +1208,7 @@ export function createThemes(deps: ThemesDeps) {
 			displayChoices,
 			displayStyles,
 			displayHidden,
+			displayLayouts,
 			displayPages,
 			displayTextSizes,
 			stylesheet,

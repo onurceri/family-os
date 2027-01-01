@@ -2,6 +2,7 @@ import type { ChoreCount } from '@famos/ui/famos';
 import type { SlotContribution, TimelineItem } from '@famos/ui/slots';
 import type { family } from '#lib/family.svelte.js';
 import type { session } from '#lib/session.svelte.js';
+import type { TodayLayout } from '../layout.js';
 
 export type Card = SlotContribution<'dashboard.card'>;
 export interface PhotoOfTheDay {
@@ -53,6 +54,8 @@ export interface TodayOptions {
 	 */
 	hidden?: () => readonly string[];
 	hiddenKnown?: () => boolean;
+	/** Where its blocks stand, as someone dragged them (`layout.ts`); none is the style's own. */
+	layout?: () => TodayLayout | null;
 	/** Hides a block from this Today (a person's: the `...` of a block's label offers it). */
 	hide?: (block: string) => void;
 }

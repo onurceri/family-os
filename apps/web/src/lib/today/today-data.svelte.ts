@@ -57,6 +57,7 @@ import {
 import { type FacetWords, type TodayWords, todayWords } from '#lib/today-words.js';
 import { blockOfCard, everythingHidden, shows, type TodayBlock, todayBlocks } from './blocks.js';
 import { LoadSequence, loadKeeping } from './latest.js';
+import type { TodayLayout } from './layout.js';
 import { mergeMemberNotes, notesRefreshMs } from './member-notes.js';
 import { quietTextKey } from './quiet-text.js';
 import { extensionLabel, providedFacet, providers } from './today-data/available.js';
@@ -116,6 +117,7 @@ export class TodayData {
 	#familyMode: TodayFamilyMode | null = null;
 	#hiddenOf: (() => readonly string[]) | null = null;
 	#hiddenKnown: (() => boolean) | null = null;
+	#layoutOf: (() => TodayLayout | null) | null = null;
 	#hide: ((block: string) => void) | null = null;
 
 	/* ───────────── who views ───────────── */
@@ -253,6 +255,8 @@ export class TodayData {
 
 	/* ───────────── what this Today shows ───────────── */
 
+	/** Where the blocks stand here, if someone arranged them. */
+	readonly layout = $derived<TodayLayout | null>(this.#layoutOf?.() ?? null);
 	/** The blocks hidden here (show or hide only: the style still composes what is left). */
 	readonly hidden = $derived<ReadonlySet<string>>(new Set(this.#hiddenOf?.() ?? []));
 	/** Whether a block shows (a built-in id, or a card's contribution id; unknown ids show). */
@@ -415,6 +419,7 @@ export class TodayData {
 		this.#familyMode = familyMode ?? null;
 		this.#hiddenOf = options.hidden ?? null;
 		this.#hiddenKnown = options.hiddenKnown ?? null;
+		this.#layoutOf = options.layout ?? null;
 		this.#hide = options.hide ?? null;
 		if (sample) {
 			// A preview: the day is given, nothing loads and nothing changes.

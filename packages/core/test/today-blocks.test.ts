@@ -141,3 +141,81 @@ describe('what Today shows', () => {
 		).toMatchObject({ status: 'applied' });
 	});
 });
+
+describe('where Today stands', () => {
+	const columns = [['weather', 'clock'], ['next', 'day'], ['needs']];
+
+	it("is the style's own until someone arranges it, then own over family", async () => {
+		k = await createTestKernel();
+		const { actor: admin } = await k.member('admin');
+		const { actor: kid } = await k.member('member');
+		expect(await look(kid)).toMatchObject({ layout: null, familyLayout: null, myLayout: null });
+
+		await k.runner.invoke('core.setFamilyTodayLayout', { layout: { columns } }, admin);
+		expect(await look(kid)).toMatchObject({ layout: { columns }, myLayout: null });
+
+		const mine = { phone: ['needs', 'clock'] };
+		const done = await k.runner.invoke('core.setMyTodayLayout', { layout: mine }, kid);
+		expect(done).toMatchObject({ status: 'applied', output: { layout: mine } });
+		expect(await look(kid)).toMatchObject({ layout: mine, myLayout: mine });
+		expect(await look(admin)).toMatchObject({ layout: { columns } });
+
+		await k.runner.invoke('core.setMyTodayLayout', { layout: null }, kid);
+		expect(await look(kid)).toMatchObject({ layout: { columns }, myLayout: null });
+	});
+
+	it('keeps each block once, keeps ids it does not know, and refuses what is not one', async () => {
+		k = await createTestKernel();
+		const { actor: admin } = await k.member('admin');
+		await k.runner.invoke(
+			'core.setMyTodayLayout',
+			{ layout: { columns: [['clock', 'garden.today'], ['clock', 'day'], []] } },
+			admin,
+		);
+		expect((await look(admin)).layout).toEqual({
+			columns: [['clock', 'garden.today'], ['day'], []],
+		});
+		await expect(
+			k.runner.invoke('core.setMyTodayLayout', { layout: { columns: [['clock']] } }, admin),
+		).rejects.toMatchObject({ code: 'bad_request' });
+		await expect(
+			k.runner.invoke('core.setMyTodayLayout', { layout: { phone: ['Not An Id'] } }, admin),
+		).rejects.toMatchObject({ code: 'bad_request' });
+	});
+
+	it('lets only those who may change the family and the displays arrange them', async () => {
+		k = await createTestKernel();
+		const { actor: admin } = await k.member('admin');
+		const { actor: kid } = await k.member('member');
+		await addDevice('dev_kitchen');
+		await addDevice('dev_phone', 'family');
+		await expect(
+			k.runner.invoke('core.setFamilyTodayLayout', { layout: { columns } }, kid),
+		).rejects.toMatchObject({ code: 'forbidden' });
+		await expect(
+			k.runner.invoke(
+				'core.setDisplayTodayLayout',
+				{ deviceId: 'dev_kitchen', layout: { columns } },
+				kid,
+			),
+		).rejects.toMatchObject({ code: 'forbidden' });
+		await expect(
+			k.runner.invoke(
+				'core.setDisplayTodayLayout',
+				{ deviceId: 'dev_phone', layout: { columns } },
+				admin,
+			),
+		).rejects.toMatchObject({ code: 'not_found' });
+
+		await k.runner.invoke(
+			'core.setDisplayTodayLayout',
+			{ deviceId: 'dev_kitchen', layout: { columns } },
+			admin,
+		);
+		expect((await look(display('dev_kitchen'))).layout).toEqual({ columns });
+		expect((await look(display('dev_other'))).layout).toBeNull();
+		expect(await k.route('core.listDisplayTodayLayouts').call({ actor: admin })).toEqual({
+			dev_kitchen: { columns },
+		});
+	});
+});

@@ -25,6 +25,7 @@
 	} from '#lib/display/rotation.js';
 	import { familyModeCapabilities } from '#lib/today/today-data.svelte.js';
 	import { TEXT_SCALE, type TextSize } from '#lib/text-size.js';
+	import type { TodayLayout } from '#lib/today/layout.js';
 	import FamilyToday from './FamilyToday.svelte';
 	import PairScreen from './PairScreen.svelte';
 
@@ -52,6 +53,8 @@
 		theme: string | null;
 		/** The blocks this display's Today hides. */
 		hidden: string[];
+		/** Where its blocks stand; null is the style's own arrangement. */
+		layout: TodayLayout | null;
 		/** The pages this display shows between Today's turns; null shows only Today. */
 		rotation: (RotationConfig & { pages: string[] }) | null;
 		/** This display's text size, chosen in Settings (Theme, Displays). */
@@ -499,6 +502,7 @@
 						showNames={me.showNames}
 						disabledExtensions={() => me?.disabledExtensions ?? []}
 						hidden={() => me?.hidden ?? []}
+						layout={() => me?.layout ?? null}
 						reloadKey={refreshKey}
 						topRoom={room.today}
 						{status}

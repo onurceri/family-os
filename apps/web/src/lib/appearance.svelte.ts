@@ -1,6 +1,7 @@
 import { type paths, unwrap } from '@famos/api-client';
 import { DEFAULT_STYLE, isStyleId, type StyleId } from '@famos/ui/styles';
 import { api } from './api';
+import type { TodayLayout } from './today/layout.js';
 
 /**
  * Themes. The built-in Ev Işığı tokens come with the app's own stylesheet (first
@@ -137,6 +138,12 @@ class Appearance {
 	familyHidden = $state<string[]>([]);
 	/** This person's own choice of what Today hides; null follows the family. */
 	myHidden = $state<string[] | null>(null);
+	/** Where Today's blocks stand for this person; null is the style's own arrangement. */
+	layout = $state<TodayLayout | null>(null);
+	/** Where they stand on the family's Today by default. */
+	familyLayout = $state<TodayLayout | null>(null);
+	/** This person's own arrangement; null follows the family. */
+	myLayout = $state<TodayLayout | null>(null);
 	/** The choices above have been read once (Today waits for them, so it composes once). */
 	loaded = $state(false);
 
@@ -157,6 +164,9 @@ class Appearance {
 			this.hidden = res.data.hidden;
 			this.familyHidden = res.data.familyHidden;
 			this.myHidden = res.data.myHidden;
+			this.layout = res.data.layout;
+			this.familyLayout = res.data.familyLayout;
+			this.myLayout = res.data.myLayout;
 			this.applyStyle(res.data.style);
 			await this.apply(res.data.theme, res.data.version);
 		} catch {
@@ -179,6 +189,25 @@ class Appearance {
 		} catch (error) {
 			this.hidden = before.hidden;
 			this.myHidden = before.myHidden;
+			throw error;
+		}
+	}
+
+	/** Saves where this person's Today blocks stand (null follows the family), like `setMyHidden`. */
+	async setMyLayout(layout: TodayLayout | null): Promise<void> {
+		const before = { layout: this.layout, myLayout: this.myLayout };
+		this.myLayout = layout;
+		this.layout = layout ?? this.familyLayout;
+		try {
+			unwrap(
+				await api.POST('/api/v1/actions/core.setMyTodayLayout', {
+					// A copy: what is kept is reactive state.
+					body: { layout: $state.snapshot(layout) },
+				}),
+			);
+		} catch (error) {
+			this.layout = before.layout;
+			this.myLayout = before.myLayout;
 			throw error;
 		}
 	}

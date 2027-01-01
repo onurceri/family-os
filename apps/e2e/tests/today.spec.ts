@@ -57,3 +57,27 @@ test('a block hidden from its ⋯ menu stays hidden, and comes back from Appeara
 	await page.goto('/');
 	await expect(note).toBeVisible();
 });
+
+test('a block moved by keyboard is still there after a reload', async ({ page }) => {
+	await setUpAndSignIn(page);
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await page.goto('/');
+	await expect(page.getByTestId('today-body')).toHaveAttribute('data-settled', 'true');
+
+	const clock = page.getByTestId('today-body').locator('[data-column="day"] .head');
+	await expect(clock).toHaveCount(0);
+	await page.getByTestId('arrange-start').click();
+	const grip = page.getByRole('button', { name: 'Move Time and date' });
+	await grip.focus();
+	const saved = page.waitForResponse((r) => r.url().includes('core.setMyTodayLayout'));
+	await page.keyboard.press('Enter');
+	await page.keyboard.press('ArrowRight');
+	await page.keyboard.press('Enter');
+	expect((await saved).ok()).toBe(true);
+	await page.getByRole('button', { name: 'Done', exact: true }).click();
+	await expect(clock).toHaveCount(1);
+
+	await page.reload();
+	await expect(page.getByTestId('today-body')).toHaveAttribute('data-settled', 'true');
+	await expect(clock).toHaveCount(1);
+});
