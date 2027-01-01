@@ -15,6 +15,7 @@
 		Section,
 		SidePanel,
 		wide,
+		SelectField,
 	} from '@famos/ui/famos';
 	import { Input } from '@famos/ui/input';
 	import { Label } from '@famos/ui/label';
@@ -26,7 +27,6 @@
 	import MemberPhoto from '#lib/MemberPhoto.svelte';
 	import { onEvent } from '#lib/realtime.js';
 	import RowMenu from '#lib/RowMenu.svelte';
-	import SelectField from '#lib/SelectField.svelte';
 	import { nameKey, nameTwin } from '#lib/member-names.js';
 	import { session } from '#lib/session.svelte.js';
 	import { toasts } from '#lib/toast.svelte.js';

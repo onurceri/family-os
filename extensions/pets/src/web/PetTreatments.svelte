@@ -17,6 +17,7 @@
 		Row,
 		Section,
 		SidePanel,
+		SelectField,
 	} from '@famos/ui/famos';
 	import { Input } from '@famos/ui/input';
 	import { Label } from '@famos/ui/label';
@@ -216,10 +217,10 @@
 		<div class="grid grid-cols-2 gap-x-3">
 			<div class="grid content-start gap-1.5">
 				<Label for="treatment-kind">{t('treatment_kind')}</Label>
-				<select id="treatment-kind" bind:value={kind} class={field}>
+				<SelectField id="treatment-kind" bind:value={kind}>
 					{#each TREATMENT_KINDS as k (k)}<option value={k}>{t(`treatment_kind_${k}`)}</option
 						>{/each}
-				</select>
+				</SelectField>
 			</div>
 			<div class="grid content-start gap-1.5">
 				<Label for="treatment-date">{t('treatment_given_on')}</Label>
@@ -264,23 +265,23 @@
 		{#if duties.length > 0}
 			<div class="grid gap-1.5">
 				<Label for="treatment-duty">{t('treatment_duty')} {@render optional()}</Label>
-				<select id="treatment-duty" bind:value={obligationId} class={field}>
+				<SelectField id="treatment-duty" bind:value={obligationId}>
 					<option value="">{t('treatment_duty_none')}</option>
 					{#each duties as d (d.id)}
 						<option value={d.id}
 							>{t('treatment_duty_due', { title: d.title, date: dateOf(d.dueDate) })}</option
 						>
 					{/each}
-				</select>
+				</SelectField>
 			</div>
 		{/if}
 		{#if papers.length > 0}
 			<div class="grid gap-1.5">
 				<Label for="treatment-paper">{t('treatment_paper')} {@render optional()}</Label>
-				<select id="treatment-paper" bind:value={documentId} class={field}>
+				<SelectField id="treatment-paper" bind:value={documentId}>
 					<option value="">{t('treatment_paper_none')}</option>
 					{#each papers as p (p.id)}<option value={p.id}>{p.name}</option>{/each}
-				</select>
+				</SelectField>
 			</div>
 		{/if}
 	</form>

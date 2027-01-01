@@ -15,13 +15,13 @@
 		Section,
 		SettingRow,
 		SwitchRow,
+		SelectField,
 	} from '@famos/ui/famos';
 	import { ChevronRight, Cloud, HardDrive, Plus, Server } from '@lucide/svelte';
 	import { api } from '#lib/api.js';
 	import { runAction } from '#lib/run-action.js';
 	import { t, tDynamic } from '#lib/i18n.svelte.js';
 	import { session } from '#lib/session.svelte.js';
-	import SelectField from '#lib/SelectField.svelte';
 	import ProviderPanel from './ProviderPanel.svelte';
 	import {
 		type AiSettings,

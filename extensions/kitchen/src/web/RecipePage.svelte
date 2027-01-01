@@ -17,6 +17,7 @@
 		editLabel,
 		openPath,
 		resizeImage,
+		SelectField,
 	} from '@famos/ui/famos';
 	import {
 		ArrowLeft,
@@ -380,15 +381,15 @@
 						{#if shoppingLists.length > 1}
 							<div class="flex min-h-12 items-center gap-3 px-3 py-1.5">
 								<span class="text-ink-soft text-[0.8125rem]">{t('shopping_list_choice')}</span>
-								<select
+								<SelectField
+									class="w-auto max-w-60"
 									bind:value={listId}
 									aria-label={t('shopping_list_choice')}
-									class="border-input bg-wall h-9 rounded-[var(--r-ctl)] border px-2.5 text-sm"
 								>
 									{#each shoppingLists as l (l.id)}<option value={l.id}
 											>{l.name || app.t('lists:default_list')}</option
 										>{/each}
-								</select>
+								</SelectField>
 							</div>
 						{/if}
 					</Card>

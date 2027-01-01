@@ -147,7 +147,7 @@
 			spellcheck={false}
 			{...inputAttributes}
 			class={cn(
-				'bg-idle text-ink placeholder:text-ink-soft focus-visible:ring-info aria-invalid:ring-attention h-[var(--ctl)] w-full rounded-[var(--r-ctl)] border-0 pr-10 pl-3 text-[0.9375rem] outline-none focus-visible:ring-2 aria-invalid:ring-2',
+				'bg-surface in-data-[surface=card]:bg-wall text-ink border-line placeholder:text-ink-soft focus-visible:border-info focus-visible:ring-info/25 aria-invalid:border-attention h-[var(--ctl)] w-full rounded-[var(--r-ctl)] border pr-10 pl-3 text-[0.9375rem] outline-none focus-visible:ring-3 aria-invalid:border-[1.5px]',
 				picked && 'text-transparent',
 			)}
 			onfocus={() => {
@@ -208,7 +208,7 @@
 			bind:this={list}
 			id={listId}
 			role="listbox"
-			class="bg-surface shadow-lit absolute inset-x-0 top-full z-40 mt-1 max-h-72 overflow-y-auto rounded-xl border p-1"
+			class="bg-surface shadow-pop ring-line absolute inset-x-0 top-full z-40 mt-1.5 grid max-h-80 gap-0.5 overflow-y-auto rounded-[var(--r-card)] p-1.5 ring-1"
 		>
 			{#each shown as option, i (option.value)}
 				<li
@@ -216,7 +216,7 @@
 					data-index={i}
 					role="option"
 					aria-selected={option.value === value}
-					class="flex min-h-10 cursor-pointer items-center gap-2 rounded-lg px-3 text-sm {i ===
+					class="flex min-h-10 cursor-pointer items-center gap-2 rounded-[10px] px-2.5 text-[0.9375rem] {i ===
 					active
 						? 'bg-idle'
 						: ''} {option.value === value ? 'font-bold' : ''}"
@@ -227,6 +227,18 @@
 				>
 					<span class="shrink-0">{option.value}</span>
 					{#if option.label}<span class="text-ink-soft truncate">{option.label}</span>{/if}
+					{#if option.value === value}
+						<svg
+							class="ms-auto size-4 shrink-0"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2.5"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg
+						>
+					{/if}
 				</li>
 			{/each}
 		</ul>

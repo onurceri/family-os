@@ -10,13 +10,21 @@
 	} from '@famos/time';
 	import { Button } from '@famos/ui/button';
 	import { Input } from '@famos/ui/input';
-	import { Card, Combobox, Notice, Page, PageHeader, Segmented, SettingRow } from '@famos/ui/famos';
+	import {
+		Card,
+		Combobox,
+		Notice,
+		Page,
+		PageHeader,
+		Segmented,
+		SettingRow,
+		SelectField,
+	} from '@famos/ui/famos';
 	import { api } from '#lib/api.js';
 	import { type ActionFailure, runAction } from '#lib/run-action.js';
 	import { browserFormatLocale, browserLocales, family } from '#lib/family.svelte.js';
 	import { getLanguages, getLocale, t } from '#lib/i18n.svelte.js';
 	import { regionOptions, startingFormatLocales, timeZoneOptions } from '#lib/region.js';
-	import SelectField from '#lib/SelectField.svelte';
 	import LanguagesSection from './LanguagesSection.svelte';
 
 	/**

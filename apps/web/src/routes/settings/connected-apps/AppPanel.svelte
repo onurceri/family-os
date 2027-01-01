@@ -11,6 +11,7 @@
 		Notice,
 		Segmented,
 		SidePanel,
+		SelectField,
 	} from '@famos/ui/famos';
 	import { copyText } from '@famos/ui/clipboard';
 	import { Input } from '@famos/ui/input';
@@ -22,7 +23,6 @@
 	import { family } from '#lib/family.svelte.js';
 	import { t, tDynamic } from '#lib/i18n.svelte.js';
 	import { toasts } from '#lib/toast.svelte.js';
-	import SelectField from '#lib/SelectField.svelte';
 	import { expiryState } from './apps.js';
 
 	type Apps = paths['/api/v1/apps']['get']['responses'][200]['content']['application/json'];

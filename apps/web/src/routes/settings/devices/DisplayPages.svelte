@@ -1,10 +1,9 @@
 <script lang="ts">
-	import { Card, IconButton, Row, Section } from '@famos/ui/famos';
+	import { Card, IconButton, Row, Section, SelectField } from '@famos/ui/famos';
 	import { Label } from '@famos/ui/label';
 	import { ArrowDown, ArrowUp, X } from '@lucide/svelte';
 	import { contributions, enabledOnly } from '#lib/extensions.js';
 	import { t, tDynamic } from '#lib/i18n.svelte.js';
-	import SelectField from '#lib/SelectField.svelte';
 	import { session } from '#lib/session.svelte.js';
 	import {
 		addablePages,

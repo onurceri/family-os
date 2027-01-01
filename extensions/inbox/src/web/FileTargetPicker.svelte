@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { SelectField } from '@famos/ui/famos';
 	import Slot from '@famos/ui/slot';
 	import type { FileTarget } from '../contract/index.js';
 	import { FILE_LABELS, type FileLabel } from '../contract/index.js';
@@ -61,13 +62,13 @@
 				<Slot name="inbox.fileTarget" props={{ selected, onselect: select }} />
 				<label class="grid gap-1 text-sm font-medium"
 					>{t('file_to_label')}
-					<select
+					<SelectField
+						class="max-w-60"
 						value={label}
 						onchange={(e) => setLabel(e.currentTarget.value as FileLabel)}
-						class="border-input h-11 max-w-60 rounded-md border bg-transparent px-2.5 text-base md:text-sm"
 					>
 						{#each FILE_LABELS as l (l)}<option value={l}>{t(`file_label_${l}`)}</option>{/each}
-					</select>
+					</SelectField>
 				</label>
 				{#if value}
 					<p class="text-sm font-semibold" role="status">

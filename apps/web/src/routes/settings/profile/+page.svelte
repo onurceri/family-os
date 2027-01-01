@@ -10,13 +10,13 @@
 		Row,
 		Section,
 		SettingRow,
+		SelectField,
 	} from '@famos/ui/famos';
 	import { api } from '#lib/api.js';
 	import { signOut } from '#lib/auth.js';
 	import { family } from '#lib/family.svelte.js';
 	import { getLanguages, t, tDynamic } from '#lib/i18n.svelte.js';
 	import MemberPhoto from '#lib/MemberPhoto.svelte';
-	import SelectField from '#lib/SelectField.svelte';
 	import { REPO } from '#lib/project-links.js';
 	import { runAction } from '#lib/run-action.js';
 	import { session } from '#lib/session.svelte.js';

@@ -8,6 +8,7 @@
 		FieldError,
 		focusFirstInvalid,
 		resizeImage,
+		SelectField,
 	} from '@famos/ui/famos';
 	import { addDays, formatDate, todayIn } from '@famos/time';
 	import { Check, ImagePlus, X } from '@lucide/svelte';
@@ -229,13 +230,18 @@
 		<label for="{id}-until" class="text-note-ink-soft text-xs font-semibold"
 			>{t('until_label')}</label
 		>
-		<select id="{id}-until" bind:value={until} class={field} data-testid="composer-until">
+		<SelectField
+			class="[&_select]:text-note-ink [&_select]:border-note-ink-soft/50 [&_select]:bg-transparent"
+			id="{id}-until"
+			bind:value={until}
+			data-testid="composer-until"
+		>
 			<option value="none">{t('until_none')}</option>
 			<option value="today">{t('until_today')}</option>
 			<option value="tomorrow">{t('until_tomorrow')}</option>
 			{#if weekUseful}<option value="week">{t('until_week')}</option>{/if}
 			<option value="pick">{t('until_pick')}</option>
-		</select>
+		</SelectField>
 		{#if until === 'pick'}
 			<label for="{id}-date" class="sr-only">{t('until_date_label')}</label>
 			<input

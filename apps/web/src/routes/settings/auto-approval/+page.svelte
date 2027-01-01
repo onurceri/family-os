@@ -10,6 +10,7 @@
 		Section,
 		SettingRow,
 		SwitchRow,
+		SelectField,
 	} from '@famos/ui/famos';
 	import { api } from '#lib/api.js';
 	import { runAction } from '#lib/run-action.js';
@@ -84,9 +85,8 @@
 									for="auto-who-{entry.actionId}"
 								>
 									{#snippet control()}
-										<select
+										<SelectField
 											id="auto-who-{entry.actionId}"
-											class="border-input bg-wall min-h-[var(--ctl)] w-full rounded-[var(--r-ctl)] border px-3 text-[0.9375rem]"
 											value={setting.proposerCapability}
 											onchange={(e) =>
 												save(entry.actionId, { proposerCapability: e.currentTarget.value })}
@@ -94,7 +94,7 @@
 											{#each entry.choices as choice (choice.value)}
 												<option value={choice.value}>{tDynamic(choice.labelKey)}</option>
 											{/each}
-										</select>
+										</SelectField>
 									{/snippet}
 								</SettingRow>
 							{/if}

@@ -7,6 +7,7 @@
 		type FieldErrors,
 		MemberChips,
 		ScheduleFields,
+		SelectField,
 	} from '@famos/ui/famos';
 	import { Input } from '@famos/ui/input';
 	import { Label } from '@famos/ui/label';
@@ -68,9 +69,9 @@
 	<div class="grid grid-cols-2 gap-x-3 gap-y-[18px]">
 		<div class="grid content-start gap-1.5">
 			<Label for={id('species')}>{t('field_species')}</Label>
-			<select id={id('species')} bind:value={value.species} class={field}>
+			<SelectField id={id('species')} bind:value={value.species}>
 				{#each species as s (s)}<option value={s}>{t(`species_${s}`)}</option>{/each}
-			</select>
+			</SelectField>
 		</div>
 		<div class="grid content-start gap-1.5">
 			<Label for={id('breed')}>{t('field_breed')} {@render optional()}</Label>
@@ -78,10 +79,10 @@
 		</div>
 		<div class="grid content-start gap-1.5">
 			<Label for={id('sex')}>{t('field_sex')}</Label>
-			<select id={id('sex')} bind:value={value.sex} class={field}>
+			<SelectField id={id('sex')} bind:value={value.sex}>
 				<option value="">{t('sex_unknown')}</option>
 				{#each sexes as s (s)}<option value={s}>{t(`sex_${s}`)}</option>{/each}
-			</select>
+			</SelectField>
 		</div>
 		<div class="grid content-start gap-1.5">
 			<Label for={id('birth')}>{t('field_birth_date')} {@render optional()}</Label>

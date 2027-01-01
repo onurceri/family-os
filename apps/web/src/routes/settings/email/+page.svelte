@@ -16,6 +16,7 @@
 		SettingRow,
 		SidePanel,
 		SwitchRow,
+		SelectField,
 	} from '@famos/ui/famos';
 	import { Input } from '@famos/ui/input';
 	import { Label } from '@famos/ui/label';
@@ -430,17 +431,12 @@
 			</div>
 			<div class="grid gap-1.5">
 				<Label for="sender-member">{t('email_sender_member')}</Label>
-				<select
-					id="sender-member"
-					class="border-input bg-wall min-h-[var(--ctl)] rounded-[var(--r-ctl)] border px-3 text-[0.9375rem]"
-					bind:value={newMember}
-					required
-				>
+				<SelectField id="sender-member" bind:value={newMember} required>
 					<option value="" disabled></option>
 					{#each family.members as member (member.id)}
 						<option value={member.id}>{member.displayName}</option>
 					{/each}
-				</select>
+				</SelectField>
 			</div>
 			<div class="grid gap-1.5">
 				<Label for="sender-label">{t('email_sender_label')}</Label>

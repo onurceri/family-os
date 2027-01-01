@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { FieldError, type FieldErrors, fieldAria } from '@famos/ui/famos';
+	import { FieldError, type FieldErrors, fieldAria, SelectField } from '@famos/ui/famos';
 	import { Textarea } from '@famos/ui/textarea';
 	import { Input } from '@famos/ui/input';
 	import { Label } from '@famos/ui/label';
@@ -54,10 +54,10 @@
 	</div>
 	<div class="grid gap-1.5">
 		<Label for={id('tenure')}>{t('field_tenure')}</Label>
-		<select id={id('tenure')} bind:value={value.tenure} class={field}>
+		<SelectField id={id('tenure')} bind:value={value.tenure}>
 			{#each TENURES as tenure (tenure)}<option value={tenure}>{t(`tenure_${tenure}`)}</option
 				>{/each}
-		</select>
+		</SelectField>
 	</div>
 	<div class="grid gap-1.5">
 		<Label for={id('notes')}>{t('field_notes')} {@render optional()}</Label>

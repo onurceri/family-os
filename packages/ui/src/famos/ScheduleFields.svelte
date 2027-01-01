@@ -13,6 +13,7 @@
 </script>
 
 <script lang="ts">
+	import SelectField from './SelectField.svelte';
 	import { Input } from '../components/input/index.js';
 
 	/**
@@ -33,22 +34,20 @@
 		labels: ScheduleLabels;
 		idPrefix: string;
 	} = $props();
-	const field =
-		'border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 rounded-md border px-2 text-base outline-none focus-visible:ring-3 md:text-sm';
 </script>
 
 <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
-	<select
+	<SelectField
+		class="w-auto"
 		id="{idPrefix}-repeat"
 		bind:value={repeat}
-		class={field}
 		aria-label={labels.repeat}
 		data-testid="{idPrefix}-repeat"
 	>
 		<option value="none">{labels.none}</option>
 		<option value="months">{labels.months}</option>
 		<option value="years">{labels.years}</option>
-	</select>
+	</SelectField>
 	{#if repeat !== 'none'}
 		<span class="flex items-center gap-2 text-sm">
 			<span class="text-ink-soft">{labels.every}</span>

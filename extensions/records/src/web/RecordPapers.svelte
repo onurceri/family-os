@@ -11,6 +11,7 @@
 		Pill,
 		Section,
 		SidePanel,
+		SelectField,
 	} from '@famos/ui/famos';
 	import { Input } from '@famos/ui/input';
 	import { Label } from '@famos/ui/label';
@@ -164,13 +165,9 @@
 	>
 		<div class="grid gap-1.5">
 			<Label for="paper-label-{recordId}">{t('field_label')}</Label>
-			<select
-				id="paper-label-{recordId}"
-				bind:value={label}
-				class="border-line bg-wall text-ink focus-visible:border-info focus-visible:ring-info/25 h-[var(--ctl)] w-full rounded-[var(--r-ctl)] border px-3 text-[0.9375rem] outline-none focus-visible:ring-3"
-			>
+			<SelectField id="paper-label-{recordId}" bind:value={label}>
 				{#each DOCUMENT_LABELS as l (l)}<option value={l}>{t(`label_${l}`)}</option>{/each}
-			</select>
+			</SelectField>
 		</div>
 		<div class="grid gap-1.5">
 			<Label for="paper-expires-{recordId}"

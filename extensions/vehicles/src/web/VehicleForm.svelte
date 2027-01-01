@@ -7,6 +7,7 @@
 		type FieldErrors,
 		MemberChips,
 		ScheduleFields,
+		SelectField,
 	} from '@famos/ui/famos';
 	import { Input } from '@famos/ui/input';
 	import { Label } from '@famos/ui/label';
@@ -71,9 +72,9 @@
 		</div>
 		<div class="grid content-start gap-1.5">
 			<Label for={id('fuel')}>{t('field_fuel')}</Label>
-			<select id={id('fuel')} bind:value={value.fuel} class={field}>
+			<SelectField id={id('fuel')} bind:value={value.fuel}>
 				{#each fuels as fuel (fuel)}<option value={fuel}>{t(`fuel_${fuel}`)}</option>{/each}
-			</select>
+			</SelectField>
 		</div>
 		<div class="grid content-start gap-1.5">
 			<Label for={id('make')}>{t('field_make')} {@render optional()}</Label>

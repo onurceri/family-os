@@ -8,6 +8,7 @@
 		type FieldErrors,
 		MemberChips,
 		RepeatPicker,
+		SelectField,
 	} from '@famos/ui/famos';
 	import { Input } from '@famos/ui/input';
 	import { Label } from '@famos/ui/label';
@@ -77,8 +78,6 @@
 		[next[index], next[target]] = [next[target] as string, next[index] as string];
 		value.assigneeIds = next;
 	}
-	const field =
-		'border-input focus-visible:border-ring focus-visible:ring-ring/50 h-11 rounded-md border bg-transparent px-2.5 text-base outline-none focus-visible:ring-3 md:text-sm';
 </script>
 
 <div class="@container">
@@ -174,9 +173,9 @@
 		{#if value.assigneeIds.length > 1}
 			<div class="grid gap-1.5">
 				<Label for={id('rotation')}>{t('field_rotation')}</Label>
-				<select id={id('rotation')} bind:value={value.rotation} class={field}>
+				<SelectField id={id('rotation')} bind:value={value.rotation}>
 					{#each ROTATIONS as r (r)}<option value={r}>{t(`rotation_${r}`)}</option>{/each}
-				</select>
+				</SelectField>
 				<small class="text-ink-soft text-xs">{t(`rotation_${value.rotation}_hint`)}</small>
 			</div>
 		{/if}

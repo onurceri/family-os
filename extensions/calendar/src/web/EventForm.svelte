@@ -7,6 +7,7 @@
 		type FieldErrors,
 		MemberChips,
 		RepeatPicker,
+		SelectField,
 	} from '@famos/ui/famos';
 	import { Input } from '@famos/ui/input';
 	import { Label } from '@famos/ui/label';
@@ -222,17 +223,16 @@
 		<div class="grid gap-5 @2xl:grid-cols-2 @2xl:gap-x-3">
 			<div class="grid gap-1.5">
 				<Label for={id('reminder')}>{t('field_reminder')}{@render check('reminder')}</Label>
-				<select
+				<SelectField
 					id={id('reminder')}
 					bind:value={value.reminder}
 					{...fieldAria(errors.reminder, id('reminder'))}
-					class="border-input h-9 w-full rounded-md border bg-transparent px-2 text-base md:text-sm"
 				>
 					<option value="none">{t('reminder_none')}</option>
 					{#each reminderOptions(value.allDay) as minutes (minutes)}
 						<option value={String(minutes)}>{reminderLabel(minutes)}</option>
 					{/each}
-				</select>
+				</SelectField>
 				<FieldError for={id('reminder')} error={errors.reminder} />
 			</div>
 

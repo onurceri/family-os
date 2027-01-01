@@ -9,6 +9,7 @@
 		Notice,
 		SidePanel,
 		openPath,
+		SelectField,
 	} from '@famos/ui/famos';
 	import { Input } from '@famos/ui/input';
 	import { Label } from '@famos/ui/label';
@@ -193,13 +194,9 @@
 			{/if}
 			<div class="grid gap-1.5">
 				<Label for="plan-slot">{t('plan_slot')}</Label>
-				<select
-					id="plan-slot"
-					bind:value={meal}
-					class="border-input bg-wall h-[var(--ctl)] rounded-[var(--r-ctl)] border px-2.5 text-base md:text-sm"
-				>
+				<SelectField id="plan-slot" bind:value={meal}>
 					{#each MEAL_SLOTS as s (s)}<option value={s}>{t(`slot_${s}`)}</option>{/each}
-				</select>
+				</SelectField>
 			</div>
 			{#if !recipe}
 				{#if recipes.length}

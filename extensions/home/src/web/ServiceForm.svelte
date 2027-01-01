@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { FieldError, type FieldErrors, fieldAria } from '@famos/ui/famos';
+	import { FieldError, type FieldErrors, fieldAria, SelectField } from '@famos/ui/famos';
 	import { Textarea } from '@famos/ui/textarea';
 	import { Input } from '@famos/ui/input';
 	import { Label } from '@famos/ui/label';
@@ -25,10 +25,10 @@
 	<div class="grid grid-cols-2 gap-x-3 gap-y-[18px]">
 		<div class="grid gap-1.5">
 			<Label for={id('kind')}>{t('field_service_kind')}</Label>
-			<select id={id('kind')} bind:value={value.kind} class={field}>
+			<SelectField id={id('kind')} bind:value={value.kind}>
 				{#each SERVICE_KINDS as kind (kind)}<option value={kind}>{t(`service_kind_${kind}`)}</option
 					>{/each}
-			</select>
+			</SelectField>
 		</div>
 		<div class="grid gap-1.5">
 			<Label for={id('provider')}>{t('field_provider')}</Label>

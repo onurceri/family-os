@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Delete } from '@lucide/svelte';
 	import { Button } from '@famos/ui/button';
-	import { Avatar } from '@famos/ui/famos';
+	import { Avatar, SelectField } from '@famos/ui/famos';
 	import { profilePhotoUrl } from '#lib/member-photo.js';
 	import { Input } from '@famos/ui/input';
 	import { Label } from '@famos/ui/label';
@@ -110,16 +110,16 @@
 		<div class="flex items-center justify-end gap-2">
 			<label for="login-language" class="text-ink-soft text-sm font-semibold">{t('language')}</label
 			>
-			<select
+			<SelectField
+				class="w-auto"
 				id="login-language"
-				class="bg-wall min-h-9 rounded-lg border px-2 text-sm"
 				value={getLocale()}
 				onchange={(e) => setLocale(e.currentTarget.value, { remember: true })}
 			>
 				{#each getLanguages() as language (language.code)}
 					<option value={language.code} lang={language.code}>{language.nativeName}</option>
 				{/each}
-			</select>
+			</SelectField>
 		</div>
 	{/if}
 	{#if mode === 'profiles'}

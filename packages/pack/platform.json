@@ -1,5 +1,5 @@
 {
-	"sdk": "0.8.56",
+	"sdk": "0.8.57",
 	"svelte": "5.57",
 	"zod": "4",
 	"kysely": "0.29",
@@ -389,6 +389,7 @@
 			"ScheduleFields",
 			"Section",
 			"Segmented",
+			"SelectField",
 			"SettingRow",
 			"Sheet",
 			"SidePanel",

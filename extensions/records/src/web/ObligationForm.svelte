@@ -1,6 +1,12 @@
 <script lang="ts">
 	import { Textarea } from '@famos/ui/textarea';
-	import { fieldAria, FieldError, type FieldErrors, MemberChips } from '@famos/ui/famos';
+	import {
+		fieldAria,
+		FieldError,
+		type FieldErrors,
+		MemberChips,
+		SelectField,
+	} from '@famos/ui/famos';
 	import { Input } from '@famos/ui/input';
 	import { Label } from '@famos/ui/label';
 	import { useRecords } from './i18n.js';
@@ -56,16 +62,15 @@
 
 		<div class="grid content-start gap-1.5">
 			<Label for={id('repeat')}>{t('field_repeat')}</Label>
-			<select
+			<SelectField
 				id={id('repeat')}
 				value={value.repeat}
 				onchange={(e) => (value = withRepeat(value, e.currentTarget.value as RepeatUnit))}
-				class={field}
 			>
 				<option value="none">{t('repeat_none')}</option>
 				<option value="months">{t('repeat_months')}</option>
 				<option value="years">{t('repeat_years')}</option>
-			</select>
+			</SelectField>
 		</div>
 	</div>
 

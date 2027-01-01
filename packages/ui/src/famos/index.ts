@@ -110,6 +110,7 @@ export {
 } from './ScheduleFields.svelte';
 export { default as Section } from './Section.svelte';
 export { default as Segmented, type SegmentedOption } from './Segmented.svelte';
+export { default as SelectField } from './SelectField.svelte';
 export { default as SettingRow } from './SettingRow.svelte';
 export { default as Sheet } from './Sheet.svelte';
 export { type DiscardLabels, default as SidePanel } from './SidePanel.svelte';

@@ -9,6 +9,7 @@
 		Segmented,
 		SettingRow,
 		SidePanel,
+		SelectField,
 	} from '@famos/ui/famos';
 	import { Input } from '@famos/ui/input';
 	import { Label } from '@famos/ui/label';
@@ -20,7 +21,6 @@
 	import { t } from '#lib/i18n.svelte.js';
 	import { type Answer, runAction } from '#lib/run-action.js';
 	import { onEvent } from '#lib/realtime.js';
-	import SelectField from '#lib/SelectField.svelte';
 	import { session } from '#lib/session.svelte.js';
 	import { TEXT_SIZES, type TextSize } from '#lib/text-size.js';
 	import { toasts } from '#lib/toast.svelte.js';

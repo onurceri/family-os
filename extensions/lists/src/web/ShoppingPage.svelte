@@ -22,6 +22,7 @@
 		Page,
 		SidePanel,
 		ViewOnly,
+		SelectField,
 	} from '@famos/ui/famos';
 	import { Input } from '@famos/ui/input';
 	import { Label } from '@famos/ui/label';
@@ -991,15 +992,11 @@
 			</div>
 			<div class="grid gap-1.5">
 				<Label for="item-category">{t('field_category')}</Label>
-				<select
-					id="item-category"
-					bind:value={editing.category}
-					class="border-input h-9 rounded-md border bg-transparent px-2 text-base md:text-sm"
-				>
+				<SelectField id="item-category" bind:value={editing.category}>
 					{#each CATEGORIES as category (category)}<option value={category}
 							>{catLabel(category)}</option
 						>{/each}
-				</select>
+				</SelectField>
 			</div>
 			<button type="submit" class="sr-only" tabindex="-1" aria-hidden="true">{t('save')}</button>
 		</form>

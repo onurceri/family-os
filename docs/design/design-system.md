@@ -272,7 +272,7 @@ Sizes: `sm` 36 px / 14 px text; default `--ctl` (40 / 44); `lg` 44; `kiosk` 52 (
 
 ### 5.2 Fields
 
-Height `--ctl`; radius 10; 1 px `line` inset; `surface` on the wall, `wall` inside a card/panel/sheet so the field reads as a well; text 15; placeholder `ink-soft` at 80 %. Focus: 1 px `info` border + 3 px `info` 25 % ring. Invalid: 1.5 px `attention` border + 13/600 message. Disabled: 50 %. Textarea: min 84 px, same chrome. Select: native `<select>` with the same chrome and a chevron icon (not the OS arrow); `Combobox` from 8 options. Date/time: native inputs with a leading icon. Units (`EUR / month`) sit inside the field in `ink-soft` 14/600. Labels 14/600 above, `optional` in `ink-soft` 400 after the label.
+Height `--ctl`; radius 10; 1 px `line` inset; `surface` on the wall, `wall` inside a card/panel/sheet so the field reads as a well; text 15; placeholder `ink-soft` at 80 %. Focus: 1 px `info` border + 3 px `info` 25 % ring. Invalid: 1.5 px `attention` border + 13/600 message. Disabled: 50 %. Textarea: min 84 px, same chrome. Select: always `SelectField`, never a bare `<select>`: the same chrome with a chevron, and its list drawn by the app (a popover under the field from 1024 px, a sheet from the bottom below it); `Combobox` from 8 options. Date/time: native inputs with a leading icon. Units (`EUR / month`) sit inside the field in `ink-soft` 14/600. Labels 14/600 above, `optional` in `ink-soft` 400 after the label.
 
 ### 5.3 Choices
 

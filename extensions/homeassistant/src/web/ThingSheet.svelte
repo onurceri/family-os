@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Sheet, SidePanel, wide } from '@famos/ui/famos';
+	import { Sheet, SidePanel, wide, SelectField } from '@famos/ui/famos';
 	import type { Values } from '../contract/index.js';
 	import {
 		controlsFor,
@@ -161,8 +161,7 @@
 							onpick={(level) => pick(detail, detail.options[level - 1] ?? '')}
 						/>
 					{:else}
-						<select
-							class="bg-idle text-ink focus-visible:ring-ink h-[var(--ctl)] w-full cursor-pointer rounded-[var(--r-ctl)] px-3 text-[0.9375rem] focus-visible:ring-2 focus-visible:outline-none disabled:opacity-45"
+						<SelectField
 							aria-label={label}
 							disabled={busy}
 							value={chosen ?? ''}
@@ -172,7 +171,7 @@
 							{#each detail.options as option (option)}
 								<option value={option}>{word(option)}</option>
 							{/each}
-						</select>
+						</SelectField>
 					{/if}
 				</div>
 			{/if}

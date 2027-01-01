@@ -14,6 +14,7 @@
 		Section,
 		SidePanel,
 		SwitchRow,
+		SelectField,
 	} from '@famos/ui/famos';
 	import { Input } from '@famos/ui/input';
 	import { Label } from '@famos/ui/label';
@@ -375,15 +376,11 @@
 				<div class="grid gap-1.5">
 					<Label for="sub-reminder-days">{t('sub_reminder_all_day')}</Label>
 					<div class="flex gap-2">
-						<select
-							id="sub-reminder-days"
-							bind:value={reminderDays}
-							class="border-input h-9 min-w-0 flex-1 rounded-md border bg-transparent px-2 text-base md:text-sm"
-						>
+						<SelectField class="min-w-0 flex-1" id="sub-reminder-days" bind:value={reminderDays}>
 							{#each SUBSCRIPTION_REMINDER_DAYS as days (days)}
 								<option value={String(days)}>{t(`sub_reminder_days_${days}`)}</option>
 							{/each}
-						</select>
+						</SelectField>
 						<Input
 							id="sub-reminder-time"
 							type="time"
@@ -399,15 +396,11 @@
 				</div>
 				<div class="grid content-start gap-1.5">
 					<Label for="sub-reminder-minutes">{t('sub_reminder_timed')}</Label>
-					<select
-						id="sub-reminder-minutes"
-						bind:value={reminderMinutes}
-						class="border-input h-9 w-full rounded-md border bg-transparent px-2 text-base md:text-sm"
-					>
+					<SelectField id="sub-reminder-minutes" bind:value={reminderMinutes}>
 						{#each TIMED_REMINDERS as minutes (minutes)}
 							<option value={String(minutes)}>{t(reminderKey(false, minutes))}</option>
 						{/each}
-					</select>
+					</SelectField>
 				</div>
 			</div>
 		{/if}

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Button } from '@famos/ui/button';
-	import { lengthState, LimitCounter } from '@famos/ui/famos';
+	import { lengthState, LimitCounter, SelectField } from '@famos/ui/famos';
 	import { Input } from '@famos/ui/input';
 	import type { DraftEditorProps } from '@famos/ui/slots';
 	import { Plus, X } from '@lucide/svelte';
@@ -71,16 +71,16 @@
 					tooLong={(_, { length, max }) => t('too_long', { length, max })}
 				/>
 			</div>
-			<select
+			<SelectField
+				class="col-span-2 sm:col-span-1"
 				bind:value={row.category}
 				aria-label={t('field_category')}
-				class="border-input col-span-2 h-9 rounded-md border bg-transparent px-2 text-base sm:col-span-1 md:text-sm"
 			>
 				<option value="">–</option>
 				{#each CATEGORIES as category (category)}<option value={category}
 						>{t(`cat_${category}`)}</option
 					>{/each}
-			</select>
+			</SelectField>
 			<Button
 				variant="ghost"
 				size="icon"

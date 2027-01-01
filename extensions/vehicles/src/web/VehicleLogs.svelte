@@ -17,6 +17,7 @@
 		Row,
 		Section,
 		SidePanel,
+		SelectField,
 	} from '@famos/ui/famos';
 	import { Input } from '@famos/ui/input';
 	import { Label } from '@famos/ui/label';
@@ -179,9 +180,9 @@
 		<div class="grid grid-cols-2 gap-x-3">
 			<div class="grid content-start gap-1.5">
 				<Label for="log-kind">{t('log_kind')}</Label>
-				<select id="log-kind" bind:value={kind} class={field}>
+				<SelectField id="log-kind" bind:value={kind}>
 					{#each LOG_KINDS as k (k)}<option value={k}>{t(`log_kind_${k}`)}</option>{/each}
-				</select>
+				</SelectField>
 			</div>
 			<div class="grid content-start gap-1.5">
 				<Label for="log-date">{t('log_done_on')}</Label>
@@ -220,10 +221,10 @@
 				<Label for="log-paper"
 					>{t('log_paper')} <span class="text-ink-soft font-normal">{t('optional')}</span></Label
 				>
-				<select id="log-paper" bind:value={documentId} class={field}>
+				<SelectField id="log-paper" bind:value={documentId}>
 					<option value="">{t('log_paper_none')}</option>
 					{#each papers as p (p.id)}<option value={p.id}>{p.name}</option>{/each}
-				</select>
+				</SelectField>
 			</div>
 		{/if}
 	</form>
