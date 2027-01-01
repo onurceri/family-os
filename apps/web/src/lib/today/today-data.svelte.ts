@@ -71,7 +71,11 @@ import type {
 	TodaySample,
 } from './today-data/types.js';
 
-export { availableTodayBlocks, familyModeCapabilities } from './today-data/available.js';
+export {
+	availableTodayBlocks,
+	familyModeCapabilities,
+	unitSource,
+} from './today-data/available.js';
 export type {
 	Card,
 	PhotoOfTheDay,

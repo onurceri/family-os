@@ -192,6 +192,14 @@
 	/** The weather stands beside the clock on a phone only when it comes right after it. */
 	const paired = $derived(!order || order[order.indexOf('clock') + 1] === 'weather');
 
+	/** Nothing in it just now: arranging says so, as the page will not show it. */
+	function empty(id: string): boolean {
+		if (id === 'needs') return data.needsTotal === 0;
+		if (id === 'ahead') return data.aheadTotal === 0;
+		if (!present(id)) return true;
+		return root?.querySelector(`[data-key="${id}"]`)?.textContent?.trim() === '';
+	}
+
 	const cardsOf = (id: string) => blockCards(data).filter((c) => blockOfCard(c) === id);
 	const cardProps = (c: Card) =>
 		data.glanceCards.includes(c)
@@ -640,6 +648,7 @@
 		data-drop={'drop' in f ? f.drop : undefined}
 		data-testid={'testid' in f ? f.testid : undefined}
 		aria-labelledby={'labelledby' in f ? f.labelledby : undefined}
+		data-key={id}
 		data-unit={boarded ? id : undefined}
 		style={drag ? `left:${drag.left}px;top:${drag.top}px;width:${drag.width}px` : undefined}
 		style:--o={o(id)}
@@ -647,7 +656,9 @@
 	>
 		{@render content(id)}
 		{#if boarded}
-			<span class="unit-name" data-tools aria-hidden="true">{nameOf(id)}</span>
+			<span class="unit-name" data-tools aria-hidden="true"
+				>{nameOf(id)}<small>{t('edit_empty')}</small></span
+			>
 			<div class="tools" data-tools>
 				<ArrangeGrip {arrange} {id} class="bg-primary text-primary-foreground !size-9" />
 				<button
@@ -685,7 +696,7 @@
 {/snippet}
 
 {#if listed && edit}
-	<ArrangeList {data} {edit} {units} {order} />
+	<ArrangeList {data} {edit} {units} {order} {empty} />
 {/if}
 
 <div
@@ -790,11 +801,11 @@
 	}
 	.editing {
 		position: relative;
-		/* Room for the tools that stand over a block's corner. */
-		padding-block-start: 10px;
+		/* Room for the tools that stand above a block, clear of the link its label may have. */
+		padding-block-start: 24px;
 	}
 	.editing .col {
-		gap: 34px;
+		gap: 46px;
 	}
 	.editing .col > [data-unit] {
 		position: relative;
@@ -816,12 +827,17 @@
 	.tools {
 		position: absolute;
 		z-index: 5;
-		inset-block-start: -16px;
+		inset-block-start: -30px;
 		inset-inline-end: -10px;
 		display: flex;
 		gap: 4px;
 	}
 	/* A block with nothing in it now still says what it is. */
+	.unit-name small {
+		display: block;
+		font-size: 0.75rem;
+		font-weight: 400;
+	}
 	.unit-name {
 		display: none;
 		padding: 20px 12px;

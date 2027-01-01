@@ -1884,5 +1884,15 @@
 	"edit_at_list": "{{name}}: place {{position}}",
 	"edit_dropped": "{{name}} dropped.",
 	"edit_cancelled": "{{name}} put back.",
-	"edit_title_short": "Edit"
+	"edit_title_short": "Edit",
+	"edit_places": "Arrange blocks",
+	"edit_places_family": "Where the family's blocks stand",
+	"edit_places_family_hint": "For everyone who has not arranged their own. Only the {{style}} style has movable blocks.",
+	"edit_places_display": "Where the blocks stand on {{name}}",
+	"edit_places_display_hint": "The display follows at once. Only the {{style}} style has movable blocks.",
+	"edit_places_reset": "Back to the standard layout",
+	"edit_column_left": "Left column",
+	"edit_column_middle": "Middle column",
+	"edit_column_right": "Right column",
+	"edit_empty": "Nothing in it just now"
 }

@@ -1884,5 +1884,15 @@
 	"edit_at_list": "{{name}}: {{position}}. sıra",
 	"edit_dropped": "{{name}} bırakıldı.",
 	"edit_cancelled": "{{name}} eski yerine döndü.",
-	"edit_title_short": "Düzenle"
+	"edit_title_short": "Düzenle",
+	"edit_places": "Blokları yerleştir",
+	"edit_places_family": "Ailenin blokları nerede dursun",
+	"edit_places_family_hint": "Kendi düzenini yapmamış herkes için. Yalnız {{style}} stilinde bloklar taşınır.",
+	"edit_places_display": "{{name}} ekranında blokların yeri",
+	"edit_places_display_hint": "Ekran hemen uyar. Yalnız {{style}} stilinde bloklar taşınır.",
+	"edit_places_reset": "Standart düzene dön",
+	"edit_column_left": "Sol sütun",
+	"edit_column_middle": "Orta sütun",
+	"edit_column_right": "Sağ sütun",
+	"edit_empty": "Şu an boş"
 }

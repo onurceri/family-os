@@ -1917,5 +1917,15 @@
 	"edit_at_list": "{{name}}: puesto {{position}}",
 	"edit_dropped": "{{name}} colocado.",
 	"edit_cancelled": "{{name}} devuelto a su sitio.",
-	"edit_title_short": "Organizar"
+	"edit_title_short": "Organizar",
+	"edit_places": "Colocar los bloques",
+	"edit_places_family": "Dónde van los bloques de la familia",
+	"edit_places_family_hint": "Para quien no haya organizado los suyos. Solo el estilo {{style}} tiene bloques que se mueven.",
+	"edit_places_display": "Dónde van los bloques en {{name}}",
+	"edit_places_display_hint": "La pantalla se actualiza al momento. Solo el estilo {{style}} tiene bloques que se mueven.",
+	"edit_places_reset": "Volver a la disposición estándar",
+	"edit_column_left": "Columna izquierda",
+	"edit_column_middle": "Columna central",
+	"edit_column_right": "Columna derecha",
+	"edit_empty": "Vacío por ahora"
 }

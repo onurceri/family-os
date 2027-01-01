@@ -1884,5 +1884,15 @@
 	"edit_at_list": "{{name}}: Platz {{position}}",
 	"edit_dropped": "{{name}} abgelegt.",
 	"edit_cancelled": "{{name}} zurückgelegt.",
-	"edit_title_short": "Anordnen"
+	"edit_title_short": "Anordnen",
+	"edit_places": "Blöcke anordnen",
+	"edit_places_family": "Wo die Blöcke der Familie stehen",
+	"edit_places_family_hint": "Für alle, die nichts Eigenes angeordnet haben. Nur im Stil {{style}} lassen sich Blöcke verschieben.",
+	"edit_places_display": "Wo die Blöcke auf {{name}} stehen",
+	"edit_places_display_hint": "Der Bildschirm folgt sofort. Nur im Stil {{style}} lassen sich Blöcke verschieben.",
+	"edit_places_reset": "Zur Standardanordnung",
+	"edit_column_left": "Linke Spalte",
+	"edit_column_middle": "Mittlere Spalte",
+	"edit_column_right": "Rechte Spalte",
+	"edit_empty": "Gerade leer"
 }

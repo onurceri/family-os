@@ -15,8 +15,22 @@ export interface BroadsheetUnit extends Unit {
 const ATMOSPHERE = 0;
 const FAMILY = 2;
 
+/** What of Today's data says which units there are. */
+export type UnitSource = Pick<
+	TodayData,
+	| 'showsDay'
+	| 'countsBlock'
+	| 'mealsBlock'
+	| 'dayCards'
+	| 'rowCards'
+	| 'todoCards'
+	| 'glanceCards'
+	| 'aheadCards'
+	| 'footCards'
+> & { members: { length: number } };
+
 /** The cards that stand by their block: those of the day, the rows and the glances. */
-export const blockCards = (data: TodayData): Card[] => [
+export const blockCards = (data: UnitSource): Card[] => [
 	...data.dayCards,
 	...data.rowCards,
 	...data.glanceCards,
@@ -27,7 +41,7 @@ export const blockCards = (data: TodayData): Card[] => [
  * (`three`) everyone's status and the chores stand with the atmosphere and the tasks with what
  * needs doing; narrower, the first two join the family's column and the tasks the day.
  */
-export function broadsheetUnits(data: TodayData, three: boolean): BroadsheetUnit[] {
+export function broadsheetUnits(data: UnitSource, three: boolean): BroadsheetUnit[] {
 	const columns: BroadsheetUnit[][] = [[], [], []];
 	const seen = new Set<string>();
 	const add = (id: string, column: number, o: number, rest: Partial<BroadsheetUnit> = {}) => {

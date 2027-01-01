@@ -25,8 +25,10 @@
 	import { toasts } from '#lib/toast.svelte.js';
 	import StyleTile from '#lib/StyleTile.svelte';
 	import ThemeTile from '#lib/ThemeTile.svelte';
+	import type { TodayLayout } from '#lib/today/layout.js';
+	import TodayArrangeColumns from '#lib/today/TodayArrangeColumns.svelte';
 	import TodayBlocksList from '#lib/today/TodayBlocksList.svelte';
-	import { availableTodayBlocks } from '#lib/today/today-data.svelte.js';
+	import { availableTodayBlocks, unitSource } from '#lib/today/today-data.svelte.js';
 
 	/**
 	 * Theme: the family's default style and
@@ -66,6 +68,10 @@
 	let displayHidden = $state<Record<string, string[]>>({});
 	/** The display whose "What it shows" panel is open. */
 	let blocksFor = $state<Display | null>(null);
+	/** Where each display's blocks stand (display id → arrangement); missing follows the family. */
+	let displayLayouts = $state<Record<string, TodayLayout>>({});
+	/** What is being arranged: the family's Today, or a display's. */
+	let arranging = $state<'family' | Display | null>(null);
 
 	/** What the family's Today can show: every card that is on (people differ in what they see). */
 	const familyBlocks = $derived(
@@ -103,14 +109,16 @@
 	async function refresh() {
 		await appearance.loadThemes();
 		const devicesManage = session.can('core.devices.manage');
-		const [fetched, chosen, styles, devices, blocks, sizes] = await Promise.all([
+		const [fetched, chosen, styles, devices, blocks, sizes, layouts] = await Promise.all([
 			api.GET('/api/v1/core/themes/fetch'),
 			api.GET('/api/v1/core/themes/displays'),
 			devicesManage ? api.GET('/api/v1/core/styles/displays') : null,
 			devicesManage ? api.GET('/api/v1/core/devices') : null,
 			devicesManage ? api.GET('/api/v1/core/today/displays') : null,
 			devicesManage ? api.GET('/api/v1/core/displays/text-size') : null,
+			devicesManage ? api.GET('/api/v1/core/today/displays/layouts') : null,
 		]);
+		displayLayouts = layouts?.data ?? {};
 		displaySizes = sizes?.data ?? {};
 		displayHidden = blocks?.data ?? {};
 		fetchState = fetched.data ?? null;
@@ -177,6 +185,16 @@
 
 	const chooseDisplayBlocks = (deviceId: string, hidden: string[] | null) =>
 		run(api.POST('/api/v1/actions/core.setDisplayTodayBlocks', { body: { deviceId, hidden } }));
+
+	const chooseFamilyLayout = (layout: TodayLayout | null) =>
+		run(api.POST('/api/v1/actions/core.setFamilyTodayLayout', { body: { layout } })).then(() =>
+			appearance.refresh(),
+		);
+
+	const chooseDisplayLayout = (deviceId: string, layout: TodayLayout | null) =>
+		run(
+			api.POST('/api/v1/actions/core.setDisplayTodayLayout', { body: { deviceId, layout } }),
+		).then(refresh);
 
 	async function install(pack: {
 		manifest: Record<string, unknown>;
@@ -339,6 +357,14 @@
 				hidden={appearance.familyHidden}
 				onchange={chooseFamilyBlocks}
 			/>
+			<div>
+				<Button
+					type="button"
+					variant="secondary"
+					data-testid="arrange-family"
+					onclick={() => (arranging = 'family')}>{t('edit_places')}</Button
+				>
+			</div>
 		</Section>
 
 		{#if displays.length > 0}
@@ -409,6 +435,13 @@
 										aria-label={t('blocks_display_title', { name: display.name })}
 										onclick={() => (blocksFor = display)}>{displaySummary(display.id)}</Button
 									>
+									<Button
+										type="button"
+										variant="secondary"
+										data-testid="arrange-{display.id}"
+										aria-label={t('edit_places_display', { name: display.name })}
+										onclick={() => (arranging = display)}>{t('edit_places')}</Button
+									>
 								</div>
 							{/snippet}
 						</SettingRow>
@@ -460,6 +493,51 @@
 						followLabel: t('blocks_follow'),
 						ownLabel: t('blocks_display_own'),
 					}}
+				/>
+			</div>
+		{/if}
+	</SidePanel>
+
+	<SidePanel
+		open={arranging !== null}
+		title={arranging === null
+			? ''
+			: arranging === 'family'
+				? t('edit_places_family')
+				: t('edit_places_display', { name: arranging.name })}
+		closeLabel={t('side_panel_close')}
+		onclose={() => (arranging = null)}
+	>
+		{#if arranging === 'family'}
+			<div class="grid gap-3">
+				<p class="text-ink-soft text-[0.8125rem]">
+					{t('edit_places_family_hint', { style: styleName('broadsheet') })}
+				</p>
+				<TodayArrangeColumns
+					source={unitSource({ disabledExtensions: session.disabledExtensions })}
+					blocks={familyBlocks}
+					hidden={appearance.familyHidden}
+					layout={appearance.familyLayout}
+					onchange={chooseFamilyLayout}
+					resetLabel={appearance.familyLayout ? t('edit_places_reset') : undefined}
+				/>
+			</div>
+		{:else if arranging}
+			{@const display = arranging}
+			<div class="grid gap-3">
+				<p class="text-ink-soft text-[0.8125rem]">
+					{t('edit_places_display_hint', { style: styleName('broadsheet') })}
+				</p>
+				<TodayArrangeColumns
+					source={unitSource({
+						familyMode: true,
+						disabledExtensions: session.disabledExtensions,
+					})}
+					blocks={displayBlocks}
+					hidden={displayHidden[display.id] ?? appearance.familyHidden}
+					layout={displayLayouts[display.id] ?? appearance.familyLayout}
+					onchange={(layout) => chooseDisplayLayout(display.id, layout)}
+					resetLabel={displayLayouts[display.id] ? t('edit_reset') : undefined}
 				/>
 			</div>
 		{/if}

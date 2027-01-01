@@ -51,11 +51,21 @@ Family displays follow the time of day; each display's text size is chosen in it
 
 ### What Today shows
 
-Under the style, **What Today shows** lists every part of Today (the time and date, the sentence, the weather, the photo, next up, the rest of the day, where everyone is, chores, For you to check, meals, the next days, done today, and the cards of each feature such as the board, tasks, shopping, coming up and Ask the assistant), each with a switch. A part you turn off is not there, and the style arranges what is left (a column with nothing left gives its room to the others). It is show or hide only; the order stays the style's.
+Under the style, **What Today shows** lists every part of Today (the time and date, the sentence, the weather, the photo, next up, the rest of the day, where everyone is, chores, For you to check, meals, the next days, done today, and the cards of each feature such as the board, tasks, shopping, coming up and Ask the assistant), each with a switch. A part you turn off is not there, and the style arranges what is left (a column with nothing left gives its room to the others). Showing and hiding works in every style. Where the blocks stand can be changed in the Broadsheet style only (see **Arranging the blocks**).
 
 - **For yourself:** **Follow the family** or **My own choice**, like the style. Changing a switch makes the choice your own. On Today, the **⋯** at the end of a section's label offers **Hide from Today**, with **Undo**.
 - **For the family:** **Settings → Family → Family look**, **What Today shows**: what everyone sees who has not made their own choice.
 - **For a display:** the same page, under each display, **What Today shows** (or **Same as the family**). The display still leaves out what does not fit its screen.
+
+### Arranging the blocks
+
+In the Broadsheet style, **Edit Today** at the end of Today (also beside the bell on a phone) turns the page into its blocks. Drag a block by its grip, take it away with **✕** and put it back from **You can add**. Every change is saved at once; **Undo** steps back through this sitting and **Done** leaves.
+
+- The next thing and the day stay in the middle column.
+- A narrower screen shows one list. A phone's order is kept apart from the wide screen's, so moving things on one does not disturb the other.
+- Without dragging: press **Enter** on a grip, move with the arrow keys and press **Enter** again (**Escape** puts it back), or use the grip's **Move up**, **down**, **left** and **right**.
+- **Back to the family's layout** drops your own arrangement.
+- **For the family and for a display:** **Settings → Family → Family look**, **Arrange blocks**. A display follows at once.
 
 **Good to know**
 - Hiding **For you to check** never hides what waits for approval: Quick add still shows its count, and notifications still come.

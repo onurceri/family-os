@@ -42,17 +42,9 @@ export const providers = (off: readonly string[]) => ({
 	photo: providedFacet('photo', off) !== undefined,
 });
 
-/**
- * The blocks "What Today shows" offers to a viewer: a person (the cards they may see), the
- * family's default (every card that is on: people differ in what they may see) or a display
- * (`familyMode`: only cards with a glance, no person-only blocks).
- */
-export function availableTodayBlocks(viewer: {
-	familyMode?: boolean;
-	can?: (capability: string) => boolean;
-	disabledExtensions: readonly string[];
-}): TodayBlock[] {
-	const cards = enabledOnly(
+/** The cards a viewer of "What Today shows" may have on Today, in order. */
+function cardsFor(viewer: Viewer): Card[] {
+	return enabledOnly(
 		contributions.slots.filter(
 			(c): c is Card =>
 				c.slot === 'dashboard.card' &&
@@ -61,6 +53,46 @@ export function availableTodayBlocks(viewer: {
 		),
 		viewer.disabledExtensions,
 	).toSorted((a, b) => (a.order ?? 0) - (b.order ?? 0));
+}
+
+interface Viewer {
+	familyMode?: boolean;
+	can?: (capability: string) => boolean;
+	disabledExtensions: readonly string[];
+}
+
+/**
+ * Which units a Today has, worked out without loading it: for arranging the family's and a
+ * display's from Settings.
+ */
+export function unitSource(viewer: Viewer) {
+	const cards = cardsFor(viewer);
+	const inBand = (band: string) => cards.filter((c) => (c.band ?? 'notes') === band);
+	const notes = inBand('notes');
+	const rows = notes.filter((c) => !c.glance);
+	return {
+		showsDay: true,
+		members: { length: 1 },
+		countsBlock: providedFacet('perMember', viewer.disabledExtensions)?.block ?? '',
+		mealsBlock: enabledOnly(contributions.blocks, viewer.disabledExtensions).find(
+			(b) => b.items === 'meal',
+		),
+		dayCards: inBand('day'),
+		rowCards: rows,
+		todoCards: rows.filter((c) => c.todo),
+		glanceCards: notes.filter((c) => c.glance),
+		aheadCards: inBand('ahead'),
+		footCards: inBand('foot'),
+	};
+}
+
+/**
+ * The blocks "What Today shows" offers to a viewer: a person (the cards they may see), the
+ * family's default (every card that is on: people differ in what they may see) or a display
+ * (`familyMode`: only cards with a glance, no person-only blocks).
+ */
+export function availableTodayBlocks(viewer: Viewer): TodayBlock[] {
+	const cards = cardsFor(viewer);
 	return todayBlocks(cards, {
 		familyMode: viewer.familyMode ?? false,
 		added: enabledOnly(contributions.blocks, viewer.disabledExtensions),

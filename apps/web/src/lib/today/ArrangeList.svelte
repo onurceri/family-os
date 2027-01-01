@@ -30,12 +30,15 @@
 		edit,
 		units,
 		order,
+		empty,
 	}: {
 		data: TodayData;
 		edit: TodayEditor;
 		units: BroadsheetUnit[];
 		/** The kept order, if any. */
 		order: string[] | undefined;
+		/** Whether a unit has nothing in it just now. */
+		empty: (id: string) => boolean;
 	} = $props();
 
 	let root = $state<HTMLElement>();
@@ -89,9 +92,12 @@
 				<span class="bg-tint text-primary grid size-9 shrink-0 place-items-center rounded-lg">
 					<Icon class="size-5" aria-hidden="true" />
 				</span>
-				<span class="min-w-0 flex-1 text-sm leading-tight font-bold wrap-anywhere hyphens-auto"
-					>{nameOf(id)}</span
-				>
+				<span class="grid min-w-0 flex-1">
+					<span class="text-sm leading-tight font-bold wrap-anywhere hyphens-auto"
+						>{nameOf(id)}</span
+					>
+					{#if empty(id)}<span class="text-ink-soft text-xs">{t('edit_empty')}</span>{/if}
+				</span>
 				<button
 					type="button"
 					class="text-ink-soft hover:bg-idle grid size-11 shrink-0 place-items-center rounded-xl"

@@ -1884,5 +1884,15 @@
 	"edit_at_list": "{{name}}: plek {{position}}",
 	"edit_dropped": "{{name}} neergezet.",
 	"edit_cancelled": "{{name}} teruggezet.",
-	"edit_title_short": "Indelen"
+	"edit_title_short": "Indelen",
+	"edit_places": "Blokken plaatsen",
+	"edit_places_family": "Waar de blokken van het gezin staan",
+	"edit_places_family_hint": "Voor iedereen die niets eigens heeft ingedeeld. Alleen in de stijl {{style}} kun je blokken verplaatsen.",
+	"edit_places_display": "Waar de blokken op {{name}} staan",
+	"edit_places_display_hint": "Het scherm volgt meteen. Alleen in de stijl {{style}} kun je blokken verplaatsen.",
+	"edit_places_reset": "Terug naar de standaardindeling",
+	"edit_column_left": "Linkerkolom",
+	"edit_column_middle": "Middelste kolom",
+	"edit_column_right": "Rechterkolom",
+	"edit_empty": "Nu leeg"
 }
