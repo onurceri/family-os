@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Button } from '@famos/ui/button';
-	import { EmptyState, Fab, ListDetail, ViewOnly } from '@famos/ui/famos';
+	import { EmptyState, ListDetail, ViewOnly } from '@famos/ui/famos';
 	import { Plus } from '@lucide/svelte';
 	import type { Snippet } from 'svelte';
 	import { useHome } from './i18n.js';
@@ -24,9 +24,7 @@
 
 {#snippet add()}
 	{#if mayAdd}
-		<Button class="max-md:hidden" onclick={() => setAdding(true)}
-			><Plus class="size-4" />{t('add_home')}</Button
-		>
+		<Button onclick={() => setAdding(true)}><Plus class="size-4" />{t('add_home')}</Button>
 	{:else}
 		<ViewOnly />
 	{/if}
@@ -57,9 +55,3 @@
 		/>{/snippet}
 	{#snippet detail()}{#if item}{@render item()}{/if}{/snippet}
 </ListDetail>
-
-{#if mayAdd && !empty && !selectedId}
-	<div class="md:hidden" style="--fab-bottom: 4.25rem">
-		<Fab label={t('add_home')} onclick={() => setAdding(true)} hidden={adding} />
-	</div>
-{/if}

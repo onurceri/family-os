@@ -44,9 +44,7 @@
 		data-testid="my-points"
 	>
 		<div class="flex items-center gap-2">
-			<span class="text-ink-soft text-[0.8125rem] font-bold"
-				>{t('my_points')}</span
-			>
+			<span class="text-ink-soft text-[0.8125rem] font-bold">{t('my_points')}</span>
 			<button
 				type="button"
 				onclick={onhistory}

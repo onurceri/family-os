@@ -95,5 +95,9 @@
 	"draft_title_remove_note": "Bir notu panodan kaldır",
 	"draft_title_pin_note": "Bir notu sabitle veya sabitlemeyi kaldır",
 	"draft_title_move_note": "Panodaki bir notu taşı",
-	"agent_read_notes": "Panodaki notları gör"
+	"agent_read_notes": "Panodaki notları gör",
+	"new_note": "Not as",
+	"status_count_one": "{{count}} not asılı.",
+	"status_count_other": "{{count}} not asılı.",
+	"status_ends_today": "Bugün inecek olan: {{text}}."
 }

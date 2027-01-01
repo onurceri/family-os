@@ -132,8 +132,7 @@
 							{#each line.meals as m (m.id)}
 								<div class="flex min-h-12 items-center gap-2 px-3 py-1.5">
 									<div class="grid min-w-0 flex-1 gap-px">
-										<span class="text-ink-soft text-[0.75rem] font-bold"
-											>{t(`slot_${m.slot}`)}</span
+										<span class="text-ink-soft text-[0.75rem] font-bold">{t(`slot_${m.slot}`)}</span
 										>
 										{#if m.recipeId}
 											<a

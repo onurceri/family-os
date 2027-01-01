@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { wide } from '@famos/ui/famos';
+	import { PageHeader, wide } from '@famos/ui/famos';
 	import type { Snippet } from 'svelte';
 	import { useLists } from './i18n.js';
 	import { LIST_PAGES, type ListPage, listPagePath, rememberListPage } from './lists-page.js';
@@ -29,8 +29,8 @@
 		{#if actions}<div class="ms-auto flex items-center gap-2">{@render actions()}</div>{/if}
 	</header>
 {:else}
-	<header class="mb-5 flex flex-wrap items-end gap-x-3 gap-y-3">
-		<div class="grid min-w-0 gap-0.5">
+	<PageHeader title={titleOf(page)} {actions}>
+		{#snippet heading()}
 			<nav class="flex items-baseline gap-4" aria-label={t('nav')}>
 				{#each LIST_PAGES as p (p)}
 					{#if p === page}
@@ -45,10 +45,9 @@
 				{/each}
 			</nav>
 			{#if count}<span
-					class="text-ink-soft text-[0.9375rem] font-semibold"
+					class="sub text-ink-soft text-[0.9375rem] font-semibold"
 					data-testid="lists-count">{count}</span
 				>{/if}
-		</div>
-		{#if actions}<div class="ms-auto flex items-center gap-2">{@render actions()}</div>{/if}
-	</header>
+		{/snippet}
+	</PageHeader>
 {/if}

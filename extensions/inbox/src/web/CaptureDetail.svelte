@@ -81,10 +81,7 @@
 
 	{#if capture.drafts.length}
 		<section class="grid gap-2" aria-labelledby="detail-suggestions">
-			<h4
-				id="detail-suggestions"
-				class="text-ink-soft text-[0.8125rem] font-semibold"
-			>
+			<h4 id="detail-suggestions" class="text-ink-soft text-[0.8125rem] font-semibold">
 				{t('suggestions')}
 			</h4>
 			{#each capture.drafts as draft (draft.id)}

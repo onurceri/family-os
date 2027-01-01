@@ -74,10 +74,7 @@
 
 			{#if household.length > 0}
 				<section class="grid gap-2" aria-labelledby="more-household">
-					<h2
-						id="more-household"
-						class="text-ink-soft px-1 text-[0.8125rem] font-bold"
-					>
+					<h2 id="more-household" class="text-ink-soft px-1 text-[0.8125rem] font-bold">
 						{tDynamic('app:more_group_household')}
 					</h2>
 					<ul class="grid grid-cols-2 gap-2">
@@ -98,10 +95,7 @@
 
 			{#if doors.length > 0}
 				<section class="grid gap-2" aria-labelledby="more-settings">
-					<h2
-						id="more-settings"
-						class="text-ink-soft px-1 text-[0.8125rem] font-bold"
-					>
+					<h2 id="more-settings" class="text-ink-soft px-1 text-[0.8125rem] font-bold">
 						{tDynamic('app:more_group_settings')}
 					</h2>
 					<ul class="{card} divide-y overflow-hidden">

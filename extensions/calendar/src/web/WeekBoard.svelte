@@ -217,10 +217,7 @@
 </script>
 
 {#snippet dayHead(date: string, isToday: boolean)}
-	<small
-		class="text-[0.8125rem] font-bold {isToday
-			? 'text-now'
-			: 'text-ink-soft'}"
+	<small class="text-[0.8125rem] font-bold {isToday ? 'text-now' : 'text-ink-soft'}"
 		>{formatDate(date, app.dateLocale(), { weekday: single ? 'long' : 'short' })}</small
 	>
 	<b

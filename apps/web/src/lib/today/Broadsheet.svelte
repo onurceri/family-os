@@ -565,8 +565,8 @@
 	/* The phone first: one column, the blocks in the order of `--o`. */
 	/* Today keeps its own faces (its clock and date name theirs), not the pages' body face. */
 	.bs {
-		--font-title: "Figtree Variable", var(--font-family);
-		font-family: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
+		--font-title: 'Figtree Variable', var(--font-family);
+		font-family: 'Figtree Variable', ui-sans-serif, system-ui, sans-serif;
 		--ramp-clock: 3.5rem;
 		--ramp-date: 1.5rem;
 		--ramp-countdown: 5.25rem;

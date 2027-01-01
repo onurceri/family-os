@@ -9,7 +9,6 @@
 		removeLabels,
 		DetailRows,
 		EmptyState,
-		Fab,
 		focusFirstInvalid,
 		ListDetail,
 		RepeatScope,
@@ -381,7 +380,7 @@
 
 {#snippet add()}
 	{#if mayAdd && !editing}
-		<Button onclick={openNew} class="max-md:hidden"
+		<Button onclick={openNew}
 			><Plus class="size-4" />{holdsEdit ? t('add_chore') : t('suggest_chore')}</Button
 		>
 	{:else if !mayAdd && !mayTick}
@@ -589,12 +588,6 @@
 	{/snippet}
 	{#snippet detail()}{/snippet}
 </ListDetail>
-
-{#if !empty && mayAdd && !editing}
-	<div class="md:hidden">
-		<Fab label={holdsEdit ? t('add_chore') : t('suggest_chore')} onclick={openNew} />
-	</div>
-{/if}
 
 <!-- Adding or changing a chore opens beside the list (a full-height sheet on a phone). -->
 <SidePanel

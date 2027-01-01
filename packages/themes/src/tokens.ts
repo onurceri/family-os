@@ -134,7 +134,10 @@ export const MODE_TOKENS = {
 	'hill-dusk-2': { kind: 'color', meaning: 'Today and displays: the near hill in the evening.' },
 	'hill-night': { kind: 'color', meaning: 'Today and displays: the far hill at night.' },
 	'hill-night-2': { kind: 'color', meaning: 'Today and displays: the near hill at night.' },
-	'ground-day': { kind: 'color', meaning: 'Today and displays: the ground under the weather by day.' },
+	'ground-day': {
+		kind: 'color',
+		meaning: 'Today and displays: the ground under the weather by day.',
+	},
 	'ground-dusk': { kind: 'color', meaning: 'Today and displays: the ground in the evening.' },
 	'ground-night': { kind: 'color', meaning: 'Today and displays: the ground at night.' },
 	'on-ground': { kind: 'color', meaning: 'Text on the ground under the weather.' },

@@ -217,9 +217,8 @@
 				role="radiogroup"
 				aria-label={t('share_card_colours')}
 			>
-				<span
-					class="text-ink-soft text-[0.8125rem] font-semibold"
-					aria-hidden="true">{t('share_card_colours')}</span
+				<span class="text-ink-soft text-[0.8125rem] font-semibold" aria-hidden="true"
+					>{t('share_card_colours')}</span
 				>
 				<div class="flex gap-3">
 					{#each ['day', 'night'] as const as mode (mode)}

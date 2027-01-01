@@ -240,25 +240,19 @@
 		<div class="grid gap-4 text-[0.9375rem]">
 			{#if log.place}
 				<div class="grid gap-0.5">
-					<span class="text-ink-soft text-[0.8125rem] font-bold"
-						>{t('log_place')}</span
-					>
+					<span class="text-ink-soft text-[0.8125rem] font-bold">{t('log_place')}</span>
 					<span class="break-words">{log.place}</span>
 				</div>
 			{/if}
 			{#if log.notes}
 				<div class="grid gap-0.5">
-					<span class="text-ink-soft text-[0.8125rem] font-bold"
-						>{t('log_notes')}</span
-					>
+					<span class="text-ink-soft text-[0.8125rem] font-bold">{t('log_notes')}</span>
 					<span class="break-words whitespace-pre-line">{log.notes}</span>
 				</div>
 			{/if}
 			{#if paperName(log.documentId)}
 				<div class="grid gap-0.5">
-					<span class="text-ink-soft text-[0.8125rem] font-bold"
-						>{t('log_paper')}</span
-					>
+					<span class="text-ink-soft text-[0.8125rem] font-bold">{t('log_paper')}</span>
 					<span class="flex items-center gap-1.5"
 						><FileText class="size-4 shrink-0" aria-hidden="true" />{paperName(
 							log.documentId,

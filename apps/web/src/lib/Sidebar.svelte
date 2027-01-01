@@ -129,7 +129,11 @@
 		}
 	}
 
-	const quickCount = $derived(nav.primary.find((i) => i.share) ? badge(nav.primary.find((i) => i.share) as NavItem) : undefined);
+	const quickCount = $derived(
+		nav.primary.find((i) => i.share)
+			? badge(nav.primary.find((i) => i.share) as NavItem)
+			: undefined,
+	);
 
 	const itemClass =
 		'group flex min-h-9.5 items-center gap-3 rounded-[10px] px-3 text-[0.9375rem] font-medium outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring ';
@@ -220,7 +224,9 @@
 		</a>
 		<NotificationsBell mode="popover" placement="below" size={36} frame />
 	</div>
-	<div class="mb-3 shrink-0 empty:hidden"><Slot name="nav.action" props={{ variant: 'sidebar', count: quickCount }} /></div>
+	<div class="mb-3 shrink-0 empty:hidden">
+		<Slot name="nav.action" props={{ variant: 'sidebar', count: quickCount }} />
+	</div>
 
 	<!-- Only Household's list ever scrolls; the sidebar as a whole does not. -->
 	<div bind:this={region} class="-mx-1 flex min-h-0 flex-1 flex-col overflow-hidden px-1">

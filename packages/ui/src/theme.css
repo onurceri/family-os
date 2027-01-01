@@ -41,7 +41,8 @@
 	--scrim: rgb(0 0 0 / 0.7);
 	--backdrop: #000000;
 	/* Typeface and corner rounding are theme tokens too (the font is applied through --font-sans below). */
-	--font-family: "Instrument Sans Variable", "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
+	--font-family:
+		"Instrument Sans Variable", "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
 	/* Page titles and figures. */
 	--font-title: "Familjen Grotesk Variable", var(--font-family);
 	/*

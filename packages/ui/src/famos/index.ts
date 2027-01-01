@@ -5,6 +5,7 @@ export { default as AwaitingMark } from './AwaitingMark.svelte';
 export { default as AwaitingRow } from './AwaitingRow.svelte';
 export { awaitingMarkText, awaitingRowText } from './awaiting.js';
 export { default as BigNumber } from './BigNumber.svelte';
+export { default as CalendarLeaf } from './CalendarLeaf.svelte';
 export { default as Card } from './Card.svelte';
 export { default as Chip } from './Chip.svelte';
 export { type ChoreRing, default as ChoreRings } from './ChoreRings.svelte';
@@ -146,7 +147,6 @@ export {
 export { getTodayBlock, type TodayBlockOptions } from './today-block.js';
 export * from './today-v3.js';
 export { default as ViewOnly } from './ViewOnly.svelte';
-export { default as CalendarLeaf } from './CalendarLeaf.svelte';
 export { default as WeatherBlock } from './WeatherBlock.svelte';
 export { default as WeatherIcon, type WeatherShape, weatherShape } from './WeatherIcon.svelte';
 export { default as WeatherSky } from './WeatherSky.svelte';

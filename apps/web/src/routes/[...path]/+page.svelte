@@ -96,7 +96,12 @@
 	{#if loadFailed}
 		<PageGate>
 			<PageFrame template="list">
-				<EmptyState art="cloud" off title={t('page_load_failed_title')} hint={t('page_load_failed_hint')}>
+				<EmptyState
+					art="cloud"
+					off
+					title={t('page_load_failed_title')}
+					hint={t('page_load_failed_hint')}
+				>
 					<Button variant="primary" onclick={() => location.reload()}
 						>{t('extensions_reload')}</Button
 					>

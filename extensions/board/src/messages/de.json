@@ -95,5 +95,9 @@
 	"draft_title_remove_note": "Eine Notiz vom Brett nehmen",
 	"draft_title_pin_note": "Eine Notiz anheften oder lösen",
 	"draft_title_move_note": "Eine Notiz auf dem Brett verschieben",
-	"agent_read_notes": "Die Notizen auf dem Brett sehen"
+	"agent_read_notes": "Die Notizen auf dem Brett sehen",
+	"new_note": "Notiz anhängen",
+	"status_count_one": "{{count}} Notiz an der Pinnwand.",
+	"status_count_other": "{{count}} Notizen an der Pinnwand.",
+	"status_ends_today": "Wird heute abgenommen: {{text}}."
 }

@@ -260,9 +260,7 @@
 				/>
 			{/if}
 			<div class={picking ? 'grid min-w-0 flex-1 gap-3' : 'contents'}>
-				<div
-					class="text-ink-soft flex items-center gap-2 text-[0.8125rem] font-bold"
-				>
+				<div class="text-ink-soft flex items-center gap-2 text-[0.8125rem] font-bold">
 					{#if icon}{@const Icon = icon}<Icon class="size-4" aria-hidden="true" />{/if}
 					<span>{kind}</span>
 				</div>

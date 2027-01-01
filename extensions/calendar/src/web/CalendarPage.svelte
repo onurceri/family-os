@@ -801,6 +801,11 @@
 						>
 					{/each}
 				</div>
+				{#if mayAdd}
+					<Button size="icon-lg" aria-label={t('add')} onclick={openNew}>
+						<Plus />
+					</Button>
+				{/if}
 			{/snippet}
 		</PageHeader>
 
@@ -893,9 +898,7 @@
 
 				{#if phoneMonth}
 					<div class="grid gap-1" data-testid="phone-month">
-						<div
-							class="text-ink-soft grid grid-cols-7 text-center text-[0.8125rem] font-bold"
-						>
+						<div class="text-ink-soft grid grid-cols-7 text-center text-[0.8125rem] font-bold">
 							{#each grid.slice(0, 7) as date (date)}<span>{short(date)}</span>{/each}
 						</div>
 						<ol class="grid grid-cols-7 gap-1">
@@ -969,17 +972,6 @@
 				<ExternalDetail occurrence={viewing} onclose={close} />
 			{/if}
 		</div>
-
-		{#if !editing && !viewing && mayAdd}
-			<button
-				type="button"
-				aria-label={t('add')}
-				onclick={openNew}
-				class="bg-primary text-primary-foreground focus-visible:ring-ring fixed end-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-30 grid size-14 place-items-center rounded-2xl shadow-lg outline-none focus-visible:ring-2"
-			>
-				<Plus class="size-6" aria-hidden="true" />
-			</button>
-		{/if}
 	{/if}
 
 	<!-- The event panel: beside the board from 1024 px, a sheet (Cancel, title, Save) below. -->

@@ -1,22 +1,22 @@
 <script lang="ts">
+	import { Button } from '@famos/ui/button';
 	import { EmptyState, Page, PageHeader, ViewOnly } from '@famos/ui/famos';
 	import { useNow } from '@famos/ui/now';
-	import { PenLine, X } from '@lucide/svelte';
+	import { todayIn } from '@famos/time';
+	import { Plus, X } from '@lucide/svelte';
 	import { onDestroy, tick } from 'svelte';
 	import type { BoardNote } from '../contract/index.js';
 	import Composer from './Composer.svelte';
-	import Garland from './Garland.svelte';
 	import { loadNotes, markSeen, moveNote, notePhotoUrl, pinNote, removeNote } from './data.js';
 	import { useBoard } from './i18n.js';
 	import NoteCard from './NoteCard.svelte';
 	import { type Box, gapAt, moveLocal, type Place, placeAt, stepPlace } from './order.js';
 
 	/**
-	 * The board itself, the kitchen cork wall: the whole page is cork (the theme's `board` token
-	 * with a quiet texture) under a garland, and the notes are papers pinned or taped on it in
-	 * columns. The first tile, a pad of sticky notes, writes a new note in place. Looking at the board marks
-	 * the notes seen, once each. The author (or a manager) arranges notes by dragging them, with a
-	 * mouse or a finger, or one step at a time from the note's menu.
+	 * The board: the family's notes as flat papers in columns, pinned ones first. The page's button
+	 * writes a new note in place. Looking at the board marks the notes seen, once each. The author
+	 * (or a manager) arranges notes by dragging them, with a mouse or a finger, or one step at a
+	 * time from the note's menu.
 	 */
 	const { app, t } = useBoard();
 
@@ -313,6 +313,17 @@
 		if (event.key === 'Escape' && viewing) closePhoto();
 	}
 
+	/** The line under the title: how many notes are up, or which one comes down today. */
+	const status = $derived.by(() => {
+		if (!loaded || loadError || notes.length === 0) return undefined;
+		const today = todayIn(app.timeZone(), now);
+		const ending = notes.find((note) => note.endsOn === today);
+		const count = t('status_count', { count: notes.length });
+		if (!ending) return count;
+		const text = ending.text.split('\n')[0] ?? '';
+		return `${count} ${t('status_ends_today', { text })}`;
+	});
+
 	function startWriting() {
 		editingId = null;
 		writing = true;
@@ -327,62 +338,41 @@
 
 <svelte:window onkeydown={onKeydown} />
 
-{#snippet writeTile()}
-	<!-- A pad of sticky notes: the top sheet is where the next note is written. -->
-	<button
-		type="button"
-		class="pad day text-note-ink focus-visible:ring-ring w-full text-left focus-visible:ring-2 focus-visible:outline-none"
-		onclick={startWriting}
-		data-testid="write-note"
-	>
-		<span class="sheet under-2" aria-hidden="true"></span>
-		<span class="sheet under-1" aria-hidden="true"></span>
-		<span class="sheet top bg-note-1 grid min-h-32 content-end gap-2 p-4">
-			<PenLine class="size-5 shrink-0 opacity-80" aria-hidden="true" />
-			<span class="prompt">{t('write_tile')}</span>
-			<span class="pen-line" aria-hidden="true"></span>
-		</span>
-	</button>
+{#snippet actions()}
+	{#if canPost}
+		<Button onclick={startWriting} disabled={writing} data-testid="write-note">
+			<Plus aria-hidden="true" />
+			{t('new_note')}
+		</Button>
+	{:else}
+		<ViewOnly />
+	{/if}
 {/snippet}
 
-{#snippet viewOnly()}
-	<ViewOnly />
-{/snippet}
-
-{#snippet cork()}
-	<div class="cork"><Garland /></div>
-{/snippet}
-
-<!-- The whole page is the board: cork from edge to edge (the frame's backdrop), a garland across
-     the top. -->
-<Page template="board" backdrop={cork}>
+<Page template="board">
 	<div class="board text-ink">
 		{#if !canView}
 			<PageHeader title={t('title')} />
 			<div class="mx-auto max-w-[420px]">
-				<EmptyState title={t('no_access')} />
+				<EmptyState art="board" off title={t('no_access')} />
 			</div>
 		{:else}
-			<PageHeader title={t('title')} actions={canPost ? undefined : viewOnly} />
+			<PageHeader title={t('title')} subtitle={status} {actions} />
 			<section bind:this={boardEl} aria-label={t('board_label')} data-testid="board">
 				{#if loadError}
 					<p class="text-ink mb-4 font-semibold" role="alert">{t('error')}</p>
 				{/if}
 				{#if loaded && !loadError && notes.length === 0 && !writing}
-					<div class="notes">
-						{#if canPost}
-							<div class="item">{@render writeTile()}</div>
-						{/if}
-						<!-- An empty board still has one note on it: what the board is for. -->
-						<div class="item" data-testid="board-empty">
-							<div class="empty-note day bg-note-2 text-note-ink grid gap-1.5 p-4">
-								<span class="empty-pin" aria-hidden="true"></span>
-								<p class="empty-title">{t('empty_read_only')}</p>
-								{#if canPost}<p class="text-note-ink-soft text-sm font-semibold">
-										{t('empty_hint')}
-									</p>{/if}
-							</div>
-						</div>
+					<div data-testid="board-empty">
+						<EmptyState
+							art="board"
+							title={t('empty_read_only')}
+							hint={canPost ? t('empty_hint') : undefined}
+						>
+							{#if canPost}
+								<Button onclick={startWriting}><Plus aria-hidden="true" />{t('new_note')}</Button>
+							{/if}
+						</EmptyState>
 					</div>
 				{:else}
 					<!-- svelte-ignore a11y_no_static_element_interactions -->
@@ -392,13 +382,9 @@
 						onpointerdown={onPointerDown}
 						onclickcapture={onClickCapture}
 					>
-						{#if canPost}
-							<div class="item" class:writing>
-								{#if writing}
-									<Composer ondone={done} oncancel={() => (writing = false)} />
-								{:else}
-									{@render writeTile()}
-								{/if}
+						{#if writing}
+							<div class="item writing">
+								<Composer ondone={done} oncancel={() => (writing = false)} />
 							</div>
 						{/if}
 						{#each notes as note, i (note.id)}
@@ -477,77 +463,8 @@
 {/if}
 
 <style>
-	/* The page's content; the garland hangs above it. */
 	.board {
 		container: cork / inline-size;
-		/* The cork's own colour, kept for the papers: they take the day palette (`.day`), and by
-		   night they are dimmed a little toward the lamp-lit cork. */
-		--lamp: var(--board);
-		padding-top: 2.25rem;
-	}
-	/*
-	 * The cork: the frame's backdrop, the whole content area edge to edge (the board template
-	 * bleeds into the shell's gutters), at least as tall as the window and as tall as its notes.
-	 * Gradients only: daylight from the top left (a lamp's glow by night), soft blotches, fine
-	 * speckles, and a shadow toward the edges.
-	 */
-	.cork {
-		position: relative;
-		background-color: var(--board);
-		background-image:
-			linear-gradient(
-				135deg,
-				color-mix(in srgb, var(--surface) 40%, transparent) 0,
-				transparent 50%
-			),
-			radial-gradient(
-				ellipse 34% 30% at 22% 28%,
-				color-mix(in srgb, var(--board-grain) 55%, transparent),
-				transparent 70%
-			),
-			radial-gradient(
-				ellipse 30% 36% at 76% 72%,
-				color-mix(in srgb, var(--board-grain) 45%, transparent),
-				transparent 70%
-			),
-			radial-gradient(circle at 20% 30%, var(--board-grain) 0 1px, transparent 1.6px),
-			radial-gradient(circle at 70% 60%, var(--board-grain) 0 1.3px, transparent 2.1px),
-			radial-gradient(circle at 42% 88%, var(--board-grain) 0 0.9px, transparent 1.5px),
-			radial-gradient(circle at 88% 12%, var(--board-grain) 0 1.1px, transparent 1.8px);
-		background-size:
-			100% 100%,
-			620px 540px,
-			540px 620px,
-			23px 29px,
-			37px 31px,
-			17px 19px,
-			41px 43px;
-		background-repeat: no-repeat, repeat, repeat, repeat, repeat, repeat, repeat;
-		box-shadow: inset 0 0 110px color-mix(in srgb, var(--backdrop) 13%, transparent);
-	}
-	/* By night the same cork, under a warm lamp near the top. */
-	:global(.dark) .cork {
-		background-image:
-			radial-gradient(
-				ellipse 60% 440px at 50% 0,
-				color-mix(in srgb, var(--sun) 22%, transparent),
-				transparent 75%
-			),
-			radial-gradient(
-				ellipse 34% 30% at 22% 28%,
-				color-mix(in srgb, var(--board-grain) 55%, transparent),
-				transparent 70%
-			),
-			radial-gradient(
-				ellipse 30% 36% at 76% 72%,
-				color-mix(in srgb, var(--board-grain) 45%, transparent),
-				transparent 70%
-			),
-			radial-gradient(circle at 20% 30%, var(--board-grain) 0 1px, transparent 1.6px),
-			radial-gradient(circle at 70% 60%, var(--board-grain) 0 1.3px, transparent 2.1px),
-			radial-gradient(circle at 42% 88%, var(--board-grain) 0 0.9px, transparent 1.5px),
-			radial-gradient(circle at 88% 12%, var(--board-grain) 0 1.1px, transparent 1.8px);
-		box-shadow: inset 0 0 120px color-mix(in srgb, var(--backdrop) 35%, transparent);
 	}
 	/* Masonry columns: two on a phone, up to five on a wide screen (by the board's own width). */
 	.notes {
@@ -557,7 +474,7 @@
 	@container cork (width >= 560px) {
 		.notes {
 			columns: 3;
-			column-gap: 1.25rem;
+			column-gap: 0.875rem;
 		}
 	}
 	@container cork (width >= 820px) {
@@ -568,16 +485,12 @@
 	@container cork (width >= 1080px) {
 		.notes {
 			columns: 5;
-			column-gap: 1.5rem;
 		}
 	}
 	.item {
 		position: relative;
 		break-inside: avoid;
-		margin-bottom: 0.5rem;
-		/* Room for the pin or tape above the paper: in a column break a box that sticks out above
-		   the first item would be drawn as a stray line in the column before. */
-		padding-top: 1rem;
+		margin-bottom: 0.75rem;
 	}
 	@container cork (width >= 560px) {
 		.item {
@@ -611,7 +524,7 @@
 			transition: none;
 		}
 	}
-	/* The lifted note: above the others, a deeper shadow; it moves by transform only. */
+	/* The lifted note: above the others, with a shadow; it moves by transform only. */
 	.dragging .item.lifted,
 	.lifted {
 		transition: none;
@@ -620,7 +533,6 @@
 		will-change: transform;
 	}
 	.lifted :global(.paper) {
-		transform: rotate(0deg);
 		box-shadow:
 			var(--shadow-pop),
 			0 22px 30px -12px color-mix(in srgb, var(--backdrop) 45%, transparent);
@@ -638,143 +550,9 @@
 		pointer-events: none;
 	}
 	.drop.before {
-		top: 0.2rem;
+		top: -0.7rem;
 	}
 	.drop.after {
-		bottom: -0.55rem;
-	}
-	/* The pad: three sticky sheets, the two below peeking out askew. */
-	.pad {
-		position: relative;
-		display: block;
-		margin-bottom: 0.4rem;
-		border-radius: var(--radius-sm);
-	}
-	.sheet {
-		border-radius: var(--radius-sm);
-	}
-	.under-1,
-	.under-2 {
-		position: absolute;
-		inset: 0;
-		background: color-mix(in srgb, var(--note-1) 88%, var(--note-ink));
-		box-shadow: var(--shadow-lit);
-	}
-	.under-2 {
-		transform: translate(5px, 6px) rotate(2.5deg);
-	}
-	.under-1 {
-		transform: translate(2px, 3px) rotate(1.2deg);
-		background: color-mix(in srgb, var(--note-1) 94%, var(--note-ink));
-	}
-	.top {
-		position: relative;
-		transform: rotate(-0.8deg);
-		box-shadow:
-			var(--shadow-lit),
-			0 8px 14px -8px color-mix(in srgb, var(--backdrop) 35%, transparent);
-		transition: transform 150ms ease-out;
-	}
-	/* By night the pale sheets glow a little less, in the lamp's light. */
-	:global(.dark) .top {
-		background-color: color-mix(in srgb, var(--note-1) 84%, var(--lamp));
-	}
-	:global(.dark) .under-1 {
-		background: color-mix(
-			in srgb,
-			color-mix(in srgb, var(--note-1) 94%, var(--note-ink)) 84%,
-			var(--lamp)
-		);
-	}
-	:global(.dark) .under-2 {
-		background: color-mix(
-			in srgb,
-			color-mix(in srgb, var(--note-1) 88%, var(--note-ink)) 84%,
-			var(--lamp)
-		);
-	}
-	:global(.dark) .empty-note {
-		background-color: color-mix(in srgb, var(--note-2) 84%, var(--lamp));
-	}
-	.pad,
-	.empty-note {
-		color-scheme: light;
-	}
-	:global(.dark) .empty-note :global(.text-note-ink-soft) {
-		color: color-mix(in srgb, var(--note-ink-soft) 60%, var(--note-ink));
-	}
-	.pad:hover .top,
-	.pad:focus-visible .top {
-		transform: rotate(0deg) translateY(-2px);
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.top {
-			transition: none;
-		}
-	}
-	@media (prefers-contrast: more) {
-		.under-1,
-		.under-2,
-		.top,
-		.pad:hover .top {
-			transform: none;
-		}
-	}
-	/* "Write a note…": the style's serif (italic where it is a real serif), large. */
-	.prompt {
-		font-family: var(--font-serif);
-		font-style: var(--ramp-dateline-style, normal);
-		font-weight: var(--ramp-dateline-weight, 700);
-		font-size: 1.45rem;
-		line-height: 1.15;
-	}
-	.pen-line {
-		display: block;
-		height: 2px;
-		border-radius: 2px;
-		background: color-mix(in srgb, var(--note-ink-soft) 45%, transparent);
-	}
-	/* The one note on an empty board. */
-	.empty-note {
-		position: relative;
-		border-radius: var(--radius-sm);
-		transform: rotate(1.4deg);
-		box-shadow:
-			var(--shadow-lit),
-			0 10px 16px -9px color-mix(in srgb, var(--backdrop) 38%, transparent);
-	}
-	@media (prefers-contrast: more) {
-		.empty-note {
-			transform: none;
-		}
-	}
-	.empty-title {
-		font-family: var(--font-serif);
-		font-weight: var(--ramp-dateline-weight, 700);
-		font-size: 1.35rem;
-		line-height: 1.2;
-	}
-	.empty-pin {
-		position: absolute;
-		top: -0.45rem;
-		left: 50%;
-		width: 14px;
-		height: 14px;
-		margin-left: -7px;
-		border-radius: 999px;
-		background:
-			radial-gradient(
-				circle at 34% 30%,
-				color-mix(in srgb, var(--surface) 85%, transparent) 0 1.6px,
-				transparent 3.2px
-			),
-			radial-gradient(
-				circle at 40% 35%,
-				var(--info) 0 55%,
-				color-mix(in srgb, var(--info) 72%, var(--backdrop)) 100%
-			);
-		box-shadow:
-			0 0 0 0.5px color-mix(in srgb, var(--backdrop) 25%, transparent),
-			2px 3px 2px -1px color-mix(in srgb, var(--backdrop) 40%, transparent);
+		bottom: -0.7rem;
 	}
 </style>

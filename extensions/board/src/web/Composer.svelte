@@ -289,12 +289,12 @@
 		}
 	}
 	/* The paper being written is a day paper, as the notes on the board are; by night it is
-	   dimmed a little toward the lamp-lit cork (`--lamp`, set by the board). */
+	   dimmed a little toward the board's night colour (`--board`). */
 	.paper {
 		color-scheme: light;
 	}
 	:global(.dark) .paper {
-		background-color: color-mix(in srgb, var(--paper) 84%, var(--lamp, var(--board)));
+		background-color: color-mix(in srgb, var(--paper) 84%, var(--board));
 	}
 	/* The softer ink leans toward the ink by night, so it keeps 4.5:1 on the dimmed paper. */
 	:global(.dark) .paper :global(.text-note-ink-soft),
@@ -302,7 +302,7 @@
 		color: color-mix(in srgb, var(--note-ink-soft) 60%, var(--note-ink));
 	}
 	:global(.dark) .swatch {
-		background-color: color-mix(in srgb, var(--swatch) 84%, var(--lamp, var(--board)));
+		background-color: color-mix(in srgb, var(--swatch) 84%, var(--board));
 	}
 	.paper {
 		border-radius: var(--radius-sm);

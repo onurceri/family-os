@@ -705,7 +705,10 @@
 			<NotificationsBell mode="popover" placement="right" size={44} frame />
 			<div class="h-2"></div>
 			{@render navLink(TODAY, 'rail')}
-			{#each nav.primary.filter((i) => !quickTab || !i.share) as item (item.id)}{@render navLink(item, 'rail')}{/each}
+			{#each nav.primary.filter((i) => !quickTab || !i.share) as item (item.id)}{@render navLink(
+					item,
+					'rail',
+				)}{/each}
 			{@render navLink(MORE, 'rail')}
 			<a
 				href="/more"
@@ -745,23 +748,25 @@
 				? '[--shell-bottom:13rem] md:[--shell-bottom:7rem]'
 				: '[--shell-bottom:9rem] md:[--shell-bottom:2.5rem]'} px-(--shell-x) pt-(--shell-top) pb-(--shell-bottom)"
 		>
-			<div class="shell-notices"><OfflineStatus /><PendingRestart
-				show={showsRestartLine({
-					can: session.can('core.extensions.manage'),
-					needed: pendingRestart.needed,
-					path,
-					today: TODAY.path,
-					settingsMode,
-				})}
-			/>{#if settingsMode && path !== '/more'}
-				<a
-					href={stackBack.href}
-					data-testid="stack-back"
-					class="text-ink-soft hover:text-ink focus-visible:ring-ring -mt-2 mb-3 flex min-h-11 w-fit items-center gap-1 rounded-xl pe-3 text-[0.9375rem] font-semibold outline-none focus-visible:ring-2 lg:hidden"
-				>
-					<ChevronLeft class="size-5" aria-hidden="true" />{stackBack.label}
-				</a>
-			{/if}</div>
+			<div class="shell-notices">
+				<OfflineStatus /><PendingRestart
+					show={showsRestartLine({
+						can: session.can('core.extensions.manage'),
+						needed: pendingRestart.needed,
+						path,
+						today: TODAY.path,
+						settingsMode,
+					})}
+				/>{#if settingsMode && path !== '/more'}
+					<a
+						href={stackBack.href}
+						data-testid="stack-back"
+						class="text-ink-soft hover:text-ink focus-visible:ring-ring -mt-2 mb-3 flex min-h-11 w-fit items-center gap-1 rounded-xl pe-3 text-[0.9375rem] font-semibold outline-none focus-visible:ring-2 lg:hidden"
+					>
+						<ChevronLeft class="size-5" aria-hidden="true" />{stackBack.label}
+					</a>
+				{/if}
+			</div>
 			{@render routed()}
 		</main>
 

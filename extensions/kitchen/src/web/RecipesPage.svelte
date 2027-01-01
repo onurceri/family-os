@@ -3,7 +3,6 @@
 	import {
 		Chip,
 		EmptyState,
-		Fab,
 		focusFirstInvalid,
 		IconButton,
 		ListDetail,
@@ -191,8 +190,7 @@
 
 {#snippet add()}
 	{#if mayAdd}
-		<Button onclick={openAdd} class="max-md:hidden"><Plus class="size-4" />{t('add_recipe')}</Button
-		>
+		<Button onclick={openAdd}><Plus class="size-4" />{t('add_recipe')}</Button>
 	{:else if !mayPlan}
 		<ViewOnly />
 	{/if}
@@ -247,7 +245,3 @@
 		{#snippet detail()}{#if selectedDetail}{@render selectedDetail()}{/if}{/snippet}
 	</ListDetail>
 </KitchenFrame>
-
-{#if !empty && mayAdd && mode !== 'add' && !selectedDetail}
-	<div class="md:hidden"><Fab label={t('add_recipe')} onclick={openAdd} /></div>
-{/if}

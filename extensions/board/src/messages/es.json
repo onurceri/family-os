@@ -100,5 +100,10 @@
 	"draft_title_remove_note": "Quitar una nota del tablón",
 	"draft_title_pin_note": "Fijar o soltar una nota",
 	"draft_title_move_note": "Mover una nota en el tablón",
-	"agent_read_notes": "Ver las notas del tablón"
+	"agent_read_notes": "Ver las notas del tablón",
+	"new_note": "Añadir nota",
+	"status_count_one": "{{count}} nota en el tablón.",
+	"status_count_other": "{{count}} notas en el tablón.",
+	"status_count_many": "{{count}} notas en el tablón.",
+	"status_ends_today": "Se quita hoy: {{text}}."
 }

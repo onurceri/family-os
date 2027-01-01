@@ -61,7 +61,8 @@ const FAR_HILL = 'M0 186C44 148 84 150 122 176S206 166 256 140V296H0z';
 const NEAR_HILL = 'M0 214c52-30 96-22 138-4s78 6 118-16V296H0z';
 const FRONT = 'M0 234c60-22 120-14 256-20v82H0z';
 const TREES = 'M98 222l13-40 13 40zM118 224l10-31 10 31zM214 208l12-38 12 38z';
-const CAPS = 'M105 200l6-18 6 18-6-4zM123.5 207l4.5-14 4.5 14-4.5-3zM220.5 187l5.5-17 5.5 17-5.5-4z';
+const CAPS =
+	'M105 200l6-18 6 18-6-4zM123.5 207l4.5-14 4.5 14-4.5-3zM220.5 187l5.5-17 5.5 17-5.5-4z';
 
 const path = (d: string, fill: string, opacity = 1) =>
 	`<path fill="${fill}" d="${d}"${opacity < 1 ? ` opacity="${opacity}"` : ''}/>`;
@@ -158,7 +159,12 @@ export function weatherArt(code: number, phase: SkyPhase): string {
 	if (snow) {
 		let flakes = '';
 		for (let i = 0; i < 46; i++)
-			flakes += circle((i * 67 + 11) % 256, 84 + ((i * 41) % 142), 1.5 + (i % 4) * 0.7, token('sky-flake'));
+			flakes += circle(
+				(i * 67 + 11) % 256,
+				84 + ((i * 41) % 142),
+				1.5 + (i % 4) * 0.7,
+				token('sky-flake'),
+			);
 		art += `<g class="fall">${flakes}</g>`;
 	}
 	return art + path(FRONT, ground);

@@ -343,11 +343,7 @@
 		{#if enabled === false}
 			<EmptyState art="plug" title={t('mcp_off_title')} hint={t('mcp_off')} />
 		{:else if !mayCreate}
-			<EmptyState
-				art="plug"
-				title={t('mcp_empty_title')}
-				hint={t('sign_in_password_for_keys')}
-			/>
+			<EmptyState art="plug" title={t('mcp_empty_title')} hint={t('sign_in_password_for_keys')} />
 		{:else}
 			<EmptyState art="plug" title={t('mcp_empty_title')} hint={t('mcp_empty_hint')}>
 				<Button variant="primary" href={connectHref}

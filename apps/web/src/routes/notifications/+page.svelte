@@ -50,7 +50,11 @@
 
 		{#if notifications.items.length === 0}
 			{#if notifications.loaded && !notifications.loadFailed}
-				<EmptyState art="bell" title={t('notifications_empty_title')} hint={t('notifications_empty')}>
+				<EmptyState
+					art="bell"
+					title={t('notifications_empty_title')}
+					hint={t('notifications_empty')}
+				>
 					<Button variant="secondary" href="/settings/notifications"
 						>{t('notifications_settings')}</Button
 					>
@@ -85,12 +89,14 @@
 			</Section>
 		{/if}
 
-		<p>
-			<a
-				href="/settings/notifications"
-				class="text-ink-soft hover:text-ink text-sm font-semibold underline underline-offset-4"
-				>{t('nav_notification_settings')}</a
-			>
-		</p>
+		{#if notifications.items.length > 0}
+			<p>
+				<a
+					href="/settings/notifications"
+					class="text-ink-soft hover:text-ink text-sm font-semibold underline underline-offset-4"
+					>{t('nav_notification_settings')}</a
+				>
+			</p>
+		{/if}
 	</div>
 </Page>

@@ -30,7 +30,7 @@
 	}
 }
 
-/* Phones show the bottom tab bar; floating add buttons sit above it (Fab reads this). */
+/* Phones show the bottom tab bar; what is fixed to the bottom sits above it. */
 @media (max-width: 767px) {
 	:root {
 		--fab-bottom: 4rem;

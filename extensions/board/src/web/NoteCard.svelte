@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Avatar, colorVars, Menu, type MenuItem } from '@famos/ui/famos';
-	import { Clock, Ellipsis } from '@lucide/svelte';
+	import { Clock, Ellipsis, Pin } from '@lucide/svelte';
 	import { onDestroy, tick } from 'svelte';
 	import type { BoardNote } from '../contract/index.js';
 	import { useBoard } from './i18n.js';
@@ -15,7 +15,7 @@
 	} from './paper.js';
 
 	/**
-	 * One paper on the board. `board`: the page (menu, photo opens large); `card`: a small paper on
+	 * One paper on the board. `board`: the page (a flat paper with a menu, photo opens large); `card`: a small paper on
 	 * Today (the whole paper is a link, written by the parent); `display`: a wall screen, larger
 	 * type, nothing to touch.
 	 */
@@ -75,9 +75,9 @@
 	const showMenu = $derived(variant === 'board' && (canEdit || canPin));
 	/** A push pin or tape, fixed per note; a pinned note always gets the accent pin. */
 	const fastener = $derived(fastenerOf(note));
-	// On the board a few words are written large, and a photo note is a polaroid.
+	// On the board page a few words are written larger.
 	const short = $derived(variant === 'board' && isShortNote(note));
-	const polaroid = $derived(variant === 'board' && note.hasPhoto);
+	const flat = $derived(variant === 'board');
 	// Seen faces belong to the board itself; the small papers on Today leave them out.
 	const showSeen = $derived(variant !== 'card' && seenCount > 0);
 	let textEl = $state<HTMLElement | null>(null);
@@ -137,9 +137,9 @@
 </script>
 
 <article
-	class="paper {polaroid
-		? 'polaroid'
-		: PAPER_CLASS[note.paper]} text-note-ink relative grid gap-2 p-3 {variant}"
+	class="paper {PAPER_CLASS[note.paper]} text-note-ink relative grid gap-2 {flat
+		? 'p-3.5'
+		: 'p-3'} {variant}"
 	class:day={variant === 'board'}
 	class:menu-open={menuOpen}
 	style:--tilt="{tiltOf(note.id)}deg"
@@ -147,7 +147,13 @@
 	data-testid="note"
 	data-paper={note.paper}
 >
-	{#if fastener.kind === 'tape'}
+	{#if flat}
+		{#if note.pinned}
+			<span class="top-mark text-note-ink-soft flex items-center gap-1 text-xs font-bold">
+				<Pin class="size-3.5" aria-hidden="true" />{t('pinned')}
+			</span>
+		{/if}
+	{:else if fastener.kind === 'tape'}
 		<span class="tape bg-note-tape" aria-hidden="true"></span>
 	{:else}
 		<span
@@ -157,7 +163,7 @@
 			aria-hidden="true"
 		></span>
 	{/if}
-	{#if note.pinned}
+	{#if note.pinned && !flat}
 		<span class="sr-only">{t('pinned')}</span>
 	{/if}
 	{#if note.hasPhoto}
@@ -187,9 +193,9 @@
 	{/if}
 	<div class="relative">
 		{#if showMenu}
-			<!-- In the paper's top corner; on a polaroid in the caption row, never over the photo. The
+			<!-- In the paper's top corner. The
 			     actions open over the board, so the card never changes height. -->
-			<div class="menu absolute z-10" class:on-frame={polaroid}>
+			<div class="menu absolute z-10">
 				<Menu bind:open={menuOpen} {items} label={t('note_menu')} cancelLabel={t('cancel')}>
 					{#snippet trigger({ attrs })}
 						<button
@@ -217,7 +223,6 @@
 			class="text [overflow-wrap:anywhere] whitespace-pre-line"
 			class:clamped={variant === 'board' && !expanded}
 			class:short
-			class:caption={polaroid}
 		>
 			{#if showMenu}<span class="spacer" aria-hidden="true"></span>{/if}{note.text}
 		</p>
@@ -257,7 +262,7 @@
 </article>
 
 <style>
-	/* Paper on cork: a contact shadow and a soft drop, a slight fixed tilt, and a corner that
+	/* Paper on Today and on displays: a contact shadow and a soft drop, a slight fixed tilt, and a corner that
 	   lifts a little off the board. */
 	.paper {
 		border-radius: var(--radius-sm);
@@ -270,26 +275,39 @@
 			transform 150ms ease-out,
 			box-shadow 150ms ease-out;
 	}
-	/* On the board, paper stays paper at night: the day sheets (`.day` pins the day palette, ink
-	   included), dimmed a little toward the lamp-lit cork (`--lamp`, the board's night colour). */
+	/* On the board page, paper stays paper at night: the day sheets (`.day` pins the day palette, ink
+	   included), dimmed a little toward the board's night colour (`--board`). */
 	.board {
 		color-scheme: light;
 	}
 	:global(.dark) .board {
-		background-color: color-mix(in srgb, var(--paper) 84%, var(--lamp, var(--board)));
-	}
-	:global(.dark) .board.polaroid {
-		background-color: color-mix(
-			in srgb,
-			color-mix(in srgb, var(--surface) 82%, var(--paper)) 84%,
-			var(--lamp, var(--board))
-		);
+		background-color: color-mix(in srgb, var(--paper) 84%, var(--board));
 	}
 	/* The softer ink leans toward the ink by night, so it keeps 4.5:1 on the dimmed paper. */
 	:global(.dark) .board :global(.text-note-ink-soft) {
 		color: color-mix(in srgb, var(--note-ink-soft) 60%, var(--note-ink));
 	}
-	/* The menu sits in the paper's top corner, or in a polaroid's caption row. */
+	/* On the board, a note is a flat paper: no tilt, shadow or lifted corner. */
+	.paper.board,
+	.paper.board:hover,
+	.paper.board:focus-within {
+		transform: none;
+		box-shadow: none;
+		border-radius: var(--radius-lg);
+	}
+	.paper.board::after {
+		content: none;
+	}
+	.board .text {
+		font-family: var(--font-title);
+		font-weight: 600;
+	}
+	.board .text.short {
+		font-family: var(--font-title);
+		font-size: 1.125rem;
+		font-weight: 600;
+	}
+	/* The menu sits in the paper's top corner. */
 	.confirm {
 		top: 0;
 		right: 2.75rem;
@@ -297,10 +315,6 @@
 	.menu {
 		top: -0.75rem;
 		right: -0.75rem;
-	}
-	.menu.on-frame {
-		top: -0.4rem;
-		right: -0.55rem;
 	}
 	/* The open menu lies over the notes after this one (a tilted paper makes its own layer). */
 	.paper.menu-open {
@@ -406,24 +420,8 @@
 		font-weight: var(--ramp-dateline-weight, 700);
 		line-height: 1.2;
 	}
-	/* A photo note is a polaroid: a light frame, a thicker margin below with the words in it. */
-	.polaroid {
-		background-color: color-mix(in srgb, var(--surface) 82%, var(--paper));
-		padding: 0.55rem 0.55rem 0.9rem;
-	}
-	.text.caption {
-		font-family: var(--font-serif);
-		font-style: italic;
-		font-weight: var(--ramp-dateline-weight, 600);
-		font-size: 1.125rem;
-		line-height: 1.25;
-		padding-inline: 0.15rem;
-	}
 	.meta {
 		font-size: 0.75rem;
-	}
-	.polaroid .meta {
-		padding-inline: 0.15rem;
 	}
 	/* "Until Fri": a tiny tag. */
 	.until {

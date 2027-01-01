@@ -14,7 +14,8 @@
 	 * The weather of a style's Today (`today.atmosphere` in the `block` form): the
 	 * temperature as a big number, what the sky does and the day's range, the sentence that links
 	 * the weather to the day's timed items (read through the calendar's route) and the next hours.
-	 * When the weather is off and the person can turn it on, a link to the setting. It tells the
+	 * With no forecast the window shows the sky alone, with a link to the setting for someone who
+	 * can set the city. It tells the
 	 * page once it knows whether it shows something, so Today composes once. On a family display
 	 * (`familyMode`) nothing is a link: the source is named as text.
 	 */
@@ -65,8 +66,11 @@
 	});
 
 	const forecast = $derived(weather?.enabled ? weather.forecast : null);
+	// Without a forecast the window still shows the sky for the time of day; with no city set,
+	// someone who may set one also gets the link to do it.
+	const showSky = $derived(weather !== null && !forecast);
 	const showHint = $derived(
-		!familyMode && weather !== null && !weather.enabled && app.can('ambient.manage'),
+		showSky && !familyMode && !weather?.enabled && app.can('ambient.manage'),
 	);
 	const format = $derived({
 		formatLocale: app.formatLocale(),
@@ -91,7 +95,7 @@
 	const sentence = $derived(forecast ? sayWeather(forecast, items, now, app, t) : null);
 
 	$effect(() => {
-		if (loaded) report?.({ shown: Boolean(forecast) || showHint });
+		if (loaded) report?.({ shown: Boolean(forecast) || showSky });
 	});
 </script>
 
@@ -123,14 +127,16 @@
 			>
 		{/if}
 	</div>
-{:else if showHint}
+{:else if showSky}
 	<div data-testid="atmosphere">
 		<WeatherBlock
 			{format}
 			strip="none"
 			stripLabel={t('today_hourly')}
 			phase={skyPhase(now, app.timeZone())}
-			action={{ href: '/settings/photos-weather', label: t('atmosphere_hint') }}
+			action={showHint
+				? { href: '/settings/photos-weather', label: t('atmosphere_hint') }
+				: undefined}
 		/>
 	</div>
 {/if}

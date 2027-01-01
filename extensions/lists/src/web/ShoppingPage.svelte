@@ -843,9 +843,7 @@
 								<li>
 									<section aria-label={catLabel(section.category)}>
 										{#if sections.length > 1 || waitingAdds.length}
-											<h2
-												class="text-ink-soft px-4 pt-3.5 pb-1 text-[0.8125rem] font-bold"
-											>
+											<h2 class="text-ink-soft px-4 pt-3.5 pb-1 text-[0.8125rem] font-bold">
 												{catLabel(section.category)}
 											</h2>
 										{/if}

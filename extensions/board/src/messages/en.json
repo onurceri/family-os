@@ -95,5 +95,9 @@
 	"draft_title_remove_note": "Take a note off the board",
 	"draft_title_pin_note": "Pin or unpin a note",
 	"draft_title_move_note": "Move a note on the board",
-	"agent_read_notes": "See the notes on the board"
+	"agent_read_notes": "See the notes on the board",
+	"new_note": "Add note",
+	"status_count_one": "{{count}} note on the board.",
+	"status_count_other": "{{count}} notes on the board.",
+	"status_ends_today": "Coming down today: {{text}}."
 }
