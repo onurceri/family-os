@@ -21,7 +21,7 @@
 		>
 		<span class="grid min-w-0 flex-1 gap-0.5">
 			<b class="text-[0.9375rem] leading-snug font-semibold">{t('ask')}</b>
-			<small class="text-ink-soft truncate text-[0.8125rem] leading-snug">{t('ask_hint')}</small>
+			<small class="text-ink-soft text-[0.8125rem] leading-snug">{t('ask_hint')}</small>
 		</span>
 		<ChevronRight class="text-ink-soft size-4 shrink-0 rtl:-scale-x-100" aria-hidden="true" />
 	</a>

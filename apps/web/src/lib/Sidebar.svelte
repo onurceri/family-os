@@ -136,7 +136,7 @@
 	);
 
 	const itemClass =
-		'group flex min-h-9.5 items-center gap-3 rounded-[10px] px-3 text-[0.9375rem] font-medium outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring ';
+		'group flex min-h-9.5 items-center gap-3 rounded-[10px] px-3 py-1 text-[0.9375rem] font-medium outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring ';
 	const linkClass = (active: boolean) =>
 		itemClass +
 		(active ? 'bg-shell-2 text-on-shell font-semibold' : 'text-shell-soft hover:text-on-shell');
@@ -156,7 +156,7 @@
 			class={linkClass(!open && inside)}
 		>
 			{#if item.icon}<item.icon class="size-[18px] shrink-0" aria-hidden="true" />{/if}
-			<span class="truncate">{label(item)}</span>
+			<span class="min-w-0 leading-tight wrap-anywhere hyphens-auto">{label(item)}</span>
 			<span class="flex-1"></span>
 			{#if open}
 				<ChevronDown class="size-4 shrink-0" aria-hidden="true" />
@@ -183,7 +183,7 @@
 		class={linkClass(active)}
 	>
 		{#if item.icon}<item.icon class="size-[18px] shrink-0" aria-hidden="true" />{/if}
-		<span class="truncate">{name}</span>
+		<span class="min-w-0 leading-tight wrap-anywhere hyphens-auto">{name}</span>
 		<span class="flex-1"></span>
 		{#if keys}
 			<span

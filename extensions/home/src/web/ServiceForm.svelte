@@ -23,14 +23,14 @@
 
 <div class="@container grid gap-[18px]">
 	<div class="grid grid-cols-2 gap-x-3 gap-y-[18px]">
-		<div class="grid gap-1.5">
+		<div class="grid content-end gap-1.5">
 			<Label for={id('kind')}>{t('field_service_kind')}</Label>
 			<SelectField id={id('kind')} bind:value={value.kind}>
 				{#each SERVICE_KINDS as kind (kind)}<option value={kind}>{t(`service_kind_${kind}`)}</option
 					>{/each}
 			</SelectField>
 		</div>
-		<div class="grid gap-1.5">
+		<div class="grid content-end gap-1.5">
 			<Label for={id('provider')}>{t('field_provider')}</Label>
 			<Input
 				id={id('provider')}
@@ -53,7 +53,7 @@
 				/>
 			</div>
 		{/if}
-		<div class="grid gap-1.5">
+		<div class="grid content-end gap-1.5">
 			<Label for={id('due-day')}>{t('field_due_day')} {@render optional()}</Label>
 			<Input
 				id={id('due-day')}

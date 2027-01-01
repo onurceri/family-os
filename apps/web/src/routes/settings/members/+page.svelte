@@ -359,6 +359,7 @@
 			<Card rows data-testid="roles-summary">
 				{#each roles as role (role.id)}
 					<Row
+						whole
 						href="/settings/roles"
 						title={role.name ?? tDynamic(`app:role_${role.id}`)}
 						meta={role.builtIn

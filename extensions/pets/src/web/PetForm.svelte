@@ -67,24 +67,24 @@
 	</div>
 
 	<div class="grid grid-cols-2 gap-x-3 gap-y-[18px]">
-		<div class="grid content-start gap-1.5">
+		<div class="grid content-end gap-1.5">
 			<Label for={id('species')}>{t('field_species')}</Label>
 			<SelectField id={id('species')} bind:value={value.species}>
 				{#each species as s (s)}<option value={s}>{t(`species_${s}`)}</option>{/each}
 			</SelectField>
 		</div>
-		<div class="grid content-start gap-1.5">
+		<div class="grid content-end gap-1.5">
 			<Label for={id('breed')}>{t('field_breed')} {@render optional()}</Label>
 			<Input id={id('breed')} bind:value={value.breed} maxlength={80} autocomplete="off" />
 		</div>
-		<div class="grid content-start gap-1.5">
+		<div class="grid content-end gap-1.5">
 			<Label for={id('sex')}>{t('field_sex')}</Label>
 			<SelectField id={id('sex')} bind:value={value.sex}>
 				<option value="">{t('sex_unknown')}</option>
 				{#each sexes as s (s)}<option value={s}>{t(`sex_${s}`)}</option>{/each}
 			</SelectField>
 		</div>
-		<div class="grid content-start gap-1.5">
+		<div class="grid content-end gap-1.5">
 			<Label for={id('birth')}>{t('field_birth_date')} {@render optional()}</Label>
 			<Input id={id('birth')} type="date" bind:value={value.birthDate} />
 		</div>

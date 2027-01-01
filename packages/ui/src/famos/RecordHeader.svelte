@@ -140,9 +140,12 @@
 	}
 	.act {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		gap: 8px;
-		flex: none;
+		flex: 0 1 auto;
+		min-width: 0;
+		max-width: 100%;
 	}
 	/* Below 28 rem the actions go under the name, aligned with it. */
 	@container (max-width: 28rem) {

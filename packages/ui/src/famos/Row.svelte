@@ -17,6 +17,7 @@
 		selected = false,
 		done = false,
 		wrap = false,
+		whole = false,
 		lead,
 		trail,
 		class: className = '',
@@ -32,6 +33,8 @@
 		done?: boolean;
 		/** Long text and a wide trailing button: the button drops below the text when it does not fit. */
 		wrap?: boolean;
+		/** The meta is never cut (the app's own explanation); otherwise after two lines. */
+		whole?: boolean;
 		/** Leading visual: a disc, an Avatar, a check or an icon. */
 		lead?: Snippet;
 		/** Trailing content: pill, amount, small button, menu button, chevron. */
@@ -61,6 +64,7 @@
 		class:selected
 		class:interactive
 		class:wrap
+		class:whole
 		aria-current={selected ? 'page' : undefined}
 		{...rest}>{@render body()}</a
 	>
@@ -75,6 +79,7 @@
 		class:selected
 		class:interactive
 		class:wrap
+		class:whole
 		aria-current={selected ? 'true' : undefined}
 		{...rest}>{@render body()}</button
 	>
@@ -86,6 +91,7 @@
 		class:idle
 		class:selected
 		class:wrap
+		class:whole
 		data-interactive={interactive}
 		{...rest}
 	>
@@ -118,10 +124,10 @@
 	.wrap .txt {
 		flex: 1 1 14rem;
 	}
-	.wrap .meta {
-		white-space: normal;
+	.wrap .meta,
+	.whole .meta {
+		display: block;
 		overflow: visible;
-		text-overflow: clip;
 	}
 	.wrap .end {
 		margin-inline-start: auto;
@@ -154,12 +160,16 @@
 		color: var(--ink-soft);
 		text-decoration: line-through;
 	}
+	/* Two lines before it is cut: the same words are longer in other languages. */
 	.meta {
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		line-clamp: 2;
 		font-size: 0.8125rem;
 		color: var(--ink-soft);
 		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
+		overflow-wrap: anywhere;
 	}
 	.end {
 		display: flex;

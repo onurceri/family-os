@@ -137,12 +137,16 @@
 		gap: 1px;
 	}
 	.title {
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		line-clamp: 2;
 		overflow: hidden;
 		font-size: 0.9375rem;
 		font-weight: 600;
 		line-height: 1.3;
-		text-overflow: ellipsis;
-		white-space: nowrap;
+		hyphens: auto;
+		overflow-wrap: anywhere;
 	}
 	.title.done {
 		color: var(--ink-soft);
@@ -150,11 +154,14 @@
 		text-decoration: line-through;
 	}
 	.meta {
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		line-clamp: 2;
 		overflow: hidden;
 		color: var(--ink-soft);
 		font-size: 0.8125rem;
-		text-overflow: ellipsis;
-		white-space: nowrap;
+		overflow-wrap: anywhere;
 	}
 	.end {
 		display: flex;

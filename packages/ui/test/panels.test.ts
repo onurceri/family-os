@@ -105,7 +105,7 @@ describe('SettingRow', () => {
 		const control = html('<input />');
 		let el = render(SettingRow, { label: 'Zone', control });
 		expect(q('.grid', el).className).not.toContain('grid-cols-[minmax(0,1fr)_auto]');
-		expect(q('.grid', el).className).toContain('@lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]');
+		expect(q('.grid', el).className).toContain('@lg:grid-cols-[minmax(0,1fr)_minmax(20rem,auto)]');
 		cleanup();
 		el = render(SettingRow, { label: 'Zone', inline: true, control });
 		expect(q('.grid', el).className).toContain('grid-cols-[minmax(0,1fr)_auto]');

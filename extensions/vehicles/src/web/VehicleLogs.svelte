@@ -178,13 +178,13 @@
 		aria-label={t('log_form_title')}
 	>
 		<div class="grid grid-cols-2 gap-x-3">
-			<div class="grid content-start gap-1.5">
+			<div class="grid content-end gap-1.5">
 				<Label for="log-kind">{t('log_kind')}</Label>
 				<SelectField id="log-kind" bind:value={kind}>
 					{#each LOG_KINDS as k (k)}<option value={k}>{t(`log_kind_${k}`)}</option>{/each}
 				</SelectField>
 			</div>
-			<div class="grid content-start gap-1.5">
+			<div class="grid content-end gap-1.5">
 				<Label for="log-date">{t('log_done_on')}</Label>
 				<Input
 					id="log-date"

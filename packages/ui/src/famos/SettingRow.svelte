@@ -6,8 +6,8 @@
 	 * One setting on a settings card: its name and a one-line explanation on the left, the
 	 * control on the right (stacked under it on narrow screens). Longer explanations go in `help`,
 	 * shown behind a "?" so the page stays short. Put rows in a `Card` with `rows`. From 32 rem of
-	 * the container's width the control gets a 20 rem column on the right (a container query, never
-	 * the window); `inline` keeps it beside the label below that too, for switches.
+	 * the container's width the control gets a column on the right, 20 rem wide and up to 26 rem
+	 * when its words need it (a container query, never the window); `inline` keeps it beside the label below that too, for switches.
 	 */
 	let {
 		label,
@@ -36,7 +36,7 @@
 
 <div class="@container">
 	<div
-		class="grid items-center gap-x-6 gap-y-2.5 px-4 py-3 @lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] @lg:px-5 @lg:py-3.5 {inline
+		class="grid items-center gap-x-6 gap-y-2.5 px-4 py-3 @lg:grid-cols-[minmax(0,1fr)_minmax(20rem,auto)] @lg:px-5 @lg:py-3.5 {inline
 			? 'grid-cols-[minmax(0,1fr)_auto]'
 			: ''}"
 	>
@@ -49,7 +49,7 @@
 			</span>
 			{#if hint}<small class="text-ink-soft text-sm leading-snug">{hint}</small>{/if}
 		</div>
-		<div class="min-w-0 {inline ? 'flex justify-end' : ''}">{@render control()}</div>
+		<div class="min-w-0 {inline ? 'flex justify-end' : '@lg:max-w-104'}">{@render control()}</div>
 		{#if children}<div class="col-span-full">{@render children()}</div>{/if}
 	</div>
 </div>

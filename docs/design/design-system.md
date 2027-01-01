@@ -223,7 +223,7 @@ All of them live in `@famos/ui/famos` (vendored shadcn-svelte primitives in `@fa
 | `PageHeader` | §3.5; count prop; subtitle discouraged. |
 | `PageTabs` | Underline tabs for page sections only. |
 | `Tile` | The tile of §5.6 (48/56 px, title 600). |
-| `SettingRow`, `SwitchRow` | Inside `Card`; control column 20 rem; `inline` variant on phones for switches. |
+| `SettingRow`, `SwitchRow` | Inside `Card`; control column 20 rem, up to 26 rem when its words need it; `inline` variant on phones for switches. |
 | `Switch` | The switch alone (§5.3), for a row with several: a native checkbox with `role="switch"`, in a `<label>` or with its own `label`. `SwitchRow` is built on it. |
 | `SidePanel` | Footer slot, dirty check, URL sync, 360 px at 1024–1279; renders the sheet below 1024. |
 | `Page` | The one page frame: template, width class, centring, page head (§3.2). |
@@ -276,7 +276,7 @@ Height `--ctl`; radius 10; 1 px `line` inset; `surface` on the wall, `wall` insi
 
 ### 5.3 Choices
 
-- **Segmented control**: `idle` track with 3 px padding, pill radius, height `--ctl` (36 for `sm`), options 14/600 `ink-soft`, the chosen one `surface` + `shadow-lit` + `ink`. ≤ 4 options, all visible, equal padding; `grow` makes options share the width (phone). Arrow keys move; `role="radiogroup"`.
+- **Segmented control**: `idle` track with 3 px padding, pill radius, height `--ctl` (36 for `sm`), options 14/600 `ink-soft`, the chosen one `surface` + `shadow-lit` + `ink`. ≤ 4 options, all visible, equal padding; `grow` makes options share the width (phone). Options that do not fit one line go to the next (the track grows), so no language cuts or spills one. Arrow keys move; `role="radiogroup"`.
 - **Level tiles**: equal tiles for choosing one of 2 to 6 levels or presets in a sheet (a fan's speeds), in a labelled group. The chosen tile is `surface` + `shadow-lit` + `ink` with a 2 px `ink` ring, so it stands out on a `surface` sheet in both modes. `role="radiogroup"` with radio tiles; arrow keys move the focus. Use the segmented control for a choice that sits inline in a row or form. Tiles may carry words instead of numbers (a mode or a preset, the word truncated, never wrapped); more than six options is a native select.
 - **Level slider**: how much of something (a brightness, a position, a target, a volume) in a sheet, as a labelled group: the label at the left and, at the right, − and + buttons around the value; under them a native `<input type="range">` at full width, with `accent-color` from the `now` token and optional end labels (Closed, Open). Nothing is sent while the thumb moves: a release commits at once, − and + after a short quiet so several taps are one change. Until the real state shows, the value reads "Switching…", and it goes back if the change fails; a live read never moves a thumb that is held. Where the sheet asks first (Cancel and Set), every pick only stages.
 - **Chips** (36 px, 40 on touch, pill): *filter* `idle`/`ink-soft`, on = `surface` + 2 px `ink` inset ring; *member* has the avatar and the member colour as the ring; *preset* is outlined with a `+` and adds something when tapped (a button, not a toggle).
@@ -294,7 +294,7 @@ Sidebar rows 36 px, active = `surface` + `shadow-lit`; the bell and `+` in the h
 
 ### 5.6 Rows, tiles, cards
 
-- **Row**: `display:flex; gap:12px; min-height:48px; padding:6px 12px`. Leading: disc / avatar / check / 18 px icon in `ink-soft`. Text: title 15/600 `ink`, meta 13/400 `ink-soft`, each one line with an ellipsis (two-line rows are 56 px). Trailing: pill, amount (15/700), secondary button `sm`, `⋯`, chevron (`ink-soft`), avatar. Hover (mouse only): `idle` at 55 %. Done: title 500 line-through `ink-soft`.
+- **Row**: `display:flex; gap:12px; min-height:48px; padding:6px 12px`. Leading: disc / avatar / check / 18 px icon in `ink-soft`. Text: title 15/600 `ink`, meta 13/400 `ink-soft`, each up to two lines before an ellipsis, since the same words are longer in other languages (two-line rows are 56 px); `whole` keeps the app's own explanation uncut. Trailing: pill, amount (15/700), secondary button `sm`, `⋯`, chevron (`ink-soft`), avatar. Hover (mouse only): `idle` at 55 %. Done: title 500 line-through `ink-soft`.
 - A row's control (a switch, buttons) is its last trailing item, flush to the row's end so every control sits in one column; the row's state goes on the meta line, not beside the control. When the text opens a sheet, a 14 px `ink-soft` chevron follows the meta ("On · Speed 1 ›"), never the control. A row without a control (a sensor) keeps its value trailing, on the same edge.
 - **Matrix row**: one thing with several switches (a notification kind with one per channel): the text at the left (title wraps, never cut; a line and a link may follow), then a `Switch` per column, 72 px wide each, under column heads in the section's actions (11/600 `ink-soft`, wrapped, never cut). Fixed widths, so columns line up without subgrid; with three columns or more a narrow card puts each switch, with its name, under the text and drops the heads.
 - **Tile**: a row on the wall (§2), 6 px apart. Idle tile: `idle`, no shadow. Selected: `shadow-lit` + 2 px `ink` inset ring.
@@ -356,8 +356,8 @@ Weights 400 · 600 · 700 · 800. Digits tabular everywhere. Bold inside a sente
 
 ### 6.2 Long strings and i18n
 
-- Every row title truncates to one line with an ellipsis and exposes the full text as its accessible name; meta truncates independently.
-- Buttons never truncate: a long translation widens the button, and the layout must allow a 1.6× label (test with `pnpm lang:check` strings). A four-option segmented control must fit 4 × 1.6× the English width or drop to a select at that width (container query).
+- Row titles and meta take up to two lines before an ellipsis and expose the full text as their accessible name; app words (buttons, tabs, navigation, explanations) are never cut.
+- Buttons never truncate: a long translation widens the button, and the layout must allow a 1.6× label (test with `pnpm lang:check` strings). A segmented control whose options do not fit wraps them to a second line; in a `SettingRow` its column grows up to 26 rem first.
 - Uppercase section labels must survive language-specific case rules (Turkish dotted and dotless i): `text-transform: uppercase` with the right `lang` on the root is correct in Chromium and WebKit; test it.
 - Plural keys for every count (`{{count}} open`, `Done · {{count}}`). No text in images; icons are decorative (`aria-hidden`) with a text label beside or an `aria-label`.
 - Numbers, dates and money through the family's format locale, never the UI language, in `tabular-nums`.

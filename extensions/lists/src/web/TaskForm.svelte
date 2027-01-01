@@ -89,7 +89,7 @@
 	</fieldset>
 
 	<div class="grid grid-cols-2 gap-3">
-		<div class="grid gap-1.5">
+		<div class="grid content-end gap-1.5">
 			<Label for={id('due-date')}>{t('field_due_date')}{@render check('dueDate')}</Label>
 			<Input
 				id={id('due-date')}
@@ -99,7 +99,7 @@
 			/>
 			<FieldError for={id('due-date')} error={errors.dueDate} />
 		</div>
-		<div class="grid gap-1.5">
+		<div class="grid content-end gap-1.5">
 			<Label for={id('due-time')}>{t('field_due_time')}{@render check('dueTime')}</Label>
 			<Input
 				id={id('due-time')}

@@ -49,7 +49,7 @@
 		onopen?: () => void;
 		/** Dashed `attention` underline under the meta ("check this"). */
 		uncertain?: boolean;
-		/** The meta wraps instead of being cut with "…" (a sentence that must be read whole). */
+		/** The meta is never cut (a sentence that must be read whole); otherwise after two lines. */
 		wrap?: boolean;
 		/** A `note` row with a control at its end: 56 px, so rows with and without one line up. */
 		tall?: boolean;
@@ -95,7 +95,7 @@
 	{#if meta && onopen}
 		<!-- The chevron says the text opens something; it follows the meta, never the trailing control. -->
 		<small class="flex min-w-0 items-center gap-0.5 text-[0.8125rem] leading-snug {tone}">
-			<span class="truncate">{meta}</span>
+			<span class="line-clamp-2">{meta}</span>
 			<svg
 				class="text-ink-soft size-3.5 shrink-0 rtl:-scale-x-100"
 				viewBox="0 0 24 24"
@@ -109,7 +109,7 @@
 		</small>
 	{:else if meta}
 		<small
-			class="{wrap ? 'text-pretty' : 'truncate'} text-[0.8125rem] leading-snug {tone} {uncertain
+			class="{wrap ? 'text-pretty' : 'line-clamp-2'} text-[0.8125rem] leading-snug {tone} {uncertain
 				? 'decoration-attention underline decoration-dashed underline-offset-4'
 				: ''}">{meta}</small
 		>

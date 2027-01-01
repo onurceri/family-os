@@ -112,6 +112,7 @@
 			<Section label={t('ai_related_title')}>
 				<Card rows>
 					<Row
+						whole
 						href="/settings/ai/activity"
 						title={t('ai_activity_link')}
 						meta={t('ai_activity_link_hint')}
@@ -124,6 +125,7 @@
 							/>{/snippet}
 					</Row>
 					<Row
+						whole
 						href="/settings/connected-apps"
 						title={t('mcp_settings_link')}
 						meta={t('mcp_settings_link_hint')}

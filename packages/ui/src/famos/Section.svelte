@@ -60,7 +60,11 @@
 	.actions {
 		margin-inline-start: auto;
 		display: flex;
+		flex-wrap: wrap;
+		justify-content: flex-end;
 		align-items: center;
+		max-width: 100%;
+		min-width: 0;
 		gap: 2px;
 	}
 	/* Ghost buttons placed here get the section-action size: 32 px, 13 px text. */

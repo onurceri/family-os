@@ -47,8 +47,9 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 6px;
-		height: 36px;
-		padding: 0 12px;
+		min-height: 36px;
+		max-width: 100%;
+		padding: 2px 12px;
 		border: 0;
 		border-radius: 999px;
 		background: var(--idle);
@@ -56,7 +57,8 @@
 		font: inherit;
 		font-size: 0.875rem;
 		font-weight: 600;
-		white-space: nowrap;
+		line-height: 1.2;
+		text-align: start;
 		cursor: pointer;
 		transition:
 			background-color 150ms ease-out,
@@ -65,7 +67,7 @@
 	}
 	@media (pointer: coarse) {
 		.chip {
-			height: 40px;
+			min-height: 40px;
 		}
 	}
 	.on {

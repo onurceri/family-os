@@ -46,15 +46,15 @@
 		<small class="text-ink-soft text-[0.8125rem]">{t('item_name_hint')}</small>
 	</div>
 	<div class="grid grid-cols-2 gap-x-3 gap-y-[18px]">
-		<div class="grid gap-1.5">
+		<div class="grid content-end gap-1.5">
 			<Label for={id('room')}>{t('field_room')} {@render optional()}</Label>
 			<Input id={id('room')} bind:value={value.room} maxlength={60} autocomplete="off" />
 		</div>
-		<div class="grid gap-1.5">
+		<div class="grid content-end gap-1.5">
 			<Label for={id('brand')}>{t('field_brand')} {@render optional()}</Label>
 			<Input id={id('brand')} bind:value={value.brand} maxlength={60} autocomplete="off" />
 		</div>
-		<div class="grid gap-1.5">
+		<div class="grid content-end gap-1.5">
 			<Label for={id('model')}>{t('field_model')} {@render optional()}</Label>
 			<Input id={id('model')} bind:value={value.model} maxlength={60} autocomplete="off" />
 		</div>
@@ -64,7 +64,7 @@
 				<Input id={id('serial')} bind:value={value.serial} maxlength={60} autocomplete="off" />
 			</div>
 		{/if}
-		<div class="grid gap-1.5">
+		<div class="grid content-end gap-1.5">
 			<Label for={id('purchased')}>{t('field_purchased_on')} {@render optional()}</Label>
 			<Input id={id('purchased')} type="date" bind:value={value.purchasedOn} />
 		</div>

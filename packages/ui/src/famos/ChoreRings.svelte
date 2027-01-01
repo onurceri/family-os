@@ -55,21 +55,23 @@
 
 <style>
 	.rings {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+		display: flex;
+		flex-wrap: wrap;
 		gap: 4px;
 		margin: 0;
 		padding: 0;
 		list-style: none;
 	}
+	/* A ring is at least 52 px wide, and as wide as the word under it. */
 	li {
 		display: grid;
+		flex: 1 0 auto;
 		justify-items: center;
 		gap: 6px;
-		min-width: 0;
+		min-width: 52px;
 	}
 	small {
-		max-width: 100%;
+		max-width: 8rem;
 		overflow: hidden;
 		font-size: 0.75rem;
 		font-weight: 800;

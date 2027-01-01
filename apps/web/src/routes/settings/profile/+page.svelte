@@ -126,6 +126,7 @@
 					<Row title={t('profile_signs_in_with')} meta={signsInWith} />
 					<Row title={t('sign_out')} meta={t('sign_out_hint')} onclick={logout} />
 					<Row
+						whole
 						title={t('sign_out_everywhere')}
 						meta={t('sign_out_everywhere_hint')}
 						onclick={() => (confirmingEverywhere = true)}

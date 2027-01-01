@@ -159,13 +159,13 @@
 					<span class="flex min-w-0 items-center gap-3 py-1.5 pl-3">
 						<span class="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] gap-0.5">
 							<span
-								class="truncate leading-snug {lit
+								class="line-clamp-2 leading-snug wrap-anywhere {lit
 									? 'text-[1.0625rem] font-extrabold'
 									: 'text-[0.9375rem] font-bold'} {item.done ? 'line-through' : ''}"
 								>{item.title}</span
 							>
 							{#if item.subtitle}
-								<span class="text-ink-soft truncate text-[0.8125rem] leading-snug"
+								<span class="text-ink-soft line-clamp-2 text-[0.8125rem] leading-snug wrap-anywhere"
 									>{item.subtitle}</span
 								>
 							{/if}

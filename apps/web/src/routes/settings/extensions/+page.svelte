@@ -781,7 +781,6 @@
 								disabled={!session.can('core.features.manage')}
 								onchange={(enabled) => toggle(entry, enabled)}
 								onopen={() => openPanel(entry)}
-								oneLine
 							>
 								{#snippet end()}<RowMenu name={name(entry)} items={menu(entry)} />{/snippet}
 							</SwitchRow>

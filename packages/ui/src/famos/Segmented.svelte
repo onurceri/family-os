@@ -86,17 +86,20 @@
 </div>
 
 <style>
+	/* Words differ in length from language to language: options that do not fit one line go to
+	   the next, and a single word longer than the control breaks. Nothing is cut or spills out. */
 	.seg {
 		display: inline-flex;
+		flex-wrap: wrap;
 		padding: 3px;
 		border-radius: var(--r-ctl);
 		background: var(--idle);
-		height: var(--ctl);
+		min-height: var(--ctl);
 		max-width: 100%;
 		outline: none;
 	}
 	.sm {
-		height: 36px;
+		min-height: 36px;
 	}
 	.grow {
 		display: flex;
@@ -106,7 +109,9 @@
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		padding: 0 14px;
+		min-height: calc(var(--ctl) - 6px);
+		max-width: 100%;
+		padding: 2px 14px;
 		border: 0;
 		border-radius: calc(var(--r-ctl) - 3px);
 		background: none;
@@ -114,18 +119,20 @@
 		font-size: 0.875rem;
 		font-weight: 600;
 		color: var(--ink-soft);
-		white-space: nowrap;
+		text-align: center;
+		overflow-wrap: anywhere;
 		cursor: pointer;
 		transition:
 			background-color 150ms ease-out,
 			color 150ms ease-out;
 	}
 	.sm button {
-		padding: 0 12px;
+		min-height: 30px;
+		padding: 2px 12px;
 		font-size: 0.8125rem;
 	}
 	.grow button {
-		flex: 1;
+		flex: 1 1 auto;
 	}
 	button.on {
 		background: var(--surface);

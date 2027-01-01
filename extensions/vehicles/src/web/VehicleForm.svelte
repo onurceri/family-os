@@ -66,25 +66,25 @@
 	</div>
 
 	<div class="grid grid-cols-2 gap-x-3 gap-y-[18px]">
-		<div class="grid content-start gap-1.5">
+		<div class="grid content-end gap-1.5">
 			<Label for={id('plate')}>{t('field_plate')}</Label>
 			<Input id={id('plate')} bind:value={value.plate} maxlength={20} autocomplete="off" />
 		</div>
-		<div class="grid content-start gap-1.5">
+		<div class="grid content-end gap-1.5">
 			<Label for={id('fuel')}>{t('field_fuel')}</Label>
 			<SelectField id={id('fuel')} bind:value={value.fuel}>
 				{#each fuels as fuel (fuel)}<option value={fuel}>{t(`fuel_${fuel}`)}</option>{/each}
 			</SelectField>
 		</div>
-		<div class="grid content-start gap-1.5">
+		<div class="grid content-end gap-1.5">
 			<Label for={id('make')}>{t('field_make')} {@render optional()}</Label>
 			<Input id={id('make')} bind:value={value.make} maxlength={60} autocomplete="off" />
 		</div>
-		<div class="grid content-start gap-1.5">
+		<div class="grid content-end gap-1.5">
 			<Label for={id('model')}>{t('field_model')} {@render optional()}</Label>
 			<Input id={id('model')} bind:value={value.model} maxlength={60} autocomplete="off" />
 		</div>
-		<div class="grid content-start gap-1.5">
+		<div class="grid content-end gap-1.5">
 			<Label for={id('year')}>{t('field_year')} {@render optional()}</Label>
 			<Input
 				id={id('year')}
@@ -96,7 +96,7 @@
 			/>
 			<FieldError for={id('year')} error={errors.year} />
 		</div>
-		<div class="grid content-start gap-1.5">
+		<div class="grid content-end gap-1.5">
 			<Label for={id('vin')}>{t('field_vin')} {@render optional()}</Label>
 			<Input id={id('vin')} bind:value={value.vin} maxlength={40} autocomplete="off" />
 		</div>

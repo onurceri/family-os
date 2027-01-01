@@ -133,12 +133,12 @@
 					<a
 						href={item.path}
 						aria-current={active ? 'page' : undefined}
-						class="focus-visible:ring-ring flex h-9 min-w-0 items-center gap-3 rounded-xl px-3 text-[0.9375rem] font-medium outline-none focus-visible:ring-2 focus-visible:ring-inset {active
+						class="focus-visible:ring-ring flex min-h-9 min-w-0 items-center gap-3 rounded-xl px-3 py-1 text-[0.9375rem] font-medium outline-none focus-visible:ring-2 focus-visible:ring-inset {active
 							? 'bg-shell-2 text-on-shell font-semibold'
 							: 'text-shell-soft hover:text-on-shell'}"
 					>
 						{#if item.icon}<item.icon class="size-[18px] shrink-0" aria-hidden="true" />{/if}
-						<span class="truncate">{label(item)}</span>
+						<span class="min-w-0 leading-tight wrap-anywhere hyphens-auto">{label(item)}</span>
 					</a>
 				{/each}
 			</section>

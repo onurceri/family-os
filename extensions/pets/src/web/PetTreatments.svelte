@@ -215,14 +215,14 @@
 		aria-label={t('treatment_form_title')}
 	>
 		<div class="grid grid-cols-2 gap-x-3">
-			<div class="grid content-start gap-1.5">
+			<div class="grid content-end gap-1.5">
 				<Label for="treatment-kind">{t('treatment_kind')}</Label>
 				<SelectField id="treatment-kind" bind:value={kind}>
 					{#each TREATMENT_KINDS as k (k)}<option value={k}>{t(`treatment_kind_${k}`)}</option
 						>{/each}
 				</SelectField>
 			</div>
-			<div class="grid content-start gap-1.5">
+			<div class="grid content-end gap-1.5">
 				<Label for="treatment-date">{t('treatment_given_on')}</Label>
 				<Input
 					id="treatment-date"
@@ -243,11 +243,11 @@
 			<small class="text-ink-soft text-[0.8125rem]">{t('treatment_product_hint')}</small>
 		</div>
 		<div class="grid grid-cols-2 gap-x-3">
-			<div class="grid content-start gap-1.5">
+			<div class="grid content-end gap-1.5">
 				<Label for="treatment-batch">{t('treatment_batch')} {@render optional()}</Label>
 				<Input id="treatment-batch" bind:value={batch} maxlength={60} autocomplete="off" />
 			</div>
-			<div class="grid content-start gap-1.5">
+			<div class="grid content-end gap-1.5">
 				<Label for="treatment-vet">{t('treatment_vet')} {@render optional()}</Label>
 				<Input id="treatment-vet" bind:value={vet} maxlength={160} autocomplete="off" />
 			</div>
