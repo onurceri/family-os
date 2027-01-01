@@ -38,7 +38,8 @@
 			{title}{#if count}<span class="ml-2 font-semibold tracking-normal normal-case">{count}</span
 				>{/if}
 		</h2>
-		<span class="end ml-auto flex shrink-0 items-baseline empty:hidden">
+		<!-- Without a link there is no baseline to sit on: the ⋯ is centred on the title. -->
+		<span class="end ml-auto flex shrink-0 items-baseline empty:hidden" class:self-center={!more}>
 			{#if href && more}
 				<a
 					{href}

@@ -801,7 +801,7 @@
 	}
 	.ahead {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
 		gap: 8px 16px;
 	}
 
@@ -821,6 +821,13 @@
 		gap: 8px;
 		min-height: 24px;
 		margin-bottom: 10px;
+	}
+	/* The ⋯ ends the label row, beside the link when there is one. */
+	.labelrow > :global(.today-block-menu) {
+		margin-inline-start: auto;
+	}
+	.labelrow > .more ~ :global(.today-block-menu) {
+		margin-inline-start: 0;
 	}
 	.dot {
 		flex: none;
@@ -898,10 +905,9 @@
 		text-decoration: underline;
 	}
 	.foot {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 4px 20px;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 12px;
 	}
 
 	/* The bell sits at the end of the head, also when the clock is hidden. */

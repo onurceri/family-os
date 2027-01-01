@@ -50,6 +50,7 @@
 	{#each shown as o (o.id)}
 		<TodayRow
 			variant="outline"
+			wrap
 			title={o.title}
 			meta={`${o.recordName} · ${dueLabel(o, today, t, app.dateLocale())}`}
 			metaTone={dueStatus(o, today) === 'soon' ? 'heat' : 'soft'}

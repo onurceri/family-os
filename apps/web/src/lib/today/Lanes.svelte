@@ -781,6 +781,13 @@
 		min-height: 24px;
 		margin-bottom: 10px;
 	}
+	/* The ⋯ ends the label row, beside the link when there is one. */
+	.labelrow > :global(.today-block-menu) {
+		margin-inline-start: auto;
+	}
+	.labelrow > .more ~ :global(.today-block-menu) {
+		margin-inline-start: 0;
+	}
 	.dot {
 		flex: none;
 		align-self: center;
@@ -893,10 +900,9 @@
 		white-space: nowrap;
 	}
 	.foot {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 4px 20px;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 12px;
 	}
 
 	/* A display leaves out what does not fit its screen. */
