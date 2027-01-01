@@ -25,6 +25,7 @@ A `fix` that repairs something a family could not do at all (adding, ticking, si
 4. Push: `git push origin main --follow-tags`.
 5. Update the Home Assistant app once the image is published: in [familyos-ha-apps](https://github.com/onurceri/familyos-ha-apps), set `version` in `familyos/config.yaml` to the new version, add a line to `familyos/CHANGELOG.md` and push to `main`. Its workflow builds `ghcr.io/onurceri/familyos-ha:<version>` on top of the new image; Home Assistant offers the update only after that.
 6. Refresh the upgrade fixture: make a database with the code of the tag just released and commit it as `apps/server/test/fixtures/release-<version>.sqlite` (steps in `apps/server/test/fixtures/README.md`). The release-fixture test upgrades it with the code on `main`, so an edit to a migration that is already released fails there.
+7. Move the demo (https://demo.family-os.site) to the new version: in [family-os-site](https://github.com/onurceri/family-os-site), check out the new tag in the `family-os/` submodule, run `pnpm version:sync`, build the demo and run its tests (its README says how), and merge to `main`. Then press **Deploy** in Dokploy: merging alone does not publish it.
 
 The **Release** workflow then runs every check (lint, typecheck, tests, E2E), verifies the tag matches the version, pushes `ghcr.io/onurceri/familyos` for amd64 and arm64 as `0.2.0`, `0.2` and `latest` (plus `1` from 1.0 on), creates the GitHub release with the notes, and then publishes the extension packages (below).
 
