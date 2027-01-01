@@ -151,7 +151,7 @@ test('controls are shown only for what a role may do, and suggestions say so fir
 	// Leo may suggest: the sheet says so under its title and its button says what it does.
 	const child = await signInAs(browser, family, login('leo'));
 	await child.page.goto('/calendar');
-	await child.page.getByRole('button', { name: 'Add' }).last().click();
+	await child.page.getByRole('button', { name: 'Add event' }).click();
 	await expect(child.page.getByTestId('side-panel-note')).toBeVisible();
 	await expect(child.page.getByRole('button', { name: 'Send for approval' })).toBeVisible();
 	await child.page.keyboard.press('Escape');

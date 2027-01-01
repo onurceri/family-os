@@ -29,7 +29,7 @@ test('a note goes up on the board, changes paper, is seen by the family on Today
 	).toBeVisible();
 
 	// Write on the first tile: the tile becomes the paper. Paper 3, until tomorrow.
-	await page.getByRole('button', { name: 'Write a note…' }).click();
+	await page.getByRole('button', { name: 'Add note' }).first().click();
 	const composer = page.getByTestId('composer');
 	// An empty note is refused with a reason under the field; the button stays pressable.
 	await expect(composer.getByRole('button', { name: 'Put it up' })).toBeEnabled();
@@ -71,7 +71,7 @@ test('a note goes up on the board, changes paper, is seen by the family on Today
 	await expect(note.getByTestId('note-seen')).toHaveText('Seen by Ece');
 
 	// A newer note comes first; the author drags the older one before it, and it stays there.
-	await page.getByRole('button', { name: 'Write a note…' }).click();
+	await page.getByRole('button', { name: 'Add note' }).first().click();
 	await page.getByTestId('composer').getByLabel('Your note').fill('Bins go out tonight');
 	await page.getByTestId('composer').getByRole('button', { name: 'Put it up' }).click();
 	const notes = page.getByTestId('note');
@@ -108,7 +108,7 @@ test('a note goes up on the board, changes paper, is seen by the family on Today
 	await expect(eceNote.getByRole('button', { name: 'Actions for this note' })).toHaveCount(0);
 
 	// A member's own note offers no Pin (pinning needs the board's manage capability).
-	await ece.page.getByRole('button', { name: 'Write a note…' }).click();
+	await ece.page.getByRole('button', { name: 'Add note' }).first().click();
 	await expect(ece.page.getByTestId('composer-pin')).toHaveCount(0);
 	await ece.page.getByTestId('composer').getByLabel('Your note').fill('Mine');
 	await ece.page.getByTestId('composer').getByRole('button', { name: 'Put it up' }).click();
@@ -134,7 +134,7 @@ test('a note goes up on the board, changes paper, is seen by the family on Today
 	});
 	await guest.page.goto('/board');
 	await expect(guest.page.getByText('Dinner is at 7,')).toBeVisible();
-	await expect(guest.page.getByRole('button', { name: 'Write a note…' })).toHaveCount(0);
+	await expect(guest.page.getByRole('button', { name: 'Add note' }).first()).toHaveCount(0);
 	await guest.context.close();
 
 	// The author takes it down with a second tap; the other board follows.

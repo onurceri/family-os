@@ -14,7 +14,7 @@ const styleOnDocument = (page: Page) =>
 const wall = (page: Page) =>
 	page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor);
 const EV_ISIGI = 'rgb(236, 235, 230)';
-const FOREST = 'rgb(227, 233, 224)';
+const FOREST = 'rgb(243, 246, 240)';
 
 test('choosing Wall for oneself makes Today Wall, after a reload too', async ({ page }) => {
 	await setUpAndSignIn(page);
