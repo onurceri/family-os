@@ -279,14 +279,23 @@
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
+	/* Behind us: an outline and quiet text. */
 	.card.past {
-		opacity: 0.5;
-		background: var(--idle);
+		background: none;
+		box-shadow: inset 0 0 0 1px var(--line);
+		color: var(--ink-soft);
+	}
+	.card.past b {
+		font-weight: 500;
+	}
+	/* The next thing, on the accent. */
+	.card.next {
+		background: var(--accent);
+		color: var(--on-accent);
 		box-shadow: none;
 	}
-	.card.next {
-		outline: 2px solid var(--accent);
-		outline-offset: -2px;
+	.card.next small {
+		color: var(--on-accent);
 	}
 	.more {
 		padding: 4px 2px;

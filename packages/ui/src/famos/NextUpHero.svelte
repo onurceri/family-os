@@ -18,6 +18,7 @@
 	import type { TimelineItem } from '../slots.js';
 	import Avatar from './Avatar.svelte';
 	import Countdown from './Countdown.svelte';
+	import HeroScene from './HeroScene.svelte';
 	import Segmented from './Segmented.svelte';
 	import { countdown, countdownName, formatClock, type TodayFormat } from './today-v3.js';
 
@@ -77,6 +78,7 @@
 </script>
 
 <section class="hero {variant}" aria-label={name} data-testid="next-up">
+	<HeroScene />
 	<div class="lab">
 		{#if member}<Avatar
 				name={member.displayName}
@@ -115,7 +117,12 @@
 	 * never more than the ring's width).
 	 */
 	.hero {
+		position: relative;
+		isolation: isolate;
+		overflow: hidden;
+		min-height: 18rem;
 		display: grid;
+		grid-template-rows: auto 1fr auto;
 		grid-template-columns: minmax(0, 1fr) auto;
 		grid-template-areas:
 			'lab lab'
@@ -123,8 +130,9 @@
 			'meta count';
 		column-gap: 16px;
 		align-items: end;
+		align-content: start;
 		min-width: 0;
-		padding: 22px 26px;
+		padding: 24px 28px 26px 30px;
 		border-radius: 22px;
 		background: var(--accent);
 		color: var(--on-accent);
@@ -171,7 +179,8 @@
 	}
 	.title {
 		grid-area: title;
-		margin: 12px 0 10px;
+		align-self: start;
+		margin: 16px 0 10px;
 		/* The style's size, smaller in a narrow card so that a long word still fits its line. */
 		font-size: min(var(--ramp-hero, 3.375rem), 11cqi);
 		line-height: 0.98;

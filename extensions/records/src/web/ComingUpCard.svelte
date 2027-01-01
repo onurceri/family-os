@@ -1,9 +1,8 @@
 <script lang="ts">
 	import { todayIn } from '@famos/time';
-	import { TodayRow } from '@famos/ui/famos';
+	import { CalendarLeaf, TodayRow } from '@famos/ui/famos';
 	import type { SlotProps } from '@famos/ui/slots';
 	import { useNow } from '@famos/ui/now';
-	import { CalendarClock } from '@lucide/svelte';
 	import type { Obligation } from '../contract/index.js';
 	import { loadUpcoming } from './data.js';
 	import { useRecords } from './i18n.js';
@@ -51,11 +50,12 @@
 	{#each shown as o (o.id)}
 		<TodayRow
 			variant="outline"
-			icon={CalendarClock}
 			title={o.title}
 			meta={`${o.recordName} · ${dueLabel(o, today, t, app.dateLocale())}`}
 			metaTone={dueStatus(o, today) === 'soon' ? 'heat' : 'soft'}
 			{...o.recordUrl ? { href: o.recordUrl } : {}}
-		/>
+		>
+			{#snippet leading()}<CalendarLeaf date={o.dueDate} locale={app.dateLocale()} />{/snippet}
+		</TodayRow>
 	{/each}
 {/if}

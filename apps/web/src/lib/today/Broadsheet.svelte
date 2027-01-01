@@ -1,6 +1,7 @@
 <script lang="ts">
 	import {
 		ChoreRings,
+		colorVars,
 		Clock,
 		DateLine,
 		FamilyList,
@@ -332,7 +333,13 @@
 										/>
 									{/if}
 								{/each}
-								{#if data.days.family.length > 0}
+							</div>
+							{#if data.days.family.length > 0}
+								<!-- What is for everyone runs across, under the people, on their colors. -->
+								<div class="together" data-testid="member-days-together">
+									<div class="colors" aria-hidden="true">
+										{#each data.members as m (m.id)}<i style={colorVars('m', m.color)}></i>{/each}
+									</div>
 									<MemberDay
 										member={anyone}
 										items={dayOf(data.days.family, anyoneMax ?? 3)}
@@ -341,10 +348,10 @@
 										words={words.day}
 										nextId={data.hero?.id ?? null}
 										max={anyoneMax}
-										flow={!data.showNames}
+										flow
 									/>
-								{/if}
-							</div>
+								</div>
+							{/if}
 						{:else}
 							<div class="mstack" data-testid="member-days">
 								{#each busy as person (person.memberId)}
@@ -556,7 +563,10 @@
 
 <style>
 	/* The phone first: one column, the blocks in the order of `--o`. */
+	/* Today keeps its own faces (its clock and date name theirs), not the pages' body face. */
 	.bs {
+		--font-title: "Figtree Variable", var(--font-family);
+		font-family: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
 		--ramp-clock: 3.5rem;
 		--ramp-date: 1.5rem;
 		--ramp-countdown: 5.25rem;
@@ -591,6 +601,24 @@
 	@media (prefers-reduced-motion: reduce) {
 		.blk {
 			transition: none;
+		}
+	}
+
+	/* A phone: the clock and date on the left, the weather window beside them. */
+	@media (width < 40rem) {
+		.bs:not(.fm):has(> .atm > .weather:not(:empty)) {
+			grid-template-columns: minmax(0, 1fr) 8.75rem;
+			column-gap: 14px;
+		}
+		.bs:not(.fm):has(> .atm > .weather:not(:empty)) > .col > * {
+			grid-column: 1 / -1;
+		}
+		.bs:not(.fm):has(> .atm > .weather:not(:empty)) .head {
+			grid-column: 1;
+		}
+		.bs:not(.fm):has(> .atm > .weather:not(:empty)) .weather {
+			grid-column: 2;
+			align-self: start;
 		}
 	}
 
@@ -676,6 +704,25 @@
 		align-items: center;
 		justify-content: space-between;
 		gap: 12px;
+	}
+	.together {
+		display: grid;
+		gap: 0;
+		margin-top: 14px;
+		min-width: 0;
+	}
+	.together .colors {
+		display: flex;
+		height: 5px;
+		border-radius: 3px;
+		overflow: hidden;
+	}
+	.together .colors i {
+		flex: 1;
+		background: var(--m);
+	}
+	.together :global(.mday) {
+		border-top: 0;
 	}
 	.mcols {
 		display: grid;
