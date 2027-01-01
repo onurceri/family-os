@@ -202,6 +202,69 @@ const isRecord = (v: unknown): v is Record<string, unknown> =>
 
 const MODES = ['day', 'night'] as const;
 
+type Derive = (
+	mode: (typeof MODES)[number],
+	own: Record<ModeToken, string>,
+	fallback: ThemeTokens,
+) => string;
+
+/** `share` of `a` over `b`, as a canonical color (no `color-mix()`: old browsers read it too). */
+function blend(a: string, b: string, share: number): string {
+	const x = parseColor(a) as Rgba;
+	const y = parseColor(b) as Rgba;
+	const channel = (p: number, q: number) => p * share + q * (1 - share);
+	return serializeColor({
+		r: channel(x.r, y.r),
+		g: channel(x.g, y.g),
+		b: channel(x.b, y.b),
+		a: 1,
+	});
+}
+
+const WHITE = '#ffffff';
+const BLACK = '#000000';
+const copy =
+	(name: ModeToken): Derive =>
+	(_mode, own) =>
+		own[name];
+/** The weather pictures of the default theme: they follow the hour, not the theme. */
+const picture =
+	(name: ModeToken): Derive =>
+	(mode, _own, fallback) =>
+		fallback[mode][name];
+
+/**
+ * What a pack that leaves a newer token out gets: a value made from its own colors, so its
+ * pages stay in its palette.
+ */
+const DERIVED: Partial<Record<ModeToken, Derive>> = {
+	shell: (mode, own) => (mode === 'day' ? own.ink : own.idle),
+	'shell-2': (mode, own) => (mode === 'day' ? blend(own.ink, own.wall, 0.82) : own.surface),
+	'on-shell': (mode, own) => (mode === 'day' ? own.wall : own.ink),
+	'shell-soft': (mode, own) => (mode === 'day' ? blend(own.ink, own.wall, 0.3) : own['ink-soft']),
+	primary: copy('ink'),
+	'on-primary': copy('wall'),
+	tint: copy('idle'),
+	edge: () => 'rgb(0 0 0 / 0)',
+	'sky-dawn': picture('sky-dawn'),
+	'sky-day': picture('sky-day'),
+	'sky-dusk': picture('sky-dusk'),
+	'sky-night': picture('sky-night'),
+	'sky-night-2': picture('sky-night-2'),
+	'hill-day': picture('hill-day'),
+	'hill-day-2': picture('hill-day-2'),
+	'hill-dusk': picture('hill-dusk'),
+	'hill-dusk-2': picture('hill-dusk-2'),
+	'hill-night': picture('hill-night'),
+	'hill-night-2': picture('hill-night-2'),
+	'ground-day': picture('ground-day'),
+	'ground-dusk': picture('ground-dusk'),
+	'ground-night': picture('ground-night'),
+	'on-ground': picture('on-ground'),
+	'accent-glow': (_mode, own) => blend(own.accent, WHITE, 0.15),
+	'accent-shade': (_mode, own) => blend(own.accent, BLACK, 0.45),
+};
+
 function readMode(
 	mode: (typeof MODES)[number],
 	raw: unknown,
@@ -226,6 +289,9 @@ function readMode(
 		const value = given[name];
 		if (value !== undefined) explicit.add(name);
 		if (value === undefined) {
+			// Filled in below from the pack's own colors, so a pack made before these tokens existed
+			// does not get the default theme's frame around its own page.
+			if (fallback && name in DERIVED) continue;
 			const inherited = fallback?.[mode][name];
 			if (inherited === undefined) {
 				errors.push(`Missing token "${name}" in ${mode}`);
@@ -251,6 +317,14 @@ function readMode(
 			errors.push(`Token "${name}" in ${mode} must be opaque`);
 			ok = false;
 		} else out[name] = serializeColor(color);
+	}
+	if (ok && fallback) {
+		for (const name of MODE_TOKEN_NAMES) {
+			if (out[name] === undefined) {
+				const derive = DERIVED[name] as Derive;
+				out[name] = derive(mode, out, fallback);
+			}
+		}
 	}
 	return ok ? out : null;
 }
@@ -447,6 +521,8 @@ const BUNDLED_FAMILY: Record<Exclude<BundledFont, 'system'>, string> = {
 	'Barlow Condensed': 'Barlow Condensed',
 	'Instrument Serif': 'Instrument Serif',
 	Archivo: 'Archivo Variable',
+	'Familjen Grotesk': 'Familjen Grotesk Variable',
+	'Instrument Sans': 'Instrument Sans Variable',
 };
 
 /** The CSS font stack for a font slot's value (never empty: empty slots are not emitted). */

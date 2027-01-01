@@ -97,6 +97,55 @@ export const MODE_TOKENS = {
 		kind: 'color',
 		meaning: 'The weather sky: snowflakes. Light in both palettes.',
 	},
+	shell: {
+		kind: 'color',
+		meaning: 'The dark frame: the sidebar, the phone header, the panel around the windows.',
+	},
+	'shell-2': {
+		kind: 'color',
+		meaning: 'On the frame: the active page in the menu, unlit windows and header buttons.',
+	},
+	'on-shell': {
+		kind: 'color',
+		meaning:
+			'Text on `shell` and `shell-2`; also the fill of the one bright button on the frame, whose text is `shell`.',
+	},
+	'shell-soft': { kind: 'color', meaning: 'Secondary text on `shell` and `shell-2`.' },
+	primary: {
+		kind: 'color',
+		meaning: 'The filled button, switches that are on, selected things and quiet button text.',
+	},
+	'on-primary': { kind: 'color', meaning: 'Text and icons on `primary`.' },
+	tint: { kind: 'color', meaning: 'The selected row and the icon tile behind `primary`.' },
+	edge: {
+		kind: 'color',
+		alpha: true,
+		meaning:
+			'A thin ring around things told apart by fill alone (`tint`, `idle`, the frame). Usually transparent.',
+	},
+	'sky-dawn': { kind: 'color', meaning: 'Today and displays: the sky in the morning.' },
+	'sky-day': { kind: 'color', meaning: 'Today and displays: the sky by day.' },
+	'sky-dusk': { kind: 'color', meaning: 'Today and displays: the sky in the evening.' },
+	'sky-night': { kind: 'color', meaning: 'Today and displays: the sky at night.' },
+	'sky-night-2': { kind: 'color', meaning: 'Today and displays: the halo around the moon.' },
+	'hill-day': { kind: 'color', meaning: 'Today and displays: the far hill by day.' },
+	'hill-day-2': { kind: 'color', meaning: 'Today and displays: the near hill by day.' },
+	'hill-dusk': { kind: 'color', meaning: 'Today and displays: the far hill in the evening.' },
+	'hill-dusk-2': { kind: 'color', meaning: 'Today and displays: the near hill in the evening.' },
+	'hill-night': { kind: 'color', meaning: 'Today and displays: the far hill at night.' },
+	'hill-night-2': { kind: 'color', meaning: 'Today and displays: the near hill at night.' },
+	'ground-day': { kind: 'color', meaning: 'Today and displays: the ground under the weather by day.' },
+	'ground-dusk': { kind: 'color', meaning: 'Today and displays: the ground in the evening.' },
+	'ground-night': { kind: 'color', meaning: 'Today and displays: the ground at night.' },
+	'on-ground': { kind: 'color', meaning: 'Text on the ground under the weather.' },
+	'accent-glow': {
+		kind: 'color',
+		meaning: 'What `accent` is mixed with for the sun in the next-up picture.',
+	},
+	'accent-shade': {
+		kind: 'color',
+		meaning: 'What `accent` is mixed with for the hills and the house in the next-up picture.',
+	},
 } as const satisfies Record<string, TokenInfo>;
 
 export type ModeToken = keyof typeof MODE_TOKENS;
@@ -147,12 +196,15 @@ export const BUNDLED_FONTS = [
 	'Barlow Condensed',
 	'Instrument Serif',
 	'Archivo',
+	'Familjen Grotesk',
+	'Instrument Sans',
 	'system',
 ] as const;
 export type BundledFont = (typeof BUNDLED_FONTS)[number];
 /** The bundled fonts that may be the body font (the display and serif faces are not for running text). */
 export const BODY_FONTS = [
 	'Figtree',
+	'Instrument Sans',
 	'Archivo',
 	'system',
 ] as const satisfies readonly BundledFont[];
@@ -225,4 +277,32 @@ export const CONTRAST_RULES: readonly ContrastRule[] = [
 			use: `${foreground} as message or link text on ${background}`,
 		})),
 	),
+	// The dark frame: sidebar and phone header text, and the bright button on it.
+	...(['on-shell', 'shell-soft'] as const).flatMap((foreground) =>
+		(['shell', 'shell-2'] as const).map((background) => ({
+			foreground,
+			background,
+			min: 4.5,
+			use: `${foreground} text in the sidebar and phone header, on ${background}`,
+		})),
+	),
+	{
+		foreground: 'shell',
+		background: 'on-shell',
+		min: 4.5,
+		use: 'The bright button on the frame (Quick add, the add button in the phone header)',
+	},
+	{ foreground: 'on-primary', background: 'primary', min: 4.5, use: 'The filled button' },
+	...(['surface', 'wall', 'tint'] as const).map((background) => ({
+		foreground: 'primary' as const,
+		background,
+		min: 4.5,
+		use: `Quiet button and selected text in primary on ${background}`,
+	})),
+	...(['ink', 'ink-soft'] as const).map((foreground) => ({
+		foreground,
+		background: 'tint' as const,
+		min: 4.5,
+		use: `${foreground} text on a selected row`,
+	})),
 ];

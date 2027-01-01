@@ -150,6 +150,33 @@ A manifest may also name `"style"`: `"broadsheet"`, `"lanes"` or `"wall"`, the s
 | `note-tape` | The strip of tape on a pinned note. May be transparent. |
 | `sky-cloud` | The weather sky: clouds and fog banks, over the sky behind text. Light in both palettes; keep it faint at night. May be transparent. |
 | `sky-flake` | The weather sky: snowflakes. Light in both palettes. |
+| `shell` | The dark frame: the sidebar, the phone header and the panel around the windows. |
+| `shell-2` | On the frame: the active page in the menu, unlit windows and header buttons. |
+| `on-shell` | Text on `shell` and `shell-2`; also the fill of the one bright button on the frame, whose text is `shell`. |
+| `shell-soft` | Secondary text on `shell` and `shell-2`. |
+| `primary` | The filled button, switches that are on, selected things and quiet button text. |
+| `on-primary` | Text and icons on `primary`. |
+| `tint` | The selected row and the icon tile behind `primary`. |
+| `edge` | A thin ring around things told apart by fill alone. May be transparent, and usually is. |
+| `sky-dawn` | The sky in the morning. |
+| `sky-day` | The sky by day. |
+| `sky-dusk` | The sky in the evening. |
+| `sky-night` | The sky at night. |
+| `sky-night-2` | The halo around the moon. |
+| `hill-day` | The far hill by day. |
+| `hill-day-2` | The near hill by day. |
+| `hill-dusk` | The far hill in the evening. |
+| `hill-dusk-2` | The near hill in the evening. |
+| `hill-night` | The far hill at night. |
+| `hill-night-2` | The near hill at night. |
+| `ground-day` | The ground under the weather by day. |
+| `ground-dusk` | The ground in the evening. |
+| `ground-night` | The ground at night. |
+| `on-ground` | Text on every ground. |
+| `accent-glow` | What `accent` is mixed with for the sun in the next-up picture. |
+| `accent-shade` | What `accent` is mixed with for the hills and house in the next-up picture. |
+
+A pack that leaves out `shell` to `edge` or the picture colors gets them made from its own colors (the frame from `ink` or `idle`, `primary` from `ink`), so its pages keep its palette.
 
 On the board ([The family board](board.md)), `note-ink` and `note-ink-soft` must reach 4.5:1 on each of the five papers, and `ink` and `ink-soft` must reach 4.5:1 on `board`. Make the five papers clearly different; at night, use softly lit paper (the bundled packs sit at OKLCH lightness 0.50 with the day hue).
 
@@ -158,7 +185,7 @@ Four more tokens are set once, beside `day` and `night`:
 | Token | Meaning |
 |---|---|
 | `radius` | Corner rounding of items, `0` to `2rem` (`0.75rem`, `12px`); cards and chips scale from it. |
-| `font` | The body font: `"Figtree"` (bundled, the default), `"Archivo"` (bundled), `"system"` (the device's own font), or a family your pack ships. |
+| `font` | The body font: `"Figtree"` (bundled), `"Instrument Sans"` (bundled, what the included themes use), `"Archivo"` (bundled), `"system"` (the device's own font), or a family your pack ships. |
 | `font-display` | The display face: the clock, countdowns, big numbers and tracked caps labels. A bundled family (below) or one your pack ships; `""` or left out means the style's own choice. |
 | `font-serif` | The serif: the date, the hero title and the weather sentence. A bundled family or one your pack ships; `""` or left out means the style's own choice. |
 

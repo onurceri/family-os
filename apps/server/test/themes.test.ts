@@ -269,7 +269,7 @@ describe('the theme routes', () => {
 		expect(css.headers.get('content-type')).toBe('text/css; charset=utf-8');
 		expect(css.headers.get('cache-control')).toBe('public, max-age=0, must-revalidate');
 		expect(css.text).toContain('html:root,\nhtml .day {');
-		expect(css.text).toContain('--wall: #f2f2f2;');
+		expect(css.text).toContain('--wall: #ffffff;');
 		expect(css.text).toContain('html.dark {');
 		const etag = css.headers.get('etag') as string;
 		const cached = await call(

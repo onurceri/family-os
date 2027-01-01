@@ -154,7 +154,7 @@ describe('the bundled packs', () => {
 				expect(result.pack.tokens.day[name], `day ${name}`).toBeTruthy();
 				expect(result.pack.tokens.night[name], `night ${name}`).toBeTruthy();
 			}
-			expect(result.pack.tokens.font).toBe('Figtree');
+			expect(result.pack.tokens.font).toBe('Instrument Sans');
 			// The display and serif slots are empty: the style's defaults apply.
 			expect(result.pack.tokens['font-display']).toBe('');
 			expect(result.pack.tokens['font-serif']).toBe('');
@@ -194,7 +194,7 @@ describe('the bundled packs', () => {
 		const result = validateThemePack(bundled('high-contrast'), { fallback: defaults() });
 		if (!result.ok) throw new Error('invalid');
 		const preview = previewOf(result.pack.tokens);
-		expect(preview.day.wall).toBe('#f2f2f2');
+		expect(preview.day.wall).toBe('#ffffff');
 		expect(preview.night.wall).toBe('#000000');
 	});
 });
@@ -206,7 +206,7 @@ describe('validation', () => {
 		if (result.ok) {
 			expect(result.pack.tokens.day.wall).toBe('#ffffff');
 			expect(result.pack.tokens.day.attention).toBe(defaults().day.attention);
-			expect(result.pack.tokens.radius).toBe('0.75rem');
+			expect(result.pack.tokens.radius).toBe('1rem');
 		}
 	});
 
@@ -312,7 +312,7 @@ describe('validation', () => {
 			}),
 		);
 		expect(errors).toContain('Contrast: ink on wall (day) is 1.6:1, needs 4.5:1');
-		expect(errors.filter((e) => e.startsWith('Contrast: ink-soft'))).toHaveLength(4);
+		expect(errors.filter((e) => e.startsWith('Contrast: ink-soft'))).toHaveLength(5);
 		expect(errors.some((e) => e.includes('(night)'))).toBe(false);
 	});
 
@@ -383,7 +383,7 @@ describe('validation', () => {
 		// The condensed and serif faces are not body fonts.
 		expect(
 			errorsOf(pack((p) => (p.tokens.font = 'Barlow Condensed'))).some((e) =>
-				e.startsWith('Token "font" must be one of: Figtree, Archivo, system'),
+				e.startsWith('Token "font" must be one of: Figtree, Instrument Sans, Archivo, system'),
 			),
 		).toBe(true);
 		expect(check(pack((p) => (p.tokens.font = 'Archivo'))).ok).toBe(true);
@@ -511,7 +511,7 @@ describe('the stylesheet', () => {
 		expect(css).toContain('html.dark {');
 		expect(css).toContain('--wall: #ffffff;');
 		expect(css).toContain('--wall: #000000;');
-		expect(css).toContain('--radius: 0.75rem;');
+		expect(css).toContain('--radius: 1rem;');
 		expect(css).toContain('--font-family: "Test Sans", "Figtree Variable"');
 		expect(css).toContain('src: url("/fonts/test.woff2") format("woff2")');
 		expect(css).not.toContain('script');
@@ -612,7 +612,7 @@ describe('the token contract stays in one place', () => {
 	it('every token the stylesheet sets exists in theme.css (so a pack can only restyle what is used)', () => {
 		for (const name of MODE_TOKEN_NAMES) expect(value(css, name), name).toBeTruthy();
 		// The font slots: the body is set; display and serif fall back to the style, then the body.
-		expect(value(css, 'font-family')).toContain('"Figtree Variable"');
+		expect(value(css, 'font-family')).toContain('"Instrument Sans Variable"');
 		expect(css).toContain(
 			'--font-display: var(--font-family-display, var(--style-font-display, var(--font-family)));',
 		);
@@ -629,7 +629,13 @@ describe('the token contract stays in one place', () => {
 		const files = faces.map((f) => /files\/([a-z-]+?)-(latin(?:-ext)?)-/.exec(f)?.slice(1) ?? []);
 		expect(new Set(files.map(([, subset]) => subset))).toEqual(new Set(['latin', 'latin-ext']));
 		expect(new Set(files.map(([family]) => family))).toEqual(
-			new Set(['barlow-condensed', 'instrument-serif', 'archivo']),
+			new Set([
+				'barlow-condensed',
+				'instrument-serif',
+				'archivo',
+				'familjen-grotesk',
+				'instrument-sans',
+			]),
 		);
 		for (const face of faces) {
 			expect(face).toContain('unicode-range');

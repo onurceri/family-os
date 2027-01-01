@@ -1246,9 +1246,15 @@ importers:
       '@fontsource-variable/archivo':
         specifier: 5.3.0
         version: 5.3.0
+      '@fontsource-variable/familjen-grotesk':
+        specifier: 6.0.2
+        version: 6.0.2
       '@fontsource-variable/figtree':
         specifier: 5.3.0
         version: 5.3.0
+      '@fontsource-variable/instrument-sans':
+        specifier: 6.0.1
+        version: 6.0.1
       '@fontsource/barlow-condensed':
         specifier: 5.3.0
         version: 5.3.0
@@ -1622,8 +1628,14 @@ packages:
   '@fontsource-variable/archivo@5.3.0':
     resolution: {integrity: sha512-HogK8FJelrD1o7TlZlkIVtHgc20bO5PZRWE7mUeUTdMN055alznQV6/00J00IBeu8FQAH4s3zW9UJNvKExXf+g==}
 
+  '@fontsource-variable/familjen-grotesk@6.0.2':
+    resolution: {integrity: sha512-zdGCF6EFzxudQ8B2WLKxFxEAime88IHdaJTjSKi1oEeHLFqutEDnVpLfDEnvfxgp9YdArVt8jwM51oJBEBbopQ==}
+
   '@fontsource-variable/figtree@5.3.0':
     resolution: {integrity: sha512-VRVodD7OiG7apQwE8/2fMjaqpY/a0qRJqL5HtYj8CKIVps+9amaFcdfKmDIf7iqYQx6iPLlArVXAfKeIZmVcNQ==}
+
+  '@fontsource-variable/instrument-sans@6.0.1':
+    resolution: {integrity: sha512-ocgEPLQhB7DOhRef2dcpiYK53HbBRkQHb7FAEpQFsJYyzqiFUzeKQoynfO0wMUUlgY9iRV3blS8AzhKXQWXacA==}
 
   '@fontsource/barlow-condensed@5.3.0':
     resolution: {integrity: sha512-RA7MmIx0v3eQ6Gcf74qLVLOwLB0GpPOzx+eU9iG/AmCnSJGcIWYeU8y6CEMGZ210MGwGg5CZhzLkkvyZdTTk1g==}
@@ -3491,7 +3503,11 @@ snapshots:
 
   '@fontsource-variable/archivo@5.3.0': {}
 
+  '@fontsource-variable/familjen-grotesk@6.0.2': {}
+
   '@fontsource-variable/figtree@5.3.0': {}
+
+  '@fontsource-variable/instrument-sans@6.0.1': {}
 
   '@fontsource/barlow-condensed@5.3.0': {}
 
