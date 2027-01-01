@@ -26,8 +26,9 @@
 	import { session } from '#lib/session.svelte.js';
 
 	/**
-	 * Roles: on wide windows a table of every role with a sticky
-	 * head and folded groups; on phones one role at a time with a switch for each thing. Creating
+	 * Roles: with room for it a table of every role with a sticky
+	 * head and folded groups; otherwise, as on phones, one role at a time with a switch for each
+	 * thing. Creating
 	 * and changing your own roles happens in a panel (a sheet on phones).
 	 */
 	type Data = paths['/api/v1/core/roles']['get']['responses'][200]['content']['application/json'];
@@ -47,8 +48,11 @@
 	let error = $state<string | null>(null);
 	const showError = (failure: ActionFailure) => (error = failure.message);
 	let formEl = $state<HTMLFormElement>();
-	/** The role the phone shows. */
+	/** The role shown when there is no room for the table. */
 	let shownRole = $state<string | null>(null);
+	/** The width the page has; the table needs about this much for its names. */
+	let room = $state(0);
+	const asTable = $derived(wide.current && room >= 180 + (data?.roles.length ?? 0) * 100);
 
 	async function load() {
 		data = (await api.GET('/api/v1/core/roles')).data ?? null;
@@ -195,8 +199,9 @@
 		{/snippet}
 	</PageHeader>
 
+	<div bind:clientWidth={room}></div>
 	{#if data}
-		{#if wide.current}
+		{#if asTable}
 			<div class="grid gap-3">
 				<Card class="overflow-clip">
 					<table class="w-full text-sm" aria-label={t('roles_title')}>
@@ -226,6 +231,21 @@
 							</tr>
 						</thead>
 						<tbody>
+							<!-- Every thing's name, unseen and without height: the columns are sized by all
+							     of them, so opening a group does not move the role columns. -->
+							<tr class="invisible" aria-hidden="true">
+								<td class="px-4">
+									{#each data.capabilities as capability (capability.id)}
+										<span
+											class="block h-0 overflow-hidden before:content-[attr(data-label)] {capability.critical
+												? 'pe-5'
+												: ''}"
+											data-label={tDynamic(capability.label)}
+										></span>
+									{/each}
+								</td>
+								<td colspan={data.roles.length}></td>
+							</tr>
 							{#each groups as [owner, capabilities] (owner)}
 								{@const shown = open.has(owner)}
 								<tr class="bg-idle border-line border-t">
