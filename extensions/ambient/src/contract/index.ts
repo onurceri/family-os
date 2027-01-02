@@ -133,6 +133,8 @@ export type Forecast = z.infer<typeof ForecastSchema>;
 
 /** `enabled: false` (or no place yet) is a normal answer, not an error: the widget stays away. */
 export const WeatherSchema = z.object({
+	/** A city is set; with `enabled: false` it means the weather was switched off. */
+	hasPlace: z.boolean(),
 	enabled: z.boolean(),
 	timing: TimingSchema,
 	forecast: ForecastSchema.nullable(),

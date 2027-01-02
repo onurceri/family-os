@@ -1034,6 +1034,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        hasPlace: boolean;
                         enabled: boolean;
                         timing: {
                             /** @default 5 */

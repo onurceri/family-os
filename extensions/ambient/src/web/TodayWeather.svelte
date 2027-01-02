@@ -71,7 +71,11 @@
 	// leads there, everyone else nothing. A city whose forecast did not come keeps the window.
 	const showSky = $derived(weather !== null && weather.enabled && !forecast);
 	const showHint = $derived(
-		!familyMode && weather !== null && !weather.enabled && app.can('ambient.manage'),
+		!familyMode &&
+			weather !== null &&
+			!weather.enabled &&
+			!weather.hasPlace &&
+			app.can('ambient.manage'),
 	);
 	const format = $derived({
 		formatLocale: app.formatLocale(),

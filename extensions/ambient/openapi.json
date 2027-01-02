@@ -1777,6 +1777,9 @@
 								"schema": {
 									"type": "object",
 									"properties": {
+										"hasPlace": {
+											"type": "boolean"
+										},
 										"enabled": {
 											"type": "boolean"
 										},
@@ -1896,6 +1899,7 @@
 										}
 									},
 									"required": [
+										"hasPlace",
 										"enabled",
 										"timing",
 										"forecast"

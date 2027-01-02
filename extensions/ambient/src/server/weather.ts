@@ -157,7 +157,8 @@ export const getWeather = defineRoute({
 		const { settings, version } = await loadSettings(ctx.db);
 		const { weather, timing } = settings;
 		// Off is a normal state, not an error: the widget simply stays away.
-		if (!weather.enabled || !weather.place) return { enabled: false, timing, forecast: null };
+		if (!weather.enabled || !weather.place)
+			return { enabled: false, hasPlace: weather.place !== null, timing, forecast: null };
 		const place = weather.place;
 		const caches = cachesFor(ctx, version);
 		const { temperatureUnit } = await ctx.family.settings();
@@ -165,7 +166,7 @@ export const getWeather = defineRoute({
 		const hit = caches.weather;
 		// Parsed, not cast: a forecast cached before a field was added still gets its default.
 		if (hit && hit.key === key && ctx.clock.now() - hit.at < WEATHER_TTL_MS)
-			return { enabled: true, timing, forecast: ForecastSchema.parse(hit.value) };
+			return { enabled: true, hasPlace: true, timing, forecast: ForecastSchema.parse(hit.value) };
 		// A read that just failed is not tried again for a minute: during an outage every display
 		// and Today page would otherwise wait on the service in turn.
 		const failure = caches.weatherFailure;
@@ -182,7 +183,7 @@ export const getWeather = defineRoute({
 		}
 		caches.weatherFailure = null;
 		caches.weather = { at: ctx.clock.now(), key, value: forecast };
-		return { enabled: true, timing, forecast };
+		return { enabled: true, hasPlace: true, timing, forecast };
 	},
 });
 
