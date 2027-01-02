@@ -49,6 +49,8 @@
 	"timing_idle": "Empezar después (minutos)",
 	"timing_slide": "Cada foto dura (segundos)",
 	"timing_saved": "Tiempos guardados.",
+	"timing_idle_range": "Escribe un número entero de 1 a 240.",
+	"timing_slide_range": "Escribe un número entero de 5 a 600.",
 	"error": "Algo salió mal. Vuelve a intentarlo.",
 	"weather_today_range": "{{min}}° / {{max}}°",
 	"weather_rain_chance": "{{percent}}% de probabilidad de lluvia",

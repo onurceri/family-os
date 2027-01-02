@@ -47,6 +47,8 @@
 	"timing_idle": "Başlama süresi (dakika)",
 	"timing_slide": "Her fotoğraf kaç saniye kalsın",
 	"timing_saved": "Süreler kaydedildi.",
+	"timing_idle_range": "1 ile 240 arasında bir tam sayı yaz.",
+	"timing_slide_range": "5 ile 600 arasında bir tam sayı yaz.",
 	"error": "Bir şeyler ters gitti. Lütfen yeniden dene.",
 	"weather_today_range": "{{min}}° / {{max}}°",
 	"weather_rain_chance": "Yağmur ihtimali %{{percent}}",

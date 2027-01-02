@@ -75,6 +75,7 @@
 			onclick={() => {
 				draft = settings.weather.place;
 				needPlace = false;
+				message = null;
 				picking = true;
 			}}
 			data-testid="weather-place"
@@ -85,7 +86,9 @@
 			{/snippet}
 		</Row>
 	</Card>
-	{#if message}<p class="text-attention text-sm font-semibold" role="alert">{message}</p>{/if}
+	{#if message && !picking}<p class="text-attention text-sm font-semibold" role="alert">
+			{message}
+		</p>{/if}
 </Section>
 
 <SidePanel
@@ -105,6 +108,8 @@
 			onsearch={() => (message = null)}
 			{busy}
 		/>
+		<!-- A failed search or save is said in the panel: the page is behind it. -->
+		{#if message}<p class="text-attention text-sm font-semibold" role="alert">{message}</p>{/if}
 		{#if draft}<p class="font-semibold">{t('weather_place', { name: draft.name })}</p>{/if}
 		{#if needPlace && !draft}
 			<p class="text-attention text-[0.8125rem] leading-snug font-semibold" role="alert">

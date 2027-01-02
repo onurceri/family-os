@@ -47,6 +47,8 @@
 	"timing_idle": "Start after (minutes)",
 	"timing_slide": "Each photo stays (seconds)",
 	"timing_saved": "Timing saved.",
+	"timing_idle_range": "Enter a whole number from 1 to 240.",
+	"timing_slide_range": "Enter a whole number from 5 to 600.",
 	"error": "Something went wrong. Please try again.",
 	"weather_today_range": "{{min}}° / {{max}}°",
 	"weather_rain_chance": "{{percent}}% chance of rain",

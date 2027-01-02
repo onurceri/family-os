@@ -47,6 +47,8 @@
 	"timing_idle": "Start nach (Minuten)",
 	"timing_slide": "Anzeigedauer pro Foto (Sekunden)",
 	"timing_saved": "Zeiten gespeichert.",
+	"timing_idle_range": "Gib eine ganze Zahl von 1 bis 240 ein.",
+	"timing_slide_range": "Gib eine ganze Zahl von 5 bis 600 ein.",
 	"error": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
 	"weather_today_range": "{{min}}° / {{max}}°",
 	"weather_rain_chance": "{{percent}}% Regenwahrscheinlichkeit",

@@ -47,6 +47,8 @@
 	"timing_idle": "Starten na (minuten)",
 	"timing_slide": "Elke foto blijft (seconden)",
 	"timing_saved": "Tijden opgeslagen.",
+	"timing_idle_range": "Vul een geheel getal van 1 tot 240 in.",
+	"timing_slide_range": "Vul een geheel getal van 5 tot 600 in.",
 	"error": "Er ging iets mis. Probeer het opnieuw.",
 	"weather_today_range": "{{min}}° / {{max}}°",
 	"weather_rain_chance": "{{percent}}% kans op regen",
