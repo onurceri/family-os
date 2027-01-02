@@ -29,7 +29,7 @@
 	}
 
 	const chip = (on: boolean) =>
-		`flex min-h-11 items-center gap-2 rounded-full py-1 pr-3.5 pl-1 text-sm font-bold transition-colors ${on ? 'bg-tint text-primary ring-2 ring-inset' : 'bg-idle text-ink-soft'}`;
+		`flex min-h-11 items-center gap-2 rounded-full py-1 pr-3.5 pl-1 text-sm font-bold transition-colors ${on ? 'bg-tint text-primary ring-2 ring-inset' : 'bg-idle text-ink-soft ring-line ring-1 ring-inset'}`;
 </script>
 
 <div class="flex flex-wrap gap-2">
@@ -38,7 +38,7 @@
 			type="button"
 			aria-pressed={selected.length === 0}
 			onclick={() => (selected = [])}
-			class="{chip(selected.length === 0)} ring-primary pl-3.5"
+			class={[chip(selected.length === 0), selected.length === 0 && 'ring-primary', 'pl-3.5']}
 		>
 			{noneLabel}
 		</button>
@@ -50,7 +50,7 @@
 			aria-pressed={on}
 			onclick={() => toggle(member.id)}
 			class={chip(on)}
-			style:--tw-ring-color={member.color}
+			style:--tw-ring-color={on ? member.color : undefined}
 		>
 			<Avatar name={member.displayName} color={member.color} photo={member.photoUrl} size={30} />
 			{member.displayName}
