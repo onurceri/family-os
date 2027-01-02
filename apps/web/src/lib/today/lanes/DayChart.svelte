@@ -316,6 +316,10 @@
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
+	/* The day's high and low stay whole in the narrow name column of an upright screen. */
+	.hd.wx small {
+		white-space: normal;
+	}
 	.hd .chores {
 		flex: none;
 		margin-inline-start: auto;
