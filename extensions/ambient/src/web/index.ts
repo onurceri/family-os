@@ -88,6 +88,7 @@ export default defineWebExtension({
 			id: 'ambient.photos',
 			labelKey: 'ambient:display_photos',
 			requires: 'ambient.photos',
+			bleed: true,
 			component: () => import('./PhotosPage.svelte'),
 		},
 	],
