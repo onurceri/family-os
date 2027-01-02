@@ -3,7 +3,7 @@
 	import { Button } from '@famos/ui/button';
 	import { Card, Notice, Page, PageHeader, Section } from '@famos/ui/famos';
 	import { api } from '#lib/api.js';
-	import { contributions, enabledOnly } from '#lib/extensions.js';
+	import { aiAreaLabel, aiFeatureLabel } from '#lib/ai-labels.js';
 	import { getLocale, t, tDynamic } from '#lib/i18n.svelte.js';
 	import { session } from '#lib/session.svelte.js';
 	import type { ActivityEntry } from '../types.js';
@@ -35,22 +35,6 @@
 		if (session.can('core.ai.manage')) void load();
 	});
 
-	const features = $derived(
-		new Map(
-			enabledOnly(contributions.extensions, [])
-				.flatMap((e) => e.aiFeatures ?? [])
-				.map((f) => [f.id, f.labelKey]),
-		),
-	);
-	const featureLabel = (id: string) => {
-		if (id === 'mcp') return t('mcp_feature_label');
-		const key = features.get(id);
-		return key ? tDynamic(key) : id;
-	};
-	const areaLabel = (id: string) => {
-		const key = contributions.extension(id)?.labelKey;
-		return key ? tDynamic(key) : id;
-	};
 	const known = new Set([
 		'disabled',
 		'local_required',
@@ -104,7 +88,7 @@
 					{#each entries as entry (entry.id)}
 						<li class="grid gap-1.5 px-4 py-3" data-testid="ai-activity-entry">
 							<div class="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
-								<b>{featureLabel(entry.feature)}</b>
+								<b>{aiFeatureLabel(entry.feature)}</b>
 								<span class="text-ink-soft text-sm">{when(entry.at)}</span>
 								{#if entry.member}
 									<span class="text-ink-soft text-sm"
@@ -121,7 +105,7 @@
 								{:else}
 									{#each entry.areas as area (area)}
 										<span class="bg-idle rounded-full px-2.5 py-0.5 text-xs font-semibold"
-											>{areaLabel(area)}</span
+											>{aiAreaLabel(area)}</span
 										>
 									{/each}
 								{/if}

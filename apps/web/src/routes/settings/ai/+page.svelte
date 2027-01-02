@@ -50,6 +50,8 @@
 		embed: null,
 	});
 	let perTask = $state(false);
+	/** Set by a refused save: pickers with a service but no model name say so. */
+	let tried = $state(false);
 
 	/** Whether the three chat tasks use one provider and model (or none is set yet). */
 	function sameForChat(r: Roles): boolean {
@@ -101,6 +103,9 @@
 	async function saveRoles() {
 		error = null;
 		if (!perTask && main) for (const r of CHAT_ROLES) roles[r] = { ...main };
+		// A service without a model would be saved as "not set", so it is asked for instead.
+		tried = ROLES.some((r) => roles[r] && !roles[r].model.trim());
+		if (tried) return;
 		const clean = Object.fromEntries(
 			ROLES.map((r) => {
 				const v = roles[r];
@@ -122,7 +127,11 @@
 </script>
 
 {#snippet modelPicker(role: Role | 'main', choice: { providerId: string; model: string } | null)}
+	{@const missing = tried && choice !== null && !choice.model.trim()}
 	<div class="grid gap-2">
+		<span aria-hidden="true" class="text-ink-soft -mb-1 text-xs font-semibold"
+			>{t('ai_provider')}</span
+		>
 		<SelectField
 			aria-label={t('ai_provider')}
 			value={choice?.providerId ?? ''}
@@ -135,6 +144,9 @@
 			{#each settings?.providers ?? [] as p (p.id)}<option value={p.id}>{p.name}</option>{/each}
 		</SelectField>
 		{#if choice}
+			<span aria-hidden="true" class="text-ink-soft -mb-1 text-xs font-semibold"
+				>{t('ai_model')}</span
+			>
 			<Combobox
 				id="model-{role}"
 				aria-label={t('ai_model')}
@@ -147,8 +159,20 @@
 					value: m,
 					...(needsOff(choice.providerId, m) && { label: t('ai_model_needs_any_provider') }),
 				}))}
-				placeholder={t('ai_model_placeholder')}
+				placeholder={t(
+					role === 'embed'
+						? 'ai_model_placeholder_embed'
+						: role === 'transcribe'
+							? 'ai_model_placeholder_transcribe'
+							: 'ai_model_placeholder',
+				)}
+				invalid={missing}
 			/>
+			{#if missing}
+				<p class="text-attention text-[0.8125rem] font-semibold" role="alert">
+					{t('ai_model_required')}
+				</p>
+			{/if}
 			{#if needsOff(choice.providerId, choice.model)}
 				<p class="text-attention text-xs" data-testid="model-needs-any-provider">
 					{t('ai_model_needs_any_provider_hint')}

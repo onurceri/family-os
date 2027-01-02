@@ -2,9 +2,23 @@
 	import { numberFormat } from '#lib/format.svelte.js';
 
 	import { Button } from '@famos/ui/button';
-	import { Card, Facts, Notice, Page, PageHeader, Row, Section, SettingRow } from '@famos/ui/famos';
+	import {
+		Card,
+		Facts,
+		fieldAria,
+		FieldError,
+		focusFirstInvalid,
+		Notice,
+		Page,
+		PageHeader,
+		Row,
+		Section,
+		SettingRow,
+	} from '@famos/ui/famos';
 	import { Input } from '@famos/ui/input';
 	import { ChevronRight } from '@lucide/svelte';
+	import { aiFeatureLabel } from '#lib/ai-labels.js';
+	import { parseLimit } from '#lib/ai-limit.js';
 	import { api } from '#lib/api.js';
 	import { runAction } from '#lib/run-action.js';
 	import { t } from '#lib/i18n.svelte.js';
@@ -15,6 +29,18 @@
 	let usage = $state<Usage | null>(null);
 	let error = $state<string | null>(null);
 	let limits = $state({ cost: '', calls: '' });
+	// A field's reason shows from the first refused save on, and goes once it is put right.
+	let tried = $state(false);
+	const costError = $derived(
+		tried && parseLimit(limits.cost, 'cost') === 'invalid'
+			? 'app:ai_cost_limit_invalid'
+			: undefined,
+	);
+	const callsError = $derived(
+		tried && parseLimit(limits.calls, 'calls') === 'invalid'
+			? 'app:ai_call_limit_invalid'
+			: undefined,
+	);
 
 	async function load() {
 		const [s, u] = await Promise.all([api.GET('/api/v1/ai/settings'), api.GET('/api/v1/ai/usage')]);
@@ -33,10 +59,17 @@
 	async function saveLimits(event: SubmitEvent) {
 		event.preventDefault();
 		error = null;
-		const num = (s: string) => (s.trim() ? Number(s.replace(',', '.')) : null);
+		tried = true;
+		const monthlyCostLimit = parseLimit(limits.cost, 'cost');
+		const monthlyCallLimit = parseLimit(limits.calls, 'calls');
+		if (monthlyCostLimit === 'invalid' || monthlyCallLimit === 'invalid') {
+			void focusFirstInvalid(event.currentTarget);
+			return;
+		}
+		tried = false;
 		await runAction(
 			api.POST('/api/v1/actions/core.setAiLimits', {
-				body: { monthlyCostLimit: num(limits.cost), monthlyCallLimit: num(limits.calls) },
+				body: { monthlyCostLimit, monthlyCallLimit },
 			}),
 			{ saved: t('ai_saved'), onError: (failure) => (error = failure.message), reload: load },
 		);
@@ -78,7 +111,7 @@
 					{#if usage.byFeature.length > 0}
 						<Card rows>
 							{#each usage.byFeature as row (row.key)}
-								<Row title={row.key}>
+								<Row title={aiFeatureLabel(row.key)}>
 									{#snippet trail()}
 										<span class="text-ink-soft text-[0.8125rem] tabular-nums"
 											>{nf.format(row.calls)} · {usd.format(row.cost)}</span
@@ -93,16 +126,28 @@
 
 			<Section label={t('ai_limits')}>
 				<p class="text-ink-soft max-w-prose text-sm">{t('ai_limits_intro')}</p>
-				<form id="ai-limits" onsubmit={saveLimits}>
+				<form id="ai-limits" onsubmit={saveLimits} novalidate>
 					<Card rows>
 						<SettingRow label={t('ai_cost_limit')} for="cost-limit">
 							{#snippet control()}
-								<Input id="cost-limit" inputmode="decimal" bind:value={limits.cost} />
+								<Input
+									id="cost-limit"
+									inputmode="decimal"
+									bind:value={limits.cost}
+									{...fieldAria(costError, 'cost-limit')}
+								/>
+								<FieldError for="cost-limit" error={costError} />
 							{/snippet}
 						</SettingRow>
 						<SettingRow label={t('ai_call_limit')} for="call-limit">
 							{#snippet control()}
-								<Input id="call-limit" inputmode="numeric" bind:value={limits.calls} />
+								<Input
+									id="call-limit"
+									inputmode="numeric"
+									bind:value={limits.calls}
+									{...fieldAria(callsError, 'call-limit')}
+								/>
+								<FieldError for="call-limit" error={callsError} />
 							{/snippet}
 						</SettingRow>
 					</Card>
