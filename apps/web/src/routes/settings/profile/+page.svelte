@@ -1,4 +1,14 @@
 <script lang="ts">
+	import {
+		BookOpen,
+		ChevronRight,
+		FileText,
+		Info,
+		KeyRound,
+		LogOut,
+		Shield,
+		ShieldOff,
+	} from '@lucide/svelte';
 	import { Button } from '@famos/ui/button';
 	import {
 		Avatar,
@@ -74,32 +84,31 @@
 	}
 </script>
 
+{#snippet icon(Icon: typeof Info)}
+	<span class="bg-tint text-primary grid size-9 place-items-center rounded-xl">
+		<Icon class="size-[18px]" aria-hidden="true" />
+	</span>
+{/snippet}
+
+{#snippet out()}<ChevronRight class="text-ink-soft size-4" aria-hidden="true" />{/snippet}
+
 <Page template="settings">
-	<PageHeader title={t('nav_profile')} />
+	<PageHeader title={t('nav_profile')} subtitle={t('profile_subtitle')} />
 
 	{#if session.me}
 		{@const me = session.me}
 		<div class="grid gap-7">
-			<Card>
-				<Row
-					title={session.me.displayName}
-					meta={[role, session.me.about].filter(Boolean).join(' · ') || undefined}
-					class="min-h-[72px]"
-				>
-					{#snippet lead()}<Avatar
-							name={me.displayName}
-							color={me.color}
-							photo={me.photoUrl}
-							size={48}
-						/>{/snippet}
-				</Row>
+			<!-- Who you are, once: the photo is changed where it is shown. -->
+			<Card pad>
+				<MemberPhoto member={me}>
+					<p class="text-lg leading-snug font-bold wrap-anywhere">{me.displayName}</p>
+					{#if role || me.about}
+						<p class="text-ink-soft text-sm wrap-anywhere">
+							{[role, me.about].filter(Boolean).join(' · ')}
+						</p>
+					{/if}
+				</MemberPhoto>
 			</Card>
-
-			<Section label={t('member_photo_title')}>
-				<Card pad>
-					<MemberPhoto member={me} />
-				</Card>
-			</Section>
 
 			<Section label={t('profile_language_title')}>
 				<Card rows>
@@ -118,48 +127,71 @@
 						{/snippet}
 					</SettingRow>
 				</Card>
-				<p class="text-ink-soft px-1 text-[0.8125rem]">{t('settings_saved_as_you_go')}</p>
 			</Section>
 
 			<Section label={t('members_signin_title')}>
 				<Card rows>
-					<Row title={t('profile_signs_in_with')} meta={signsInWith} />
-					<Row title={t('sign_out')} meta={t('sign_out_hint')} onclick={logout} />
-					<Row
-						whole
-						title={t('sign_out_everywhere')}
-						meta={t('sign_out_everywhere_hint')}
-						onclick={() => (confirmingEverywhere = true)}
-						class="text-destructive"
-					/>
+					<Row title={t('profile_signs_in_with')} meta={signsInWith}>
+						{#snippet lead()}{@render icon(KeyRound)}{/snippet}
+						{#snippet trail()}
+							{#if mayManage}
+								<Button variant="outline" size="sm" href="/settings/members"
+									>{t('profile_signin_manage')}</Button
+								>
+							{/if}
+						{/snippet}
+					</Row>
+					<Row title={t('sign_out')} meta={t('sign_out_hint')}>
+						{#snippet lead()}{@render icon(LogOut)}{/snippet}
+						{#snippet trail()}
+							<Button variant="outline" size="sm" onclick={logout}>{t('sign_out_short')}</Button>
+						{/snippet}
+					</Row>
+					<Row wrap whole title={t('sign_out_everywhere')} meta={t('sign_out_everywhere_hint')}>
+						{#snippet lead()}{@render icon(ShieldOff)}{/snippet}
+						{#snippet trail()}
+							<Button
+								variant="ghost"
+								size="sm"
+								class="text-destructive"
+								onclick={() => (confirmingEverywhere = true)}
+								>{t('sign_out_everywhere_short')}</Button
+							>
+						{/snippet}
+					</Row>
 				</Card>
-				{#if mayManage}
-					<Notice tone="info">
-						{t('profile_change_signin_admin')}
-						<a class="text-info font-semibold underline underline-offset-2" href="/settings/members"
-							>{t('nav_members')}</a
-						>
-					</Notice>
-				{:else}
+				{#if !mayManage}
 					<Notice tone="info">{t('profile_change_signin')}</Notice>
 				{/if}
 			</Section>
 
 			<Section label={t('about_title')}>
 				<Card rows>
-					<Row title={t('about_version')} meta={session.appVersion || undefined} />
-					<Row title={t('about_license')} meta={t('about_license_value')} />
+					<Row
+						title={[t('about_version'), session.appVersion].filter(Boolean).join(' ')}
+						meta={t('about_license_value')}
+						href={`${REPO}/releases`}
+						{...external}
+					>
+						{#snippet lead()}{@render icon(Info)}{/snippet}
+						{#snippet trail()}{@render out()}{/snippet}
+					</Row>
 					<Row
 						title={t('about_docs')}
 						href={`${REPO}/blob/main/docs/guide/README.md`}
 						{...external}
-					/>
-					<Row title={t('about_security')} href={`${REPO}/blob/main/SECURITY.md`} {...external} />
-					<Row
-						title={t('about_disclaimer')}
-						href={`${REPO}/blob/main/DISCLAIMER.md`}
-						{...external}
-					/>
+					>
+						{#snippet lead()}{@render icon(BookOpen)}{/snippet}
+						{#snippet trail()}{@render out()}{/snippet}
+					</Row>
+					<Row title={t('about_security')} href={`${REPO}/blob/main/SECURITY.md`} {...external}>
+						{#snippet lead()}{@render icon(Shield)}{/snippet}
+						{#snippet trail()}{@render out()}{/snippet}
+					</Row>
+					<Row title={t('about_disclaimer')} href={`${REPO}/blob/main/DISCLAIMER.md`} {...external}>
+						{#snippet lead()}{@render icon(FileText)}{/snippet}
+						{#snippet trail()}{@render out()}{/snippet}
+					</Row>
 				</Card>
 				<p class="text-ink-soft px-1 text-[0.8125rem]">{t('about_beta')}</p>
 			</Section>

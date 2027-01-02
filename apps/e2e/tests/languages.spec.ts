@@ -75,11 +75,11 @@ test.describe(() => {
 		await page.goto('/settings/profile');
 		await page.getByLabel('Dilim').selectOption('de');
 		await expect(page.getByLabel('Meine Sprache')).toBeVisible();
-		await expect(page.getByText('Abmelden', { exact: true })).toBeVisible();
+		await expect(page.getByRole('button', { name: 'Abmelden', exact: true })).toBeVisible();
 		await expect(page.locator('html')).toHaveAttribute('lang', 'de');
 		await page.getByLabel('Meine Sprache').selectOption('eo');
 		await expect(page.getByLabel('Mia lingvo')).toBeVisible();
-		await expect(page.getByText('Sign out', { exact: true })).toBeVisible();
+		await expect(page.getByRole('button', { name: 'Sign out', exact: true })).toBeVisible();
 		await expect(page.locator('html')).toHaveAttribute('lang', 'eo');
 		await page.goto('/');
 		await expect(page.getByTestId('day-sentence')).toContainText(`Saluton, ${ADMIN.name}`);
