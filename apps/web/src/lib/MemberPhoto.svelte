@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { Button } from '@famos/ui/button';
 	import { Avatar, resizeImage } from '@famos/ui/famos';
+	import type { Snippet } from 'svelte';
 	import { api } from '#lib/api.js';
 	import { family } from '#lib/family.svelte.js';
 	import { t } from '#lib/i18n.svelte.js';
@@ -11,11 +12,15 @@
 	 * A person's profile photo: choose one, replace it, take it away. The picture is cut to its
 	 * centered square and shrunk here before it is sent. A change is saved as it is made (the
 	 * server keeps it, not the form around this), so the person sees at once what everyone will.
+	 * With `children` (who the person is) it is the head of their own page: the words beside the
+	 * photo, the buttons at the end of the line, and no hint.
 	 */
 	let {
 		member,
+		children,
 	}: {
 		member: { id: string; displayName: string; color: string; photoUrl: string | null };
+		children?: Snippet;
 	} = $props();
 
 	/** Pixels of the square that is sent; a profile photo is never shown larger than this. */
@@ -76,9 +81,16 @@
 </script>
 
 <div class="grid gap-2" data-testid="member-photo">
-	<div class="flex items-center gap-4">
-		<Avatar name={member.displayName} color={member.color} photo={member.photoUrl} size={64} />
-		<div class="flex flex-wrap items-center gap-2">
+	<div class="flex items-center gap-4" class:flex-wrap={children}>
+		<Avatar
+			name={member.displayName}
+			color={member.color}
+			photo={member.photoUrl}
+			size={children ? 56 : 64}
+		/>
+		{#if children}<div class="min-w-32 flex-1">{@render children()}</div>{/if}
+		<!-- Under the name on a phone, in line with it. -->
+		<div class={['flex flex-wrap items-center gap-2', children && 'max-sm:w-full max-sm:ps-18']}>
 			<input
 				bind:this={input}
 				type="file"
@@ -99,6 +111,8 @@
 			{/if}
 		</div>
 	</div>
-	<small class="text-ink-soft text-[0.8125rem]">{t('member_photo_hint')}</small>
+	{#if !children}
+		<small class="text-ink-soft text-[0.8125rem]">{t('member_photo_hint')}</small>
+	{/if}
 	{#if error}<p class="text-destructive text-sm font-semibold" role="alert">{error}</p>{/if}
 </div>
