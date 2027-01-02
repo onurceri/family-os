@@ -381,6 +381,8 @@
 			pages.length,
 		);
 	}
+	/** The page on screen has the whole screen: what the display draws over it reads on a photo. */
+	const bleeding = $derived(pages[shownIndex - 1]?.bleed === true);
 	const pageName = (page: { id: string; labelKey?: string }) =>
 		page.labelKey ? tDynamic(page.labelKey) : page.id;
 	/** One dot per screen, Today first. */
@@ -514,22 +516,27 @@
 			{#if mounted.has(page.id)}
 				{@const current = shownIndex === i + 1}
 				<section
-					class="family layer page"
-					class:roomy={room.page}
+					class="layer {page.bleed ? '' : 'family page'}"
+					class:roomy={room.page && !page.bleed}
+					style:--display-corner={page.bleed && room.page ? '36px' : undefined}
 					class:off={!current}
 					inert={!current}
 					aria-hidden={!current}
 					data-page={page.id}
 					data-testid="display-page"
 				>
-					<header class="phead">
-						<h1 class="type-page truncate">{pageName(page)}</h1>
-						<span class="flex items-baseline gap-3">
-							{#if me?.familyName}<span class="text-ink-soft text-sm">{me.familyName}</span>{/if}
-							<time class="type-figure">{time}</time>
-						</span>
-					</header>
-					<div class="pbody">
+					{#if page.bleed}
+						<h1 class="sr-only">{pageName(page)}</h1>
+					{:else}
+						<header class="phead">
+							<h1 class="type-page truncate">{pageName(page)}</h1>
+							<span class="flex items-baseline gap-3">
+								{#if me?.familyName}<span class="text-ink-soft text-sm">{me.familyName}</span>{/if}
+								<time class="type-figure">{time}</time>
+							</span>
+						</header>
+					{/if}
+					<div class={page.bleed ? 'absolute inset-0' : 'pbody'}>
 						{#await trackWork(page.component()) then mod}
 							<mod.default shown={current} />
 						{/await}
@@ -549,7 +556,11 @@
 						aria-current={shownIndex === i ? 'true' : undefined}
 						onclick={() => (rotation = goTo(i, Date.now(), rotationConfig))}
 					>
-						<span class="bg-ink {shownIndex === i ? '' : 'opacity-30'}"></span>
+						<span
+							class="{bleeding
+								? 'day bg-on-color ring-backdrop/60 ring-1'
+								: 'bg-ink'} {shownIndex === i ? '' : 'opacity-30'}"
+						></span>
 					</button>
 				{/each}
 			</nav>
@@ -564,9 +575,11 @@
 			</p>
 		{/if}
 
-		<p class="text-ink-soft absolute end-3 bottom-1.5 text-[0.6875rem] opacity-60">
-			{me?.name}{unreachable ? ` · ${t('display_unreachable')}` : ''}
-		</p>
+		{#if !bleeding}
+			<p class="text-ink-soft absolute end-3 bottom-1.5 text-[0.6875rem] opacity-60">
+				{me?.name}{unreachable ? ` · ${t('display_unreachable')}` : ''}
+			</p>
+		{/if}
 
 		{#if corner.length > 0}
 			<!-- Over ambient mode (z-60); the dark hours are a modal dialog and cover it. -->
