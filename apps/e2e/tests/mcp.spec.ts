@@ -83,7 +83,9 @@ test('a member connects an AI app with an app key and the app uses it; the call 
 	await expect(entry).toContainText('MCP / Claude Desktop');
 	await expect(entry.getByText('Calendar', { exact: true })).toBeVisible();
 
-	// Revoking ends it at once.
+	// Revoking ends it at once. On a computer the panel stands beside the page, not in a sheet:
+	// the button must be there too.
+	await page.setViewportSize({ width: 1440, height: 900 });
 	await page.goto('/connections');
 	await page.getByRole('button', { name: /Claude Desktop/ }).click();
 	await expect(page.getByTestId('key-panel')).toContainText('Calendar');

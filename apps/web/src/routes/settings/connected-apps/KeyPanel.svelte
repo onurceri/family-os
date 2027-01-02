@@ -53,25 +53,27 @@
 	const tone = (level: AgentLevel) => (level === 'direct' ? 'sun' : 'default');
 </script>
 
+{#snippet revokeButton()}
+	{#if key}
+		<ConfirmButton
+			label={t('mcp_revoke')}
+			confirmLabel={t('mcp_revoke_confirm')}
+			onconfirm={async () => {
+				await onrevoke(key.id);
+				onclose();
+			}}
+		/>
+	{/if}
+{/snippet}
+
 <SidePanel
 	open={key !== null}
 	title={key?.name ?? ''}
 	closeLabel={t('side_panel_close')}
 	cancelLabel={t('devices_close')}
 	{onclose}
+	danger={live ? revokeButton : undefined}
 >
-	{#snippet danger()}
-		{#if key && live}
-			<ConfirmButton
-				label={t('mcp_revoke')}
-				confirmLabel={t('mcp_revoke_confirm')}
-				onconfirm={async () => {
-					await onrevoke(key.id);
-					onclose();
-				}}
-			/>
-		{/if}
-	{/snippet}
 	{#if key}
 		<div class="grid gap-6" data-testid="key-panel">
 			{#if !live}

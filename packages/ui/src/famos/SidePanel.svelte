@@ -114,7 +114,10 @@
 	const shownOnsave = $derived(reading ? undefined : onsave);
 	const shownApproval = $derived(reading ? undefined : approval);
 	const shownSaveLabel = $derived(shownApproval?.saveLabel ?? saveLabel);
-	const hasFooter = $derived(Boolean(reading || footer || (shownOnsave && shownSaveLabel)));
+	// `danger` alone makes a footer too: a panel with nothing to save can still take something back.
+	const hasFooter = $derived(
+		Boolean(reading || footer || danger || (shownOnsave && shownSaveLabel)),
+	);
 
 	async function suggest() {
 		suggesting = true;
