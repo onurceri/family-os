@@ -86,3 +86,24 @@ describe('RepeatPicker for a saved item', () => {
 		expect(el.querySelector('[data-testid="repeat-first-time"]')).toBeNull();
 	});
 });
+
+describe('RepeatPicker choosing weekly', () => {
+	const choose = (el: HTMLElement) =>
+		click(
+			qa('#rp-repeat button', el).find((b) => b.textContent?.trim() === 'Weekly') as HTMLElement,
+		);
+
+	it('starts on the weekday of the date, for a saved item too', () => {
+		const props = box({ ...setup([], '2026-10-20', true), preset: 'none' as const });
+		const el = render(RepeatPicker, props);
+		choose(el);
+		expect(props.byDay).toEqual(['TU']);
+	});
+
+	it('keeps days already chosen', () => {
+		const props = box({ ...setup(['MO'], '2026-10-20', true), preset: 'daily' as const });
+		const el = render(RepeatPicker, props);
+		choose(el);
+		expect(props.byDay).toEqual(['MO']);
+	});
+});

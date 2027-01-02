@@ -23,7 +23,13 @@
 </script>
 
 <script lang="ts">
-	import { firstRepeatDate, formatDate, MAX_INTERVAL, weekdaysAfterDateChange } from '@famos/time';
+	import {
+		firstRepeatDate,
+		formatDate,
+		MAX_INTERVAL,
+		weekdayOf,
+		weekdaysAfterDateChange,
+	} from '@famos/time';
 	import { untrack } from 'svelte';
 	import { Input } from '../components/input/index.js';
 	import { Label } from '../components/label/index.js';
@@ -107,6 +113,12 @@
 			: null,
 	);
 
+	// Weekly starts on the weekday of the date; days already chosen stay.
+	function pickPreset(next: RepeatPreset) {
+		preset = next;
+		if (next === 'weekly' && byDay.length === 0 && startDate) byDay = [weekdayOf(startDate)];
+	}
+
 	function toggleDay(code: string) {
 		const next = byDay.includes(code) ? byDay.filter((d) => d !== code) : [...byDay, code];
 		byDay = days.map((d) => d.code).filter((c) => next.includes(c));
@@ -128,7 +140,7 @@
 			<button
 				type="button"
 				aria-pressed={preset === p.value}
-				onclick={() => (preset = p.value)}
+				onclick={() => pickPreset(p.value)}
 				class={chip(preset === p.value)}
 			>
 				{p.label}

@@ -76,7 +76,8 @@ export function fieldAria(
 /**
  * After a refused Save, moves focus to the first field marked invalid in `root` (the form), so
  * the person and a screen reader land on what to fix. A marked group (the weekday chips) gets its
- * first control.
+ * first control. Its reason is scrolled into view too: under wrapped chips it can lie hidden
+ * below the form's fixed Save bar.
  */
 export async function focusFirstInvalid(root: EventTarget | null | undefined): Promise<void> {
 	if (!(root instanceof HTMLElement)) return;
@@ -87,4 +88,6 @@ export async function focusFirstInvalid(root: EventTarget | null | undefined): P
 		? marked
 		: focusables(marked)[0];
 	target?.focus();
+	const reason = marked.getAttribute('aria-describedby')?.split(' ')[0];
+	if (reason) document.getElementById(reason)?.scrollIntoView({ block: 'nearest' });
 }
