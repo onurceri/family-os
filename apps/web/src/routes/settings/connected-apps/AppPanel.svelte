@@ -299,7 +299,7 @@
 						{copied ? t('mcp_copied') : t('mcp_copy')}
 					</Button>
 				</div>
-				<p class="text-ink-soft text-sm">{t('apps_ha_hint', { address })}</p>
+				<p class="text-ink-soft text-sm">{t('apps_connect_hint', { address })}</p>
 				{#if actsFor.length > 0}
 					<p class="text-ink-soft text-sm">{t('apps_on_behalf_hint')}</p>
 				{/if}

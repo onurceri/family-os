@@ -16,7 +16,11 @@ export function areaName(id: string, group: string | null = null): string {
 export function grantName(key: string, areas: GrantArea[]): string {
 	for (const area of areas) {
 		const thing = area.things.find((th) => th.id === key);
-		if (thing) return `${areaName(area.id, area.group)}: ${tDynamic(thing.label)}`;
+		if (!thing) continue;
+		const name = areaName(area.id, area.group);
+		const label = tDynamic(thing.label);
+		// Said once when the thing is called like its area.
+		return label === name ? name : `${name}: ${label}`;
 	}
 	// A key made before keys chose areas grants every area at once.
 	if (key === '*') return t('mcp_grant_every_area');

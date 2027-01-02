@@ -1606,7 +1606,7 @@
 	"apps_edit_title": "{{name}}",
 	"apps_key_title": "De sleutel kopiëren",
 	"apps_key_once": "Deze sleutel wordt alleen nu getoond. Kopieer hem in de app; hij kan niet opnieuw worden getoond.",
-	"apps_ha_hint": "Geef in Home Assistant de FamilyOS-integratie dit adres en deze sleutel: {{address}}",
+	"apps_connect_hint": "Geef het programma dat hem gebruikt deze sleutel en dit adres: {{address}}",
 	"apps_on_behalf_hint": "Om als één persoon te werken, noemt de app die persoon in de header X-FamilyOS-On-Behalf-Of.",
 	"apps_keys": "Sleutels",
 	"apps_key_failed": "De app is toegevoegd, maar de sleutel kon niet worden gemaakt. Voeg hieronder een sleutel toe.",

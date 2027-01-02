@@ -1637,7 +1637,7 @@
 	"apps_edit_title": "{{name}}",
 	"apps_key_title": "Copia la clave",
 	"apps_key_once": "Esta clave se muestra solo ahora. Cópiala en la app; no se puede volver a mostrar.",
-	"apps_ha_hint": "En Home Assistant, da a la integración de FamilyOS esta dirección y esta clave: {{address}}",
+	"apps_connect_hint": "Da esta clave y esta dirección al programa que la vaya a usar: {{address}}",
 	"apps_on_behalf_hint": "Para trabajar como una persona, la app la nombra en la cabecera X-FamilyOS-On-Behalf-Of.",
 	"apps_keys": "Claves",
 	"apps_key_failed": "La app se añadió, pero no se pudo crear su clave. Añade una clave abajo.",

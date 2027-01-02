@@ -1606,7 +1606,7 @@
 	"apps_edit_title": "{{name}}",
 	"apps_key_title": "Schlüssel kopieren",
 	"apps_key_once": "Dieser Schlüssel wird nur jetzt angezeigt. Kopiere ihn in die App; er kann nicht erneut angezeigt werden.",
-	"apps_ha_hint": "Gib der FamilyOS-Integration in Home Assistant diese Adresse und diesen Schlüssel: {{address}}",
+	"apps_connect_hint": "Gib dem Programm, das ihn nutzt, diesen Schlüssel und diese Adresse: {{address}}",
 	"apps_on_behalf_hint": "Um im Namen einer Person zu arbeiten, gibt die App diese im Header X-FamilyOS-On-Behalf-Of an.",
 	"apps_keys": "Schlüssel",
 	"apps_key_failed": "Die App wurde hinzugefügt, aber ihr Schlüssel konnte nicht erstellt werden. Füge unten einen Schlüssel hinzu.",

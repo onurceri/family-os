@@ -1606,7 +1606,7 @@
 	"apps_edit_title": "{{name}}",
 	"apps_key_title": "Anahtarı kopyalayın",
 	"apps_key_once": "Bu anahtar yalnızca şimdi gösterilir. Uygulamaya kopyalayın; bir daha gösterilemez.",
-	"apps_ha_hint": "Home Assistant'ta FamilyOS entegrasyonuna şu adresi ve bu anahtarı verin: {{address}}",
+	"apps_connect_hint": "Bunu kullanacak programa bu anahtarı ve bu adresi ver: {{address}}",
 	"apps_on_behalf_hint": "Uygulama bir kişi adına çalışmak için onu X-FamilyOS-On-Behalf-Of başlığında belirtir.",
 	"apps_keys": "Anahtarlar",
 	"apps_key_failed": "Uygulama eklendi ama anahtarı oluşturulamadı. Aşağıdan bir anahtar ekleyin.",
