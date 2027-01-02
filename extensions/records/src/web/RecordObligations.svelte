@@ -26,6 +26,7 @@
 		loadObligations,
 		type Outcome,
 		removeObligation,
+		undoCompletion,
 		updateObligation,
 	} from './data.js';
 	import {
@@ -115,11 +116,25 @@
 	let note = $state('');
 	async function complete(o: Obligation) {
 		try {
-			const outcome = await completeObligation(o, note.trim() || null);
-			report(outcome, t('done_saved'));
+			const { outcome, undo } = await completeObligation(o, note.trim() || null);
+			if (undo)
+				app.toast(t('done_saved'), {
+					label: app.t('app:draft_undo'),
+					run: () => void takeBack(undo),
+				});
+			else report(outcome, t('done_saved'));
 			if (editingId === o.id) close();
 			completing = null;
 			note = '';
+			await load();
+		} catch {
+			app.toast(t('error'));
+		}
+	}
+
+	async function takeBack(input: Parameters<typeof undoCompletion>[0]) {
+		try {
+			if ((await undoCompletion(input)) === 'drafted') app.sentForApproval();
 			await load();
 		} catch {
 			app.toast(t('error'));

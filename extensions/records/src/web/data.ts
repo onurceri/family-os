@@ -8,6 +8,7 @@ import type {
 	RecordDocument,
 } from '../contract/index.js';
 import { api } from './api.js';
+import { completionUndo, type UndoCompletionInput } from './undo.js';
 
 /** Records API calls, all through the generated client. */
 export type Outcome = 'applied' | 'drafted';
@@ -56,15 +57,24 @@ export async function updateObligation(id: string, obligation: ObligationFields)
 	).status;
 }
 
+/** Marks a duty done; `undo` takes that back, and is null when nothing changed. */
 export async function completeObligation(
 	obligation: Obligation,
 	note: string | null,
-): Promise<Outcome> {
-	return unwrap(
+): Promise<{ outcome: Outcome; undo: UndoCompletionInput | null }> {
+	const result = unwrap(
 		await api.POST('/api/v1/actions/records.completeObligation', {
 			body: { id: obligation.id, dueDate: obligation.dueDate, note },
 		}),
-	).status;
+	);
+	return {
+		outcome: result.status,
+		undo: result.status === 'applied' ? completionUndo(result.output) : null,
+	};
+}
+
+export async function undoCompletion(input: UndoCompletionInput): Promise<Outcome> {
+	return unwrap(await api.POST('/api/v1/actions/records.undoCompletion', { body: input })).status;
 }
 
 export async function removeObligation(id: string): Promise<Outcome> {
