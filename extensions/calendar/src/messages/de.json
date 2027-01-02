@@ -12,6 +12,8 @@
 	"waiting_event": "Wartet auf Freigabe: {{title}}",
 	"nothing": "Für diesen Tag ist nichts geplant.",
 	"nothing_hint": "Trage anstehende Termine ein, damit die ganze Familie sie sieht.",
+	"week_count_one": "{{count}} Eintrag diese Woche.",
+	"week_count_other": "{{count}} Einträge diese Woche.",
 	"field_title": "Titel",
 	"field_all_day": "Ganztägig",
 	"field_date": "Datum",

@@ -12,6 +12,8 @@
 	"waiting_event": "Waiting for approval: {{title}}",
 	"nothing": "Nothing planned for this day.",
 	"nothing_hint": "Add what is coming up, and the whole family sees it.",
+	"week_count_one": "{{count}} thing this week.",
+	"week_count_other": "{{count}} things this week.",
 	"field_title": "Title",
 	"field_all_day": "All day",
 	"field_date": "Date",

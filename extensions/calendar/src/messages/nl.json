@@ -12,6 +12,8 @@
 	"waiting_event": "Wacht op goedkeuring: {{title}}",
 	"nothing": "Niets gepland op deze dag.",
 	"nothing_hint": "Zet erin wat eraan komt, dan ziet het hele gezin het.",
+	"week_count_one": "{{count}} ding deze week.",
+	"week_count_other": "{{count}} dingen deze week.",
 	"field_title": "Titel",
 	"field_all_day": "Hele dag",
 	"field_date": "Datum",

@@ -194,6 +194,15 @@
 			: [...memberFilter, id]);
 	const boardItems = $derived(filterBoard(visible, memberFilter, hiddenSources));
 	const dayItems = $derived(boardItems.filter((o) => onDay(o, day, tz)));
+	/** Under the title: how much this week holds, while what is loaded covers it. */
+	const weekLine = $derived.by(() => {
+		const days = weekOf(today, app.weekStart());
+		const [from = '', to = ''] = loadedRange.split(':');
+		const [first = '', last = ''] = [days[0], days[6]];
+		if (!from || from > first || to < last) return '';
+		const count = boardItems.filter((o) => days.some((date) => onDay(o, date, tz))).length;
+		return count > 0 ? t('week_count', { count }) : '';
+	});
 	const dotsFor = (date: string) => {
 		const colors = boardItems
 			.filter((o) => onDay(o, date, tz))
@@ -704,6 +713,9 @@
 						<ViewOnly />
 					{/if}
 				</div>
+				{#if weekLine}
+					<p class="text-ink-soft -mt-1 basis-full text-sm" data-testid="week-count">{weekLine}</p>
+				{/if}
 			</header>
 
 			{#if sources.length || tags.length}
@@ -776,7 +788,7 @@
 			</div>
 		</div>
 	{:else}
-		<PageHeader title={t('title')} subtitle={phoneTitle}>
+		<PageHeader title={t('title')} subtitle={[phoneTitle, weekLine].filter(Boolean).join(' · ')}>
 			{#snippet actions()}
 				{#if !mayAdd}
 					<ViewOnly />
