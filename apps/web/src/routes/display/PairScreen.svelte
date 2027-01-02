@@ -63,7 +63,7 @@
 			<h1 class="text-5xl font-extrabold text-balance">{t('display_pair_title')}</h1>
 			<p class="text-ink-soft text-2xl">{t('display_pair_intro')}</p>
 		</div>
-		<div class="grid items-center gap-10 md:grid-cols-[minmax(0,1fr)_auto]">
+		<div class="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_auto]">
 			<Steps current={2} large label={t('display_pair_title')} doneLabel={t('steps_done')}>
 				<Step
 					n={1}
@@ -73,11 +73,11 @@
 				<Step n={2} title={t('display_pair_step_code')}>
 					<p class="text-ink-soft text-xl">{t('display_pair_open')}</p>
 					<!-- A narrow screen breaks before "?code=", never inside the code. -->
-					<p class="text-info text-2xl font-bold break-words" data-testid="pair-address">
+					<p class="text-info text-2xl font-bold wrap-anywhere" data-testid="pair-address">
 						{page}<wbr /><span class="whitespace-nowrap">{query}</span>
 					</p>
 					<p
-						class="text-7xl font-extrabold tracking-widest tabular-nums"
+						class="text-[min(4.5rem,6.5vw)] font-extrabold tracking-widest whitespace-nowrap tabular-nums"
 						aria-live="polite"
 						data-testid="pair-code"
 					>
