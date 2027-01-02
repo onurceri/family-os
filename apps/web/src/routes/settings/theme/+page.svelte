@@ -9,6 +9,9 @@
 		SettingRow,
 		SidePanel,
 		SelectField,
+		fieldAria,
+		FieldError,
+		focusFirstInvalid,
 	} from '@famos/ui/famos';
 	import { Input } from '@famos/ui/input';
 	import { Label } from '@famos/ui/label';
@@ -16,8 +19,9 @@
 	import { Plus } from '@lucide/svelte';
 	import { onDestroy, untrack } from 'svelte';
 	import { api } from '#lib/api.js';
+	import { isHttpsAddress, packReason } from '#lib/pack-problem.js';
 	import { appearance, type Theme } from '#lib/appearance.svelte.js';
-	import { t } from '#lib/i18n.svelte.js';
+	import { tDynamic, t } from '#lib/i18n.svelte.js';
 	import { type Answer, runAction } from '#lib/run-action.js';
 	import { onEvent } from '#lib/realtime.js';
 	import { session } from '#lib/session.svelte.js';
@@ -29,6 +33,7 @@
 	import TodayArrangeColumns from '#lib/today/TodayArrangeColumns.svelte';
 	import TodayBlocksList from '#lib/today/TodayBlocksList.svelte';
 	import { availableTodayBlocks, unitSource } from '#lib/today/today-data.svelte.js';
+	import PackRefusal from '../PackRefusal.svelte';
 
 	/**
 	 * Theme: the family's default style and
@@ -47,12 +52,21 @@
 		const problem = state.problem;
 		if (!problem) return t('appearance_fetch_failed', { reason: t('error_generic') });
 		return problem.code === 'refused' && problem.detail
-			? t('appearance_fetch_refused', { reason: problem.detail })
+			? t('appearance_fetch_refused', {
+					reason: tDynamic(`app:pack_reason_${packReason(problem.detail)}`),
+				})
 			: t(`appearance_fetch_${problem.code}` as 'appearance_fetch_unreachable');
 	}
 
 	let adding = $state(false);
 	let url = $state('');
+	/** The server's words for a pack file it refused. */
+	let refused = $state<string | null>(null);
+	// An address without https is said under the field, from the first Install on.
+	let urlTried = $state(false);
+	const urlError = $derived(
+		urlTried && url !== '' && !isHttpsAddress(url) ? 'app:pack_url_https' : undefined,
+	);
 	let busy = $state(false);
 	let error = $state<string | null>(null);
 	let addError = $state<string | null>(null);
@@ -215,6 +229,7 @@
 	}) {
 		busy = true;
 		addError = null;
+		refused = null;
 		try {
 			const res = await api.POST('/api/v1/actions/core.installThemePack', { body: { pack } });
 			if (res.data?.status === 'applied') {
@@ -224,7 +239,8 @@
 				adding = false;
 			} else {
 				const message = (res.error as { error?: { message?: string } } | undefined)?.error?.message;
-				addError = t('appearance_install_failed', { reason: message ?? t('error_generic') });
+				if (message) refused = message;
+				else addError = t('error_generic');
 			}
 			await refresh();
 		} catch {
@@ -259,8 +275,14 @@
 
 	async function installUrl(event: SubmitEvent) {
 		event.preventDefault();
+		urlTried = true;
+		if (!isHttpsAddress(url)) {
+			void focusFirstInvalid(event.currentTarget);
+			return;
+		}
 		busy = true;
 		addError = null;
+		refused = null;
 		const result = await runAction(
 			api.POST('/api/v1/actions/core.installThemePackFromUrl', { body: { url } }),
 			{ onError: (failure) => (addError = failure.message), reload: refresh },
@@ -317,7 +339,7 @@
 					type="button"
 					variant="ghost"
 					size="sm"
-					onclick={() => ((adding = true), (addError = null))}
+					onclick={() => ((adding = true), (addError = null), (refused = null))}
 					><Plus class="size-4" aria-hidden="true" />{t('appearance_install_title')}</Button
 				>
 			{/snippet}
@@ -583,14 +605,20 @@
 					autocomplete="off"
 					spellcheck={false}
 					required
+					{...fieldAria(urlError, 'theme-url')}
 				/>
+				<FieldError for="theme-url" error={urlError} />
 				<p class="text-ink-soft text-[0.8125rem]">{t('appearance_install_url_hint')}</p>
 				{#if fetchState?.status === 'fetching'}
 					<p class="text-ink-soft text-sm" role="status">{t('appearance_fetching')}</p>
-				{:else if fetchState?.status === 'failed'}
-					<p class="text-attention text-sm font-semibold" role="alert">
-						{fetchProblem(fetchState)}
-					</p>
+				{:else if fetchState?.status === 'failed' && fetchState.url === url}
+					{#if fetchState.problem?.code === 'refused' && fetchState.problem.detail}
+						<PackRefusal message="appearance_install_failed" detail={fetchState.problem.detail} />
+					{:else}
+						<p class="text-attention text-sm font-semibold" role="alert">
+							{fetchProblem(fetchState)}
+						</p>
+					{/if}
 				{/if}
 				<div>
 					<Button type="submit" variant="primary" disabled={busy || awaited !== null}
@@ -598,6 +626,7 @@
 					>
 				</div>
 			</form>
+			{#if refused}<PackRefusal message="appearance_install_failed" detail={refused} />{/if}
 			{#if addError}<p class="text-attention text-sm font-semibold" role="alert">{addError}</p>{/if}
 		</div>
 	</SidePanel>

@@ -1,17 +1,29 @@
 <script lang="ts">
 	import { Button } from '@famos/ui/button';
-	import { Card, ConfirmButton, Pill, Row, Section, SidePanel } from '@famos/ui/famos';
+	import {
+		Card,
+		ConfirmButton,
+		Pill,
+		Row,
+		Section,
+		SidePanel,
+		fieldAria,
+		FieldError,
+		focusFirstInvalid,
+	} from '@famos/ui/famos';
 	import { Input } from '@famos/ui/input';
 	import { Label } from '@famos/ui/label';
 	import { Plus } from '@lucide/svelte';
 	import { untrack } from 'svelte';
 	import { api } from '#lib/api.js';
+	import { isHttpsAddress, packReason } from '#lib/pack-problem.js';
 	import { runAction } from '#lib/run-action.js';
 	import { family } from '#lib/family.svelte.js';
-	import { getLanguages, loadLanguages, t } from '#lib/i18n.svelte.js';
+	import { getLanguages, loadLanguages, t, tDynamic } from '#lib/i18n.svelte.js';
 	import { onEvent } from '#lib/realtime.js';
 	import { session } from '#lib/session.svelte.js';
 	import { toasts } from '#lib/toast.svelte.js';
+	import PackRefusal from '../PackRefusal.svelte';
 
 	/**
 	 * The language packs: which languages are available, how much each translates, and
@@ -29,12 +41,21 @@
 		const problem = state.problem;
 		if (!problem) return t('languages_fetch_failed', { reason: t('error_generic') });
 		return problem.code === 'refused' && problem.detail
-			? t('languages_fetch_refused', { reason: problem.detail })
+			? t('languages_fetch_refused', {
+					reason: tDynamic(`app:pack_reason_${packReason(problem.detail)}`),
+				})
 			: t(`languages_fetch_${problem.code}` as 'languages_fetch_unreachable');
 	}
 
 	let adding = $state(false);
 	let url = $state('');
+	/** The server's words for a pack file it refused. */
+	let refused = $state<string | null>(null);
+	// An address without https is said under the field, from the first Install on.
+	let urlTried = $state(false);
+	const urlError = $derived(
+		urlTried && url !== '' && !isHttpsAddress(url) ? 'app:pack_url_https' : undefined,
+	);
 	let busy = $state(false);
 	let error = $state<string | null>(null);
 	let fetchState = $state<Fetch>(null);
@@ -77,6 +98,7 @@
 	}) {
 		busy = true;
 		error = null;
+		refused = null;
 		try {
 			const res = await api.POST('/api/v1/actions/core.installLanguagePack', { body: { pack } });
 			if (res.data?.status === 'applied') {
@@ -87,7 +109,8 @@
 				adding = false;
 			} else {
 				const message = (res.error as { error?: { message?: string } } | undefined)?.error?.message;
-				error = t('languages_install_failed', { reason: message ?? t('error_generic') });
+				if (message) refused = message;
+				else error = t('error_generic');
 			}
 			await refresh();
 		} catch {
@@ -117,8 +140,14 @@
 
 	async function installUrl(event: SubmitEvent) {
 		event.preventDefault();
+		urlTried = true;
+		if (!isHttpsAddress(url)) {
+			void focusFirstInvalid(event.currentTarget);
+			return;
+		}
 		busy = true;
 		error = null;
+		refused = null;
 		const result = await runAction(
 			api.POST('/api/v1/actions/core.installLanguagePackFromUrl', { body: { url } }),
 			{ onError: (failure) => (error = failure.message), reload: refresh },
@@ -141,7 +170,10 @@
 
 <Section label={t('languages_available')} count={getLanguages().length}>
 	{#snippet actions()}
-		<Button variant="ghost" size="sm" onclick={() => ((adding = true), (error = null))}
+		<Button
+			variant="ghost"
+			size="sm"
+			onclick={() => ((adding = true), (error = null), (refused = null))}
 			><Plus class="size-4" aria-hidden="true" />{t('languages_install_title')}</Button
 		>
 	{/snippet}
@@ -208,14 +240,20 @@
 				autocomplete="off"
 				spellcheck={false}
 				required
+				{...fieldAria(urlError, 'pack-url')}
 			/>
+			<FieldError for="pack-url" error={urlError} />
 			<p class="text-ink-soft text-[0.8125rem]">{t('languages_install_url_hint')}</p>
 			{#if fetchState?.status === 'fetching'}
 				<p class="text-ink-soft text-sm" role="status">{t('languages_fetching')}</p>
-			{:else if fetchState?.status === 'failed'}
-				<p class="text-attention text-sm font-semibold" role="alert">
-					{fetchProblem(fetchState)}
-				</p>
+			{:else if fetchState?.status === 'failed' && fetchState.url === url}
+				{#if fetchState.problem?.code === 'refused' && fetchState.problem.detail}
+					<PackRefusal message="languages_install_failed" detail={fetchState.problem.detail} />
+				{:else}
+					<p class="text-attention text-sm font-semibold" role="alert">
+						{fetchProblem(fetchState)}
+					</p>
+				{/if}
 			{/if}
 			<div>
 				<Button type="submit" variant="primary" disabled={busy || awaited !== null}
@@ -223,6 +261,7 @@
 				>
 			</div>
 		</form>
+		{#if refused}<PackRefusal message="languages_install_failed" detail={refused} />{/if}
 		{#if error}<p class="text-attention text-sm font-semibold" role="alert">{error}</p>{/if}
 	</div>
 </SidePanel>
