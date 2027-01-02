@@ -11,11 +11,14 @@
 	let {
 		labelKey,
 		settings,
+		needsPassword = false,
 	}: {
 		/** The page's name as its navigation entry has it (`nav_members`, `homeassistant:nav_label`). */
 		labelKey: string | undefined;
 		/** A settings page keeps the settings frame. */
 		settings: boolean;
+		/** Their role allows it; only this sign-in (with a PIN) does not. */
+		needsPassword?: boolean;
 	} = $props();
 
 	const name = $derived(
@@ -28,7 +31,7 @@
 		art="lock"
 		off
 		title={name ? t('no_access_title', { name }) : t('no_access_title_unnamed')}
-		hint={t('no_access_hint')}
+		hint={needsPassword ? t('no_access_password_hint') : t('no_access_hint')}
 	>
 		<Button variant="outline" href="/">{t('no_access_back')}</Button>
 	</EmptyState>

@@ -209,6 +209,7 @@
 	"no_access_title": "Bu sayfa, {{name}} kullanma izni olanlar için",
 	"no_access_title_unnamed": "Bu sayfa, izin verilen kişiler için",
 	"no_access_hint": "Gerekirse ailenin rollerini yöneten biri sana izin verebilir.",
+	"no_access_password_hint": "PIN ile giriş yaptın. Bu sayfayı açmak için çıkış yapıp parolanla giriş yap.",
 	"no_access_back": "Bugün'e dön",
 	"not_found_hint": "Adresi kontrol edin ya da Bugün’e dönün.",
 	"not_found_back": "Bugün’e dön",

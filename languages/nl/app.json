@@ -209,6 +209,7 @@
 	"no_access_title": "Deze pagina is voor mensen die {{name}} mogen gebruiken",
 	"no_access_title_unnamed": "Deze pagina is voor mensen die er toegang toe hebben gekregen",
 	"no_access_hint": "Iemand die de rollen van het gezin beheert, kan je toegang geven als je die nodig hebt.",
+	"no_access_password_hint": "Je bent ingelogd met een pincode. Log uit en log in met je wachtwoord om deze pagina te openen.",
 	"no_access_back": "Terug naar Vandaag",
 	"not_found_hint": "Controleer het adres, of ga terug naar Vandaag.",
 	"not_found_back": "Terug naar Vandaag",

@@ -221,6 +221,7 @@
 	"no_access_title": "Esta página es para quienes pueden usar {{name}}",
 	"no_access_title_unnamed": "Esta página es para quienes tienen acceso a ella",
 	"no_access_hint": "Alguien que gestiona los roles de la familia puede darte acceso si lo necesitas.",
+	"no_access_password_hint": "Has entrado con un PIN. Cierra la sesión y entra con tu contraseña para abrir esta página.",
 	"no_access_back": "Volver a Hoy",
 	"not_found_hint": "Comprueba la dirección o vuelve a Hoy.",
 	"not_found_back": "Volver a Hoy",

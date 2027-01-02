@@ -34,7 +34,7 @@ describe('pageAccess', () => {
 		const page = { requires: 'core.members.manage' };
 		expect(
 			pageAccess({ path: '/settings/members', page, entries, can: holds('core.roles.manage') }),
-		).toEqual({ open: false, labelKey: 'nav_members' });
+		).toEqual({ open: false, labelKey: 'nav_members', requires: 'core.members.manage' });
 	});
 
 	it('names a record page by the list it belongs to', () => {
@@ -45,13 +45,13 @@ describe('pageAccess', () => {
 				entries,
 				can: holds(),
 			}),
-		).toEqual({ open: false, labelKey: 'vehicles:nav' });
+		).toEqual({ open: false, labelKey: 'vehicles:nav', requires: 'vehicles.view' });
 	});
 
 	it('closes a page without an entry too, without a name', () => {
 		expect(
 			pageAccess({ path: '/share', page: { requires: 'inbox.share' }, entries, can: holds() }),
-		).toEqual({ open: false, labelKey: undefined });
+		).toEqual({ open: false, labelKey: undefined, requires: 'inbox.share' });
 	});
 });
 
@@ -68,5 +68,21 @@ describe('entryFor', () => {
 
 	it('does not take a path that only starts with the same letters', () => {
 		expect(entryFor(entries, '/vehicles-old')).toBeUndefined();
+	});
+});
+
+describe('pageAccess on pages that are not simply refused', () => {
+	it('lets a switched-off extension page through, so it can say it is off', () => {
+		const page = { requires: 'vehicles.view' };
+		expect(pageAccess({ path: '/vehicles', page, entries, can: holds(), switchedOff: true })).toBe(
+			OPEN,
+		);
+	});
+
+	it('names what the page asks for, so a PIN sign-in can be told to use the password', () => {
+		const page = { requires: 'core.members.manage' };
+		expect(pageAccess({ path: '/settings/members', page, entries, can: holds() })).toMatchObject({
+			requires: 'core.members.manage',
+		});
 	});
 });

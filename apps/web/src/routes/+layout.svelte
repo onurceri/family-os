@@ -54,6 +54,7 @@
 		enabledOnly,
 		isAppPath,
 		keepExtensionsOffline,
+		ownerOf,
 		pageFor,
 	} from '#lib/extensions.js';
 	import { family } from '#lib/family.svelte.js';
@@ -195,12 +196,15 @@
 	const access = $derived.by(() => {
 		if (session.status !== 'ready') return OPEN;
 		const can = (capability: string) => session.can(capability);
+		const found = page.route.id === '/[...path]' ? pageFor(path)?.page : undefined;
 		return page.route.id === '/[...path]'
 			? pageAccess({
 					path,
-					page: pageFor(path)?.page,
+					page: found,
 					entries: contributions.nav,
 					can,
+					switchedOff:
+						found !== undefined && session.disabledExtensions.includes(ownerOf(found.id)),
 				})
 			: pageAccess({ path, page: appPageFor(path), entries: APP_SETTINGS, can });
 	});
@@ -649,7 +653,11 @@
 	{#if !access.open}
 		{#key path}
 			<PageGate>
-				<NoAccess labelKey={access.labelKey} settings={isSettingsPath(path)} />
+				<NoAccess
+					labelKey={access.labelKey}
+					settings={isSettingsPath(path)}
+					needsPassword={session.me?.passwordOnly.includes(access.requires) ?? false}
+				/>
 			</PageGate>
 		{/key}
 	{:else if page.route.id === '/[...path]'}

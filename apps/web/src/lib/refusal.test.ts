@@ -7,6 +7,7 @@ import {
 	reasonOfBody,
 	refusalKey,
 	refusalOfError,
+	saidByForm,
 } from './refusal.js';
 
 const read = (file: string) =>
@@ -95,5 +96,14 @@ describe('RefusalWindow', () => {
 		expect(window.recent(1500)).toBe('Your role does not allow this.');
 		expect(window.quiet(1000 + REFUSAL_QUIET_MS)).toBe(false);
 		expect(window.recent(1000 + REFUSAL_QUIET_MS)).toBeUndefined();
+	});
+});
+
+describe('saidByForm', () => {
+	it('leaves a mistyped password to the form that asked for it', () => {
+		const wrong = { code: 'forbidden', details: { reason: 'wrong_password' } };
+		expect(saidByForm({ error: wrong })).toBe(true);
+		expect(saidByForm({ error: { code: 'forbidden', reason: 'capability' } })).toBe(false);
+		expect(saidByForm(null)).toBe(false);
 	});
 });

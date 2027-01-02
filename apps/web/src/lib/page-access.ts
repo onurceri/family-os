@@ -27,6 +27,8 @@ export type PageAccess =
 			open: false;
 			/** The name of the page as its navigation entry has it, when it has one. */
 			labelKey: string | undefined;
+			/** The capability the page asks for. */
+			requires: string;
 	  };
 
 export const OPEN: PageAccess = { open: true };
@@ -47,15 +49,17 @@ export function entryFor<T extends PageEntry>(entries: readonly T[], path: strin
 
 /**
  * Whether the viewer may open the page on `path`. A page without `requires` is open to everyone
- * signed in; one with it only to those who hold the capability.
+ * signed in; one with it only to those who hold the capability. A switched-off extension's page is
+ * open: nobody holds its capabilities, and the page itself says that it is turned off.
  */
 export function pageAccess(args: {
 	path: string;
 	page: PageDeclaration | undefined;
 	entries: readonly PageEntry[];
 	can: (capability: string) => boolean;
+	switchedOff?: boolean;
 }): PageAccess {
 	const requires = args.page?.requires;
-	if (!requires || args.can(requires)) return OPEN;
-	return { open: false, labelKey: entryFor(args.entries, args.path)?.labelKey };
+	if (args.switchedOff || !requires || args.can(requires)) return OPEN;
+	return { open: false, labelKey: entryFor(args.entries, args.path)?.labelKey, requires };
 }

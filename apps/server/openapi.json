@@ -16675,6 +16675,12 @@
 												"type": "string"
 											}
 										},
+										"passwordOnly": {
+											"type": "array",
+											"items": {
+												"type": "string"
+											}
+										},
 										"signIn": {
 											"type": "object",
 											"properties": {
@@ -16753,6 +16759,7 @@
 										"createdAt",
 										"archived",
 										"capabilities",
+										"passwordOnly",
 										"signIn",
 										"fullSignIn",
 										"disabledExtensions",

@@ -18,6 +18,15 @@ export function refusalKey(reason: unknown): string {
 	return (typeof reason === 'string' && REFUSAL_KEYS[reason]) || 'refused_capability';
 }
 
+/**
+ * Whether the form that asked says it itself: a mistyped password is not a refusal of the role.
+ * The server names it in the error's details, not among the access refusals' `reason`.
+ */
+export function saidByForm(body: unknown): boolean {
+	const details = (body as { error?: { details?: { reason?: unknown } } } | null)?.error?.details;
+	return details?.reason === 'wrong_password';
+}
+
 /** The `reason` of a refusal's body (`{ error: { reason } }`), if it has one. */
 export function reasonOfBody(body: unknown): string | undefined {
 	const reason = (body as { error?: { reason?: unknown } } | null)?.error?.reason;

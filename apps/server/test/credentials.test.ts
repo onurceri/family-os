@@ -187,6 +187,9 @@ describe('a PIN cannot make a credential that works away from the device', () =>
 
 		const me = await call('GET', '/api/v1/core/me', undefined, pin);
 		expect(me.body.fullSignIn).toBe(false);
+		// What the role grants and only a password sign-in holds.
+		expect(me.body.passwordOnly).toContain('core.devices.manage');
+		expect(me.body.capabilities).not.toContain('core.devices.manage');
 
 		// The same person with the password may.
 		expect(

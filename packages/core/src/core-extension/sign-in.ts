@@ -43,6 +43,8 @@ export function createSignIn(deps: CoreExtensionDeps) {
 		response: MemberSchema.extend({
 			/** What this sign-in allows: a PIN sign-in never holds critical capabilities. */
 			capabilities: z.array(z.string()),
+			/** What their role allows and this PIN sign-in does not: a password sign-in would. */
+			passwordOnly: z.array(z.string()),
 			/** How this person can sign in. */
 			signIn: SignInMethodsSchema,
 			/** Signed in with a password (not a PIN): only then may keys, tokens and addresses be made. */
@@ -61,9 +63,12 @@ export function createSignIn(deps: CoreExtensionDeps) {
 			const row = await findMember(ctx.db, requireMember(actor).memberId);
 			const access = deps.access();
 			const signIn = (await deps.identity.signInMethods()).get(row.id) ?? NO_SIGN_IN;
+			const held = [...access.effective(row.role_id)];
+			const withPassword = actor.kind === 'member' ? { ...actor, pin: false } : actor;
 			return {
 				...toMember(row),
-				capabilities: [...access.effective(row.role_id)].filter((c) => access.can(actor, c)),
+				capabilities: held.filter((c) => access.can(actor, c)),
+				passwordOnly: held.filter((c) => !access.can(actor, c) && access.can(withPassword, c)),
 				signIn,
 				fullSignIn: isFullSignIn(actor),
 				disabledExtensions: [...deps.features().disabled()],

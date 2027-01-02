@@ -10605,6 +10605,7 @@ export interface operations {
                         createdAt: number;
                         archived: boolean;
                         capabilities: string[];
+                        passwordOnly: string[];
                         signIn: {
                             password: boolean;
                             pin: boolean;

@@ -209,6 +209,7 @@
 	"no_access_title": "Diese Seite ist für Personen, die {{name}} nutzen dürfen",
 	"no_access_title_unnamed": "Diese Seite ist für Personen, denen Zugriff gewährt wurde",
 	"no_access_hint": "Wer die Rollen der Familie verwaltet, kann dir bei Bedarf Zugriff geben.",
+	"no_access_password_hint": "Du bist mit einer PIN angemeldet. Melde dich ab und mit deinem Passwort an, um diese Seite zu öffnen.",
 	"no_access_back": "Zurück zu Heute",
 	"not_found_hint": "Prüfe die Adresse oder gehe zurück zu Heute.",
 	"not_found_back": "Zurück zu Heute",
