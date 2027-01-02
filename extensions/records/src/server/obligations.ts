@@ -385,11 +385,13 @@ export const undoCompletion = defineAction({
 	run: (uow, { id, ...before }) => takeBack(uow, id, before),
 });
 
+type CompletionBefore = z.infer<typeof CompletionBeforeSchema>;
+
 /** Opens a completed obligation again as it was; nothing when that completion is already gone. */
 async function takeBack(
 	uow: UnitOfWork,
 	id: string,
-	{ entryId, dueDate, rruleStart, lastDoneOn }: z.infer<typeof CompletionBeforeSchema>,
+	{ entryId, dueDate, rruleStart, lastDoneOn }: CompletionBefore,
 ) {
 	const row = await load(uow, id);
 	const db = tables(uow.db);
@@ -474,7 +476,7 @@ export const undoCompletionOf = defineAction({
 		const moved = entry.rrule !== null && entry.rrule_start === entry.now_due;
 		try {
 			await takeBack(uow, entry.obligation_id, {
-				entryId: entry.id,
+				entryId: entry.id as CompletionBefore['entryId'],
 				dueDate: entry.due_date,
 				rruleStart: moved ? entry.due_date : entry.rrule_start,
 				lastDoneOn: others[0]?.done_on ?? null,
