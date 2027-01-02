@@ -389,7 +389,7 @@
 									items={dayOf(person.items, perPerson)}
 									now={data.now}
 									format={data.format}
-									words={personWords(m.displayName)}
+									words={personWords(m.shortName ?? m.displayName)}
 									nextId={data.hero?.id ?? null}
 									meta={choresMeta(m.id)}
 									max={fit ? perPerson : undefined}
@@ -1044,6 +1044,10 @@
 			minmax(max(5rem, min(6.5rem, calc((100% - 5 * 14px) / 6))), 1fr)
 		);
 		gap: 18px 14px;
+	}
+	/* A name longer than its column breaks rather than running into the next one. */
+	.mcols :global(.mday .free) {
+		overflow-wrap: anywhere;
 	}
 	.mstack {
 		display: grid;
