@@ -167,6 +167,8 @@ export interface SlotProps extends FamosExtensionSlots {
 	 * scrolling and say "N more" when it has more than fits. It is mounted the first time it is
 	 * shown and stays mounted; `shown` is true while it is on screen, so it can read again when it
 	 * comes round. `labelKey` is the page's name in Settings and in the page's head on the screen.
+	 * A page marked `bleed` has the whole screen to itself, edge to edge: no head, so it shows the
+	 * time itself, and it keeps `--display-corner` free at its top, where the corner marks are.
 	 */
 	'display.page': { shown: boolean };
 	/**
@@ -210,6 +212,8 @@ interface SlotContributionOf<S extends SlotName> {
 	 * light in a dark room. Leave it out unless an admin can choose that.
 	 */
 	asleep?: boolean;
+	/** `display.page` only: the page has the whole screen, without the head and the margins. */
+	bleed?: boolean;
 	/**
 	 * `dashboard.card` only: how much room the card wants when it has content. `hero` is only
 	 * honoured in the `day` band and only for one card (the lowest `order`).

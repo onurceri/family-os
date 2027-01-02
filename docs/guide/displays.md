@@ -56,14 +56,14 @@ What appears depends on **What it may show**. Each tick is a permission to look;
 
 ## Pages
 
-Tap the screen in the list, then under **Pages** press **Add a page**. The screen shows the pages in turn between Today's turns. Today comes first and always returns; with no pages, only Today. A page is one thing full screen, with its name and the time on top; it never scrolls and says how many more there are.
+Tap the screen in the list, then under **Pages** press **Add a page**. The screen shows the pages in turn between Today's turns. Today comes first and always returns; with no pages, only Today. A page is one thing full screen, with its name and the time on top (**Photos** has the whole screen, without its name); it never scrolls and says how many more there are.
 
 | Page | Needs | Shows |
 |---|---|---|
 | **The next 7 days** | *See the calendar* | Today and six days on an hour grid, today marked. A crowded stretch says how many more events it holds. |
 | **Shopping** | *See tasks and shopping lists* | What is still to buy (ticked items hidden). One list: 1–3 columns by width. Several lists: a column each with its name, up to 3, and a line for the rest. |
 | **Board** | *See the notes on the board* | Pinned notes first, then the newest, as papers. |
-| **Photos** | *Show family photos on a display* | The family's photos with the clock and date over them; without photos, a calm clock. See [Photos and weather](photos.md). |
+| **Photos** | *Show family photos on a display* | The family's photos on the whole screen, like a photo frame, with the time in the top corner and the date at the bottom; without photos, a calm clock. See [Photos and weather](photos.md). |
 | **Around the house** | *See what the family chose to show from Home Assistant* | The values you chose to show, see [Home Assistant](home-assistant.md). |
 
 Arrows move a page, the cross removes it. Once a page is added:

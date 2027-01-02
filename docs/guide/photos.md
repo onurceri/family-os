@@ -10,6 +10,7 @@ Family photos and a weather forecast for Today and for [family displays](display
 **Good to know**
 - Pictures are shrunk on your device first (longest side 1920 px), so details such as the location are dropped. The server removes them again, whatever sent the picture.
 - They stay on your FamilyOS. A screen shows them only with **Show family photos on a display**.
+- A photo fills its place on the screen when that trims only a narrow edge. One of another shape, such as an upright photo on a wide screen, is shown whole.
 - 500 photos are kept. A screen cycles up to 200 of them in random order.
 - Today shows one photo of the day, the same all day, to people who may see display photos.
 
