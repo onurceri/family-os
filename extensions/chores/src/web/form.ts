@@ -1,6 +1,7 @@
 import {
 	compareDates,
 	daysBetween,
+	formatDate,
 	type RepeatChoices,
 	type RepeatEdit,
 	relativeDayLabel,
@@ -151,6 +152,31 @@ export function dueLabel(
 		today: t('due_today'),
 		tomorrow: t('due_tomorrow'),
 	});
+}
+
+/** The day a suggestion waiting for approval would first be due: nobody is late with it yet. */
+export const waitingDueLabel = (
+	startDate: string,
+	today: string,
+	t: ChoresT,
+	locale: string,
+): string =>
+	compareDates(startDate, today) < 0
+		? formatDate(startDate, locale, { weekday: 'short', day: 'numeric', month: 'short' })
+		: dueLabel(startDate, today, t, locale);
+
+/**
+ * The chore's latest tick, when it is of today and the viewer may take it back: their own, or
+ * anyone's for a person who may change chores.
+ */
+export function tickToTakeBack(
+	lastDone: Chore['lastDone'],
+	viewer: { memberId: string | null; mayEdit: boolean },
+	today: string,
+	timeZone: string,
+): Chore['lastDone'] {
+	if (!lastDone || todayIn(timeZone, lastDone.doneAt) !== today) return null;
+	return viewer.mayEdit || lastDone.memberId === viewer.memberId ? lastDone : null;
 }
 
 /**

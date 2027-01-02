@@ -10,6 +10,7 @@
 		DetailRows,
 		EmptyState,
 		focusFirstInvalid,
+		Notice,
 		Page,
 		RepeatScope,
 		type RepeatScopeChoice,
@@ -52,9 +53,11 @@
 		type Group,
 		groupOf,
 		pointsOf,
+		tickToTakeBack,
 		toDetails,
 		turnChoices,
 		validate,
+		waitingDueLabel,
 	} from './form.js';
 	import { saveChanges } from './save.js';
 	import { useChores } from './i18n.js';
@@ -241,7 +244,7 @@
 	const waitingNew = $derived(app.awaitedNew(['chores.createChore']));
 	// A waiting chore says when it is first due, as a saved one does.
 	const dueOf = (startDate: string | undefined) =>
-		startDate ? dueLabel(startDate, today, t, app.dateLocale()) : undefined;
+		startDate ? waitingDueLabel(startDate, today, t, app.dateLocale()) : undefined;
 	const empty = $derived(loaded && !loadError && chores.length === 0 && waitingNew.length === 0);
 	/** Under the title: how far today is, for the whole family, and who is up next. */
 	const summary = $derived.by(() => {
@@ -372,12 +375,16 @@
 			saving = false;
 		}
 	}
-	/** The open chore's latest tick, when it is the viewer's own of today: they may take it back. */
-	const ownTick = $derived.by(() => {
-		const done = editing?.id ? chores.find((c) => c.id === editing?.id)?.lastDone : null;
-		if (!done || done.memberId !== me) return null;
-		return todayIn(app.timeZone(), done.doneAt) === today ? done : null;
-	});
+	/** The open chore's latest tick of today, when the viewer may take it back. */
+	const takeBackable = $derived(
+		tickToTakeBack(
+			editing?.id ? (chores.find((c) => c.id === editing?.id)?.lastDone ?? null) : null,
+			{ memberId: me, mayEdit: app.can('chores.edit') },
+			today,
+			app.timeZone(),
+		),
+	);
+	const tickedFor = $derived(app.members().find((m) => m.id === takeBackable?.memberId));
 	async function takeBack(completionId: string) {
 		try {
 			await undoDone(app, completionId, t('label_undo'));
@@ -442,11 +449,26 @@
 	{/if}
 {/snippet}
 
+{#snippet tickRow()}
+	{#if takeBackable}
+		{@const done = takeBackable}
+		<div class="border-line mb-4 flex items-center gap-3 border-b pb-4" data-testid="own-tick">
+			<p class="text-ink-soft min-w-0 flex-1 text-sm">
+				{done.memberId === me || !tickedFor
+					? t('own_tick_today')
+					: t('tick_for_today', { name: tickedFor.displayName })}
+			</p>
+			<Button variant="secondary" size="sm" onclick={() => takeBack(done.id)}>{t('undo')}</Button>
+		</div>
+	{/if}
+{/snippet}
+
 {#snippet choreDetails()}
 	{@const chore = editing?.original}
 	{#if chore}
 		<div class="grid gap-5">
 			<AwaitingMark id={chore.id} />
+			{@render tickRow()}
 			<DetailRows
 				rows={[
 					{ label: t('field_title'), value: chore.title },
@@ -486,13 +508,7 @@
 	{#if editing?.id && app.awaitsApproval(editing.id)}
 		<div class="mb-4"><AwaitingMark id={editing.id} /></div>
 	{/if}
-	{#if ownTick}
-		{@const done = ownTick}
-		<div class="border-line mb-4 flex items-center gap-3 border-b pb-4" data-testid="own-tick">
-			<p class="text-ink-soft min-w-0 flex-1 text-sm">{t('own_tick_today')}</p>
-			<Button variant="secondary" size="sm" onclick={() => takeBack(done.id)}>{t('undo')}</Button>
-		</div>
-	{/if}
+	{@render tickRow()}
 	<form
 		bind:this={formEl}
 		onsubmit={save}
@@ -564,7 +580,10 @@
 						/>
 					{/if}
 					{#if loadError}
-						<p class="text-attention font-semibold" role="alert">{t('error')}</p>
+						<div class="grid justify-items-start gap-2">
+							<Notice tone="alert">{t('load_failed')}</Notice>
+							<Button variant="outline" size="sm" onclick={load}>{t('load_retry')}</Button>
+						</div>
 					{:else if loaded && onlyMine && !hasOpenChore(visible)}
 						<p class="text-ink-soft">{t('nothing_mine')}</p>
 					{/if}

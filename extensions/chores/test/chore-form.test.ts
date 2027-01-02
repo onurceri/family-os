@@ -11,8 +11,10 @@ import {
 	fromChore,
 	fromThisTurnOn,
 	onlyThisTurn,
+	tickToTakeBack,
 	toDetails,
 	validate,
+	waitingDueLabel,
 } from '../src/web/form.ts';
 
 // Every reason a form gives is a shared one or a key of this extension's catalog.
@@ -177,5 +179,28 @@ describe('doneToday', () => {
 	it("counts the day in the family's time zone", () => {
 		const chore = { nextDue: '2026-10-17', lastDone: tick };
 		expect(doneToday(chore, '2026-10-16', 'Pacific/Auckland')).toBe(true);
+	});
+});
+
+describe('taking a tick back', () => {
+	const done = { id: 'c1', memberId: 'child', doneAt: Date.UTC(2027, 0, 2, 12) };
+	const offered = (memberId: string, mayEdit: boolean, day = '2027-01-02') =>
+		tickToTakeBack(done, { memberId, mayEdit }, day, 'UTC') !== null;
+
+	it('is offered to the one who ticked and to whoever may change chores, that day', () => {
+		expect(offered('child', false)).toBe(true);
+		expect(offered('parent', true)).toBe(true);
+		expect(offered('sibling', false)).toBe(false);
+		expect(offered('parent', true, '2027-01-03')).toBe(false);
+	});
+});
+
+describe('the day of a waiting suggestion', () => {
+	const t = ((key: string) => key) as unknown as Parameters<typeof waitingDueLabel>[2];
+
+	it('is a plain date once passed, never a number of days late', () => {
+		expect(waitingDueLabel('2026-12-20', '2027-01-02', t, 'en-GB')).toBe('Sun 20 Dec');
+		expect(waitingDueLabel('2027-01-01', '2027-01-02', t, 'en-GB')).toBe('Fri 1 Jan');
+		expect(waitingDueLabel('2027-01-02', '2027-01-02', t, 'en-GB')).toBe('due_today');
 	});
 });

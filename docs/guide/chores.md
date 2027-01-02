@@ -25,7 +25,7 @@
 - Groups: **Overdue**, **Today**, **Coming up**, **Done** (finished one-offs). A chore ticked today stays under **Today**, struck through, with who did it and when it comes again. **Mine** shows your turns and anyone-may-do chores; **Everyone** shows all.
 - Tap a name to open, edit or **Archive** (tap again).
 - Without edit rights you see **Suggest a chore**; the change waits for approval ([Quick add](quick-add.md#when-you-may-not-approve)).
-- A chore you ticked today shows "You marked this done today." with **Undo**.
+- A chore you ticked today shows "You marked this done today." with **Undo**. Editors see it for a tick they made for somebody else too, naming the person.
 
 ## Doing a chore
 
