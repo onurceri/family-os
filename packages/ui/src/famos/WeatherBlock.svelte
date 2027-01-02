@@ -55,7 +55,11 @@
 </script>
 
 <div class="weather {variant}" data-testid="weather-block">
-	<div class="window" style:background="var(--{groundToken(phase)})">
+	<div
+		class="window"
+		style:--under="var(--{groundToken(phase)})"
+		style:background="var(--{groundToken(phase)})"
+	>
 		<svg viewBox={WEATHER_VIEW_BOX} preserveAspectRatio="xMidYMax meet" aria-hidden="true">
 			<!-- The picture is built from this file's own shapes and theme tokens, never from data. -->
 			<!-- eslint-disable-next-line svelte/no-at-html-tags -->
@@ -88,7 +92,7 @@
 	.window {
 		position: relative;
 		overflow: hidden;
-		height: 296px;
+		height: var(--weather-window, 296px);
 		border-radius: 128px 128px 18px 18px;
 		box-shadow: inset 0 0 0 2px var(--edge);
 		color: var(--on-ground);
@@ -100,12 +104,16 @@
 		width: 100%;
 		height: 100%;
 	}
+	/* The words stand on ground of their own: where they reach above the drawn ground (a long
+	   sentence, a theme with a white sky) it fades in behind them. */
 	.ground {
 		position: absolute;
-		inset: auto 18px 14px;
+		inset: auto 0 0;
 		display: flex;
 		align-items: flex-end;
 		gap: 12px;
+		padding: 22px 18px 14px;
+		background: linear-gradient(to bottom, transparent, var(--under) 22px);
 	}
 	.temp {
 		font-size: var(--ramp-big, 4.625rem);
@@ -160,7 +168,8 @@
 			height: calc(100% - 3.5rem);
 		}
 		.ground {
-			inset: auto 12px 12px;
+			padding: 18px 12px 12px;
+			background: linear-gradient(to bottom, transparent, var(--under) 18px);
 			flex-direction: column;
 			align-items: flex-start;
 			gap: 6px;
@@ -169,13 +178,13 @@
 	/* Across a whole band the window is a lower, square-cornered view of the same landscape. */
 	@container weather (min-width: 34rem) {
 		.window {
-			height: 224px;
+			height: var(--weather-window, 224px);
 			border-radius: 24px;
 		}
 	}
 	@media (width < 48rem) {
 		.window {
-			height: 200px;
+			height: var(--weather-window, 200px);
 			border-radius: 90px 90px 14px 14px;
 		}
 	}
