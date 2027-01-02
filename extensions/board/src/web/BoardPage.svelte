@@ -356,7 +356,8 @@
 		const ending = notes.find((note) => note.endsOn === today);
 		const count = t('status_count', { count: notes.length });
 		if (!ending) return count;
-		const text = ending.text.split('\n')[0] ?? '';
+		// The sentence adds its own full stop.
+		const text = (ending.text.split('\n')[0] ?? '').replace(/[.\s]+$/, '');
 		return `${count} ${t('status_ends_today', { text })}`;
 	});
 
@@ -375,7 +376,9 @@
 <svelte:window onkeydown={onKeydown} />
 
 {#snippet actions()}
-	{#if canPost}
+	{#if canPost && loaded && notes.length === 0 && !writing}
+		<!-- The empty board has its own button. -->
+	{:else if canPost}
 		<Button onclick={startWriting} disabled={writing} data-testid="write-note">
 			<Plus aria-hidden="true" />
 			{t('new_note')}
