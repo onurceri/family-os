@@ -217,14 +217,14 @@
 		aria-label={t('treatment_form_title')}
 	>
 		<div class="grid grid-cols-2 gap-x-3">
-			<div class="grid content-end gap-1.5">
+			<div class="grid content-start gap-1.5">
 				<Label for="treatment-kind">{t('treatment_kind')}</Label>
 				<SelectField id="treatment-kind" bind:value={kind}>
 					{#each TREATMENT_KINDS as k (k)}<option value={k}>{t(`treatment_kind_${k}`)}</option
 						>{/each}
 				</SelectField>
 			</div>
-			<div class="grid content-end gap-1.5">
+			<div class="grid content-start gap-1.5">
 				<Label for="treatment-date">{t('treatment_given_on')}</Label>
 				<Input
 					id="treatment-date"

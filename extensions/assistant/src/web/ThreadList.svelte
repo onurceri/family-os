@@ -102,7 +102,7 @@
 					<li class="item" class:open={current === thread.id}>
 						{#if editing === thread.id}
 							<form
-								class="flex items-center gap-1.5 p-1"
+								class="flex min-w-0 flex-1 items-center gap-1.5 p-1"
 								onsubmit={(event) => {
 									event.preventDefault();
 									void save(thread);
