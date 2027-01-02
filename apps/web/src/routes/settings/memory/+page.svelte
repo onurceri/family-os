@@ -1,6 +1,16 @@
 <script lang="ts">
 	import type { paths } from '@famos/api-client';
-	import { Card, Composer, ConfirmButton, Page, PageHeader, SidePanel } from '@famos/ui/famos';
+	import {
+		Card,
+		Composer,
+		ConfirmButton,
+		FIELD_REASON,
+		fieldAria,
+		FieldError,
+		Page,
+		PageHeader,
+		SidePanel,
+	} from '@famos/ui/famos';
 	import { Textarea } from '@famos/ui/textarea';
 	import { ChevronRight } from '@lucide/svelte';
 	import { api } from '#lib/api.js';
@@ -23,6 +33,9 @@
 	let busy = $state(false);
 	let editing = $state<Memory | null>(null);
 	let draft = $state('');
+	// An emptied note is refused under the field; Save itself stays enabled.
+	let tried = $state(false);
+	const draftError = $derived(tried && !draft.trim() ? FIELD_REASON.required : undefined);
 
 	async function load() {
 		const result = await runAction(api.GET('/api/v1/core/memories'));
@@ -53,11 +66,13 @@
 	function startEdit(memory: Memory) {
 		editing = memory;
 		draft = memory.text;
+		tried = false;
 	}
 
 	async function save() {
 		const memory = editing;
 		const note = draft.trim();
+		tried = true;
 		if (!memory || !note || note.length > LIMIT) return;
 		editing = null;
 		if (note === memory.text) return;
@@ -121,7 +136,7 @@
 		closeLabel={t('side_panel_close')}
 		cancelLabel={t('cancel')}
 		saveLabel={t('save')}
-		saveDisabled={!draft.trim() || draft.trim().length > LIMIT}
+		saveDisabled={draft.trim().length > LIMIT}
 		onsave={save}
 		onclose={() => (editing = null)}
 		dirty={editing !== null && draft.trim() !== editing.text}
@@ -150,7 +165,9 @@
 				maxlength={LIMIT}
 				rows={4}
 				class="bg-idle min-h-24 w-full resize-none rounded-[var(--r-ctl)] px-3 py-2.5 text-base"
+				{...fieldAria(draftError, 'memory-edit')}
 			></Textarea>
+			<FieldError for="memory-edit" error={draftError} />
 		</div>
 	</SidePanel>
 </Page>

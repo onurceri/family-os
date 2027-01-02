@@ -1125,6 +1125,7 @@
 	"email_sender_remove": "Entfernen",
 	"email_sender_remove_yes": "Ja, entfernen",
 	"email_sender_invalid": "Prüfe die Adresse und wähle ein Mitglied.",
+	"email_sender_member_required": "Wähle, an wen es geht",
 	"email_sender_for": "Schnellerfassung von {{name}}",
 	"email_privacy": "FamilyOS liest nur Klartext und erlaubte Anhänge (PDF, Bilder, Audio, Textdateien). Es lädt niemals Bilder oder Links aus einer E-Mail und zeigt kein HTML an. Bearbeitete E-Mails werden in den oben angegebenen Ordner verschoben.",
 	"offline_waiting_one": "{{count}} Änderung wartet auf das Senden",

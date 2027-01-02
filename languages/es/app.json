@@ -1149,6 +1149,7 @@
 	"email_sender_remove": "Quitar",
 	"email_sender_remove_yes": "Sí, quitar",
 	"email_sender_invalid": "Revisa la dirección y elige un miembro.",
+	"email_sender_member_required": "Elige a quién va",
 	"email_sender_for": "Añadir rápido de {{name}}",
 	"email_privacy": "FamilyOS solo lee texto sin formato y adjuntos permitidos (PDF, imágenes, audio, archivos de texto). Nunca carga imágenes ni enlaces de un correo y nunca muestra HTML. El correo gestionado se mueve a la carpeta de arriba.",
 	"offline_waiting_one": "{{count}} cambio esperando para enviarse",

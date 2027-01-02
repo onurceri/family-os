@@ -5,6 +5,10 @@
 		Card,
 		Chip,
 		ConfirmButton,
+		FIELD_REASON,
+		fieldAria,
+		FieldError,
+		focusFirstInvalid,
 		IconButton,
 		Page,
 		PageHeader,
@@ -49,6 +53,9 @@
 	let error = $state<string | null>(null);
 	const showError = (failure: ActionFailure) => (error = failure.message);
 	let formEl = $state<HTMLFormElement>();
+	// A missing name is said under the field from the first Save on; Save itself stays enabled.
+	let tried = $state(false);
+	const nameError = $derived(tried && !editing?.name.trim() ? FIELD_REASON.name : undefined);
 	/** The role shown when there is no room for the table. */
 	let shownRole = $state<string | null>(null);
 	/** The width the page has; the table needs about this much for its names. */
@@ -93,6 +100,7 @@
 		const granted = new Set(builtIn(base)?.capabilities ?? []);
 		editing = { id: null, name: '', base, granted, start: snapshot('', granted) };
 		error = null;
+		tried = false;
 	}
 	function edit(role: Role) {
 		const granted = new Set(role.capabilities);
@@ -104,6 +112,7 @@
 			start: snapshot(role.name ?? '', granted),
 		};
 		error = null;
+		tried = false;
 	}
 	function toggle(id: string) {
 		if (!editing) return;
@@ -125,6 +134,11 @@
 		event.preventDefault();
 		const e = editing;
 		if (!e) return;
+		tried = true;
+		if (!e.name.trim()) {
+			void focusFirstInvalid(formEl);
+			return;
+		}
 		error = null;
 		const changes = overrides(e.base, e.granted);
 		const result = await runAction<unknown>(
@@ -383,7 +397,6 @@
 		closeLabel={t('side_panel_close')}
 		cancelLabel={t('cancel')}
 		saveLabel={editing?.id ? t('roles_save') : t('roles_create')}
-		saveDisabled={!editing?.name.trim()}
 		onsave={() => formEl?.requestSubmit()}
 		onclose={() => (editing = null)}
 		{dirty}
@@ -408,7 +421,14 @@
 			<form class="grid gap-5" bind:this={formEl} onsubmit={save}>
 				<div class="grid gap-1.5">
 					<Label for="role-name">{t('roles_name')}</Label>
-					<Input id="role-name" bind:value={editing.name} required maxlength={40} />
+					<Input
+						id="role-name"
+						bind:value={editing.name}
+						aria-required="true"
+						maxlength={40}
+						{...fieldAria(nameError, 'role-name')}
+					/>
+					<FieldError for="role-name" error={nameError} />
 				</div>
 				{#if editing.id === null}
 					<div class="grid gap-1.5">

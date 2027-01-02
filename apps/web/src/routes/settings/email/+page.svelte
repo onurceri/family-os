@@ -7,6 +7,10 @@
 	import {
 		Card,
 		ConfirmButton,
+		FIELD_REASON,
+		fieldAria,
+		FieldError,
+		focusFirstInvalid,
 		Notice,
 		Page,
 		PageHeader,
@@ -150,8 +154,22 @@
 	const addingSender = $derived(page.url.searchParams.has('new'));
 	const closePanel = () => void goto(here, { replace: true, reset: false });
 	let senderForm = $state<HTMLFormElement>();
+	// What is missing is said under its field from the first Save on; Save itself stays enabled.
+	let tried = $state(false);
+	const addressError = $derived(tried && !newAddress.trim() ? FIELD_REASON.required : undefined);
+	const memberError = $derived(
+		tried && !newMember ? 'app:email_sender_member_required' : undefined,
+	);
+	$effect(() => {
+		if (!addingSender) tried = false;
+	});
 
 	async function addSender() {
+		tried = true;
+		if (!newAddress.trim() || !newMember) {
+			void focusFirstInvalid(senderForm);
+			return;
+		}
 		error = null;
 		const result = await runAction(
 			api.POST('/api/v1/actions/core.addEmailSender', {
@@ -407,7 +425,6 @@
 		closeLabel={t('side_panel_close')}
 		cancelLabel={t('cancel')}
 		saveLabel={t('email_sender_add')}
-		saveDisabled={!newAddress.trim() || !newMember}
 		onsave={() => senderForm?.requestSubmit()}
 	>
 		<form
@@ -424,19 +441,27 @@
 					id="sender-address"
 					type="email"
 					bind:value={newAddress}
-					required
+					aria-required="true"
 					maxlength={320}
 					autocomplete="off"
+					{...fieldAria(addressError, 'sender-address')}
 				/>
+				<FieldError for="sender-address" error={addressError} />
 			</div>
 			<div class="grid gap-1.5">
 				<Label for="sender-member">{t('email_sender_member')}</Label>
-				<SelectField id="sender-member" bind:value={newMember} required>
+				<SelectField
+					id="sender-member"
+					bind:value={newMember}
+					aria-required="true"
+					{...fieldAria(memberError, 'sender-member')}
+				>
 					<option value="" disabled></option>
 					{#each family.members as member (member.id)}
 						<option value={member.id}>{member.displayName}</option>
 					{/each}
 				</SelectField>
+				<FieldError for="sender-member" error={memberError} />
 			</div>
 			<div class="grid gap-1.5">
 				<Label for="sender-label">{t('email_sender_label')}</Label>

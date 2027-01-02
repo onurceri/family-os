@@ -1125,6 +1125,7 @@
 	"email_sender_remove": "Kaldır",
 	"email_sender_remove_yes": "Evet, kaldır",
 	"email_sender_invalid": "Adresi kontrol et ve bir üye seç.",
+	"email_sender_member_required": "Kime gideceğini seç",
 	"email_sender_for": "{{name}} kişisinin Hızlı ekle'si",
 	"email_privacy": "FamilyOS yalnızca düz metni ve izin verilen ekleri (PDF, fotoğraf, ses, metin dosyası) okur. Postadaki resimleri ya da bağlantıları asla yüklemez, HTML göstermez. İşlenen postalar yukarıdaki klasöre taşınır.",
 	"offline_waiting_one": "{{count}} değişiklik gönderilmeyi bekliyor",

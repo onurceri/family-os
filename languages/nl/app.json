@@ -1125,6 +1125,7 @@
 	"email_sender_remove": "Verwijderen",
 	"email_sender_remove_yes": "Ja, verwijderen",
 	"email_sender_invalid": "Controleer het adres en kies een gezinslid.",
+	"email_sender_member_required": "Kies naar wie het gaat",
 	"email_sender_for": "Snel toevoegen van {{name}}",
 	"email_privacy": "FamilyOS leest alleen platte tekst en toegestane bijlagen (pdf, afbeeldingen, audio, tekstbestanden). Het laadt nooit afbeeldingen of links uit een mail en toont nooit HTML. Afgehandelde mail wordt naar de map hierboven verplaatst.",
 	"offline_waiting_one": "{{count}} wijziging wacht op verzenden",

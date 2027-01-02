@@ -1125,6 +1125,7 @@
 	"email_sender_remove": "Remove",
 	"email_sender_remove_yes": "Yes, remove",
 	"email_sender_invalid": "Check the address and choose a member.",
+	"email_sender_member_required": "Choose who it goes to",
 	"email_sender_for": "Quick add of {{name}}",
 	"email_privacy": "FamilyOS reads only plain text and allowed attachments (PDF, pictures, audio, text files). It never loads pictures or links from a mail and never shows HTML. Handled mail is moved to the folder above.",
 	"offline_waiting_one": "{{count}} change waiting to send",

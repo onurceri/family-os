@@ -7,6 +7,10 @@
 		Card,
 		ColorChoice,
 		ConfirmButton,
+		FIELD_REASON,
+		fieldAria,
+		FieldError,
+		focusFirstInvalid,
 		IconButton,
 		Page,
 		PageHeader,
@@ -63,6 +67,9 @@
 	let error = $state<string | null>(null);
 	let saving = $state(false);
 	let formEl = $state<HTMLFormElement>();
+	// A missing name is said under the field from the first Save on; Save itself stays enabled.
+	let tried = $state(false);
+	const nameError = $derived(tried && !name.trim() ? FIELD_REASON.name : undefined);
 
 	const editing = $derived(panel?.memberId ? members.find((m) => m.id === panel?.memberId) : null);
 	/** The palette, plus the person's current colour when it is not on it, so saving never loses it. */
@@ -190,6 +197,7 @@
 		pin = email = password = '';
 		error = null;
 		warnedName = null;
+		tried = false;
 		panel = { memberId: null };
 	}
 
@@ -201,12 +209,18 @@
 		pin = email = password = '';
 		error = null;
 		warnedName = null;
+		tried = false;
 		panel = { memberId: member.id };
 	}
 
 	async function submit(event: SubmitEvent) {
 		event.preventDefault();
 		if (!panel || saving) return;
+		tried = true;
+		if (!name.trim()) {
+			void focusFirstInvalid(formEl);
+			return;
+		}
 		if (twin && warnedName !== nameKey(name)) {
 			warnedName = nameKey(name);
 			return;
@@ -402,7 +416,7 @@
 		closeLabel={t('side_panel_close')}
 		cancelLabel={t('cancel')}
 		saveLabel={warned ? t(editing ? 'members_save_anyway' : 'members_add_anyway') : t('save')}
-		saveDisabled={saving || !name.trim()}
+		saveDisabled={saving}
 		onsave={() => formEl?.requestSubmit()}
 		onclose={() => (panel = null)}
 		{dirty}
@@ -425,7 +439,14 @@
 		<form class="grid gap-4" bind:this={formEl} onsubmit={submit}>
 			<div class="grid gap-1.5">
 				<Label for="member-name">{t('members_name')}</Label>
-				<Input id="member-name" bind:value={name} required maxlength={60} />
+				<Input
+					id="member-name"
+					bind:value={name}
+					aria-required="true"
+					maxlength={60}
+					{...fieldAria(nameError, 'member-name')}
+				/>
+				<FieldError for="member-name" error={nameError} />
 				{#if warned && twin}
 					<p class="text-attention text-sm font-semibold" role="alert">
 						{t(editing ? 'members_name_twin_save' : 'members_name_twin', {
