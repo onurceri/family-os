@@ -18,6 +18,7 @@
 	import type { TimelineItem } from '../slots.js';
 	import Avatar from './Avatar.svelte';
 	import Countdown from './Countdown.svelte';
+	import HeroHouse from './HeroHouse.svelte';
 	import HeroScene from './HeroScene.svelte';
 	import Segmented from './Segmented.svelte';
 	import { countdown, countdownName, formatClock, type TodayFormat } from './today-v3.js';
@@ -106,6 +107,7 @@
 	</h2>
 	<div class="meta">
 		<span>{meta}</span>
+		<HeroHouse />
 	</div>
 	<Countdown {count} {format} words={words.countdown} variant={countdownVariant} size={ringSize} />
 </section>
@@ -209,12 +211,15 @@
 		outline-offset: 2px;
 		border-radius: 4px;
 	}
+	/* The house stands at the end of the row, or above the words when they need the room: a row
+	   that wraps upwards, so nothing is ever drawn over the time, the place or the countdown. */
 	.meta {
 		grid-area: meta;
 		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
+		flex-wrap: wrap-reverse;
+		align-items: flex-start;
 		gap: 8px 12px;
+		min-width: 0;
 		font-size: 0.9375rem;
 		font-weight: 600;
 	}
