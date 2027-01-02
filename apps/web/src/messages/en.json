@@ -803,6 +803,7 @@
 	"display_pair_expires": "Valid for {{time}}",
 	"display_pair_waiting": "Waiting for you to connect it on your phone…",
 	"display_unreachable": "Cannot reach FamilyOS. Trying again…",
+	"display_pair_limited": "Too many new codes. Wait a few minutes; a new one appears by itself.",
 	"display_signed_in_title": "This browser is used by the family",
 	"display_signed_in_text": "A display needs a browser of its own, where nobody signs in. Open this page in a private window or on the device that will be the display, or sign out of FamilyOS here.",
 	"display_signed_in_back": "Open FamilyOS",

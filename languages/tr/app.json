@@ -803,6 +803,7 @@
 	"display_pair_expires": "{{time}} geçerli",
 	"display_pair_waiting": "Telefonundan bağlaman bekleniyor…",
 	"display_unreachable": "FamilyOS'a ulaşılamıyor. Yeniden deneniyor…",
+	"display_pair_limited": "Çok fazla yeni kod istendi. Birkaç dakika bekle; yenisi kendiliğinden gelir.",
 	"display_signed_in_title": "Bu tarayıcıyı aile kullanıyor",
 	"display_signed_in_text": "Ekranın, kimsenin oturum açmadığı kendi tarayıcısı olmalı. Bu sayfayı gizli pencerede veya ekran olacak cihazda aç ya da burada FamilyOS oturumunu kapat.",
 	"display_signed_in_back": "FamilyOS'u aç",

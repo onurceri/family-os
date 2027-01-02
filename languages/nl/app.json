@@ -803,6 +803,7 @@
 	"display_pair_expires": "Geldig voor {{time}}",
 	"display_pair_waiting": "Wachten tot je het op je telefoon koppelt…",
 	"display_unreachable": "FamilyOS is niet bereikbaar. Opnieuw proberen…",
+	"display_pair_limited": "Te veel nieuwe codes. Wacht een paar minuten; er verschijnt vanzelf een nieuwe.",
 	"display_signed_in_title": "Deze browser wordt gebruikt door het gezin",
 	"display_signed_in_text": "Een scherm heeft een eigen browser nodig, waarin niemand inlogt. Open deze pagina in een privévenster of op het apparaat dat het scherm wordt, of log hier uit bij FamilyOS.",
 	"display_signed_in_back": "FamilyOS openen",

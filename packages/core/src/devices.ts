@@ -118,6 +118,8 @@ export interface PairingStart {
 	deviceCode: string;
 	userCode: string;
 	expiresAt: number;
+	/** How long the code still lives (ms), for a screen whose clock is not the server's. */
+	expiresIn: number;
 	/** Seconds between polls. */
 	interval: number;
 }
@@ -566,7 +568,13 @@ export function createDeviceService(deps: {
 					created_at: now,
 				})
 				.execute();
-			return { deviceCode, userCode, expiresAt, interval: PAIRING_INTERVAL_SECONDS };
+			return {
+				deviceCode,
+				userCode,
+				expiresAt,
+				expiresIn: PAIRING_TTL_MS,
+				interval: PAIRING_INTERVAL_SECONDS,
+			};
 		},
 
 		async pollPairing(deviceCode) {

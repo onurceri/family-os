@@ -16,12 +16,11 @@
 	let started = $state<Started | null>(null);
 	let now = $state(Date.now());
 	let failed = $state(false);
+	let limited = $state(false);
 
-	const address = $derived(
-		started
-			? `${location.origin}/settings/devices?code=${started.userCode}`
-			: `${location.origin}/settings/devices`,
-	);
+	const page = `${location.origin}/settings/devices`;
+	const query = $derived(started ? `?code=${started.userCode}` : '');
+	const address = $derived(`${page}${query}`);
 	const remaining = $derived(started ? Math.max(0, started.expiresAt - now) : 0);
 	const countdown = $derived(
 		`${Math.floor(remaining / 60_000)}:${String(Math.floor((remaining % 60_000) / 1000)).padStart(2, '0')}`,
@@ -29,7 +28,12 @@
 
 	$effect(() => {
 		const pairing = createPairing({
-			mint: () => runAction(api.POST('/api/v1/core/displays/pair'), { onError: () => {} }),
+			mint: async () => {
+				const answer = await runAction(api.POST('/api/v1/core/displays/pair'), {
+					onError: () => {},
+				});
+				return answer.ok ? answer : { ok: false, limited: answer.reason === 'limit_reached' };
+			},
 			poll: (deviceCode) =>
 				runAction(api.POST('/api/v1/core/displays/pair/poll', { body: { deviceCode } }), {
 					onError: () => {},
@@ -43,6 +47,7 @@
 				started = view.started;
 				now = view.now;
 				failed = view.failed;
+				limited = view.limited;
 			},
 			// Read when it happens, so a new handler from the parent never restarts the pairing.
 			onPaired: () => onpaired(),
@@ -67,7 +72,10 @@
 				/>
 				<Step n={2} title={t('display_pair_step_code')}>
 					<p class="text-ink-soft text-xl">{t('display_pair_open')}</p>
-					<p class="text-info text-2xl font-bold break-all" data-testid="pair-address">{address}</p>
+					<!-- A narrow screen breaks before "?code=", never inside the code. -->
+					<p class="text-info text-2xl font-bold break-words" data-testid="pair-address">
+						{page}<wbr /><span class="whitespace-nowrap">{query}</span>
+					</p>
 					<p
 						class="text-7xl font-extrabold tracking-widest tabular-nums"
 						aria-live="polite"
@@ -93,7 +101,11 @@
 			</div>
 		</div>
 		<p class="text-ink-soft text-xl" role="status">
-			{failed ? t('display_unreachable') : t('display_pair_waiting')}
+			{!failed
+				? t('display_pair_waiting')
+				: limited
+					? t('display_pair_limited')
+					: t('display_unreachable')}
 		</p>
 	</div>
 </main>

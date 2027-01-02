@@ -689,6 +689,9 @@
 										"expiresAt": {
 											"type": "number"
 										},
+										"expiresIn": {
+											"type": "number"
+										},
 										"interval": {
 											"type": "number"
 										}
@@ -697,6 +700,7 @@
 										"deviceCode",
 										"userCode",
 										"expiresAt",
+										"expiresIn",
 										"interval"
 									]
 								}

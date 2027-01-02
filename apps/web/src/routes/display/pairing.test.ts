@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { type Answer, createPairing, type PollStatus, type Started } from './pairing.js';
+import { type Answer, createPairing, type Minted, type PollStatus } from './pairing.js';
 
 type Deferred<T> = { promise: Promise<T>; resolve: (value: T) => void };
 function deferred<T>(): Deferred<T> {
@@ -10,20 +10,22 @@ function deferred<T>(): Deferred<T> {
 	return { promise, resolve };
 }
 
-const code = (n: number, expiresAt: number): Started => ({
+const code = (n: number, expiresAt: number): Minted => ({
 	deviceCode: `device-${n}`,
 	userCode: `CODE-${n}`,
 	expiresAt,
+	expiresIn: expiresAt - Date.now(),
 	interval: 5,
 });
 
 function setup() {
-	const mints: Deferred<Answer<Started>>[] = [];
+	const mints: Deferred<Answer<Minted>>[] = [];
 	const polls: { deviceCode: string; answer: Deferred<Answer<{ status: PollStatus }>> }[] = [];
 	const paired = vi.fn();
+	const changed = vi.fn();
 	const pairing = createPairing({
 		mint: () => {
-			const d = deferred<Answer<Started>>();
+			const d = deferred<Answer<Minted>>();
 			mints.push(d);
 			return d.promise;
 		},
@@ -37,10 +39,10 @@ function setup() {
 		clearTimeout: (id) => clearTimeout(id as ReturnType<typeof setTimeout>),
 		setInterval: (run, ms) => setInterval(run, ms),
 		clearInterval: (id) => clearInterval(id as ReturnType<typeof setInterval>),
-		onChange: () => {},
+		onChange: changed,
 		onPaired: paired,
 	});
-	return { pairing, mints, polls, paired };
+	return { pairing, mints, polls, paired, changed };
 }
 
 const flush = () => vi.advanceTimersByTimeAsync(0);
@@ -142,5 +144,43 @@ describe('pairing', () => {
 		expect(polls).toHaveLength(1);
 		expect(mints).toHaveLength(1);
 		expect(vi.getTimerCount()).toBe(0);
+	});
+
+	it('a screen whose clock is ahead of the server keeps its code for the whole lifetime', async () => {
+		const { pairing, mints, changed } = setup();
+		// The screen is 20 minutes ahead: `expiresAt` already lies in its past.
+		vi.setSystemTime(3_000_000);
+		pairing.start();
+		mints[0]?.resolve({
+			ok: true,
+			data: { ...code(1, 2_400_000), expiresIn: 600_000 },
+		});
+		await flush();
+		await vi.advanceTimersByTimeAsync(599_000);
+		expect(mints).toHaveLength(1);
+		expect(changed.mock.lastCall?.[0].started.expiresAt).toBe(3_600_000);
+		await vi.advanceTimersByTimeAsync(2000);
+		expect(mints).toHaveLength(2);
+		pairing.stop();
+	});
+
+	it('a refused new code says it is the limit and shows no dead code', async () => {
+		const { pairing, mints, changed } = setup();
+		pairing.start();
+		mints[0]?.resolve({ ok: true, data: code(1, 1_004_000) });
+		await flush();
+		await vi.advanceTimersByTimeAsync(4000);
+		mints[1]?.resolve({ ok: false, limited: true });
+		await flush();
+		expect(changed.mock.lastCall?.[0]).toMatchObject({
+			started: null,
+			failed: true,
+			limited: true,
+		});
+		await vi.advanceTimersByTimeAsync(15_000);
+		mints[2]?.resolve({ ok: true, data: code(2, 1_600_000) });
+		await flush();
+		expect(changed.mock.lastCall?.[0]).toMatchObject({ failed: false, limited: false });
+		pairing.stop();
 	});
 });

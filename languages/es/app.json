@@ -821,6 +821,7 @@
 	"display_pair_expires": "Válido durante {{time}}",
 	"display_pair_waiting": "Esperando a que la conectes en tu teléfono…",
 	"display_unreachable": "No se puede llegar a FamilyOS. Reintentando…",
+	"display_pair_limited": "Demasiados códigos nuevos. Espera unos minutos; aparecerá otro solo.",
 	"display_signed_in_title": "Este navegador lo usa el hogar",
 	"display_signed_in_text": "Una pantalla necesita su propio navegador, donde nadie inicie sesión. Abre esta página en una ventana privada o en el dispositivo que será la pantalla, o cierra la sesión de FamilyOS aquí.",
 	"display_signed_in_back": "Abrir FamilyOS",

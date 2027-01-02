@@ -141,6 +141,8 @@ const PairStartSchema = z.object({
 	deviceCode: z.string(),
 	userCode: z.string(),
 	expiresAt: z.number(),
+	/** Lifetime left in milliseconds: a screen counts this, not its own clock against `expiresAt`. */
+	expiresIn: z.number(),
 	/** Seconds between polls. */
 	interval: z.number(),
 });

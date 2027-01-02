@@ -4,14 +4,22 @@
  * with a side effect is injected so the sequence can be tested with fake timers.
  */
 export type Started = { deviceCode: string; userCode: string; expiresAt: number; interval: number };
+/** A new code as the server gives it: `expiresIn` is its lifetime left, whatever the screen's clock says. */
+export type Minted = Started & { expiresIn: number };
 export type PollStatus = 'pending' | 'slow_down' | 'expired' | 'paired';
 /** The two answers a call can have; a failed one is an offline or refused request. */
-export type Answer<T> = { ok: true; data: T } | { ok: false };
+export type Answer<T> = { ok: true; data: T } | { ok: false; limited?: boolean };
 
-export type PairingView = { started: Started | null; now: number; failed: boolean };
+export type PairingView = {
+	started: Started | null;
+	now: number;
+	failed: boolean;
+	/** The failure is the server refusing more codes for a while, not a lost connection. */
+	limited: boolean;
+};
 
 export type PairingDeps = {
-	mint: () => Promise<Answer<Started>>;
+	mint: () => Promise<Answer<Minted>>;
 	poll: (deviceCode: string) => Promise<Answer<{ status: PollStatus }>>;
 	now: () => number;
 	setTimeout: (run: () => void, ms: number) => unknown;
@@ -29,6 +37,7 @@ export function createPairing(deps: PairingDeps) {
 	let started: Started | null = null;
 	let now = deps.now();
 	let failed = false;
+	let limited = false;
 	let intervalMs = 5000;
 	let pollTimer: unknown;
 	let retryTimer: unknown;
@@ -38,7 +47,7 @@ export function createPairing(deps: PairingDeps) {
 	/** Which code a poll loop belongs to: an answer from an older loop is not acted on. */
 	let loop = 0;
 
-	const publish = () => deps.onChange({ started, now, failed });
+	const publish = () => deps.onChange({ started, now, failed, limited });
 
 	async function begin() {
 		// One attempt at a time: a second ask while one is in flight would mint a second code.
@@ -47,7 +56,7 @@ export function createPairing(deps: PairingDeps) {
 		loop++;
 		deps.clearTimeout(pollTimer);
 		deps.clearTimeout(retryTimer);
-		let next: Answer<Started>;
+		let next: Answer<Minted>;
 		try {
 			next = await deps.mint();
 		} finally {
@@ -55,7 +64,10 @@ export function createPairing(deps: PairingDeps) {
 		}
 		if (stopped) return;
 		if (next.ok) {
-			started = next.data;
+			// Counted from now on the screen's own clock, which may be far from the server's.
+			now = deps.now();
+			started = { ...next.data, expiresAt: now + next.data.expiresIn };
+			limited = false;
 			intervalMs = next.data.interval * 1000;
 			failed = false;
 			const mine = loop;
@@ -63,6 +75,9 @@ export function createPairing(deps: PairingDeps) {
 		} else {
 			// Offline, or too many codes asked for: wait and try again.
 			failed = true;
+			limited = next.limited === true;
+			// The last code is dead: nothing to type.
+			started = null;
 			retryTimer = deps.setTimeout(() => void begin(), RETRY_MS);
 		}
 		publish();
@@ -74,6 +89,7 @@ export function createPairing(deps: PairingDeps) {
 		if (stopped || mine !== loop) return;
 		if (!answer.ok) {
 			failed = true;
+			limited = false;
 		} else {
 			const status = answer.data.status;
 			if (status === 'paired') {

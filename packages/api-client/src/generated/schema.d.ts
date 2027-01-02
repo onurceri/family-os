@@ -3603,6 +3603,7 @@ export interface operations {
                         deviceCode: string;
                         userCode: string;
                         expiresAt: number;
+                        expiresIn: number;
                         interval: number;
                     };
                 };
