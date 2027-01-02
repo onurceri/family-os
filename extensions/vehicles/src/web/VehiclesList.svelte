@@ -1,7 +1,15 @@
 <script lang="ts">
 	import { nextDue, scheduleOfPick, soonestDue } from '@famos/ext-records/contract';
 	import { todayIn } from '@famos/time';
-	import { FIELD_REASON, focusFirstInvalid, ItemList, SidePanel, openPath } from '@famos/ui/famos';
+	import {
+		AwaitingRow,
+		Card,
+		FIELD_REASON,
+		focusFirstInvalid,
+		ItemList,
+		SidePanel,
+		openPath,
+	} from '@famos/ui/famos';
 	import { Car } from '@lucide/svelte';
 	import { VEHICLE_PRESETS, type PresetId, type Vehicle } from '../contract/index.js';
 	import { addVehicle, loadUpcoming, loadVehicles } from './data.js';
@@ -20,6 +28,7 @@
 	let {
 		selectedId = '',
 		adding = false,
+		startWith,
 		onclosepanel,
 		empty = $bindable(false),
 		first = $bindable(),
@@ -28,6 +37,8 @@
 		selectedId?: string;
 		/** The page's "Add vehicle" opens the form (in a side panel, or a sheet on phones). */
 		adding?: boolean;
+		/** The name the form starts with (a starter on the empty page). */
+		startWith?: string;
 		onclosepanel: () => void;
 		/** Loaded and no vehicles: the page shows its empty state. */
 		empty?: boolean;
@@ -43,9 +54,10 @@
 	async function load() {
 		try {
 			vehicles = await loadVehicles();
-			empty = vehicles.length === 0;
+
 			first = vehicles[0] ? `/vehicles/${vehicles[0].id}` : undefined;
 			loadError = false;
+			loaded = true;
 		} catch {
 			loadError = true;
 		}
@@ -53,6 +65,13 @@
 	$effect(() => {
 		void load();
 		return app.onEvent('vehicles.', () => void load());
+	});
+
+	// A vehicle someone asked to add keeps its place while it waits for approval.
+	const waitingNew = $derived(app.awaitedNew(['vehicles.addVehicle']));
+	let loaded = $state(false);
+	$effect(() => {
+		if (loaded) empty = vehicles.length === 0 && waitingNew.length === 0;
 	});
 
 	// What is coming up for each, from the records extension; the list stands without it.
@@ -103,7 +122,7 @@
 	// A fresh form each time the panel opens.
 	$effect(() => {
 		if (!adding) return;
-		const fresh = emptyVehicle();
+		const fresh = { ...emptyVehicle(), name: startWith ?? '' };
 		const freshPick = freshPicks();
 		form = fresh;
 		picks = freshPick;
@@ -188,6 +207,17 @@
 <div class="grid gap-4">
 	{#if loadError}
 		<p class="text-attention font-semibold" role="alert">{t('error')}</p>
+	{/if}
+
+	{#if waitingNew.length}
+		<Card rows role="list">
+			{#each waitingNew as change, i (change.draftId ?? i)}
+				{@const input = change.input as { name?: string; plate?: string }}
+				<div role="listitem">
+					<AwaitingRow {change} title={input.name} detail={input.plate} />
+				</div>
+			{/each}
+		</Card>
 	{/if}
 
 	<ItemList {items} selected={selectedId}>

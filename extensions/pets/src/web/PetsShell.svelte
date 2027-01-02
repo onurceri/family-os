@@ -3,6 +3,7 @@
 	import { EmptyState, IconButton, ListDetail, ViewOnly } from '@famos/ui/famos';
 	import { Plus } from '@lucide/svelte';
 	import type { Snippet } from 'svelte';
+	import type { Species } from '../contract/index.js';
 	import { usePets } from './i18n.js';
 	import PetsList from './PetsList.svelte';
 
@@ -19,7 +20,12 @@
 	let empty = $state(false);
 	let first = $state<string | undefined>();
 	let status = $state<string | undefined>();
-	const setAdding = (on: boolean) => app.setQuery({ new: on ? '1' : null }, { replace: !on });
+	// A starter opens the form with its kind already chosen.
+	let startWith = $state<Species | undefined>();
+	function setAdding(on: boolean, species?: Species) {
+		startWith = species;
+		app.setQuery({ new: on ? '1' : null }, { replace: !on });
+	}
 </script>
 
 {#snippet add()}
@@ -45,7 +51,7 @@
 
 <ListDetail
 	title={t('title')}
-	subtitle={empty ? undefined : status}
+	subtitle={empty ? (mayAdd ? t('empty') : undefined) : status}
 	actions={empty ? undefined : add}
 	paneActions={paneAdd}
 	selected={Boolean(selectedId)}
@@ -53,7 +59,18 @@
 	{first}
 >
 	{#snippet emptyState()}
-		<EmptyState art="pets" title={t('empty')} hint={mayAdd ? t('empty_hint') : undefined}>
+		<EmptyState
+			art="pets"
+			title={mayAdd ? t('empty_title') : t('empty')}
+			hint={mayAdd ? t('empty_hint') : undefined}
+			startersTitle={t('starters_title')}
+			starters={mayAdd
+				? (['cat', 'dog', 'bird'] as const).map((species) => ({
+						label: t(`species_${species}`),
+						onclick: () => setAdding(true, species),
+					}))
+				: []}
+		>
 			{#if mayAdd}
 				<Button onclick={() => setAdding(true)}><Plus class="size-4" />{t('add_pet')}</Button>
 			{/if}
@@ -62,6 +79,7 @@
 	{#snippet list()}<PetsList
 			{selectedId}
 			{adding}
+			{startWith}
 			onclosepanel={() => setAdding(false)}
 			bind:empty
 			bind:first

@@ -19,7 +19,12 @@
 	let empty = $state(false);
 	let first = $state<string | undefined>();
 	let status = $state<string | undefined>();
-	const setAdding = (on: boolean) => app.setQuery({ new: on ? '1' : null }, { replace: !on });
+	// A starter opens the form with its name already filled in.
+	let startWith = $state<string | undefined>();
+	function setAdding(on: boolean, name?: string) {
+		startWith = name;
+		app.setQuery({ new: on ? '1' : null }, { replace: !on });
+	}
 </script>
 
 {#snippet add()}
@@ -45,7 +50,7 @@
 
 <ListDetail
 	title={t('title')}
-	subtitle={empty ? undefined : status}
+	subtitle={empty ? (mayAdd ? t('empty') : undefined) : status}
 	actions={empty ? undefined : add}
 	paneActions={paneAdd}
 	selected={Boolean(selectedId)}
@@ -53,7 +58,18 @@
 	{first}
 >
 	{#snippet emptyState()}
-		<EmptyState art="vehicles" title={t('empty')} hint={mayAdd ? t('empty_hint') : undefined}>
+		<EmptyState
+			art="vehicles"
+			title={mayAdd ? t('empty_title') : t('empty')}
+			hint={mayAdd ? t('empty_hint') : undefined}
+			startersTitle={t('starters_title')}
+			starters={mayAdd
+				? (['car', 'motorbike', 'bicycle'] as const).map((kind) => ({
+						label: t(`starter_${kind}`),
+						onclick: () => setAdding(true, t(`starter_${kind}`)),
+					}))
+				: []}
+		>
 			{#if mayAdd}
 				<Button onclick={() => setAdding(true)}><Plus class="size-4" />{t('add_vehicle')}</Button>
 			{/if}
@@ -62,6 +78,7 @@
 	{#snippet list()}<VehiclesList
 			{selectedId}
 			{adding}
+			{startWith}
 			onclosepanel={() => setAdding(false)}
 			bind:empty
 			bind:first

@@ -88,7 +88,9 @@
 	/** Under the title: how many recipes there are, and how much of this week is planned. */
 	const status = $derived(
 		all.length === 0
-			? undefined
+			? empty && mayAdd
+				? t('empty_recipes')
+				: undefined
 			: [
 					t('recipes_count', { count: all.length }),
 					planned ? t('plan_summary', { count: planned }) : '',
@@ -99,8 +101,8 @@
 	// From 1024 px the recipes are a pane beside the chosen one, which then holds the title.
 	const paned = $derived(wide.current && !empty && (Boolean(selectedDetail) || all.length > 0));
 
-	function openAdd() {
-		form = emptyRecipe();
+	function openAdd(title = '') {
+		form = { ...emptyRecipe(), title };
 		baseline = JSON.stringify(form);
 		showErrors = false;
 		mode = 'add';
@@ -200,7 +202,7 @@
 
 {#snippet add()}
 	{#if mayAdd}
-		<Button class="max-md:size-11 max-md:p-0" onclick={openAdd}>
+		<Button class="max-md:size-11 max-md:p-0" onclick={() => openAdd()}>
 			<Plus class="size-4" aria-hidden="true" />
 			<span class="max-md:sr-only">{t('add_recipe')}</span>
 		</Button>
@@ -211,7 +213,9 @@
 
 {#snippet paneAdd()}
 	{#if mayAdd}
-		<IconButton variant="outline" label={t('add_recipe')} onclick={openAdd}><Plus /></IconButton>
+		<IconButton variant="outline" label={t('add_recipe')} onclick={() => openAdd()}
+			><Plus /></IconButton
+		>
 	{:else if !mayPlan}
 		<ViewOnly />
 	{/if}
@@ -256,11 +260,18 @@
 				{#if empty}
 					<EmptyState
 						art="kitchen"
-						title={t('empty_recipes')}
+						title={mayAdd ? t('empty_recipes_title') : t('empty_recipes')}
 						hint={mayAdd ? t('empty_recipes_hint') : undefined}
+						startersTitle={t('starters_title')}
+						starters={mayAdd
+							? (['pasta', 'soup', 'breakfast'] as const).map((dish) => ({
+									label: t(`starter_${dish}`),
+									onclick: () => openAdd(t(`starter_${dish}`)),
+								}))
+							: []}
 					>
 						{#if mayAdd}
-							<Button onclick={openAdd}><Plus class="size-4" />{t('add_recipe')}</Button>
+							<Button onclick={() => openAdd()}><Plus class="size-4" />{t('add_recipe')}</Button>
 						{/if}
 					</EmptyState>
 				{:else}

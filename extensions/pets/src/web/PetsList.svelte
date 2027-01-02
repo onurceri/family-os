@@ -3,7 +3,7 @@
 	import { todayIn } from '@famos/time';
 	import { FIELD_REASON, focusFirstInvalid, ItemList, SidePanel, openPath } from '@famos/ui/famos';
 	import { PawPrint } from '@lucide/svelte';
-	import { type Pet, type PresetId, presetsFor } from '../contract/index.js';
+	import { type Pet, type PresetId, presetsFor, type Species } from '../contract/index.js';
 	import { addPet, loadPets, loadUpcoming } from './data.js';
 	import {
 		emptyPet,
@@ -20,6 +20,7 @@
 	let {
 		selectedId = '',
 		adding = false,
+		startWith,
 		onclosepanel,
 		empty = $bindable(false),
 		first = $bindable(),
@@ -28,6 +29,8 @@
 		selectedId?: string;
 		/** The page's add button opens the form (in a side panel, or a sheet on phones). */
 		adding?: boolean;
+		/** The kind the form starts with (a starter on the empty page). */
+		startWith?: Species;
 		onclosepanel: () => void;
 		/** Loaded and nothing there: the page shows its empty state. */
 		empty?: boolean;
@@ -105,7 +108,7 @@
 	// A fresh form each time the panel opens.
 	$effect(() => {
 		if (!adding) return;
-		const fresh = emptyPet();
+		const fresh = { ...emptyPet(), ...(startWith && { species: startWith }) };
 		const freshPick = freshPicks();
 		form = fresh;
 		picks = freshPick;

@@ -45,7 +45,7 @@
 
 <ListDetail
 	title={t('title')}
-	subtitle={empty ? undefined : status}
+	subtitle={empty ? (mayAdd ? t('empty') : undefined) : status}
 	actions={empty ? undefined : add}
 	paneActions={paneAdd}
 	selected={Boolean(selectedId)}
@@ -53,7 +53,11 @@
 	{first}
 >
 	{#snippet emptyState()}
-		<EmptyState art="home" title={t('empty')} hint={mayAdd ? t('empty_hint') : undefined}>
+		<EmptyState
+			art="home"
+			title={mayAdd ? t('empty_title') : t('empty')}
+			hint={mayAdd ? t('empty_hint') : undefined}
+		>
 			{#if mayAdd}
 				<Button onclick={() => setAdding(true)}><Plus class="size-4" />{t('add_home')}</Button>
 			{/if}
