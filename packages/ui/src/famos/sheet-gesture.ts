@@ -19,7 +19,8 @@ export function closesOnRelease(distance: number, speed: number, height: number)
  * Pull to close. A touch that starts on the bar, or in content scrolled to its top, and moves down
  * moves the sheet with the finger; letting go far or fast enough calls `close` (the page may still
  * keep the sheet, for example to ask about unsaved changes), otherwise the sheet goes back. A touch
- * in content that is scrolled down or on a slider, a sideways move, or one going up stays as it was.
+ * in content that is scrolled down, on a slider or on a drag grip, a sideways move, or one going up
+ * stays as it was.
  * While pulling the sheet carries `data-pulling`. Returns the function that stops listening.
  */
 export function pullToClose(sheet: HTMLElement, close: () => void): () => void {
@@ -43,9 +44,9 @@ export function pullToClose(sheet: HTMLElement, close: () => void): () => void {
 			if (el.scrollTop > 0) return true;
 		return false;
 	};
-	// A slider takes the finger itself, even when it slips down a little.
+	// A slider and a drag grip take the finger themselves, even when it moves down.
 	const ownsTouch = (target: EventTarget | null) =>
-		target instanceof Element && target.closest('input[type="range"]') !== null;
+		target instanceof Element && target.closest('input[type="range"], [data-grip]') !== null;
 
 	const settle = () => {
 		pulling = false;
