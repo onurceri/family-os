@@ -210,7 +210,12 @@
 		aria-busy={busy}
 	>
 		<span class="text-ink-soft text-[0.8125rem] font-bold">{kind}</span>
-		<h3 class="min-w-0 flex-1 truncate text-sm font-extrabold">{title}</h3>
+		<!-- Beside the rest while there is room for it to be read, else on a line of its own. -->
+		<h3
+			class="line-clamp-2 min-w-0 flex-[1_1_12rem] text-sm font-extrabold [overflow-wrap:anywhere]"
+		>
+			{title}
+		</h3>
 		<p
 			class="{status === 'applied' ? 'text-now' : 'text-ink-soft'} text-sm font-bold"
 			role="status"
@@ -239,6 +244,7 @@
 	</article>
 {:else}
 	<article class="shadow-lit grid gap-3 rounded-[var(--r-panel)] p-4 {ring}" aria-busy={busy}>
+		<!-- With a checkbox, everything else stands in one column beside it, on one left edge. -->
 		<div class={picking ? 'flex items-start gap-3' : 'contents'}>
 			{#if picking && selectable}
 				<input
@@ -247,7 +253,7 @@
 					onchange={(e) => selectable.onchange(e.currentTarget.checked)}
 					aria-label={selectable.label}
 					disabled={busy}
-					class="accent-primary mt-0.5 size-5 shrink-0"
+					class="accent-primary size-5 shrink-0 {icon ? 'mt-1.5' : 'mt-0'}"
 				/>
 			{/if}
 			<div class={picking ? 'grid min-w-0 flex-1 gap-3' : 'contents'}>
@@ -269,171 +275,171 @@
 				</h3>
 				{#if source}<p class="text-ink-soft -mt-2 text-xs">{source}</p>{/if}
 				{#if askedBy}<p class="text-ink-soft -mt-2 text-xs font-semibold">{askedBy}</p>{/if}
-			</div>
-		</div>
 
-		{#if status === 'applied'}
-			<p class="text-now text-sm font-bold" role="status">✓ {labels.applied}</p>
-			{#if onundo && labels.undo}
-				<button
-					type="button"
-					disabled={busy}
-					class="bg-idle min-h-11 justify-self-start rounded-lg px-4 font-bold disabled:opacity-50"
-					onclick={onundo}
-				>
-					{labels.undo}
-				</button>
-			{/if}
-		{:else if status === 'rejected' || status === 'undone' || status === 'expired'}
-			<p class="text-ink-soft text-sm" role="status">{settled}</p>
-			{#if status === 'undone' && onsuggestagain && labels.suggestAgain}
-				<button
-					type="button"
-					disabled={busy}
-					class="bg-idle min-h-11 justify-self-start rounded-lg px-4 font-bold disabled:opacity-50"
-					onclick={onsuggestagain}
-				>
-					{labels.suggestAgain}
-				</button>
-			{/if}
-		{:else if editing && editor}
-			<!-- The editor sizes its fields from this container, not from the window. -->
-			<div class="@container grid gap-3">{@render editor()}</div>
-			<div class="flex flex-wrap gap-2">
-				<button
-					type="button"
-					class="text-ink-soft min-h-11 rounded-lg px-3 font-bold"
-					onclick={() => (editing = false)}
-				>
-					{labels.cancel}
-				</button>
-				<button
-					type="button"
-					disabled={busy}
-					class="bg-now text-on-color min-h-11 flex-1 rounded-lg px-3 font-bold disabled:opacity-50"
-					onclick={() => {
-						editing = false;
-						onsave?.();
-					}}
-				>
-					{labels.save}
-				</button>
-			</div>
-		{:else}
-			<dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-				{#each fields as field (field.label)}
-					<dt class="text-ink-soft">{field.label}</dt>
-					<dd class="font-semibold">
-						<span
-							class={unsure(field)
-								? 'decoration-attention underline decoration-dashed underline-offset-4'
-								: ''}
-						>
-							{field.value}
-						</span>
-						{#if unsure(field)}<span class="text-attention ml-1 text-xs font-medium"
-								>· {labels.checkThis}</span
-							>{/if}
-					</dd>
-				{/each}
-			</dl>
-			{#if offered}
-				<div class="grid gap-2">
-					<p class="text-attention text-sm font-semibold">{offered.there}</p>
-					{#if buttons.offer === 'outline'}
+				{#if status === 'applied'}
+					<p class="text-now text-sm font-bold" role="status">✓ {labels.applied}</p>
+					{#if onundo && labels.undo}
 						<button
 							type="button"
 							disabled={busy}
-							class="border-line text-ink hover:bg-idle min-h-11 justify-self-start rounded-lg border px-4 text-start font-bold disabled:opacity-50"
-							onclick={offered.onchoose}
+							class="bg-idle min-h-11 justify-self-start rounded-lg px-4 font-bold disabled:opacity-50"
+							onclick={onundo}
 						>
-							{offered.action}
+							{labels.undo}
 						</button>
 					{/if}
-				</div>
-			{:else if canDecide && mayExist && status === 'pending' && labels.mayExist}
-				<p class="text-attention text-sm font-semibold">{labels.mayExist}</p>
-			{:else if canDecide && mayExistSome && status === 'pending' && labels.mayExistSome}
-				<p class="text-attention text-sm font-semibold">{labels.mayExistSome}</p>
-			{/if}
-			{#if status === 'failed' && error}
-				<p class="text-attention text-sm font-semibold" role="alert">{error}</p>
-			{/if}
-			{#if !canDecide}
-				<p class="text-ink-soft text-sm font-semibold">{labels.waiting}</p>
-				{#if onwithdraw && labels.withdraw}
-					<button
-						type="button"
-						disabled={busy}
-						class="bg-idle min-h-11 justify-self-start rounded-lg px-4 font-bold disabled:opacity-50"
-						onclick={onwithdraw}
-					>
-						{labels.withdraw}
-					</button>
-				{/if}
-			{:else if picking}
-				{#if onsave && editor}
-					<div class="flex">
+				{:else if status === 'rejected' || status === 'undone' || status === 'expired'}
+					<p class="text-ink-soft text-sm" role="status">{settled}</p>
+					{#if status === 'undone' && onsuggestagain && labels.suggestAgain}
 						<button
 							type="button"
 							disabled={busy}
-							class="bg-idle min-h-11 rounded-lg px-4 font-bold disabled:opacity-50"
-							onclick={() => (editing = true)}
+							class="bg-idle min-h-11 justify-self-start rounded-lg px-4 font-bold disabled:opacity-50"
+							onclick={onsuggestagain}
 						>
-							{labels.edit}
+							{labels.suggestAgain}
+						</button>
+					{/if}
+				{:else if editing && editor}
+					<!-- The editor sizes its fields from this container, not from the window. -->
+					<div class="@container grid gap-3">{@render editor()}</div>
+					<div class="flex flex-wrap gap-2">
+						<button
+							type="button"
+							class="text-ink-soft min-h-11 rounded-lg px-3 font-bold"
+							onclick={() => (editing = false)}
+						>
+							{labels.cancel}
+						</button>
+						<button
+							type="button"
+							disabled={busy}
+							class="bg-now text-on-color min-h-11 flex-1 rounded-lg px-3 font-bold disabled:opacity-50"
+							onclick={() => {
+								editing = false;
+								onsave?.();
+							}}
+						>
+							{labels.save}
 						</button>
 					</div>
-				{/if}
-			{:else}
-				<div class="flex flex-wrap items-center gap-2">
-					{#if (buttons.approve === 'primary-confirm' || buttons.approve === 'secondary-confirm') && status === 'pending' && labels.approveConfirm}
-						<ConfirmButton
-							label={approveLabel}
-							confirmLabel={labels.approveConfirm}
-							onconfirm={onapprove}
-							disabled={busy}
-							look={approveLook}
-						/>
+				{:else}
+					<dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
+						{#each fields as field (field.label)}
+							<dt class="text-ink-soft">{field.label}</dt>
+							<dd class="font-semibold">
+								<span
+									class={unsure(field)
+										? 'decoration-attention underline decoration-dashed underline-offset-4'
+										: ''}
+								>
+									{field.value}
+								</span>
+								{#if unsure(field)}<span class="text-attention ml-1 text-xs font-medium"
+										>· {labels.checkThis}</span
+									>{/if}
+							</dd>
+						{/each}
+					</dl>
+					{#if offered}
+						<div class="grid gap-2">
+							<p class="text-attention text-sm font-semibold">{offered.there}</p>
+							{#if buttons.offer === 'outline'}
+								<button
+									type="button"
+									disabled={busy}
+									class="border-line text-ink hover:bg-idle min-h-11 justify-self-start rounded-lg border px-4 text-start font-bold disabled:opacity-50"
+									onclick={offered.onchoose}
+								>
+									{offered.action}
+								</button>
+							{/if}
+						</div>
+					{:else if canDecide && mayExist && status === 'pending' && labels.mayExist}
+						<p class="text-attention text-sm font-semibold">{labels.mayExist}</p>
+					{:else if canDecide && mayExistSome && status === 'pending' && labels.mayExistSome}
+						<p class="text-attention text-sm font-semibold">{labels.mayExistSome}</p>
+					{/if}
+					{#if status === 'failed' && error}
+						<p class="text-attention text-sm font-semibold" role="alert">{error}</p>
+					{/if}
+					{#if !canDecide}
+						<p class="text-ink-soft text-sm font-semibold">{labels.waiting}</p>
+						{#if onwithdraw && labels.withdraw}
+							<button
+								type="button"
+								disabled={busy}
+								class="bg-idle min-h-11 justify-self-start rounded-lg px-4 font-bold disabled:opacity-50"
+								onclick={onwithdraw}
+							>
+								{labels.withdraw}
+							</button>
+						{/if}
+					{:else if picking}
+						{#if onsave && editor}
+							<div class="flex">
+								<button
+									type="button"
+									disabled={busy}
+									class="bg-idle min-h-11 rounded-lg px-4 font-bold disabled:opacity-50"
+									onclick={() => (editing = true)}
+								>
+									{labels.edit}
+								</button>
+							</div>
+						{/if}
 					{:else}
-						<button
-							type="button"
-							disabled={busy}
-							class={['rounded-lg font-bold disabled:opacity-50', approveLook]}
-							onclick={onapprove}
-						>
-							{approveLabel}
-						</button>
+						<div class="flex flex-wrap items-center gap-2">
+							{#if (buttons.approve === 'primary-confirm' || buttons.approve === 'secondary-confirm') && status === 'pending' && labels.approveConfirm}
+								<ConfirmButton
+									label={approveLabel}
+									confirmLabel={labels.approveConfirm}
+									onconfirm={onapprove}
+									disabled={busy}
+									look={approveLook}
+								/>
+							{:else}
+								<button
+									type="button"
+									disabled={busy}
+									class={['rounded-lg font-bold disabled:opacity-50', approveLook]}
+									onclick={onapprove}
+								>
+									{approveLabel}
+								</button>
+							{/if}
+							{#if offered && buttons.offer === 'primary'}
+								<button
+									type="button"
+									disabled={busy}
+									class={['rounded-lg text-start font-bold disabled:opacity-50', filledLook]}
+									onclick={offered.onchoose}
+								>
+									{offered.action}
+								</button>
+							{/if}
+							{#if onsave && editor}
+								<button
+									type="button"
+									disabled={busy}
+									class="bg-idle min-h-11 rounded-lg px-4 font-bold disabled:opacity-50"
+									onclick={() => (editing = true)}
+								>
+									{labels.edit}
+								</button>
+							{/if}
+							<span class="ms-auto">
+								<ConfirmButton
+									label={labels.reject}
+									confirmLabel={labels.rejectConfirm}
+									onconfirm={onreject}
+									disabled={busy}
+								/>
+							</span>
+						</div>
 					{/if}
-					{#if offered && buttons.offer === 'primary'}
-						<button
-							type="button"
-							disabled={busy}
-							class={['rounded-lg text-start font-bold disabled:opacity-50', filledLook]}
-							onclick={offered.onchoose}
-						>
-							{offered.action}
-						</button>
-					{/if}
-					{#if onsave && editor}
-						<button
-							type="button"
-							disabled={busy}
-							class="bg-idle min-h-11 rounded-lg px-4 font-bold disabled:opacity-50"
-							onclick={() => (editing = true)}
-						>
-							{labels.edit}
-						</button>
-					{/if}
-					<span class="ms-auto">
-						<ConfirmButton
-							label={labels.reject}
-							confirmLabel={labels.rejectConfirm}
-							onconfirm={onreject}
-							disabled={busy}
-						/>
-					</span>
-				</div>
-			{/if}
-		{/if}
+				{/if}
+			</div>
+		</div>
 	</article>
 {/if}
