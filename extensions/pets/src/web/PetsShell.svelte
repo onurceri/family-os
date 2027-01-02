@@ -18,12 +18,16 @@
 	const adding = $derived(app.query().get('new') === '1');
 	let empty = $state(false);
 	let first = $state<string | undefined>();
+	let status = $state<string | undefined>();
 	const setAdding = (on: boolean) => app.setQuery({ new: on ? '1' : null }, { replace: !on });
 </script>
 
 {#snippet add()}
 	{#if mayAdd}
-		<Button onclick={() => setAdding(true)}><Plus class="size-4" />{t('add_pet')}</Button>
+		<Button class="max-md:size-11 max-md:p-0" onclick={() => setAdding(true)}>
+			<Plus class="size-4" aria-hidden="true" />
+			<span class="max-md:sr-only">{t('add_pet')}</span>
+		</Button>
 	{:else}
 		<ViewOnly />
 	{/if}
@@ -41,6 +45,7 @@
 
 <ListDetail
 	title={t('title')}
+	subtitle={empty ? undefined : status}
 	actions={empty ? undefined : add}
 	paneActions={paneAdd}
 	selected={Boolean(selectedId)}
@@ -60,6 +65,7 @@
 			onclosepanel={() => setAdding(false)}
 			bind:empty
 			bind:first
+			bind:status
 		/>{/snippet}
 	{#snippet detail()}{#if item}{@render item()}{/if}{/snippet}
 </ListDetail>

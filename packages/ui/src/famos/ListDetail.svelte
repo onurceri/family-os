@@ -89,6 +89,7 @@
 								<h2>{title}</h2>
 								{#if paneActions}{@render paneActions()}{/if}
 							</div>
+							{#if subtitle}<p class="pane-sub">{subtitle}</p>{/if}
 						{/if}
 						{#if paneTop}<div class="pane-top">{@render paneTop()}</div>{/if}
 					{:else}
@@ -121,6 +122,13 @@
 			calc(-1 * var(--shell-bottom, 0px));
 		min-height: 100vh;
 		min-height: 100dvh;
+	}
+	.pane-sub {
+		margin-top: -10px;
+		padding: 0 10px 14px;
+		font-size: 0.875rem;
+		color: var(--ink-soft);
+		line-height: 1.4;
 	}
 	.pane {
 		min-width: 0;

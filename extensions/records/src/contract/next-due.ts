@@ -34,3 +34,14 @@ export function nextDue(
 					: 'records:line_days';
 	return { key, title: duty.title, count: days };
 }
+
+/** The soonest upcoming duty of any of `recordIds`, with whose it is; for a page's first line. */
+export function soonestDue(
+	upcoming: readonly { recordId: string; title: string; dueDate: string }[],
+	recordIds: ReadonlySet<string>,
+	today: string,
+): { recordId: string; due: NextDue } | null {
+	const duty = upcoming.find((o) => recordIds.has(o.recordId));
+	const due = duty ? nextDue([duty], duty.recordId, today) : null;
+	return duty && due ? { recordId: duty.recordId, due } : null;
+}

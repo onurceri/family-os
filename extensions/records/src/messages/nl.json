@@ -129,6 +129,8 @@
 	"line_days_one": "{{title}} over {{count}} dag",
 	"line_days_other": "{{title}} over {{count}} dagen",
 	"line_none": "Niets op komst",
+	"status_next": "Hierna {{name}}: {{line}}.",
+	"status_none": "Er staat niets op stapel.",
 	"lit_days_one": "dag te gaan",
 	"lit_days_other": "dagen te gaan",
 	"lit_late_one": "dag te laat",

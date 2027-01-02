@@ -129,6 +129,8 @@
 	"line_days_one": "{{title}} in {{count}} Tag",
 	"line_days_other": "{{title}} in {{count}} Tagen",
 	"line_none": "Nichts steht an",
+	"status_next": "Als Nächstes {{name}}: {{line}}.",
+	"status_none": "Nichts steht an.",
 	"lit_days_one": "Tag übrig",
 	"lit_days_other": "Tage übrig",
 	"lit_late_one": "Tag überfällig",

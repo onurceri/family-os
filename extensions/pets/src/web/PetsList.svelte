@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { nextDue, scheduleOfPick } from '@famos/ext-records/contract';
+	import { nextDue, scheduleOfPick, soonestDue } from '@famos/ext-records/contract';
 	import { todayIn } from '@famos/time';
 	import { FIELD_REASON, focusFirstInvalid, ItemList, SidePanel, openPath } from '@famos/ui/famos';
 	import { PawPrint } from '@lucide/svelte';
@@ -23,6 +23,7 @@
 		onclosepanel,
 		empty = $bindable(false),
 		first = $bindable(),
+		status = $bindable(),
 	}: {
 		selectedId?: string;
 		/** The page's add button opens the form (in a side panel, or a sheet on phones). */
@@ -32,6 +33,8 @@
 		empty?: boolean;
 		/** Where the first one opens (the page opens it on wide windows). */
 		first?: string | undefined;
+		/** The page's first line: what is coming up next. */
+		status?: string | undefined;
 	} = $props();
 	const { app, t } = usePets();
 
@@ -62,6 +65,21 @@
 	$effect(() => {
 		void loadDue();
 		return app.onEvent('records.obligation.', () => void loadDue());
+	});
+
+	$effect(() => {
+		if (!app.can('records.view') || pets.length === 0) {
+			status = undefined;
+			return;
+		}
+		const ids = new Set(pets.map((x) => x.id));
+		const next = soonestDue(upcoming, ids, todayIn(app.timeZone(), Date.now()));
+		status = next
+			? app.t('records:status_next', {
+					name: pets.find((x) => x.id === next.recordId)?.name ?? '',
+					line: app.t(next.due.key, { title: next.due.title, count: next.due.count }),
+				})
+			: app.t('records:status_none');
 	});
 
 	let form = $state<PetFormValue>(emptyPet());

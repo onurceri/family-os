@@ -129,6 +129,8 @@
 	"line_days_one": "{{title}} {{count}} gün sonra",
 	"line_days_other": "{{title}} {{count}} gün sonra",
 	"line_none": "Yaklaşan bir şey yok",
+	"status_next": "Sırada {{name}}: {{line}}.",
+	"status_none": "Yaklaşan bir şey yok.",
 	"lit_days_one": "gün sonra",
 	"lit_days_other": "gün sonra",
 	"lit_late_one": "gün gecikti",

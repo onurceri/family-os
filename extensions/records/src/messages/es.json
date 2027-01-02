@@ -138,6 +138,8 @@
 	"line_days_other": "{{title}} en {{count}} días",
 	"line_days_many": "{{title}} en {{count}} días",
 	"line_none": "Nada a la vista",
+	"status_next": "A continuación, {{name}}: {{line}}.",
+	"status_none": "No hay nada próximo.",
 	"lit_days_one": "día restante",
 	"lit_days_other": "días restantes",
 	"lit_days_many": "días restantes",

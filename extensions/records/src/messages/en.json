@@ -129,6 +129,8 @@
 	"line_days_one": "{{title}} in {{count}} day",
 	"line_days_other": "{{title}} in {{count}} days",
 	"line_none": "Nothing coming up",
+	"status_next": "Next: {{name}}, {{line}}.",
+	"status_none": "Nothing coming up.",
 	"lit_days_one": "day to go",
 	"lit_days_other": "days to go",
 	"lit_late_one": "day overdue",
