@@ -14,6 +14,7 @@
 	import { getLocale, loadLanguages, setLocale, t, tDynamic } from '#lib/i18n.svelte.js';
 	import { connectRealtime, onEvent, onSessionDoubt } from '#lib/realtime.js';
 	import { onExtensionsChanged } from '#lib/server-changes.js';
+	import { keepLastClock, readLastClock } from '#lib/display/last-clock.js';
 	import {
 		goTo,
 		type RotationConfig,
@@ -27,6 +28,7 @@
 	import { TEXT_SCALE, type TextSize } from '#lib/text-size.js';
 	import FamilyToday from './FamilyToday.svelte';
 	import PairScreen from './PairScreen.svelte';
+	import UnreachableClock from './UnreachableClock.svelte';
 
 	/**
 	 * The family display. Nobody signs in here: an unpaired browser asks for
@@ -129,6 +131,7 @@
 				phase = 'paired';
 				unreachable = false;
 				justPaired = false;
+				keepLastClock(res.data);
 				if (first || getLocale() !== res.data.locale) {
 					// The display speaks the family's language (never a member's).
 					await loadLanguages();
@@ -192,10 +195,14 @@
 		void check();
 	});
 
-	// A screen that starts before the server does asks until it answers.
+	// A screen that starts before the server does asks until it answers. No answer yet counts as
+	// unreachable too: on a network that swallows the request it would say "Loading" for minutes.
 	$effect(() => {
 		if (phase !== 'loading') return;
-		const again = setInterval(() => void check(), 5_000);
+		const again = setInterval(() => {
+			unreachable = true;
+			void check();
+		}, 5_000);
 		return () => clearInterval(again);
 	});
 
@@ -450,9 +457,11 @@
 	{/key}
 {/snippet}
 
-{#if phase === 'loading'}
+{#if phase === 'loading' && unreachable}
+	<UnreachableClock last={readLastClock()} />
+{:else if phase === 'loading'}
 	<main class="bg-wall text-ink-soft min-h-viewport grid place-items-center text-2xl">
-		{unreachable ? t('display_unreachable') : t('display_loading')}
+		{t('display_loading')}
 	</main>
 {:else if phase === 'signedIn'}
 	<main class="bg-wall text-ink min-h-viewport grid place-items-center p-8">
