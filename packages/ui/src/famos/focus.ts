@@ -46,3 +46,34 @@ export function trapTab(root: HTMLElement, e: KeyboardEvent): boolean {
 	}
 	return false;
 }
+
+/** What a control is called, to find it again after it was taken out and drawn anew. */
+function controlName(el: Element): string {
+	return `${el.tagName}|${el.getAttribute('aria-label') ?? ''}|${el.textContent?.trim() ?? ''}`;
+}
+
+/**
+ * Notes what has the focus and returns what gives it back: to that element, or, when the page
+ * drew its button anew meanwhile (hidden while a panel was open), to the one of the same name.
+ * `last` is what had it before, for a button that is already gone when this is called.
+ */
+export function rememberFocus(last?: Element | null): () => void {
+	const active = document.activeElement;
+	const opener = active && active !== document.body ? active : last;
+	if (!(opener instanceof HTMLElement)) return () => {};
+	const name = controlName(opener);
+	return () => {
+		if (opener.isConnected) {
+			opener.focus();
+			return;
+		}
+		// After the page has drawn itself again.
+		setTimeout(() => {
+			if (document.activeElement && document.activeElement !== document.body) return;
+			const again = Array.from(document.querySelectorAll<HTMLElement>(opener.tagName)).find(
+				(el) => controlName(el) === name,
+			);
+			again?.focus();
+		});
+	};
+}

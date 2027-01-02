@@ -64,7 +64,7 @@
 	class={look
 		? ['rounded-lg font-bold disabled:opacity-50', look]
 		: [
-				'rounded-[var(--r-ctl)] font-semibold transition-colors outline-none focus-visible:shadow-[0_0_0_2px_var(--wall),0_0_0_4px_var(--info)] disabled:opacity-50 motion-reduce:transition-none',
+				'rounded-[var(--r-ctl)] leading-tight font-semibold transition-colors outline-none focus-visible:shadow-[0_0_0_2px_var(--wall),0_0_0_4px_var(--info)] disabled:opacity-50 motion-reduce:transition-none',
 				size === 'sm' ? 'min-h-11 px-3 text-sm' : 'min-h-[var(--ctl)] px-4 text-[0.9375rem]',
 				armed
 					? 'bg-destructive text-on-color'

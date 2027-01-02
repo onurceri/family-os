@@ -13,6 +13,7 @@
 	import type { Approval } from '../app-context.js';
 	import { Button } from '../components/button/index.js';
 	import Dialog from './Dialog.svelte';
+	import { rememberFocus } from './focus.js';
 	import { openPath } from './open-path.js';
 	import Sheet from './Sheet.svelte';
 	import { sheetHistory } from './sheet-history.js';
@@ -90,8 +91,13 @@
 	} = $props();
 
 	let panel = $state<HTMLElement>();
-	let opener: HTMLElement | null = null;
 	let asking = $state(false);
+	// The button that opens the panel may be taken off the page in the same update that opens it,
+	// so what had the focus last is noted as it happens.
+	let focusedOutside: Element | null = null;
+	function onfocusin(e: FocusEvent) {
+		if (e.target instanceof Element && !panel?.contains(e.target)) focusedOutside = e.target;
+	}
 
 	// Reading the details of a `readFirst` panel, until its button opens the form.
 	let suggesting = $state(false);
@@ -118,7 +124,7 @@
 
 	$effect(() => {
 		if (!open || !wide.current) return;
-		opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+		const restore = rememberFocus(focusedOutside);
 		void tick().then(() => {
 			// The first field if there is one, else the panel itself.
 			const first = panel?.querySelector<HTMLElement>(
@@ -126,10 +132,7 @@
 			);
 			(first ?? panel)?.focus();
 		});
-		return () => {
-			if (opener?.isConnected) opener.focus();
-			opener = null;
-		};
+		return restore;
 	});
 
 	$effect(() => {
@@ -160,7 +163,7 @@
 		closing = true;
 		const go = () => {
 			onclose();
-			if (closeHref) openPath(closeHref, { replace: true });
+			if (closeHref) openPath(closeHref, { replace: true, keepFocus: true });
 		};
 		// The sheet's history entry goes first, so the address change below is not undone by it.
 		if (hist?.active) hist.release(go);
@@ -188,7 +191,7 @@
 	}
 </script>
 
-<svelte:window {onkeydown} />
+<svelte:window {onkeydown} {onfocusin} />
 
 {#snippet suggestButton()}
 	{#if readFirst}
@@ -202,11 +205,19 @@
 	{#if reading && readFirst}{@render readFirst.details()}{:else}{@render children()}{/if}
 {/snippet}
 
+<!-- Takes the room left of the row, so a longer "tap again" wraps in its button, not onto a new row. -->
+{#snippet end()}
+	{#if danger}
+		<span class="flex min-w-24 flex-1 flex-wrap items-center justify-end gap-1">
+			{@render danger()}
+		</span>
+	{/if}
+{/snippet}
+
 {#snippet bottom()}
 	{#if reading}
 		{@render suggestButton()}
-		{#if danger}<span class="ms-auto flex flex-wrap items-center gap-1">{@render danger()}</span
-			>{/if}
+		{@render end()}
 	{:else if footer}
 		{@render footer()}
 	{:else}
@@ -216,8 +227,7 @@
 			>
 			<Button variant="ghost" onclick={requestClose}>{cancelLabel ?? closeLabel}</Button>
 		{/if}
-		{#if danger}<span class="ms-auto flex flex-wrap items-center gap-1">{@render danger()}</span
-			>{/if}
+		{@render end()}
 	{/if}
 {/snippet}
 
@@ -230,11 +240,18 @@
 			aria-label={title}
 			tabindex="-1"
 			data-testid="side-panel"
+			data-side-panel
 			data-surface="card"
 			class="bg-surface text-ink shadow-pop border-line fixed inset-y-0 end-0 z-40 flex w-[22.5rem] flex-col border-s outline-none xl:w-[26.25rem]"
 		>
-			<header class="border-line flex h-14 shrink-0 items-center gap-3 border-b ps-5 pe-3">
-				<h2 class="min-w-0 flex-1 truncate text-[1.0625rem] font-extrabold">{title}</h2>
+			<header
+				class="border-line flex min-h-14 shrink-0 items-center gap-3 border-b py-1.5 ps-5 pe-3"
+			>
+				<h2
+					class="line-clamp-2 min-w-0 flex-1 text-[1.0625rem] leading-tight font-extrabold [overflow-wrap:anywhere]"
+				>
+					{title}
+				</h2>
 				<button
 					type="button"
 					onclick={requestClose}

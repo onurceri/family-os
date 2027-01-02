@@ -294,6 +294,9 @@
 			}
 			void goto(`${url.pathname}${url.search}`, {
 				replace: options?.replace ?? false,
+				// A query only changes what the page shows: focus and scroll stay, so a panel opened by
+				// it returns the focus to its button.
+				reset: false,
 			});
 		},
 	});
