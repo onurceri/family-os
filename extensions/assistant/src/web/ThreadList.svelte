@@ -86,7 +86,7 @@
 	<div class="list">
 		<div class="head">
 			{#if heading}
-				<h2 class="text-ink-soft px-3 text-[0.8125rem] font-bold">{t('threads')}</h2>
+				<h2 class="font-title px-3 text-[1.4375rem] leading-tight font-bold">{t('threads')}</h2>
 			{:else}
 				<span></span>
 			{/if}
@@ -183,6 +183,8 @@
 	}
 	.list {
 		display: grid;
+		/* The rename form must not widen the column past the pane. */
+		grid-template-columns: minmax(0, 1fr);
 		align-content: start;
 		gap: 6px;
 		min-height: 0;
