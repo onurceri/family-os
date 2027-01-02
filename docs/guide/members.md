@@ -17,7 +17,7 @@ Rows say how each person signs in: "Email and password", "PIN on family devices"
 **Edit** changes name, role, **About**, color, photo and sign-in; empty fields keep the current value.
 
 **Good to know**
-- A new PIN or password signs that person out everywhere (an admin changing their own stays signed in).
+- A new PIN or password signs that person out everywhere (an admin changing their own stays signed in; a new PIN still signs their other devices out).
 - An email used by another member is refused (a new person is kept; try another email).
 - The last admin cannot change role or be removed ("There must always be one admin.").
 - Everyone picks their language under **Settings → You → Profile & sign-in** ([Languages](languages.md)).

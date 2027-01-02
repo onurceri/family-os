@@ -164,9 +164,16 @@ export function createSignIn(deps: CoreExtensionDeps) {
 			await deps.enqueueIn(trx, END_CREDENTIALS_JOB, { memberId });
 		});
 
-	/** Signs a member out everywhere and closes their open realtime connections at once. */
-	const endSessionsOf = async (ctx: { events: EventBus }, memberId: string) => {
-		await deps.identity.endSessions(memberId);
+	/**
+	 * Signs a member out everywhere (but for `keepSessionId`) and closes their open realtime
+	 * connections at once; the kept session's own page connects again.
+	 */
+	const endSessionsOf = async (
+		ctx: { events: EventBus },
+		memberId: string,
+		keepSessionId?: string,
+	) => {
+		await deps.identity.endSessions(memberId, keepSessionId);
 		await ctx.events.emit(sessionEnded, { memberId });
 	};
 
@@ -180,7 +187,7 @@ export function createSignIn(deps: CoreExtensionDeps) {
 		body: z.object({ pin: z.string().regex(/^\d{4,6}$/) }),
 		response: z.object({ ok: z.literal(true) }),
 		status: 200,
-		async handle(ctx, { params, body, actor }) {
+		async handle(ctx, { params, body, actor, sessionId }) {
 			const member = await findMember(ctx.db, params.memberId);
 			// A custom role may be kept to passwords. (A PIN sign-in never administers, whatever the role.)
 			if (!deps.access().effective(member.role_id).has(CORE_CAPABILITIES.signInPin.id)) {
@@ -191,7 +198,10 @@ export function createSignIn(deps: CoreExtensionDeps) {
 				pin: body.pin,
 				displayName: member.display_name,
 			});
-			await endSessionsOf(ctx, member.id);
+			// A new PIN signs the member out everywhere; an admin changing their own stays signed in
+			// here, and only here.
+			const keep = selfOf(actor) === member.id ? (sessionId ?? undefined) : undefined;
+			await endSessionsOf(ctx, member.id, keep);
 			await deps.audit.record(actor, 'core.setMemberPin', member.id);
 			return { ok: true as const };
 		},

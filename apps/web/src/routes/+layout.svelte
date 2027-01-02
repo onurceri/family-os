@@ -92,6 +92,14 @@
 		lastRefused = Date.now();
 		void session.refresh();
 	};
+	// The session ended elsewhere (signed out, a new PIN): ask again, which leads to sign-in.
+	let askingWhoAmI = false;
+	netActivity.onUnauthenticated = () => {
+		// One at a time: the question itself is answered 401 when nobody is signed in.
+		if (session.status !== 'ready' || askingWhoAmI) return;
+		askingWhoAmI = true;
+		void session.refresh().finally(() => (askingWhoAmI = false));
+	};
 	// Someone else saved the same thing first: said once, in words, so the page's own "try again"
 	// gives way to it (a second try would be refused the same).
 	netActivity.onStale = () => {

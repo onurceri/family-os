@@ -86,6 +86,8 @@ export interface RouteRequest<P, Q, B> {
 	actor: Actor;
 	/** The trusted device the request comes from, if any. */
 	device: TrustedDevice | null;
+	/** The signed-in session the request comes with, if any. */
+	sessionId?: string | null;
 	/** Files of an upload route (empty otherwise). */
 	files: readonly UploadedFile[];
 }

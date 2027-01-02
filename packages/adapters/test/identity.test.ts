@@ -342,6 +342,21 @@ describe('identity-betterauth', () => {
 		).toBe(200);
 	});
 
+	it('can end every session of a member but one', async () => {
+		await identity.admin.setPin({ memberId: 'member_kid', pin: '1234', displayName: 'Kid' });
+		const signIn = async () =>
+			new Headers({
+				cookie: cookieOf(
+					await post('/sign-in/pin', { memberId: 'member_kid', pin: '1234' }, '10.0.0.6'),
+				),
+			});
+		const [kept, ended] = [await signIn(), await signIn()];
+		const session = await identity.resolveMember(kept);
+		await identity.admin.endSessions('member_kid', session?.sessionId);
+		expect(await identity.resolveMember(kept)).not.toBeNull();
+		expect(await identity.resolveMember(ended)).toBeNull();
+	});
+
 	it('locks an account after five failures, from any address', async () => {
 		await identity.admin.setPin({ memberId: 'member_kid', pin: '1234', displayName: 'Kid' });
 		for (let i = 0; i < 5; i++) {

@@ -26,6 +26,9 @@ class NetActivity {
 	/** Called when a change was refused because someone changed the thing first (412). */
 	onStale: (() => void) | undefined;
 
+	/** Called when a request was answered 401: the session may have ended meanwhile. */
+	onUnauthenticated: (() => void) | undefined;
+
 	/** Wraps `fetch` once. Writes (actions) and other origins are not counted. */
 	install(): void {
 		if (this.#installed || typeof window === 'undefined') return;
@@ -35,6 +38,15 @@ class NetActivity {
 			// A write changes what reads would answer: none may be shared across it.
 			if (this.#writes(input, init)) forgetSharedReads();
 			const request = original(input, init);
+			// Not the sign-in calls: a wrong password is their form's to explain.
+			if (this.#ownApi(input) && !this.#signInCall(input)) {
+				void request.then(
+					(response) => {
+						if (response.status === 401) this.onUnauthenticated?.();
+					},
+					() => {},
+				);
+			}
 			// Refused: the role may have changed since the controls were drawn.
 			if (this.#writes(input, init)) {
 				void request.then(
@@ -79,6 +91,11 @@ class NetActivity {
 
 	#method(input: RequestInfo | URL, init?: RequestInit): string {
 		return (init?.method ?? (input instanceof Request ? input.method : 'GET')).toUpperCase();
+	}
+
+	#signInCall(input: RequestInfo | URL): boolean {
+		const raw = input instanceof Request ? input.url : String(input);
+		return new URL(raw, location.href).pathname.startsWith('/api/auth/');
 	}
 
 	#ownApi(input: RequestInfo | URL): boolean {

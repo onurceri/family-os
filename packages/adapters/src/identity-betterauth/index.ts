@@ -330,9 +330,19 @@ export function createIdentity(options: IdentityOptions): Identity {
 			}
 			return methods;
 		},
-		async endSessions(memberId) {
+		async endSessions(memberId, keepSessionId) {
 			const user = await findUser(memberId);
-			if (user) await (await context()).internalAdapter.deleteUserSessions(user.id);
+			if (!user) return;
+			if (keepSessionId === undefined)
+				await (await context()).internalAdapter.deleteUserSessions(user.id);
+			else
+				await (await context()).adapter.deleteMany({
+					model: 'session',
+					where: [
+						{ field: 'userId', value: user.id },
+						{ field: 'id', operator: 'ne', value: keepSessionId },
+					],
+				});
 		},
 		async endDeviceSessions(deviceId) {
 			await (await context()).adapter.deleteMany({

@@ -79,8 +79,11 @@ export interface IdentityAdmin {
 	signInMethods(): Promise<ReadonlyMap<string, SignInMethods>>;
 	/** Removes all logins and sessions of a member. */
 	revokeAll(memberId: string): Promise<void>;
-	/** Signs a member out everywhere; their logins stay (archived, role or credentials changed). */
-	endSessions(memberId: string): Promise<void>;
+	/**
+	 * Signs a member out everywhere; their logins stay (archived, role or credentials changed).
+	 * `keepSessionId`: all but this one session, for a person changing their own sign-in.
+	 */
+	endSessions(memberId: string, keepSessionId?: string): Promise<void>;
 	/** Ends the PIN sessions opened on a family device (the device was revoked). */
 	endDeviceSessions(deviceId: string): Promise<void>;
 	/** Signs everyone out: every session of every member ends. */

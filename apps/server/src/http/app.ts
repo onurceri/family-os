@@ -119,7 +119,16 @@ const SESSION_ENDING_PATH = '/api/auth/sign-out';
 
 function actorMiddleware(deps: HttpAppDeps): MiddlewareHandler<AppEnv> {
 	return async (c, next) => {
-		c.set('actor', await authenticate(deps, c.req.raw.headers, 'session'));
+		let sessionId: string | null = null;
+		const identity = {
+			resolveMember: async (headers: Headers) => {
+				const session = await deps.identity.resolveMember(headers);
+				sessionId = session?.sessionId ?? null;
+				return session;
+			},
+		};
+		c.set('actor', await authenticate({ ...deps, identity }, c.req.raw.headers, 'session'));
+		c.set('sessionId', sessionId);
 		await next();
 	};
 }
@@ -211,6 +220,7 @@ function mountRoute(
 			body: def.body ? c.req.valid('json') : undefined,
 			actor,
 			device: c.get('device'),
+			sessionId: c.get('sessionId'),
 			files: [],
 		});
 		return c.json(result, status);
@@ -294,6 +304,7 @@ function mountRaw(
 			body,
 			actor,
 			device: c.get('device'),
+			sessionId: c.get('sessionId'),
 			files,
 		});
 		return raw.respond(c, result);

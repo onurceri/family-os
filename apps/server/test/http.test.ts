@@ -132,6 +132,38 @@ async function addChildWithPin(adminCookie: string) {
 }
 
 describe('HTTP API', () => {
+	it('keeps only the session an admin changes their own PIN with; another person is signed out', async () => {
+		const { admin, cookie } = await setupAndSignIn();
+		const other = (
+			await call('POST', '/api/auth/sign-in/email', {
+				email: 'parent@example.com',
+				password: 'correct horse battery',
+			})
+		).cookie;
+		const me = (session: string) => call('GET', '/api/v1/core/me', undefined, session);
+		expect((await me(other)).status).toBe(200);
+
+		const changed = await call(
+			'PUT',
+			`/api/v1/core/members/${admin.id}/pin`,
+			{ pin: '8642' },
+			cookie,
+		);
+		expect(changed.status).toBe(200);
+		expect((await me(cookie)).status).toBe(200);
+		expect((await me(other)).status).toBe(401);
+
+		const { deviceCookie } = await trustDevice(cookie);
+		const kid = await addChildWithPin(cookie);
+		const kidSession = (
+			await call('POST', '/api/auth/sign-in/pin', { memberId: kid.id, pin: '2468' }, deviceCookie)
+		).cookie;
+		expect((await me(kidSession)).status).toBe(200);
+		await call('PUT', `/api/v1/core/members/${kid.id}/pin`, { pin: '1357' }, cookie);
+		expect((await me(kidSession)).status).toBe(401);
+		expect((await me(cookie)).status).toBe(200);
+	});
+
 	it('tells anyone which extensions it runs, with a fingerprint', async () => {
 		const res = await call('GET', '/api/v1/core/extensions/loaded');
 		expect(res.status).toBe(200);
