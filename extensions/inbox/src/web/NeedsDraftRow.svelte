@@ -59,7 +59,13 @@
 			headline,
 			fields.map((f) => f.value),
 			[
-				draftByline(draft, app.me()?.id, app.members(), app.t),
+				draftByline(
+					draft,
+					app.me()?.id,
+					app.members(),
+					app.t,
+					fields.map((f) => f.value),
+				),
 				...(uncertain ? [a('draft_check_this')] : []),
 			].filter((part): part is string => Boolean(part)),
 		),

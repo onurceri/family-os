@@ -31,6 +31,21 @@ describe('memberBehindDraft', () => {
 	});
 });
 
+describe('draftByline beside a line that names the person', () => {
+	const by = { kind: 'member', memberId: 'member_b' };
+	const say = (key: string, params?: Record<string, unknown>) => `${key}${JSON.stringify(params)}`;
+
+	it('does not name the asker a second time', () => {
+		const people = [{ id: 'member_b', displayName: 'Bo' }];
+		expect(
+			draftByline({ proposedBy: by }, 'member_a', people, say, ['Bo', 'done 15:06']),
+		).toBeUndefined();
+		expect(draftByline({ proposedBy: by }, 'member_a', people, say, ['Ada'])).toBe(
+			'app:draft_asked_by{"name":"Bo"}',
+		);
+	});
+});
+
 describe('draftByline', () => {
 	const people = [
 		{ id: 'member_a', displayName: 'Ayla' },

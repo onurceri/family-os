@@ -106,19 +106,21 @@ export function askedBy(
  * or an AI app (a key or a sign-in) names the app ("Home Assistant", or "Leo via Home Assistant"
  * when it acted for a member); one
  * from a member or an assistant behind someone else names that person (`askedBy`). Undefined when
- * it is the signed-in member's own and no app is behind it.
+ * it is the signed-in member's own and no app is behind it. `named` is what an unlabelled line
+ * beside the byline already says: a person named there is not named a second time.
  */
 export function draftByline(
 	draft: { proposedBy?: unknown; app?: { name: string } | null },
 	memberId: string | undefined,
 	members: readonly { id: string; displayName: string }[],
 	t: (key: string, params?: Record<string, unknown>) => string,
+	named: readonly string[] = [],
 ): string | undefined {
 	const app = draft.app?.name;
 	const who = memberBehindDraft(draft.proposedBy);
 	if (!app) {
 		const name = askedBy(draft.proposedBy, memberId, members);
-		return name ? t('app:draft_asked_by', { name }) : undefined;
+		return name && !named.includes(name) ? t('app:draft_asked_by', { name }) : undefined;
 	}
 	if (!who) return t('app:draft_by_app', { app });
 	if (who === memberId) return t('app:draft_via_app', { app });
