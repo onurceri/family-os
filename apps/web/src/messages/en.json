@@ -1238,6 +1238,7 @@
 	"appearance_palette_sample": "{{name}}, on a made-up day",
 	"appearance_sample_done": "Done",
 	"appearance_follow_family": "Use the family style ({{name}})",
+	"appearance_follow_family_theme": "Use the family theme ({{name}})",
 	"appearance_saved": "Theme saved",
 	"appearance_install_title": "Add a theme",
 	"appearance_install_file": "From a file",

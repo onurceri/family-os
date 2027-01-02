@@ -167,7 +167,7 @@
 			{#snippet actions()}
 				{#if appearance.mine}
 					<Button type="button" variant="ghost" size="sm" onclick={() => chooseMine(null)}
-						>{t('appearance_follow_family', { name: familyName })}</Button
+						>{t('appearance_follow_family_theme', { name: familyName })}</Button
 					>
 				{/if}
 			{/snippet}

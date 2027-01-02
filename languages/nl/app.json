@@ -1238,6 +1238,7 @@
 	"appearance_palette_sample": "{{name}}, op een verzonnen dag",
 	"appearance_sample_done": "Klaar",
 	"appearance_follow_family": "De stijl van het gezin gebruiken ({{name}})",
+	"appearance_follow_family_theme": "Het thema van het gezin gebruiken ({{name}})",
 	"appearance_saved": "Thema opgeslagen",
 	"appearance_install_title": "Een thema toevoegen",
 	"appearance_install_file": "Uit een bestand",
