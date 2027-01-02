@@ -58,6 +58,8 @@
 	"done_group": "Hecho",
 	"completed": "Hecho",
 	"completed_next": "Hecho. Siguiente: {{date}}",
+	"already_done_by": "{{name}} ya lo había hecho",
+	"already_done": "Esto ya estaba hecho",
 	"reopened": "De nuevo en la lista",
 	"undo": "Deshacer",
 	"undo_failed": "Ya no se puede deshacer.",

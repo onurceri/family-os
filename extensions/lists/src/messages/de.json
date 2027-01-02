@@ -54,6 +54,8 @@
 	"done_group": "Erledigt",
 	"completed": "Erledigt",
 	"completed_next": "Erledigt. Nächstes Mal: {{date}}",
+	"already_done_by": "{{name}} hat das schon erledigt",
+	"already_done": "Das war schon erledigt",
 	"reopened": "Wieder auf der Liste",
 	"undo": "Rückgängig",
 	"undo_failed": "Das lässt sich nicht mehr rückgängig machen.",

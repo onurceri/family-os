@@ -54,6 +54,8 @@
 	"done_group": "Klaar",
 	"completed": "Klaar",
 	"completed_next": "Klaar. Volgende: {{date}}",
+	"already_done_by": "{{name}} had dit al gedaan",
+	"already_done": "Dit was al gedaan",
 	"reopened": "Weer op de lijst",
 	"undo": "Ongedaan maken",
 	"undo_failed": "Dat kan niet meer ongedaan worden gemaakt.",

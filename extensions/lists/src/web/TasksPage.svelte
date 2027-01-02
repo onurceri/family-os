@@ -20,6 +20,7 @@
 		ViewOnly,
 	} from '@famos/ui/famos';
 	import { TASK_TITLE_MAX, type Task } from '../contract/index.js';
+	import { completionOf } from './completion.js';
 	import {
 		addTask,
 		completeTask,
@@ -152,6 +153,11 @@
 		else app.toast(message);
 	}
 
+	function alreadyDone(by: string | null) {
+		const name = app.members().find((m) => m.id === by)?.displayName;
+		return name ? t('already_done_by', { name }) : t('already_done');
+	}
+
 	async function toggle(task: Task) {
 		const wasDone = task.doneAt !== null;
 		pending[task.id] = !wasDone;
@@ -162,33 +168,34 @@
 					t('reopened'),
 				);
 			} else {
-				const after = await completeTask(app, task, t('label_complete', { title: task.title }));
-				const next = after && after !== 'queued' && after.doneAt === null ? after.dueDate : null;
-				app.toast(
-					after === 'queued'
-						? t('queued_toast')
-						: next
+				const done = completionOf(
+					await completeTask(app, task, t('label_complete', { title: task.title })),
+				);
+				if (done.kind === 'queued') app.toast(t('queued_toast'));
+				else if (done.kind === 'drafted') app.sentForApproval();
+				else if (done.kind === 'already') app.toast(alreadyDone(done.by));
+				else
+					app.toast(
+						done.next
 							? t('completed_next', {
-									date: formatDate(next, app.dateLocale(), {
+									date: formatDate(done.next, app.dateLocale(), {
 										weekday: 'long',
 										day: 'numeric',
 										month: 'long',
 									}),
 								})
 							: t('completed'),
-					after === 'queued'
-						? undefined
-						: {
-								label: t('undo'),
-								run: () =>
-									void reopenTask(
-										app,
-										task.id,
-										t('label_reopen', { title: task.title }),
-										after?.completionId,
-									).then(load, () => app.toast(t('undo_failed'))),
-							},
-				);
+						{
+							label: t('undo'),
+							run: () =>
+								void reopenTask(
+									app,
+									task.id,
+									t('label_reopen', { title: task.title }),
+									done.completionId,
+								).then(load, () => app.toast(t('undo_failed'))),
+						},
+					);
 			}
 			await load();
 		} catch {

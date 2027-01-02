@@ -4,6 +4,7 @@
 	import type { SlotProps } from '@famos/ui/slots';
 	import { useNow } from '@famos/ui/now';
 	import type { Task } from '../contract/index.js';
+	import { completionOf } from './completion.js';
 	import { completeTask, loadTasks, reopenTask, saveTask } from './data.js';
 	import { urgency } from './format.js';
 	import { useLists } from './i18n.js';
@@ -65,9 +66,16 @@
 	async function done(task: Task) {
 		busy[task.id] = true;
 		try {
-			const after = await completeTask(app, task, t('label_complete', { title: task.title }));
-			if (after === 'queued') app.toast(t('queued_toast'));
-			else
+			const done = completionOf(
+				await completeTask(app, task, t('label_complete', { title: task.title })),
+			);
+			if (done.kind === 'queued') app.toast(t('queued_toast'));
+			else if (done.kind === 'drafted') app.sentForApproval();
+			else if (done.kind === 'already') {
+				const name = app.members().find((m) => m.id === done.by)?.displayName;
+				app.toast(name ? t('already_done_by', { name }) : t('already_done'));
+				await load();
+			} else
 				app.toast(t('completed'), {
 					label: t('undo'),
 					run: () =>
@@ -75,8 +83,8 @@
 							app,
 							task.id,
 							t('label_reopen', { title: task.title }),
-							after?.completionId,
-						),
+							done.completionId,
+						).then(load, () => app.toast(t('undo_failed'))),
 				});
 		} catch {
 			app.toast(t('error'));

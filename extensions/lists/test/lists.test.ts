@@ -54,6 +54,20 @@ describe('tasks', () => {
 		expect(reopened).toMatchObject({ doneAt: null, dueDate: '2026-10-09' });
 	});
 
+	it('answers a stale tick with no completion, so there is nothing of another to undo', async () => {
+		const { actor: a } = await k.member('admin', 'Ayşe');
+		const { actor: b, member: mb } = await k.member('admin', 'Bora');
+		const task = await applied<Task>(
+			k.runner.invoke('lists.addTask', { title: 'Çöpü çıkar', dueDate: '2026-10-06' }, a),
+		);
+		const input = { id: task.id, dueDate: '2026-10-06' };
+		await applied(k.runner.invoke('lists.completeTask', input, b));
+		const stale = await applied<Task & { completionId: string | null }>(
+			k.runner.invoke('lists.completeTask', input, a),
+		);
+		expect(stale).toMatchObject({ completionId: null, doneBy: mb.id });
+	});
+
 	it('takes back the completion that was undone, not whoever completed last', async () => {
 		const { actor: a } = await k.member('admin', 'Ayşe');
 		const { actor: b } = await k.member('admin', 'Bora');

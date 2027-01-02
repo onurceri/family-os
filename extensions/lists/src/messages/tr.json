@@ -54,6 +54,8 @@
 	"done_group": "Tamamlanan",
 	"completed": "Tamamlandı",
 	"completed_next": "Tamamlandı. Sıradaki: {{date}}",
+	"already_done_by": "{{name}} bunu zaten tamamlamış",
+	"already_done": "Bu zaten tamamlanmış",
 	"reopened": "Listeye geri döndü",
 	"undo": "Geri al",
 	"undo_failed": "Bu artık geri alınamıyor.",

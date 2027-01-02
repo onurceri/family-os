@@ -54,6 +54,8 @@
 	"done_group": "Done",
 	"completed": "Done",
 	"completed_next": "Done. Next: {{date}}",
+	"already_done_by": "{{name}} had already done this",
+	"already_done": "This was already done",
 	"reopened": "Back on the list",
 	"undo": "Undo",
 	"undo_failed": "That cannot be undone any more.",
