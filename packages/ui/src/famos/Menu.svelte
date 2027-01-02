@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { tick, type Snippet } from 'svelte';
 	import ActionSheet from './ActionSheet.svelte';
-	import { menuSide } from './menu-place.js';
+	import { menuDrop, menuSide } from './menu-place.js';
 	import type { MenuItem } from './menu-items.js';
 	import { wide } from './wide.svelte.js';
 
@@ -50,6 +50,10 @@
 	/** Set on open when the popover lined up with `align` would leave the window. */
 	let flipped = $state(false);
 	const side = $derived(flipped ? (align === 'start' ? 'end' : 'start') : align);
+	/** Set on open when there is no room under the button. */
+	let up = $state(false);
+	/** Set only when the menu is taller than the room on either side: it scrolls then. */
+	let maxHeight = $state<number>();
 	const id = $props.id();
 	let wrap = $state<HTMLElement>();
 	let list = $state<HTMLElement>();
@@ -72,12 +76,16 @@
 	$effect(() => {
 		if (!open || !popover) return;
 		flipped = false;
+		up = false;
+		maxHeight = undefined;
 		opener =
 			document.activeElement instanceof HTMLElement
 				? document.activeElement
 				: (wrap?.querySelector<HTMLElement>('[aria-haspopup]') ?? null);
-		void tick().then(() => {
+		void tick().then(async () => {
 			place();
+			// Focus only once it is in place: focusing an item below the window would scroll the page.
+			await tick();
 			(buttons()[0] ?? list)?.focus();
 		});
 	});
@@ -93,6 +101,14 @@
 				preferred: align,
 				dir: getComputedStyle(wrap).direction === 'rtl' ? 'rtl' : 'ltr',
 			}) !== align;
+		const height = list.offsetHeight;
+		const drop = menuDrop({
+			anchor,
+			height,
+			viewport: document.documentElement.clientHeight,
+		});
+		up = drop.up;
+		maxHeight = height > drop.room ? drop.room : undefined;
 	}
 
 	function move(to: number) {
@@ -149,6 +165,8 @@
 			aria-label={label}
 			tabindex="-1"
 			class="menu {side}"
+			class:up
+			style:max-height={maxHeight === undefined ? undefined : `${maxHeight}px`}
 		>
 			{#each items as item, i (item.id)}
 				{#if item.danger && i > 0 && !items[i - 1]?.danger}
@@ -192,6 +210,12 @@
 		outline: none;
 		transform-origin: top;
 		animation: pop 120ms ease-out;
+		overflow-y: auto;
+	}
+	.up {
+		top: auto;
+		bottom: calc(100% + 6px);
+		transform-origin: bottom;
 	}
 	.end {
 		inset-inline-end: 0;

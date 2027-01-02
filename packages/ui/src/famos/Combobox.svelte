@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import { cn } from '../utils.js';
+	import { menuDrop } from './menu-place.js';
 
 	/**
 	 * A text field with a searchable list of suggestions under it (WAI-ARIA combobox pattern),
@@ -60,6 +61,8 @@
 		[chosen ? nameId : undefined, describedBy].filter(Boolean).join(' ') || undefined,
 	);
 	let list: HTMLUListElement | undefined = $state();
+	/** Where the open list goes: under the field, or above it, and how tall it may be there. */
+	let drop = $state({ up: false, room: 320 });
 	const listId = $derived(`${id}-list`);
 
 	// `toLowerCase`, not `toLocaleLowerCase`: matching must not depend on the browser's language
@@ -86,6 +89,19 @@
 			.sort((a, b) => a.r - b.r || a.i - b.i)
 			.slice(0, max)
 			.map((m) => m.o);
+	});
+
+	// Placed on every open and as typing changes how many rows there are.
+	$effect(() => {
+		void shown.length;
+		if (!open || !input || !list) return;
+		drop = menuDrop({
+			anchor: input.getBoundingClientRect(),
+			// All its rows, whatever height it was given last, up to the most it ever takes.
+			height: Math.min(list.scrollHeight, 320),
+			// An on-screen keyboard covers the window's lower part.
+			viewport: window.visualViewport?.height ?? document.documentElement.clientHeight,
+		});
 	});
 
 	function show() {
@@ -208,7 +224,10 @@
 			bind:this={list}
 			id={listId}
 			role="listbox"
-			class="bg-surface shadow-pop ring-line absolute inset-x-0 top-full z-40 mt-1.5 grid max-h-80 gap-0.5 overflow-y-auto rounded-[var(--r-card)] p-1.5 ring-1"
+			class="bg-surface shadow-pop ring-line absolute inset-x-0 z-40 grid gap-0.5 overflow-y-auto rounded-[var(--r-card)] p-1.5 ring-1 {drop.up
+				? 'bottom-full mb-1.5'
+				: 'top-full mt-1.5'}"
+			style:max-height="{Math.min(drop.room, 320)}px"
 		>
 			{#each shown as option, i (option.value)}
 				<li

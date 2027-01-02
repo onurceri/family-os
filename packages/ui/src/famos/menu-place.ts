@@ -38,3 +38,37 @@ export function menuSide(input: MenuPlaceInput): 'start' | 'end' {
 	if (mine === 0) return input.preferred;
 	return overflow(other, input) < mine ? other : input.preferred;
 }
+
+export interface MenuDropInput {
+	/** The top and bottom edge of the menu's button, in viewport px. */
+	anchor: { top: number; bottom: number };
+	/** The menu's height in px. */
+	height: number;
+	/** The window's height in px. */
+	viewport: number;
+}
+
+/** The space between a button and what it opens, in px. */
+const GAP = 6;
+
+/**
+ * Whether a popover opens under its button or above it: under it while it fits, else on the side
+ * with more room. `room` is what that side holds; a taller popover scrolls inside it.
+ */
+export function menuDrop({ anchor, height, viewport }: MenuDropInput): {
+	up: boolean;
+	room: number;
+} {
+	const below = viewport - anchor.bottom - GAP - MENU_EDGE;
+	const above = anchor.top - GAP - MENU_EDGE;
+	const up = below < height && above > below;
+	return { up, room: Math.max(0, Math.floor(up ? above : below)) };
+}
+
+/** How far (px) a box from `left` to `right` must move sideways to lie inside the window. */
+export function menuNudge(box: { left: number; right: number }, viewport: number): number {
+	const over = box.right - (viewport - MENU_EDGE);
+	const moved = over > 0 ? -over : 0;
+	// A box wider than the window starts at its left edge, where reading starts.
+	return box.left + moved < MENU_EDGE ? MENU_EDGE - box.left : moved;
+}
