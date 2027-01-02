@@ -13,11 +13,13 @@ import {
 	hasTimed,
 	hoursOf,
 	type LaneMember,
+	laneRowLimit,
 	layoutColumn,
 	layoutLane,
 	linearScale,
 	MAX_COLUMNS,
 	MAX_LANES,
+	MAX_ROWS,
 	MIN_BLOCK_HEIGHT,
 	MIN_BLOCK_PX,
 	nowFraction,
@@ -352,5 +354,18 @@ describe('a day with something timed', () => {
 		expect(hasTimed([])).toBe(false);
 		expect(hasTimed([lane(), lane()])).toBe(false);
 		expect(hasTimed([lane('allday'), lane('allday')])).toBe(false);
+	});
+});
+
+describe('laneRowLimit', () => {
+	it('never makes blocks share a row in the one lane of a display with names off', () => {
+		const spans = [0, 1, 2, 3].map((i) => ({ id: `s${i}`, start: 17 * 60 + i * 10, end: 19 * 60 }));
+		const blocks = layoutLane(spans, AXIS, 900, MIN_BLOCK_PX, laneRowLimit(false, 3));
+		expect(new Set(blocks.map((b) => b.row)).size).toBe(spans.length);
+	});
+
+	it('still gives up rows on a tight display where each person has a lane', () => {
+		expect(laneRowLimit(true, 0)).toBe(MAX_ROWS);
+		expect(laneRowLimit(true, 2)).toBe(1);
 	});
 });

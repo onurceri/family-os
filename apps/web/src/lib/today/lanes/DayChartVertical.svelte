@@ -43,6 +43,17 @@
 
 	/** Five columns or more: the names alone, under the colour, so each column keeps its width. */
 	const avatars = $derived(lanes.length <= 4);
+	/** Names wider than their column: the person's picture or initial stands for them. */
+	let cut = $state<Record<string, boolean>>({});
+	/** Watches a head: the name at full length (`.full`) against the column's width. */
+	const measureName = (key: string) => (head: HTMLElement) => {
+		const full = head.querySelector<HTMLElement>('.full');
+		if (!full) return;
+		const observer = new ResizeObserver(() => (cut[key] = full.offsetWidth > head.clientWidth));
+		observer.observe(head);
+		observer.observe(full);
+		return () => observer.disconnect();
+	};
 	/** Six columns: the titles narrower still, so a word keeps to one line. */
 	const narrow = $derived(lanes.length >= 6);
 	const hourFormat = $derived(
@@ -180,10 +191,15 @@
 >
 	<div><span class="tt probe" bind:this={probe} aria-hidden="true"></span></div>
 	{#each lanes as lane (lane.key)}
-		<div class="mh" class:bare={!avatars} style={colorVars('m', lane.color || 'var(--ink-soft)')}>
+		<div
+			class="mh"
+			class:bare={!avatars}
+			style={colorVars('m', lane.color || 'var(--ink-soft)')}
+			{@attach measureName(lane.key)}
+		>
 			{#if lane.kind === 'others'}
 				<span class="disc" aria-hidden="true">+{lane.people}</span>
-			{:else if avatars}
+			{:else if avatars || cut[lane.key]}
 				<Avatar
 					name={lane.name}
 					color={lane.color || 'var(--ink-soft)'}
@@ -191,7 +207,8 @@
 					size={24}
 				/>
 			{/if}
-			<b title={lane.name}>{lane.short ?? lane.name}</b>
+			<b title={lane.name} class:sr-only={cut[lane.key]}>{lane.short ?? lane.name}</b>
+			<b class="full" data-name={lane.short ?? lane.name} aria-hidden="true"></b>
 			{#if lane.note}<small class="note" title={lane.note}>{lane.note}</small>{/if}
 		</div>
 	{/each}
@@ -281,6 +298,7 @@
 		min-width: 0;
 	}
 	.mh {
+		position: relative;
 		display: grid;
 		justify-items: center;
 		gap: 4px;
@@ -311,6 +329,20 @@
 		text-overflow: ellipsis;
 		text-transform: uppercase;
 		white-space: nowrap;
+	}
+	/* The name at its full length, only to be measured. */
+	.mh .full {
+		position: absolute;
+		visibility: hidden;
+		width: max-content;
+		max-width: none;
+		pointer-events: none;
+	}
+	.mh .full::before {
+		content: attr(data-name);
+	}
+	.mh.bare b {
+		letter-spacing: 0;
 	}
 	.disc {
 		display: inline-flex;

@@ -553,6 +553,7 @@
 		grid-template-columns: minmax(0, 1fr);
 		gap: 22px;
 		max-width: 88rem;
+		margin-inline: auto;
 	}
 	@media (max-width: 1023.98px) {
 		.wall {

@@ -13,6 +13,7 @@
 		type FitPlan,
 		largestZoom,
 		leftOut,
+		tallLaneRow,
 		widgetRows,
 	} from '#lib/today/fit-plan.js';
 	import { TodayData } from '#lib/today/today-data.svelte.js';
@@ -177,6 +178,25 @@
 		);
 	}
 
+	/**
+	 * Gives an upright screen's spare height to the chart's lanes; taken back where it would not
+	 * fit after all. Only a style with lanes has any.
+	 */
+	function fillHeight(el: HTMLElement) {
+		const parent = el.parentElement;
+		if (!parent || window.innerHeight <= window.innerWidth) return;
+		const rows = [...el.querySelectorAll<HTMLElement>('[data-testid="lane"]')].reduce(
+			(sum, lane) => sum + Number(getComputedStyle(lane).getPropertyValue('--rows') || 1),
+			0,
+		);
+		const below = parseFloat(getComputedStyle(parent).paddingBottom);
+		const free = parent.getBoundingClientRect().bottom - below - el.getBoundingClientRect().bottom;
+		const row = tallLaneRow(free / zoom, rows);
+		if (row === null) return;
+		el.style.setProperty('--lane-row', `${row}px`);
+		if (!fits(el)) el.style.removeProperty('--lane-row');
+	}
+
 	/** Tries the plans in order, keeps the first that fits and takes back what still fits. */
 	function fitScreen() {
 		const el = root;
@@ -184,6 +204,8 @@
 		const tiles = [...(band?.querySelectorAll<HTMLElement>(':scope > .widget') ?? [])];
 		// The widgets that show anything (one with nothing to say is an empty box).
 		const present = tiles.flatMap((widget, i) => (widget.childElementCount > 0 ? [i] : []));
+		// Measured at the rows' own height.
+		el.style.removeProperty('--lane-row');
 		const start = baseZoom(window.innerWidth);
 		apply({ tight: 0, rows: 0, drop: [], hide: [], zoom: start, shift: false });
 		const groups = presentGroups(el);
@@ -205,6 +227,7 @@
 			if (scale > 1 && !measure(pick)) pick = at(largestZoom(sized, normal, (z) => measure(at(z))));
 		}
 		apply(pick);
+		fillHeight(el);
 		chosen = describeFit(pick);
 		onfit?.(
 			leftOut(

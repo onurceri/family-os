@@ -7,6 +7,7 @@ import {
 	fitPlans,
 	largestZoom,
 	leftOut,
+	tallLaneRow,
 	widgetRows,
 } from './fit-plan.js';
 
@@ -267,5 +268,15 @@ describe('the sim family’s wall on Broadsheet', () => {
 		expect(pick.drop).toContain('photo');
 		for (const i of pick.hide)
 			expect(fits({ ...pick, hide: pick.hide.filter((h) => h !== i) })).toBe(false);
+	});
+});
+
+describe('tallLaneRow', () => {
+	it('shares a tall screen’s spare height among the lanes’ rows, up to a limit', () => {
+		expect(tallLaneRow(300, 6)).toBe(90);
+		expect(tallLaneRow(900, 3)).toBe(104);
+		expect(tallLaneRow(0, 3)).toBeNull();
+		expect(tallLaneRow(-40, 3)).toBeNull();
+		expect(tallLaneRow(300, 0)).toBeNull();
 	});
 });

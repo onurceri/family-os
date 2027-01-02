@@ -224,7 +224,7 @@
 						style={colorVars('m', c.color || 'var(--ink-soft)')}
 						style:left="{b.left}px"
 						style:width="{b.width}px"
-						style:top="{8 + b.row * 40}px"
+						style:top="calc(8px + {b.row} * var(--lane-row, 40px))"
 						aria-label={blockName(c)}
 						data-testid="chart-block"
 						data-start={c.kind === 'allday' ? undefined : fractionOf(c.span.start, axis).toFixed(4)}
@@ -335,8 +335,8 @@
 	}
 	.lane {
 		position: relative;
-		/* A row is 40 px: one row 52 px, two 92 px. */
-		height: calc(12px + var(--rows, 1) * 40px);
+		/* A row is 40 px: one row 52 px, two 92 px. A tall display gives its rows more. */
+		height: calc(12px + var(--rows, 1) * var(--lane-row, 40px));
 		border-top: 1px solid var(--line);
 		background-image: linear-gradient(to right, var(--line) 1px, transparent 1px);
 		background-size: calc(100% / var(--hours)) 100%;
@@ -355,7 +355,7 @@
 		display: flex;
 		align-items: center;
 		gap: 6px;
-		height: 36px;
+		height: calc(var(--lane-row, 40px) - 4px);
 		padding: 0 8px 0 7px;
 		overflow: hidden;
 		border-inline-start: 3px solid var(--m);

@@ -139,7 +139,14 @@ export function layoutLane(
 	}));
 }
 
-/** How many rows a lane needs (1 or 2). */
+/**
+ * Rows a display's lane may grow to, by how tight the screen is. With names off one lane holds
+ * everyone's day, so it takes as many rows as its overlaps need: blocks never lie on each other.
+ */
+export const laneRowLimit = (showNames: boolean, tight: number): number =>
+	showNames ? (tight >= 2 ? 1 : MAX_ROWS) : Number.POSITIVE_INFINITY;
+
+/** How many rows a lane needs. */
 export const rowsOf = (blocks: readonly Block[]): number =>
 	blocks.reduce((rows, b) => Math.max(rows, b.row + 1), 1);
 

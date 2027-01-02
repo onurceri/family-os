@@ -185,3 +185,17 @@ export function leftOut(
 		),
 	];
 }
+
+/** A lane's row on Today's chart (px), and the most it grows to on a tall display. */
+export const LANE_ROW = 40;
+const LANE_ROW_MAX = 104;
+
+/**
+ * An upright screen has more height than the day needs: the chart's lanes share what is left
+ * (`free`, in the chart's own px) among their rows. The row height to set, or null to keep it.
+ */
+export function tallLaneRow(free: number, rows: number): number | null {
+	if (rows <= 0) return null;
+	const row = Math.min(LANE_ROW_MAX, LANE_ROW + Math.floor(free / rows));
+	return row > LANE_ROW ? row : null;
+}

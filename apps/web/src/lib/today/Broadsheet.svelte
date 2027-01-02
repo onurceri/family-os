@@ -1004,7 +1004,11 @@
 	}
 	.mcols {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
+		/* Six people keep one row where there is room: a sixth of it, between 5 and 6.5 rem. */
+		grid-template-columns: repeat(
+			auto-fit,
+			minmax(max(5rem, min(6.5rem, calc((100% - 5 * 14px) / 6))), 1fr)
+		);
 		gap: 18px 14px;
 	}
 	.mstack {

@@ -22,6 +22,7 @@
 		axisFor,
 		chartItems,
 		type LaneItem,
+		laneRowLimit,
 		type LaneView,
 		MAX_LANES,
 		minutesInDay,
@@ -123,12 +124,8 @@
 
 	/* ───────────── the chart ───────────── */
 
-	/** With names off (a display) one lane holds everyone's day, so it may grow to more rows. */
-	const NAMELESS_ROWS = 3;
 	/** Rows a lane may grow to on a display, tighter as the screen asks. */
-	const laneRows = $derived(
-		data.showNames ? byTightness(fit, [2, 2, 1, 1]) : byTightness(fit, [NAMELESS_ROWS, 2, 2, 1]),
-	);
+	const laneRows = $derived(laneRowLimit(data.showNames, fit?.tight ?? 0));
 
 	/** The chart's day: today, or tomorrow in the evening. */
 	const chartDay = $derived(data.evening ? data.tomorrow : data.today);
