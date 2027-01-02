@@ -1,6 +1,9 @@
 import { beginWork, forgetSharedReads, pendingWork } from '@famos/ui/famos';
+import { SvelteSet } from 'svelte/reactivity';
 
-import { reasonOfBody } from './refusal.js';
+import { noteRead } from './failed-reads.js';
+
+import { reasonOfBody, saidByForm } from './refusal.js';
 
 /**
  * Whether a page is still opening. The page gate (`PageGate.svelte`) keeps a page invisible until
@@ -15,6 +18,8 @@ class NetActivity {
 	get pending(): number {
 		return pendingWork.current;
 	}
+	/** Reads that got no usable answer and have not succeeded since (reactive). */
+	readonly failed = new SvelteSet<string>();
 	#installed = false;
 	/** Called when a change was refused (403), so the app can read what the person may do again. */
 	onForbidden: ((reason: string | undefined) => void) | undefined;
@@ -41,14 +46,24 @@ class NetActivity {
 							.clone()
 							.json()
 							.catch(() => null);
-						this.onForbidden?.(reasonOfBody(body));
+						if (!saidByForm(body)) this.onForbidden?.(reasonOfBody(body));
 					},
 					() => {},
 				);
 			}
 			if (this.#counts(input, init)) {
 				const done = beginWork();
-				request.then((response) => untilRead(response, done), done);
+				const url = String(input instanceof Request ? input.url : input);
+				request.then(
+					(response) => {
+						noteRead(this.failed, url, response.status);
+						untilRead(response, done);
+					},
+					(error: unknown) => {
+						noteRead(this.failed, url, error);
+						done();
+					},
+				);
 			}
 			return request;
 		};

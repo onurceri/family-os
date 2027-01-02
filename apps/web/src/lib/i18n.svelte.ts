@@ -196,6 +196,17 @@ export async function setLocale(
 	}
 }
 
+/** The languages fetched on this device before: what can be shown without the server. */
+function cachedCodes(): string[] {
+	try {
+		return Object.keys(localStorage)
+			.filter((key) => key.startsWith(PACK_CACHE))
+			.map((key) => key.slice(PACK_CACHE.length));
+	} catch {
+		return [];
+	}
+}
+
 /**
  * The language of a person who has not signed in (or is just starting): what they chose on this
  * device, else the best match for their browser among the available packs, else English.
@@ -204,11 +215,11 @@ export async function bootLanguage(stillWanted: () => boolean = () => true): Pro
 	const list = await loadLanguages();
 	// Someone signed in meanwhile: their own language wins.
 	if (!stillWanted()) return;
-	const codes = list.map((l) => l.code);
+	// Offline (no list), a language fetched before still works from its cached copy.
+	const codes = [...list.map((l) => l.code), ...(listLoaded ? [] : cachedCodes())];
 	const saved = stored();
 	const code =
-		// Offline (no list), a language fetched before still works from its cached copy.
-		saved && (codes.includes(saved) || (!listLoaded && readCache(saved)))
+		saved && codes.includes(saved)
 			? saved
 			: negotiateLocale(typeof navigator === 'undefined' ? [] : navigator.languages, codes);
 	await setLocale(code);

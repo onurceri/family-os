@@ -37,6 +37,8 @@ import type { Step } from '#lib/FirstSteps.svelte';
 import { family } from '#lib/family.svelte.js';
 import { familyDateLocale } from '#lib/format.svelte.js';
 import { t, tDynamic } from '#lib/i18n.svelte.js';
+import { netActivity } from '#lib/net-activity.svelte.js';
+import { onReconnect } from '#lib/realtime.js';
 import { session } from '#lib/session.svelte.js';
 import {
 	aheadWindow,
@@ -195,7 +197,16 @@ export class TodayData {
 			}),
 			...(meals && { meals: tDynamic(meals.titleKey ?? meals.labelKey) }),
 		};
-		return todayWords(t, extra);
+		const words = todayWords(t, extra);
+		// With part of the day unread, an empty place says nothing rather than "nothing planned".
+		if (!this.dayFailed) return words;
+		return {
+			...words,
+			status: { ...words.status, nothing: '' },
+			day: { ...words.day, nothing: '', nothingMore: '' },
+			nothingFor: () => '',
+			nothingOwn: () => '',
+		};
 	});
 	/** The family; `shortName` is what a column, lane or ring shows (the first name). */
 	readonly members = $derived.by<readonly (FamilyMember & { shortName: string })[]>(() =>
@@ -356,6 +367,12 @@ export class TodayData {
 					this.#allowed(c),
 				),
 	);
+	/** A source of the day gave no answer and there is none from before: the day is not known. */
+	dayFailed = $state(false);
+	/** Something on this page could not be read: nothing may be called empty or quiet. */
+	readonly loadFailed = $derived.by(
+		() => this.#sample === null && (this.dayFailed || netActivity.failed.size > 0),
+	);
 	todayItems = $state<TimelineItem[]>([]);
 	tomorrowItems = $state<TimelineItem[]>([]);
 	aheadLists = $state<(readonly DayItem[])[]>([]);
@@ -365,6 +382,7 @@ export class TodayData {
 	readonly evening = $derived(
 		this.showsDay &&
 			this.timelineLoaded &&
+			!this.dayFailed &&
 			isEvening(this.now, this.todayItems, this.today, this.timeZone),
 	);
 	/** The day the page is about: today, or tomorrow in the evening. */
@@ -435,6 +453,11 @@ export class TodayData {
 			this.photoLoaded = this.notesLoaded = this.setupLoaded = this.settled = true;
 			return;
 		}
+		// Only what fails from here on is this page's.
+		netActivity.failed.clear();
+
+		// Back online: what failed meanwhile is read again, and counts afresh.
+		$effect(() => onReconnect(() => this.retry()));
 
 		$effect(() => {
 			const timer = setInterval(() => (this.now = Date.now()), 15_000);
@@ -590,20 +613,31 @@ export class TodayData {
 	readonly #aheadKept = new Map<string, readonly DayItem[]>();
 
 	async #loadDay(day: string, sources: readonly TimelineContribution[]) {
+		let failed = false;
 		const lists = await Promise.all(
-			sources.map((c) =>
-				loadKeeping(this.#dayKept, `${c.id}|${day}`, () => c.load(day, this.app), []),
-			),
+			sources.map((c) => {
+				const key = `${c.id}|${day}`;
+				return loadKeeping(
+					this.#dayKept,
+					key,
+					() => c.load(day, this.app),
+					[],
+					() => {
+						failed = true;
+					},
+				);
+			}),
 		);
-		return mergeTimeline(lists);
+		return { items: mergeTimeline(lists), failed };
 	}
 
 	async #loadTimeline(day: string, next: string, sources: readonly TimelineContribution[]) {
 		const load = this.#timelineLoads.begin();
 		const [a, b] = await Promise.all([this.#loadDay(day, sources), this.#loadDay(next, sources)]);
 		if (!this.#timelineLoads.isCurrent(load)) return;
-		this.todayItems = this.#forFamily(a);
-		this.tomorrowItems = this.#forFamily(b);
+		this.todayItems = this.#forFamily(a.items);
+		this.tomorrowItems = this.#forFamily(b.items);
+		this.dayFailed = a.failed || b.failed;
 		this.timelineLoaded = true;
 	}
 
@@ -637,6 +671,12 @@ export class TodayData {
 		return items.map(
 			({ subtitle: _named, ...item }) => ({ ...item, href: '', members: [] }) as unknown as T,
 		);
+	}
+
+	/** A display's "try again": what failed is forgotten, and everything is read afresh. */
+	retry() {
+		netActivity.failed.clear();
+		this.reload();
 	}
 
 	/**
@@ -906,7 +946,7 @@ export class TodayData {
 	readonly sentence = $derived.by(() => {
 		// It says what the day holds and whether the family is new: until both are known it says
 		// nothing, rather than "Nothing is planned yet" that turns into another sentence.
-		if (!this.timelineLoaded || !this.setupLoaded) return [];
+		if (!this.timelineLoaded || !this.setupLoaded || this.loadFailed) return [];
 		const last = lastTonight(this.todayItems, this.now, this.timeZone);
 		const firstTomorrow = this.tomorrowItems.find(
 			(i) => i.start !== undefined && !i.nominal && !i.slot,
@@ -945,7 +985,7 @@ export class TodayData {
 
 	/** The quiet line; a display has none (it names what a person would add). */
 	readonly quiet = $derived.by(() => {
-		if (!this.settled || this.familyMode) return '';
+		if (!this.settled || this.familyMode || this.loadFailed) return '';
 		const phrases = quietPhrases(this.allCards, this.reports, {
 			planEmpty: this.shows('day') && this.dayItems.length === 0,
 			planKey: 'app:home_quiet_plan',
@@ -993,6 +1033,7 @@ export class TodayData {
 	/** "Me" with nothing more of mine while the family has something: the toggle stays reachable. */
 	readonly nothingForMe = $derived(
 		!this.evening &&
+			!this.dayFailed &&
 			this.mode === 'me' &&
 			!this.hero &&
 			nextUp(this.todayItems, this.now, 'family', null) !== null,
@@ -1006,6 +1047,7 @@ export class TodayData {
 	readonly quietDay = $derived(
 		this.settled &&
 			this.showsDay &&
+			!this.loadFailed &&
 			!this.showSteps &&
 			!this.evening &&
 			!this.hero &&
@@ -1059,11 +1101,13 @@ export class TodayData {
 			displayName: m.displayName,
 			color: m.color,
 			photoUrl: m.photoUrl ?? null,
-			status: statusText(
-				statusOf(m.id, this.todayItems, this.chores, this.now),
-				this.format,
-				this.words.status,
-			),
+			status: this.loadFailed
+				? ''
+				: statusText(
+						statusOf(m.id, this.todayItems, this.chores, this.now),
+						this.format,
+						this.words.status,
+					),
 			...(this.notes[m.id] && { note: this.notes[m.id] }),
 		})),
 	);

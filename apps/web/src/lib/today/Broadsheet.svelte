@@ -120,6 +120,7 @@
 	const showDay = $derived(
 		data.showsDay &&
 			data.shows('day') &&
+			!(data.dayFailed && data.dayItems.length === 0) &&
 			!(data.showSteps && data.dayItems.length === 0) &&
 			(data.showNames || data.dayItems.length > 0),
 	);
@@ -446,7 +447,7 @@
 								nextId={data.hero?.id ?? null}
 							/>
 						{/if}
-						{#if free.length > 0}
+						{#if free.length > 0 && !data.dayFailed}
 							<p class="free font-serif">
 								{data.days.family.length > 0
 									? words.nothingOwn(words.names(free))

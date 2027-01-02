@@ -10,6 +10,7 @@
 	import { withBlock } from '#lib/today/blocks.js';
 	import { compositionFor } from '#lib/today/compositions.js';
 	import { TodayEditor } from '#lib/today/editor.svelte.js';
+	import LoadFailed from '#lib/today/LoadFailed.svelte';
 	import { TodayData } from '#lib/today/today-data.svelte.js';
 
 	/**
@@ -97,6 +98,7 @@
 	{:else}
 		<!-- A container (`today`): the styles step down to a narrower arrangement when larger text
 		     leaves too little room for their columns. -->
+		{#if data.loadFailed}<LoadFailed retry={() => location.reload()} />{/if}
 		<div class="@container/today">
 			<Composition {data} edit={arrangeable ? editor : undefined} />
 		</div>

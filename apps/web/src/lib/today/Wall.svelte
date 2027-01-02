@@ -104,6 +104,7 @@
 	const showWho = $derived(
 		data.showsDay &&
 			data.shows('day') &&
+			!(data.dayFailed && data.dayItems.length === 0) &&
 			!(data.showSteps && data.dayItems.length === 0) &&
 			(data.showNames ? data.members.length > 0 : dayList.length > 0),
 	);

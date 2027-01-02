@@ -53,6 +53,16 @@ afterEach(() => {
 });
 
 describe('realtime', () => {
+	it('reads again once the first connection opens after an attempt that failed', () => {
+		const reread = vi.fn();
+		realtime.onReconnect(reread);
+		realtime.connectRealtime();
+		last().drop();
+		vi.advanceTimersByTime(1000);
+		last().onopen?.();
+		expect(reread).toHaveBeenCalledTimes(1);
+	});
+
 	it('does not reopen after a disconnect during the wait before a reconnect', () => {
 		realtime.connectRealtime();
 		FakeSocket.all[0]?.drop();

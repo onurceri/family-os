@@ -56,3 +56,18 @@ describe('loadKeeping', () => {
 		expect(result).toEqual([]);
 	});
 });
+
+describe('loadKeeping with nothing to show', () => {
+	const fail = () => Promise.reject(new Error('down'));
+
+	it('says so when a source fails before it ever answered, not when it has a last answer', async () => {
+		const kept = new Map<string, string[]>();
+		let nothing = 0;
+		const count = () => nothing++;
+		expect(await loadKeeping(kept, 'a', fail, [], count)).toEqual([]);
+		expect(nothing).toBe(1);
+		await loadKeeping(kept, 'a', async () => ['x'], [], count);
+		expect(await loadKeeping(kept, 'a', fail, [], count)).toEqual(['x']);
+		expect(nothing).toBe(1);
+	});
+});

@@ -5,6 +5,7 @@
 	import { SvelteSet } from 'svelte/reactivity';
 	import type { TodayLayout } from '#lib/today/layout.js';
 	import { compositionFor } from '#lib/today/compositions.js';
+	import LoadFailed from '#lib/today/LoadFailed.svelte';
 	import type { DisplayFit, FitDrop } from '#lib/today/display-fit.js';
 	import {
 		baseZoom,
@@ -297,6 +298,7 @@
 	data-fit={chosen}
 	data-short={drop.has('art') ? '' : undefined}
 >
+	{#if data.loadFailed}<LoadFailed retry={() => data.retry()} />{/if}
 	<Composition {data} {status} {fit} band={foot ? widgetBand : undefined} />
 </div>
 

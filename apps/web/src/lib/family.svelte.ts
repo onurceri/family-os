@@ -64,10 +64,12 @@ class Family {
 	}
 
 	async refresh(): Promise<void> {
+		// Each read stands alone: offline the address is not kept, and must not take the rest with it.
+		const read = <T>(request: Promise<T>) => request.catch(() => ({ data: undefined }));
 		const [members, settings, address] = await Promise.all([
-			api.GET('/api/v1/core/members'),
-			api.GET('/api/v1/core/settings/family'),
-			api.GET('/api/v1/core/devices/address'),
+			read(api.GET('/api/v1/core/members')),
+			read(api.GET('/api/v1/core/settings/family')),
+			read(api.GET('/api/v1/core/devices/address')),
 		]);
 		if (address.data) this.configuredAddress = address.data.url;
 		// The same members again keep the same array, so nothing that reads them runs again.

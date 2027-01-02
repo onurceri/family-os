@@ -40,6 +40,8 @@ let retry = 0;
 let stopped = true;
 /** Whether the socket has been open since `connectRealtime`. */
 let connectedOnce = false;
+/** Whether an attempt failed before that: the app opened without a connection. */
+let missedStart = false;
 /** When the current socket was made or last heard from. */
 let heardAt = 0;
 
@@ -80,8 +82,9 @@ function open() {
 		opened = true;
 		retry = 0;
 		heardAt = Date.now();
-		if (connectedOnce) resync();
+		if (connectedOnce || missedStart) resync();
 		connectedOnce = true;
+		missedStart = false;
 	};
 	own.onmessage = (message) => {
 		if (socket !== own) return;
@@ -109,6 +112,7 @@ function open() {
 		if (socket !== own) return;
 		socket = undefined;
 		if (stopped) return;
+		if (!opened && !connectedOnce) missedStart = true;
 		const delay = Math.min(30_000, 1000 * 2 ** retry++);
 		reconnectTimer = setTimeout(open, delay);
 		// A refused upgrade says no more than "closed", so a session that ended while the socket
@@ -145,6 +149,7 @@ export function connectRealtime(): () => void {
 	if (!stopped) return disconnectRealtime;
 	stopped = false;
 	connectedOnce = false;
+	missedStart = false;
 	retry = 0;
 	open();
 	watchTimer = setInterval(() => {

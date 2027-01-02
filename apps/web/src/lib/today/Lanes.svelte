@@ -403,7 +403,7 @@
 	{/if}
 
 	<!-- ───────────── the day as a chart (a display needs what a timeline requires) ───────────── -->
-	{#if data.showsDay && data.shows('day')}
+	{#if data.showsDay && data.shows('day') && !(data.dayFailed && data.dayItems.length === 0)}
 		<div class="blk" style:--o="7">
 			{#if across}
 				{#if data.evening}

@@ -25,12 +25,16 @@ export async function loadKeeping<T>(
 	key: string,
 	load: () => Promise<T>,
 	empty: T,
+	/** Called when it failed and there is nothing from before to show. */
+	onNothing?: () => void,
 ): Promise<T> {
 	try {
 		const result = await load();
 		kept.set(key, result);
 		return result;
 	} catch {
-		return kept.get(key) ?? empty;
+		const before = kept.get(key);
+		if (before === undefined) onNothing?.();
+		return before ?? empty;
 	}
 }

@@ -691,7 +691,11 @@
 	</a>
 {/snippet}
 
-<svelte:window onkeydown={shortcuts} />
+<!-- A start without a connection tries again by itself once there is one. -->
+<svelte:window
+	onkeydown={shortcuts}
+	ononline={() => session.status === 'offline' && void session.refresh()}
+/>
 
 {#if isDisplay}
 	{#if bootState.failed}<BootFailed />{:else}{@render children()}{/if}
@@ -819,7 +823,7 @@
 			<LoadingMark />
 		{:else if session.status === 'offline'}
 			<div class="grid justify-items-start gap-3">
-				<p class="text-destructive">{t('error_generic')}</p>
+				<p class="text-destructive" role="status">{t('offline_start')}</p>
 				<Button variant="outline" onclick={() => void session.refresh()}
 					>{t('boot_failed_retry')}</Button
 				>
