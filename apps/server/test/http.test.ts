@@ -537,7 +537,7 @@ describe('HTTP API', () => {
 		expect((await call('GET', '/api/v1/ai/available')).status).toBe(401);
 		const { cookie } = await setupAndSignIn();
 		const before = await call('GET', '/api/v1/ai/available', undefined, cookie);
-		expect(before.body).toEqual({ reading: false });
+		expect(before.body).toEqual({ reading: false, on: true, off: [] });
 		const added = await call(
 			'POST',
 			'/api/v1/actions/core.addAiProvider',
@@ -564,7 +564,16 @@ describe('HTTP API', () => {
 		);
 		expect(roles.status).toBe(200);
 		const after = await call('GET', '/api/v1/ai/available', undefined, cookie);
-		expect(after.body).toEqual({ reading: true });
+		expect(after.body).toEqual({ reading: true, on: true, off: [] });
+		const switched = await call(
+			'POST',
+			'/api/v1/actions/core.setAiSwitches',
+			{ enabled: true, off: ['assistant.chat'] },
+			cookie,
+		);
+		expect(switched.status).toBe(200);
+		const off = await call('GET', '/api/v1/ai/available', undefined, cookie);
+		expect(off.body).toEqual({ reading: true, on: true, off: ['assistant.chat'] });
 		let settings = await call('GET', '/api/v1/ai/settings', undefined, cookie);
 		expect(settings.body.roles.smart).toEqual(model);
 		// Speech to text and voice privacy are new: older clients leave them out.

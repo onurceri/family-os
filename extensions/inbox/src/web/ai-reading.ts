@@ -17,3 +17,13 @@ export async function loadAiReading(): Promise<boolean | null> {
 		return null;
 	}
 }
+
+/** Whether an AI feature is switched off right now (false when that cannot be told). */
+export async function loadAiOff(feature: string): Promise<boolean> {
+	try {
+		const { on, off } = unwrap(await api.GET('/api/v1/ai/available'));
+		return !on || off.includes(feature);
+	} catch {
+		return false;
+	}
+}

@@ -53,18 +53,26 @@ export function mountAiRoutes(
 		return c.json(await ai.get(), 200);
 	});
 
-	// For every member: Quick add says before anything is typed whether the AI can read it, and
-	// nothing more (no provider, model or limit).
+	// For every member: Quick add says before anything is typed whether the AI can read it, and a
+	// page whose AI feature is switched off can say so; nothing more (no provider, model or limit).
 	const getAvailability = createRoute({
 		...base,
 		method: 'get',
 		path: '/api/v1/ai/available',
 		operationId: 'ai.getAvailability',
-		summary: 'Whether AI is on and a model that reads shared things is chosen (nothing else)',
+		summary:
+			'Whether AI is on, a model that reads shared things is chosen, and which AI features are off',
 		responses: {
 			200: {
-				description: 'Whether the AI can read what is shared',
-				...json(z.object({ reading: z.boolean() })),
+				description: 'Whether the AI can read what is shared, and what is switched off',
+				...json(
+					z.object({
+						reading: z.boolean(),
+						/** False when the family turned the AI off altogether. */
+						on: z.boolean(),
+						off: z.array(z.string()),
+					}),
+				),
 			},
 			...errorResponses,
 		},
@@ -73,7 +81,11 @@ export function mountAiRoutes(
 		requireSignedIn(c);
 		const { roles, switches } = await ai.get();
 		return c.json(
-			{ reading: switches.enabled && Boolean(roles.fast ?? roles.vision ?? roles.smart) },
+			{
+				reading: switches.enabled && Boolean(roles.fast ?? roles.vision ?? roles.smart),
+				on: switches.enabled,
+				off: [...switches.off],
+			},
 			200,
 		);
 	});

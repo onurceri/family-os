@@ -1,5 +1,5 @@
 import { type Draft, draftClient, unwrap } from '@famos/api-client';
-import type { Message, Thread, ThreadDetail } from '../contract/index.js';
+import { CHAT_FEATURE, type Message, type Thread, type ThreadDetail } from '../contract/index.js';
 import { api } from './api.js';
 
 /** Assistant API calls, all through the generated client. */
@@ -56,3 +56,13 @@ export const loadAnswerDrafts = async (
 
 /** The draft calls (approve, reject, undo, suggest again, replace). */
 export const draftCalls = draftClient(api);
+
+/** Whether the assistant's chat is switched off (false when that cannot be told). */
+export async function loadChatOff(): Promise<boolean> {
+	try {
+		const { on, off } = unwrap(await api.GET('/api/v1/ai/available'));
+		return !on || off.includes(CHAT_FEATURE);
+	} catch {
+		return false;
+	}
+}

@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { Button } from '@famos/ui/button';
 	import { FolderInput, Sparkles } from '@lucide/svelte';
-	import { type InboxItem, READ_ATTEMPTS } from '../contract/index.js';
-	import { loadAiReading } from './ai-reading.js';
+	import { EXTRACT_FEATURE, type InboxItem, READ_ATTEMPTS } from '../contract/index.js';
+	import { loadAiOff, loadAiReading } from './ai-reading.js';
 	import { retryItem } from './data.js';
 	import { useInbox } from './i18n.js';
 	import { askAssistantHref, isLeftOut, isQuestionForAssistant, skipLines } from './item-view.js';
@@ -50,6 +50,11 @@
 	);
 
 	async function retry() {
+		// Still off: reading would only put it aside again, with nothing to see.
+		if (item.status === 'held' && (await loadAiOff(EXTRACT_FEATURE))) {
+			app.toast(t('still_off'));
+			return;
+		}
 		try {
 			await retryItem(item.id);
 		} catch {

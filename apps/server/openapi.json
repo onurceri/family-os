@@ -3328,10 +3328,10 @@
 					}
 				],
 				"operationId": "ai.getAvailability",
-				"summary": "Whether AI is on and a model that reads shared things is chosen (nothing else)",
+				"summary": "Whether AI is on, a model that reads shared things is chosen, and which AI features are off",
 				"responses": {
 					"200": {
-						"description": "Whether the AI can read what is shared",
+						"description": "Whether the AI can read what is shared, and what is switched off",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -3339,10 +3339,21 @@
 									"properties": {
 										"reading": {
 											"type": "boolean"
+										},
+										"on": {
+											"type": "boolean"
+										},
+										"off": {
+											"type": "array",
+											"items": {
+												"type": "string"
+											}
 										}
 									},
 									"required": [
-										"reading"
+										"reading",
+										"on",
+										"off"
 									]
 								}
 							}

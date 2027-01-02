@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { isApiError } from '@famos/api-client';
 	import { Button } from '@famos/ui/button';
-	import { firstName, IconButton, Page, SidePanel, openPath } from '@famos/ui/famos';
+	import { firstName, IconButton, Notice, Page, SidePanel, openPath } from '@famos/ui/famos';
 	import {
 		CalendarDays,
 		List,
@@ -21,6 +21,7 @@
 	import {
 		deleteThread,
 		isOpen,
+		loadChatOff,
 		loadThread,
 		loadThreads,
 		renameThread,
@@ -85,6 +86,14 @@
 		t(greetingKey(hourIn(app.timeZone())), { name: firstName(app.members(), app.me()) }),
 	);
 	const coarse = () => matchMedia('(pointer: coarse)').matches;
+
+	// Said on the page before anything is asked, not only under a question that failed.
+	let chatOff = $state(false);
+	$effect(() => {
+		const read = () => void loadChatOff().then((off) => (chatOff = off));
+		read();
+		return app.onEvent('core.aiModels.', read);
+	});
 
 	/** The last question, asked again after a failure. */
 	const lastQuestion = $derived(messages.findLast((m) => m.role === 'user')?.content);
@@ -158,7 +167,7 @@
 	}
 
 	async function send(question = text.trim()) {
-		if (!question || sending || waiting) return;
+		if (!question || sending || waiting || chatOff) return;
 		sending = true;
 		try {
 			const sent = await sendMessage(question, current ?? undefined);
@@ -291,10 +300,17 @@
 	<AskField
 		bind:value={text}
 		bind:field={composer}
-		disabled={waiting}
+		disabled={waiting || chatOff}
 		busy={sending}
 		onsend={() => void send()}
 	/>
+{/snippet}
+
+{#snippet offLine()}
+	<Notice tone="warn">
+		{failure('disabled')}
+		{#if isAdmin}<a href="/settings/ai/privacy" class="quiet-link">{t('open_ai_privacy')}</a>{/if}
+	</Notice>
 {/snippet}
 
 {#snippet history()}
@@ -330,8 +346,9 @@
 						<p class="type-greeting">{greeting}</p>
 						<p class="text-ink-soft text-[1rem]">{t('greeting_hint')}</p>
 					</div>
+					{#if chatOff}{@render offLine()}{/if}
 					{@render field()}
-					<ul class="suggestions" aria-label={t('examples')}>
+					<ul class="suggestions" aria-label={t('examples')} hidden={chatOff}>
 						{#each SUGGESTIONS as suggestion (suggestion.area)}
 							{@const Icon = ICONS[suggestion.area]}
 							<li>
@@ -434,7 +451,10 @@
 				{/each}
 			</ol>
 			<div bind:this={end} class="scroll-mb-56"></div>
-			<div class="dock">{@render field()}</div>
+			<div class="dock">
+				{#if chatOff}{@render offLine()}{/if}
+				{@render field()}
+			</div>
 		{/if}
 	</section>
 </Page>
@@ -519,6 +539,9 @@
 	.suggestions {
 		display: grid;
 		gap: 10px;
+	}
+	.suggestions[hidden] {
+		display: none;
 	}
 	@media (min-width: 40rem) {
 		.suggestions {

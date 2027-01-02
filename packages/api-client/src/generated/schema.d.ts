@@ -198,7 +198,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Whether AI is on and a model that reads shared things is chosen (nothing else) */
+        /** Whether AI is on, a model that reads shared things is chosen, and which AI features are off */
         get: operations["ai.getAvailability"];
         put?: never;
         post?: never;
@@ -4745,7 +4745,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Whether the AI can read what is shared */
+            /** @description Whether the AI can read what is shared, and what is switched off */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -4753,6 +4753,8 @@ export interface operations {
                 content: {
                     "application/json": {
                         reading: boolean;
+                        on: boolean;
+                        off: string[];
                     };
                 };
             };
