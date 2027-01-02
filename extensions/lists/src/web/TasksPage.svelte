@@ -34,6 +34,7 @@
 	import { dueLabel, groupTasks, type Urgency } from './format.js';
 	import { revealRow } from './reveal.js';
 	import { useLists } from './i18n.js';
+	import LoadFailed from './LoadFailed.svelte';
 	import { Button } from '@famos/ui/button';
 	import { latestOnly } from '@famos/ui/latest-only';
 	import ListsHeader from './ListsHeader.svelte';
@@ -564,7 +565,7 @@
 			{/if}
 
 			{#if loadError}
-				<p class="text-attention font-semibold">{t('error')}</p>
+				<LoadFailed onretry={load} />
 			{:else if loadedOnce && groups.length === 0 && waitingNew.length === 0}
 				<div
 					class="text-ink-soft flex flex-col items-center gap-2 py-6 text-center"

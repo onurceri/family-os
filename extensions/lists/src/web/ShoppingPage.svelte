@@ -57,6 +57,7 @@
 	import type { AlreadyOnList } from './already-on-list.js';
 	import { movedToHiddenCart } from './format.js';
 	import { useLists } from './i18n.js';
+	import LoadFailed from './LoadFailed.svelte';
 	import ListsHeader from './ListsHeader.svelte';
 	import { latestOnly } from '@famos/ui/latest-only';
 	import { listChanged } from './shown-list.js';
@@ -176,6 +177,10 @@
 		} catch {
 			loadError = true;
 		}
+	}
+	async function retryLoad() {
+		await refreshLists();
+		if (list) await refreshItems(list.id);
 	}
 	const itemReads = latestOnly();
 	async function refreshItems(listId: string) {
@@ -807,7 +812,7 @@
 			>
 				<div class="grid min-w-0 gap-6">
 					{#if loadError}
-						<p class="text-attention font-semibold">{t('error')}</p>
+						<LoadFailed onretry={retryLoad} />
 					{:else if itemsLoaded && open.length === 0 && waitingAdds.length === 0}
 						<div
 							class="text-ink-soft flex flex-col items-center gap-2 py-6 text-center"

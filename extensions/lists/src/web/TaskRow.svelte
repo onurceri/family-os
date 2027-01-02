@@ -47,8 +47,9 @@
 			type="button"
 			onclick={ontoggle}
 			disabled={busy}
-			aria-pressed={done}
-			aria-label={t('mark_done_task', { title: task.title })}
+			aria-label={done
+				? t('mark_open_task', { title: task.title })
+				: t('mark_done_task', { title: task.title })}
 			class="group grid size-11 shrink-0 place-items-center rounded-full"
 		>
 			<span
