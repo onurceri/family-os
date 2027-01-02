@@ -112,6 +112,17 @@
 		stroke-linecap: round;
 		stroke-linejoin: round;
 	}
+	/* The title is one line of text: a finger gets 44 px around it. */
+	@media (pointer: coarse) {
+		.open {
+			position: relative;
+		}
+		.open::after {
+			content: '';
+			position: absolute;
+			inset: -10px 0;
+		}
+	}
 	button:focus-visible {
 		outline: 2px solid var(--info);
 		outline-offset: 2px;

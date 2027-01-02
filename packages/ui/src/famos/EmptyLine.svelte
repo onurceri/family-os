@@ -39,4 +39,13 @@
 		width: 18px;
 		height: 18px;
 	}
+	/* The line is 60 px high, so a finger's 44 px fit its action without moving anything. */
+	@media (pointer: coarse) {
+		div :global(button),
+		div :global(a) {
+			display: inline-flex;
+			align-items: center;
+			min-height: 44px;
+		}
+	}
 </style>

@@ -131,6 +131,19 @@
 		padding: 2px 12px;
 		font-size: 0.8125rem;
 	}
+	/* A finger gets 44 px on a control that is drawn lower. */
+	@media (pointer: coarse) {
+		button {
+			position: relative;
+		}
+		button::after {
+			content: '';
+			position: absolute;
+			inset-inline: 0;
+			top: min(0px, calc(50% - 22px));
+			bottom: min(0px, calc(50% - 22px));
+		}
+	}
 	.grow button {
 		flex: 1 1 auto;
 	}

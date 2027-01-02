@@ -43,7 +43,7 @@
 			{#if href && more}
 				<a
 					{href}
-					class="text-ink-soft hover:text-ink focus-visible:ring-ring shrink-0 rounded-sm text-xs font-bold focus-visible:ring-2 focus-visible:outline-none"
+					class="text-ink-soft hover:text-ink focus-visible:ring-ring relative shrink-0 rounded-sm text-xs font-bold focus-visible:ring-2 focus-visible:outline-none pointer-coarse:after:absolute pointer-coarse:after:-inset-x-2 pointer-coarse:after:-inset-y-3.5"
 					>{more}</a
 				>
 			{/if}

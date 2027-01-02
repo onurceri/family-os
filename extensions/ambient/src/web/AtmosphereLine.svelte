@@ -64,7 +64,8 @@
 			href="https://open-meteo.com/"
 			rel="noreferrer"
 			target="_blank"
-			class="hover:text-ink font-normal underline">{t('atmosphere_source')}</a
+			class="hover:text-ink relative font-normal underline pointer-coarse:after:absolute pointer-coarse:after:-inset-x-2 pointer-coarse:after:-inset-y-3.5"
+			>{t('atmosphere_source')}</a
 		>
 	</span>
 {:else if showHint}

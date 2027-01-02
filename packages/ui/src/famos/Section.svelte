@@ -74,4 +74,10 @@
 		font-size: 0.875rem;
 		color: var(--primary);
 	}
+	@media (pointer: coarse) {
+		.actions :global(button),
+		.actions :global(a) {
+			min-height: 44px;
+		}
+	}
 </style>

@@ -19,7 +19,7 @@
 			size: {
 				default: "h-[var(--ctl)] px-3.5",
 				xs: "h-6 gap-1 rounded-lg px-2 text-xs [&_svg:not([class*='size-'])]:size-3",
-				sm: "h-9 px-3 text-sm",
+				sm: "h-9 px-3 text-sm pointer-coarse:min-h-11",
 				lg: "h-11 px-[18px]",
 				kiosk: "h-13 px-[22px] text-[1.0625rem]",
 				icon: "size-[var(--ctl)] px-0",

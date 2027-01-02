@@ -71,7 +71,7 @@
 	}
 	@media (pointer: coarse) {
 		.chip {
-			min-height: 40px;
+			min-height: 44px;
 		}
 	}
 	.on {

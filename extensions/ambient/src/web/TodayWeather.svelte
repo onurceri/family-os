@@ -125,7 +125,8 @@
 				href="https://open-meteo.com/"
 				rel="noreferrer"
 				target="_blank"
-				class="text-ink-soft hover:text-ink justify-self-start text-xs">{t('today_source')}</a
+				class="text-ink-soft hover:text-ink relative justify-self-start text-xs pointer-coarse:after:absolute pointer-coarse:after:-inset-x-2 pointer-coarse:after:-inset-y-3.5"
+				>{t('today_source')}</a
 			>
 		{/if}
 	</div>

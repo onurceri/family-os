@@ -380,6 +380,12 @@
 			width: 36px;
 			height: 36px;
 			margin: -8px -8px -6px -10px;
+			position: relative;
+		}
+		.drop::after {
+			content: '';
+			position: absolute;
+			inset: -4px;
 		}
 	}
 	button:focus-visible,
