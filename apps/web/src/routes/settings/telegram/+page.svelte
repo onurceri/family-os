@@ -31,7 +31,15 @@
 	let error = $state<string | null>(null);
 	// The token's reason shows from the first refused Connect on, and goes once it is pasted.
 	let tried = $state(false);
-	const tokenError = $derived(tried && !token.trim() ? 'app:telegram_token_required' : undefined);
+	/** A token that was refused and why: said under the field until another is typed. */
+	let refused = $state<{ token: string; reason: string } | null>(null);
+	const tokenError = $derived(
+		tried && !token.trim()
+			? 'app:telegram_token_required'
+			: refused && refused.token === token.trim()
+				? refused.reason
+				: undefined,
+	);
 
 	async function load() {
 		status = (await api.GET('/api/v1/telegram/settings')).data ?? null;
@@ -46,11 +54,20 @@
 	async function save(next: string | null) {
 		busy = true;
 		error = null;
+		refused = null;
 		const result = await runAction(api.PUT('/api/v1/telegram/token', { body: { token: next } }), {
 			saved: t('telegram_saved'),
-			invalid: t('telegram_token_invalid'),
-			onError: (failure) =>
-				(error = failure.reason === 'unavailable' ? t('telegram_unreachable') : failure.message),
+			onError: (failure) => {
+				const reason =
+					failure.reason === 'bad_request'
+						? 'app:telegram_token_invalid'
+						: failure.reason === 'unavailable'
+							? 'app:telegram_unreachable'
+							: undefined;
+				// What is wrong with a typed token is said at the field; anything else at the top.
+				if (next !== null && reason) refused = { token: next, reason };
+				else error = failure.message;
+			},
 		});
 		if (result.ok) {
 			status = result.data;
@@ -67,8 +84,10 @@
 			void focusFirstInvalid(event.currentTarget);
 			return;
 		}
+		const form = event.currentTarget;
 		await save(token.trim());
 		tried = false;
+		if (refused) void focusFirstInvalid(form);
 	}
 </script>
 
