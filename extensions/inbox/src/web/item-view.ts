@@ -81,9 +81,9 @@ export function captureLine(item: InboxItem): string {
 	return item.summary?.trim() || itemTitle(item);
 }
 
-/** Whether an action adds something: action ids read `<extension>.<verbNoun>`, and the verb is add or create. */
+/** Whether an action adds something: action ids read `<extension>.<verbNoun>`, and the verb is add, create or post. */
 export const isAddition = (actionId: string): boolean =>
-	/^(add|create)(?=[A-Z]|$)/.test(actionId.split('.').at(-1) ?? '');
+	/^(add|create|post)(?=[A-Z]|$)/.test(actionId.split('.').at(-1) ?? '');
 
 /** The outcome chip of a capture. */
 export function itemChip(item: InboxItem, drafts: readonly Draft[]): ItemChip {

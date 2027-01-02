@@ -138,6 +138,7 @@ describe('what waits for the person', () => {
 		expect(itemChip(item(), [add, removal])).toMatchObject({ key: 'chip_done', count: 2 });
 		expect(isAddition('lists.addShoppingItems')).toBe(true);
 		expect(isAddition('lists.address')).toBe(false);
+		expect(isAddition('board.postNote')).toBe(true);
 	});
 	it('says taken back for suggestions that were approved and then undone', () => {
 		expect(itemChip(item(), [draft('undone')]).key).toBe('chip_undone');
@@ -150,6 +151,9 @@ describe('what waits for the person', () => {
 describe('approveSelectedKey', () => {
 	it('says "Add" only when every picked suggestion adds something', () => {
 		expect(approveSelectedKey([{ actionId: 'lists.addShoppingItems' }])).toBe('add_selected');
+		expect(
+			approveSelectedKey([{ actionId: 'lists.addTask' }, { actionId: 'board.postNote' }]),
+		).toBe('add_selected');
 		expect(
 			approveSelectedKey([{ actionId: 'lists.addTask' }, { actionId: 'lists.checkShoppingItem' }]),
 		).toBe('apply_selected');
