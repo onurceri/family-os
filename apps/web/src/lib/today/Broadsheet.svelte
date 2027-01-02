@@ -33,6 +33,7 @@
 	import { blockOfCard } from './blocks.js';
 	import { byTightness, type CompositionProps, type FitDrop, endedFirst } from './display-fit.js';
 	import { keepColumns, resolveColumns } from './layout.js';
+	import { masonry } from './masonry.js';
 	import { still } from './still.js';
 	import type { Card } from './today-data.svelte.js';
 	import { sayMove, unitName } from './unit-name.js';
@@ -729,7 +730,7 @@
 	data-settled={shown}
 	data-layout="broadsheet"
 >
-	<div class="col atm" data-column="atmosphere" data-drop-column="0">
+	<div class="col atm" data-column="atmosphere" data-drop-column="0" use:masonry>
 		{@render stack(0)}
 	</div>
 	<div class="col plan" data-column="day" data-drop-column="1">
@@ -1302,6 +1303,26 @@
 			}
 			.fam {
 				grid-column: 2;
+			}
+		}
+	}
+
+	/* Someone who dragged more into the atmosphere's column than its own three (the head, the
+	   weather, the photo): cells of one height across the band would leave holes beside a tall
+	   one, so the blocks stack column by column instead (`masonry`). */
+	@media (min-width: 1024px) {
+		@container today (min-width: 43.5rem) and (not (min-width: 59.5rem)) {
+			.bs:not(.editing) > .atm:has(> .blk:not(.weather, .photo, .search, .hidden, .gone, :empty)) {
+				grid-template-columns: repeat(3, minmax(0, 1fr));
+				grid-auto-rows: 1px;
+				grid-auto-flow: row dense;
+				row-gap: 0;
+				margin-block-end: -26px;
+			}
+			.bs:not(.editing)
+				> .atm:has(> .blk:not(.weather, .photo, .search, .hidden, .gone, :empty))
+				> * {
+				grid-row-end: span var(--span, 1);
 			}
 		}
 	}
