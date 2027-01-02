@@ -97,7 +97,7 @@
 		{#if threads.length === 0}
 			<p class="text-ink-soft px-3 py-2 text-sm">{t('no_threads')}</p>
 		{:else}
-			<ul aria-label={t('threads')} class="grid gap-0.5">
+			<ul aria-label={t('threads')} class="grid grid-cols-[minmax(0,1fr)] gap-0.5">
 				{#each threads as thread (thread.id)}
 					<li class="item" class:open={current === thread.id}>
 						{#if editing === thread.id}
