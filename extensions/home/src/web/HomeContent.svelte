@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onDestroy } from 'svelte';
 	import { compareDates, formatDate, todayIn } from '@famos/time';
 	import { Button } from '@famos/ui/button';
 	import {
@@ -84,6 +85,10 @@
 	let loadError = $state(false);
 	// The record being archived: its own change event must not read it again (it is gone).
 	let leaving: string | null = null;
+	// A read can end after the page has moved on (saving a thing opens its page): the prop is
+	// not read then.
+	let destroyed = false;
+	onDestroy(() => (destroyed = true));
 	async function load() {
 		const id = homeId;
 		if (id === leaving) return;
@@ -91,14 +96,14 @@
 		try {
 			const loadedHome = await loadHome(id);
 			const [loadedItems, loadedServices] = await Promise.all([loadItems(id), loadServices(id)]);
-			if (id !== homeId) return;
+			if (destroyed || id !== homeId) return;
 			home = loadedHome;
 			items = loadedItems;
 			services = loadedServices;
 			missing = false;
 			loadError = false;
 		} catch (error) {
-			if (id !== homeId) return;
+			if (destroyed || id !== homeId) return;
 			home = null;
 			// A home that was archived (or never existed) answers 404; anything else is a failure.
 			const status = (error as { status?: number }).status;
