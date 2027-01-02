@@ -219,6 +219,7 @@
 	"remove_confirm": "Tap again to remove",
 	"points_unit": "points",
 	"field_points": "Points",
+	"field_points_range": "Enter a whole number from {{min}} to {{max}}.",
 	"field_points_hint": "Earned by whoever does it, once approved. Shows on the chore as",
 	"my_points": "My points",
 	"history": "History",

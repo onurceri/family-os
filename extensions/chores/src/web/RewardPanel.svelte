@@ -61,7 +61,7 @@
 			details.points < 1 ||
 			details.points > MAX_REWARD_POINTS
 		)
-			e.points = FIELD_REASON.check;
+			e.points = 'chores:field_points_range';
 		if (!RewardDetailsSchema.safeParse(details).success && !e.title && !e.points)
 			e.title = FIELD_REASON.check;
 		return e;
@@ -143,7 +143,11 @@
 					>{t('points_unit')}</span
 				>
 			</div>
-			<FieldError for="reward-points" error={errors.points} />
+			<FieldError
+				for="reward-points"
+				error={errors.points}
+				params={{ min: 1, max: MAX_REWARD_POINTS }}
+			/>
 		</div>
 		<fieldset class="grid gap-2">
 			<legend class="mb-1.5 text-sm font-medium"

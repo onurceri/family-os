@@ -2,6 +2,8 @@
 	import { Button } from '@famos/ui/button';
 	import {
 		Card,
+		FieldError,
+		fieldAria,
 		MemberChips,
 		Page,
 		PageHeader,
@@ -12,7 +14,12 @@
 	} from '@famos/ui/famos';
 	import { ChevronRight, Gift, Plus, Send, ShieldCheck } from '@lucide/svelte';
 	import { Input } from '@famos/ui/input';
-	import type { Chore, PointsSettings, Reward } from '../contract/index.js';
+	import {
+		type Chore,
+		MAX_CHORE_POINTS,
+		type PointsSettings,
+		type Reward,
+	} from '../contract/index.js';
 	import {
 		loadChores,
 		loadPointsSettings,
@@ -75,18 +82,23 @@
 		if (settings && collectors.join() !== settings.collectors.join()) void pick(collectors);
 	});
 
-	async function savePoints(chore: Chore, text: string) {
-		const n = text.trim() === '' ? null : Number(text);
-		if (n !== null && (!Number.isInteger(n) || n < 0 || n > 1000)) {
-			app.toast(t('error'));
-			await load();
+	/** The chore whose typed number was refused: its box shows the saved value again. */
+	let refused = $state<string | null>(null);
+	async function savePoints(chore: Chore, input: HTMLInputElement) {
+		const text = input.value.trim();
+		const n = text === '' ? null : Number(text);
+		if (n !== null && (!Number.isInteger(n) || n < 0 || n > MAX_CHORE_POINTS)) {
+			refused = chore.id;
+			input.value = chore.points ? String(chore.points) : '';
 			return;
 		}
+		refused = null;
 		if ((n || null) === (chore.points || null)) return;
 		try {
 			await setPoints(chore.id, n || null);
 			await load();
 		} catch {
+			input.value = chore.points ? String(chore.points) : '';
 			app.toast(t('error'));
 		}
 	}
@@ -188,7 +200,7 @@
 			<Section label={t('points_per_chore')} count={chores.length}>
 				<Card rows>
 					{#each chores as chore (chore.id)}
-						<div class="flex min-h-12 items-center gap-3 px-3 py-1.5">
+						<div class="flex min-h-12 flex-wrap items-center gap-x-3 px-3 py-1.5">
 							<label
 								for="points-{chore.id}"
 								class="min-w-0 flex-1 truncate text-[0.9375rem] font-semibold">{chore.title}</label
@@ -200,13 +212,26 @@
 									inputmode="numeric"
 									maxlength={4}
 									class="pe-16 tabular-nums"
-									onchange={(e) => savePoints(chore, e.currentTarget.value)}
+									{...fieldAria(
+										refused === chore.id ? 'chores:field_points_range' : undefined,
+										`points-${chore.id}`,
+									)}
+									onchange={(e) => savePoints(chore, e.currentTarget)}
 								/>
 								<span
 									class="text-ink-soft pointer-events-none absolute inset-y-0 end-3 grid items-center text-sm font-semibold"
 									>{t('points_unit')}</span
 								>
 							</div>
+							{#if refused === chore.id}
+								<div class="w-full text-end">
+									<FieldError
+										for="points-{chore.id}"
+										error="chores:field_points_range"
+										params={{ min: 0, max: MAX_CHORE_POINTS }}
+									/>
+								</div>
+							{/if}
 						</div>
 					{/each}
 					<p class="text-ink-soft px-3 pt-1 pb-3 text-[0.8125rem]">{t('points_per_chore_hint')}</p>

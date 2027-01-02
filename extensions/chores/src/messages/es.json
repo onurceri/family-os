@@ -224,6 +224,7 @@
 	"remove_confirm": "Toca otra vez para eliminar",
 	"points_unit": "puntos",
 	"field_points": "Puntos",
+	"field_points_range": "Escribe un número entero de {{min}} a {{max}}.",
 	"field_points_hint": "Lo gana quien la hace, una vez aprobada. Aparece en la tarea como",
 	"my_points": "Mis puntos",
 	"history": "Historial",

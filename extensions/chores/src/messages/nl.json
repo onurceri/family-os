@@ -210,6 +210,7 @@
 	"remove_confirm": "Tik nogmaals om te verwijderen",
 	"points_unit": "punten",
 	"field_points": "Punten",
+	"field_points_range": "Vul een heel getal in van {{min}} tot {{max}}.",
 	"field_points_hint": "Verdiend door wie het doet, na goedkeuring. Staat bij het klusje als",
 	"my_points": "Mijn punten",
 	"history": "Geschiedenis",
