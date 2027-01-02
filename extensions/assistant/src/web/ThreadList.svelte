@@ -102,7 +102,7 @@
 					<li class="item" class:open={current === thread.id}>
 						{#if editing === thread.id}
 							<form
-								class="flex min-w-0 flex-1 items-center gap-1.5 p-1"
+								class="grid min-w-0 flex-1 justify-items-end gap-1.5 p-1"
 								onsubmit={(event) => {
 									event.preventDefault();
 									void save(thread);
@@ -113,7 +113,7 @@
 									bind:value={draft}
 									maxlength={80}
 									aria-label={t('rename_thread')}
-									class="bg-surface border-line h-[var(--ctl)] min-w-0 flex-1 rounded-[var(--r-ctl)] border px-3 text-[0.9375rem]"
+									class="bg-surface border-line h-[var(--ctl)] w-full min-w-0 rounded-[var(--r-ctl)] border px-3 text-[0.9375rem]"
 									onkeydown={(event) => event.key === 'Escape' && (editing = null)}
 								/>
 								<Button type="submit" variant="secondary">{t('save')}</Button>
