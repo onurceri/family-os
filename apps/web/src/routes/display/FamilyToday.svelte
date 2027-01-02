@@ -191,7 +191,9 @@
 			apply(plan);
 			return fits(el);
 		};
-		let pick = chooseFit(present, start, measure);
+		// A screen too low for everything at normal size (a small 600 px tablet) may go below it.
+		const floor = Math.min(1, Math.max(0.75, window.innerHeight / 800));
+		let pick = chooseFit(present, start, measure, floor);
 		// A text size other than normal is that much larger (or smaller) than the screen would be at
 		// normal, and stays so: only what is shown gives way, never the size.
 		// A screen too small for even the least at that size takes the largest size that fits.
@@ -270,6 +272,7 @@
 	data-testid="display-today"
 	data-names={showNames}
 	data-fit={chosen}
+	data-short={drop.has('art') ? '' : undefined}
 >
 	<Composition {data} {status} {fit} band={foot ? widgetBand : undefined} />
 </div>
@@ -281,6 +284,11 @@
 {/snippet}
 
 <style>
+	/* A screen too low for the whole picture: the weather's window and the next thing shrink. */
+	.today[data-short] {
+		--weather-window: 112px;
+		--hero-height: 0px;
+	}
 	/* The band of `display.widget` tiles, where the composition puts it (in its order, the whole
 	   width of its grid), in columns of at least 18rem that the tiles fill top to bottom, so a
 	   short tile sits under another instead of leaving a gap beside a tall one. A composition may

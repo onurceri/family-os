@@ -120,7 +120,7 @@
 		position: relative;
 		isolation: isolate;
 		overflow: hidden;
-		min-height: 18rem;
+		min-height: var(--hero-height, 18rem);
 		display: grid;
 		grid-template-rows: auto 1fr auto;
 		grid-template-columns: minmax(0, 1fr) auto;

@@ -3,11 +3,12 @@
  * The display measures; this module only says which plans to try, in which order, and what a
  * chosen plan left out.
  *
- * What may be left out, by group: the `photo`, the weather's hours (`atmosphere`), the `extras`
+ * What may be left out, by group: the `art` (the weather's window and the next thing keep only
+ * the height their words need; nothing is missed), the `photo`, the weather's hours (`atmosphere`), the `extras`
  * (shopping, the kitchen, the next days and what is ahead), the `chores`, and everyone's status
  * with who is home (`family`). The head, the next thing and the day are never left out.
  */
-export type FitDrop = 'photo' | 'atmosphere' | 'extras' | 'chores' | 'family';
+export type FitDrop = 'art' | 'photo' | 'atmosphere' | 'extras' | 'chores' | 'family';
 
 /** One way to lay the display out. */
 export interface FitPlan {
@@ -35,7 +36,7 @@ export const baseZoom = (width: number): number =>
 const ZOOM_STEP = 0.0625;
 
 /** What goes first: decoration, then the weather's hours; the granted blocks only later. */
-const DECORATION: readonly FitDrop[] = ['photo', 'atmosphere'];
+const DECORATION: readonly FitDrop[] = ['art', 'photo', 'atmosphere'];
 const BLOCKS: readonly FitDrop[] = ['extras', 'chores'];
 
 /** Every way to leave out `k` of `items`, the later ones (lower priority) first. */
@@ -110,7 +111,7 @@ function* eachGiveBack(plan: FitPlan): Generator<FitPlan> {
 	for (const d of ['family', 'chores', 'extras'] as const)
 		if (plan.drop.includes(d)) yield { ...plan, drop: plan.drop.filter((x) => x !== d) };
 	for (let rows = plan.rows - 1; rows >= 0; rows--) yield { ...plan, rows };
-	for (const d of ['atmosphere', 'photo'] as const)
+	for (const d of ['atmosphere', 'photo', 'art'] as const)
 		if (plan.drop.includes(d)) yield { ...plan, drop: plan.drop.filter((x) => x !== d) };
 	for (let tight = plan.tight - 1; tight >= 0; tight--) yield { ...plan, tight };
 }

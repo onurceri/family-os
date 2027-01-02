@@ -32,13 +32,15 @@ describe('fitPlans', () => {
 	});
 
 	it('gives up the decoration first, then widget rows, then the extras and chores, then zoom', () => {
+		const art = firstIndex((p) => p.drop.includes('art'));
 		const photo = firstIndex((p) => p.drop.includes('photo'));
 		const hours = firstIndex((p) => p.drop.includes('atmosphere'));
 		const rows = firstIndex((p) => p.rows > 0);
 		const extras = firstIndex((p) => p.drop.includes('extras'));
 		const chores = firstIndex((p) => p.drop.includes('chores'));
 		const zoom = firstIndex((p) => p.zoom < 1.5);
-		expect(firstIndex((p) => p.tight > 0)).toBeLessThan(photo);
+		expect(firstIndex((p) => p.tight > 0)).toBeLessThan(art);
+		expect(art).toBeLessThan(photo);
 		expect(photo).toBeLessThan(hours);
 		expect(hours).toBeLessThan(rows);
 		expect(rows).toBeLessThan(extras);
