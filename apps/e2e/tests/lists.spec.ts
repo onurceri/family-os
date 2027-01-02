@@ -198,7 +198,7 @@ test('tasks: create, assign to someone else, set a due date, complete and uncomp
 	await page.goto('/lists/tasks');
 	await page
 		.getByRole('region', { name: 'Done', exact: true })
-		.getByRole('button', { name: 'Mark “Sign the school form” done', pressed: true })
+		.getByRole('button', { name: 'Reopen “Sign the school form”' })
 		.click();
 	await expect(
 		page.getByRole('region', { name: 'Today', exact: true }).getByText('Sign the school form'),
