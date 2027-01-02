@@ -106,8 +106,7 @@
 		{#if !familyMode && item.href}<a href={item.href}>{item.title}</a>{:else}{item.title}{/if}
 	</h2>
 	<div class="meta">
-		<span>{meta}</span>
-		<HeroHouse />
+		<span>{meta}</span><HeroHouse />
 	</div>
 	<Countdown {count} {format} words={words.countdown} variant={countdownVariant} size={ringSize} />
 </section>
