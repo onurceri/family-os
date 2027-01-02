@@ -14,6 +14,11 @@ describe('columnsFor', () => {
 			5, 4, 2, 2, 1,
 		]);
 	});
+
+	it('gives a phone at the largest text one column, so words stay whole', () => {
+		expect(columnsFor(textWidth(358, 20))).toBe(1);
+		expect(columnsFor(textWidth(358, 18))).toBe(2);
+	});
 });
 
 describe('layout', () => {

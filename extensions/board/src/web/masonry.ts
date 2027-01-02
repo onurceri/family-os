@@ -17,7 +17,7 @@ export const textWidth = (width: number, rootFontSize: number): number =>
 
 /** How many columns a board of this width (`textWidth`) has. */
 export const columnsFor = (width: number): number =>
-	width < 260 ? 1 : width < 560 ? 2 : width < 820 ? 3 : width < 1080 ? 4 : 5;
+	width < 300 ? 1 : width < 560 ? 2 : width < 820 ? 3 : width < 1080 ? 4 : 5;
 
 const columnWidth = (columns: number, width: number, gap: number): number =>
 	Math.max(0, (width - gap * (columns - 1)) / columns);
