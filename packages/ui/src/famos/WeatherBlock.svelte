@@ -96,7 +96,7 @@
 		border-radius: 128px 128px 18px 18px;
 		box-shadow: inset 0 0 0 2px var(--edge);
 		color: var(--on-ground);
-		container-type: inline-size;
+		container-type: size;
 	}
 	svg {
 		position: absolute;
@@ -173,6 +173,12 @@
 			flex-direction: column;
 			align-items: flex-start;
 			gap: 6px;
+		}
+	}
+	/* A low window in a narrow column (a wall display) has room for the sentence alone. */
+	@container (max-height: 8rem) and (max-width: 20rem) {
+		.range {
+			display: none;
 		}
 	}
 	/* Across a whole band the window is a lower, square-cornered view of the same landscape. */
