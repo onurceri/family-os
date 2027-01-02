@@ -27,6 +27,7 @@
 		canPin = false,
 		canEarlier = false,
 		canLater = false,
+		dragging = false,
 		onphoto,
 		onedit,
 		onpin,
@@ -42,6 +43,8 @@
 		/** A note of the same group comes before (after) it: the menu offers a step that way. */
 		canEarlier?: boolean;
 		canLater?: boolean;
+		/** Some note on the board is being dragged: an open menu closes. */
+		dragging?: boolean;
 		onphoto?: (note: BoardNote) => void;
 		onedit?: (note: BoardNote) => void;
 		onpin?: (note: BoardNote) => void;
@@ -95,6 +98,10 @@
 	let menuOpen = $state(false);
 	let armed = $state(false);
 	let timer: ReturnType<typeof setTimeout> | undefined;
+	// The drop's click never reaches the menu, so it would stay open.
+	$effect(() => {
+		if (dragging) menuOpen = false;
+	});
 	onDestroy(() => clearTimeout(timer));
 
 	/**

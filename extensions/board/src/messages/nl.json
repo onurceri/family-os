@@ -12,6 +12,8 @@
 	"title": "Prikbord",
 	"no_access": "Je kunt het prikbord niet zien.",
 	"error": "Dat lukte niet. Probeer het opnieuw.",
+	"load_failed": "Het prikbord kon niet worden geladen.",
+	"load_retry": "Opnieuw proberen",
 	"empty_read_only": "Nog niets op het prikbord.",
 	"board_label": "Briefjes op het prikbord",
 	"write_tile": "Schrijf een briefje…",

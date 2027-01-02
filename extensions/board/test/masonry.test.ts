@@ -1,11 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { columnsFor, layout, slotAt } from '../src/web/masonry.ts';
+import { columnsFor, layout, slotAt, textWidth } from '../src/web/masonry.ts';
 
 const paper = (height: number) => ({ height });
 
 describe('columnsFor', () => {
 	it('gives two columns on a phone and up to five on a wide board', () => {
 		expect([360, 600, 900, 1200].map(columnsFor)).toEqual([2, 3, 4, 5]);
+	});
+
+	it('gives fewer, wider columns when the text is larger', () => {
+		const at = (width: number, font: number) => columnsFor(textWidth(width, font));
+		expect([at(1128, 16), at(1128, 20), at(750, 32), at(358, 16), at(358, 32)]).toEqual([
+			5, 4, 2, 2, 1,
+		]);
 	});
 });
 

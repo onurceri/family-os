@@ -143,7 +143,10 @@
 
 <form
 	onsubmit={submit}
-	class="paper day {PAPER_CLASS[paper]} text-note-ink grid grid-cols-1 gap-3 p-3"
+	novalidate
+	class="paper day {PAPER_CLASS[
+		paper
+	]} text-note-ink grid w-full max-w-[32rem] grid-cols-1 gap-3 p-3"
 	style={colorVars('paper', `var(--${paper})`)}
 	aria-label={note ? t('edit') : t('write_tile')}
 	data-testid="composer"

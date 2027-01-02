@@ -12,6 +12,8 @@
 	"title": "Board",
 	"no_access": "You cannot see the board.",
 	"error": "That did not work. Please try again.",
+	"load_failed": "Could not load the board.",
+	"load_retry": "Try again",
 	"empty_read_only": "Nothing on the board yet.",
 	"board_label": "Notes on the board",
 	"write_tile": "Write a note…",

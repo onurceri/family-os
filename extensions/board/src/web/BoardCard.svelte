@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { todayIn } from '@famos/time';
 	import { TodaySection } from '@famos/ui/famos';
 	import type { SlotProps } from '@famos/ui/slots';
 	import { useNow } from '@famos/ui/now';
@@ -15,6 +16,7 @@
 	const { app, t } = useBoard();
 	const clock = useNow();
 	const now = $derived(clock.current);
+	const today = $derived(todayIn(app.timeZone(), now));
 	const allowed = $derived(app.can('board.view'));
 
 	let notes = $state<BoardNote[]>([]);
@@ -37,6 +39,7 @@
 
 	$effect(() => {
 		if (!allowed) return;
+		void today; // a note may have ended with the day
 		void load();
 		return app.onEvent('board.', () => void load());
 	});

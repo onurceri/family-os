@@ -12,6 +12,8 @@
 	"title": "Tablón",
 	"no_access": "No puedes ver el tablón.",
 	"error": "No funcionó. Vuelve a intentarlo.",
+	"load_failed": "No se ha podido cargar el tablón.",
+	"load_retry": "Reintentar",
 	"empty_read_only": "Aún no hay nada en el tablón.",
 	"board_label": "Notas del tablón",
 	"write_tile": "Escribe una nota…",

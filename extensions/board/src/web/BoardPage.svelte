@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Button } from '@famos/ui/button';
-	import { EmptyState, Page, PageHeader, ViewOnly } from '@famos/ui/famos';
+	import { EmptyState, Notice, Page, PageHeader, ViewOnly } from '@famos/ui/famos';
 	import { useNow } from '@famos/ui/now';
 	import { todayIn } from '@famos/time';
 	import { Plus, X } from '@lucide/svelte';
@@ -10,7 +10,7 @@
 	import { loadNotes, markSeen, moveNote, notePhotoUrl, pinNote, removeNote } from './data.js';
 	import { useBoard } from './i18n.js';
 	import NoteCard from './NoteCard.svelte';
-	import { columnsFor, layout, slotAt } from './masonry.js';
+	import { columnsFor, layout, slotAt, textWidth } from './masonry.js';
 	import { moveLocal, type Place, placeAt, stepPlace } from './order.js';
 
 	/**
@@ -26,6 +26,7 @@
 	let loadError = $state(false);
 	const clock = useNow();
 	const now = $derived(clock.current);
+	const today = $derived(todayIn(app.timeZone(), now));
 
 	const canView = $derived(app.can('board.view'));
 	// Posting and pinning, as the server decides them for this viewer; editing, moving and removing
@@ -65,6 +66,7 @@
 	}
 	$effect(() => {
 		if (!canView || app.offline()) return;
+		void today; // a note may have ended with the day
 		void load();
 		return app.onEvent('board.', () => void load());
 	});
@@ -126,14 +128,24 @@
 	/** Each paper's height, by note id (`writing` is the new one). */
 	let heights = $state<Record<string, number>>({});
 	const WRITING = 'writing';
+	/** The narrowest column (in `textWidth` pixels) that shows the form's choices whole. */
+	const COMPOSER_MIN = 210;
 	let draggingId = $state<string | null>(null);
 	let dragPlace = $state<Place | null>(null);
 	const order = $derived(draggingId && dragPlace ? moveLocal(notes, draggingId, dragPlace) : notes);
-	const columns = $derived(columnsFor(width));
-	const gap = $derived(width < 560 ? 12 : 14);
+	/** The board's width as the text sees it, read again whenever the board is resized. */
+	const room = $derived(
+		width > 0
+			? textWidth(width, Number.parseFloat(getComputedStyle(document.documentElement).fontSize))
+			: 0,
+	);
+	const columns = $derived(columnsFor(room));
+	const gap = $derived(room < 560 ? 12 : 14);
 	const keys = $derived([...(writing ? [WRITING] : []), ...order.map((note) => note.id)]);
-	// On a phone the paper being written takes the whole width: a column is too narrow for it.
-	const isFull = (key: string) => width < 560 && (key === WRITING || key === editingId);
+	// On a phone, or with large text, a column is too narrow for the paper being written: it takes
+	// the whole width.
+	const narrow = $derived((room - gap * (columns - 1)) / columns < COMPOSER_MIN);
+	const isFull = (key: string) => narrow && (key === WRITING || key === editingId);
 	const placed = $derived(
 		layout(
 			keys.map((key) => ({ height: heights[key] ?? 0, full: isFull(key) })),
@@ -352,7 +364,6 @@
 	/** The line under the title: how many notes are up, or which one comes down today. */
 	const status = $derived.by(() => {
 		if (!loaded || loadError || notes.length === 0) return undefined;
-		const today = todayIn(app.timeZone(), now);
 		const ending = notes.find((note) => note.endsOn === today);
 		const count = t('status_count', { count: notes.length });
 		if (!ending) return count;
@@ -376,7 +387,7 @@
 <svelte:window onkeydown={onKeydown} />
 
 {#snippet actions()}
-	{#if canPost && loaded && notes.length === 0 && !writing}
+	{#if canPost && loaded && !loadError && notes.length === 0 && !writing}
 		<!-- The empty board has its own button. -->
 	{:else if canPost}
 		<Button onclick={startWriting} disabled={writing} data-testid="write-note">
@@ -399,7 +410,10 @@
 			<PageHeader title={t('title')} subtitle={status} {actions} />
 			<section bind:this={boardEl} aria-label={t('board_label')} data-testid="board">
 				{#if loadError}
-					<p class="text-ink mb-4 font-semibold" role="alert">{t('error')}</p>
+					<div class="mb-4 grid justify-items-start gap-2">
+						<Notice tone="alert">{t('load_failed')}</Notice>
+						<Button variant="outline" size="sm" onclick={load}>{t('load_retry')}</Button>
+					</div>
 				{/if}
 				{#if loaded && !loadError && notes.length === 0 && !writing}
 					<div data-testid="board-empty">
@@ -465,6 +479,7 @@
 									<NoteCard
 										{note}
 										{now}
+										dragging={draggingId !== null}
 										canEdit={mayChange(note)}
 										canPin={canManage}
 										canEarlier={notes[i - 1]?.pinned === note.pinned}

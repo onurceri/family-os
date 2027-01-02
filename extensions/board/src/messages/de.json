@@ -12,6 +12,8 @@
 	"title": "Pinnwand",
 	"no_access": "Du kannst die Pinnwand nicht sehen.",
 	"error": "Das hat nicht geklappt. Bitte versuche es erneut.",
+	"load_failed": "Die Pinnwand konnte nicht geladen werden.",
+	"load_retry": "Erneut versuchen",
 	"empty_read_only": "Noch nichts auf der Pinnwand.",
 	"board_label": "Notizen auf der Pinnwand",
 	"write_tile": "Notiz schreiben…",

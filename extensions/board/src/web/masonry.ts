@@ -8,9 +8,16 @@
 /** A paper's place on the board, from the board's top left corner. */
 export type Box = { left: number; top: number; width: number; height: number };
 
-/** How many columns a board of this width has. */
+/**
+ * The board's width in pixels of the usual 16 px text: with larger text the same board holds
+ * less, so its columns are counted in text size, not in screen pixels.
+ */
+export const textWidth = (width: number, rootFontSize: number): number =>
+	(width * 16) / (rootFontSize || 16);
+
+/** How many columns a board of this width (`textWidth`) has. */
 export const columnsFor = (width: number): number =>
-	width < 560 ? 2 : width < 820 ? 3 : width < 1080 ? 4 : 5;
+	width < 260 ? 1 : width < 560 ? 2 : width < 820 ? 3 : width < 1080 ? 4 : 5;
 
 const columnWidth = (columns: number, width: number, gap: number): number =>
 	Math.max(0, (width - gap * (columns - 1)) / columns);
