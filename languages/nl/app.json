@@ -912,6 +912,8 @@
 	"backups_f_path_style_hint": "Zet aan voor MinIO, Cloudflare R2 en de meeste eigen opslag.",
 	"backups_f_url": "Mapadres",
 	"backups_f_address_invalid": "Gebruik een adres dat begint met https:// of http://, zonder gebruikersnaam, wachtwoord of zoekopdracht.",
+	"backups_f_bucket_invalid": "Geen geldige bucketnaam: 3 tot 63 letters, cijfers, punten, streepjes of lage streepjes, met een letter of cijfer aan het begin en eind.",
+	"backups_f_prefix_invalid": "Gebruik in de mapnaam alleen letters, cijfers en . _ - /.",
 	"backups_f_username": "Gebruikersnaam",
 	"backups_f_password": "App-wachtwoord",
 	"backups_f_keep_secret": "Laat leeg om de opgeslagen waarde te houden.",

@@ -56,6 +56,15 @@
 	let refusedAddress = $state<string | null>(null);
 	const addressError = (typed: string) =>
 		typed === refusedAddress ? 'app:backups_f_address_invalid' : undefined;
+	/** The same for the bucket name and the folder in it. */
+	let refusedBucket = $state<string | null>(null);
+	let refusedPrefix = $state<string | null>(null);
+	const bucketError = $derived(
+		bucket === refusedBucket ? 'app:backups_f_bucket_invalid' : undefined,
+	);
+	const prefixError = $derived(
+		prefix === refusedPrefix ? 'app:backups_f_prefix_invalid' : undefined,
+	);
 	let test = $state<'running' | { ok: boolean; code: string } | null>(null);
 	let form = $state<HTMLFormElement>();
 
@@ -82,7 +91,7 @@
 		accessKeyId = secretAccessKey = password = '';
 		enabled = target?.enabled ?? true;
 		failed = false;
-		refusedAddress = null;
+		refusedAddress = refusedBucket = refusedPrefix = null;
 		test = null;
 	});
 
@@ -97,7 +106,7 @@
 	async function save() {
 		busy = true;
 		failed = false;
-		refusedAddress = null;
+		refusedAddress = refusedBucket = refusedPrefix = null;
 		await persist();
 		busy = false;
 	}
@@ -151,10 +160,12 @@
 
 	const fail = (failure?: ActionFailure) => {
 		const fields = refusedFields((failure?.error as { details?: unknown } | undefined)?.details);
-		if (fields.has('url') || fields.has('endpoint')) {
-			refusedAddress = kind === 's3' ? endpoint : url;
-			void focusFirstInvalid(form);
-		} else failed = true;
+		const address = fields.has('url') || fields.has('endpoint');
+		if (address) refusedAddress = kind === 's3' ? endpoint : url;
+		if (fields.has('bucket')) refusedBucket = bucket;
+		if (fields.has('prefix')) refusedPrefix = prefix;
+		if (address || fields.has('bucket') || fields.has('prefix')) void focusFirstInvalid(form);
+		else failed = true;
 	};
 
 	async function runTest() {
@@ -258,19 +269,32 @@
 					<FieldError for="{idp}-endpoint" error={addressError(endpoint)} />
 					<p class="text-ink-soft text-[0.8125rem]">{t('backups_f_endpoint_hint')}</p>
 				</div>
-				<div class="grid grid-cols-2 gap-4">
+				<div class="grid grid-cols-2 items-start gap-4">
 					<div class="grid gap-1.5">
 						<Label for="{idp}-region">{t('backups_f_region')}</Label>
 						<Input id="{idp}-region" bind:value={region} required spellcheck={false} />
 					</div>
 					<div class="grid gap-1.5">
 						<Label for="{idp}-bucket">{t('backups_f_bucket')}</Label>
-						<Input id="{idp}-bucket" bind:value={bucket} required spellcheck={false} />
+						<Input
+							id="{idp}-bucket"
+							bind:value={bucket}
+							required
+							spellcheck={false}
+							{...fieldAria(bucketError, `${idp}-bucket`)}
+						/>
+						<FieldError for="{idp}-bucket" error={bucketError} />
 					</div>
 				</div>
 				<div class="grid gap-1.5">
 					<Label for="{idp}-prefix">{t('backups_f_prefix')}</Label>
-					<Input id="{idp}-prefix" bind:value={prefix} spellcheck={false} />
+					<Input
+						id="{idp}-prefix"
+						bind:value={prefix}
+						spellcheck={false}
+						{...fieldAria(prefixError, `${idp}-prefix`)}
+					/>
+					<FieldError for="{idp}-prefix" error={prefixError} />
 				</div>
 				<div class="grid gap-1.5">
 					<Label for="{idp}-akid">{t('backups_f_access_key')}</Label>

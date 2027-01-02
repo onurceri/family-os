@@ -932,6 +932,8 @@
 	"backups_f_path_style_hint": "Actívalo para MinIO, Cloudflare R2 y la mayoría del almacenamiento autoalojado.",
 	"backups_f_url": "Dirección de la carpeta",
 	"backups_f_address_invalid": "Usa una dirección que empiece por https:// o http://, sin usuario, contraseña ni consulta.",
+	"backups_f_bucket_invalid": "No es un nombre de bucket válido: de 3 a 63 letras, cifras, puntos, guiones o guiones bajos, que empiece y acabe en letra o cifra.",
+	"backups_f_prefix_invalid": "Usa solo letras, cifras y . _ - / en el nombre de la carpeta.",
 	"backups_f_username": "Nombre de usuario",
 	"backups_f_password": "Contraseña de aplicación",
 	"backups_f_keep_secret": "Déjalo vacío para conservar la guardada.",

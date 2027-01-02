@@ -912,6 +912,8 @@
 	"backups_f_path_style_hint": "MinIO, Cloudflare R2 ve çoğu kendi kurulan depo için aç.",
 	"backups_f_url": "Klasör adresi",
 	"backups_f_address_invalid": "https:// ya da http:// ile başlayan, kullanıcı adı, parola ve sorgu içermeyen bir adres yaz.",
+	"backups_f_bucket_invalid": "Geçerli bir bucket adı değil: 3-63 harf, rakam, nokta, tire ya da alt çizgi; harf veya rakamla başlayıp bitmeli.",
+	"backups_f_prefix_invalid": "Klasör adında yalnızca harf, rakam ve . _ - / kullan.",
 	"backups_f_username": "Kullanıcı adı",
 	"backups_f_password": "Uygulama parolası",
 	"backups_f_keep_secret": "Kayıtlı olanı korumak için boş bırak.",

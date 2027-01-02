@@ -912,6 +912,8 @@
 	"backups_f_path_style_hint": "Switch on for MinIO, Cloudflare R2 and most self-hosted storage.",
 	"backups_f_url": "Folder address",
 	"backups_f_address_invalid": "Use an address that starts with https:// or http://, without a user name, password or query.",
+	"backups_f_bucket_invalid": "Not a valid bucket name: 3 to 63 letters, digits, dots, hyphens or underscores, starting and ending with a letter or digit.",
+	"backups_f_prefix_invalid": "Use only letters, digits and . _ - / in the folder name.",
 	"backups_f_username": "User name",
 	"backups_f_password": "App password",
 	"backups_f_keep_secret": "Leave empty to keep the saved one.",
