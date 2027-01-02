@@ -8,6 +8,7 @@
 	import { loadValues } from './data.js';
 	import { useHomeAssistant } from './i18n.js';
 	import { urgentFirst } from './alarm.js';
+	import { valuesReport } from './quiet.js';
 	import { sayValue, TONE_CLASS } from './say.js';
 	import { createSwitcher } from './switching.svelte.js';
 	import ThermostatSheet from './ThermostatSheet.svelte';
@@ -59,8 +60,8 @@
 
 	// Reports only once loaded: the page keeps the last report while a card moves between columns.
 	$effect(() => {
-		if (!allowed) report({ count: 0, quietKey: 'homeassistant:quiet_values' });
-		else if (loaded) report({ count: shown.length, quietKey: 'homeassistant:quiet_values' });
+		if (!allowed) report({ count: 0, quietKey: '' });
+		else if (loaded) report(valuesReport(values, shown.length));
 	});
 
 	$effect(() => {

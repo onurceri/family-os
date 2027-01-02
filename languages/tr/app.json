@@ -123,7 +123,7 @@
 	"today_day_more": "+{{count}} tane daha",
 	"today_day_nothing": "Plan yok.",
 	"today_day_nothing_for": "{{names}} için plan yok.",
-	"today_day_nothing_own": "Yalnızca {{name}} için bir şey yok.",
+	"today_day_nothing_own": "{{name}} için ayrıca bir şey yok.",
 	"today_day_nothing_more": "Bugün başka bir şey yok",
 	"today_day_then": "sonra {{list}}",
 	"today_family": "Aile",
