@@ -69,7 +69,7 @@
 	import PreviewBar from '#lib/PreviewBar.svelte';
 	import { provideAppContext } from '@famos/ui/app';
 	import { Button } from '@famos/ui/button';
-	import { Avatar, beginWork, Dialog, Toast } from '@famos/ui/famos';
+	import { Avatar, beginWork, Dialog, Toast, withShortNames } from '@famos/ui/famos';
 	import Slot from '@famos/ui/slot';
 	import type { LayoutProps } from './$types';
 
@@ -598,6 +598,12 @@
 		});
 	});
 
+	/** The rail is 64 px wide: the first name, as Today's columns show it. */
+	const myShortName = $derived(
+		withShortNames(family.members).find((m) => m.id === session.me?.id)?.shortName ??
+			session.me?.displayName,
+	);
+
 	let badges = $state<Record<string, number>>({});
 	async function logout() {
 		await signOut();
@@ -719,7 +725,7 @@
 					photo={session.me.photoUrl}
 					size={36}
 				/>
-				<span class="max-w-16 truncate">{session.me.displayName}</span>
+				<span class="max-w-16 truncate">{myShortName}</span>
 			</a>
 		</nav>
 
@@ -773,7 +779,7 @@
 		<!-- Phones: bottom tabs -->
 		<nav
 			aria-label={t('nav_label')}
-			class="bg-surface fixed inset-x-0 bottom-0 grid grid-cols-5 border-t px-1 pt-1 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:hidden"
+			class="bg-surface fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t px-1 pt-1 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:hidden"
 			style:grid-template-columns="repeat({tabs.length + (quickTab ? 3 : 2)}, minmax(0, 1fr))"
 		>
 			{@render navLink(TODAY, 'tab')}
