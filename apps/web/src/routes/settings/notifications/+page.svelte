@@ -245,8 +245,11 @@
 						onchange={setQuiet}
 					/>
 					{#if options.prefs.quietHours}
-						<div class="flex flex-wrap items-center gap-4 px-4 py-3">
-							<label class="flex items-center gap-2 font-semibold">
+						<!-- Label and field in two columns, so both fields start at the same place. -->
+						<div
+							class="grid grid-cols-[max-content_max-content] items-center gap-x-3 gap-y-2 px-4 py-3"
+						>
+							<label class="contents font-semibold">
 								{t('quiet_hours_from')}
 								<Input
 									type="time"
@@ -255,7 +258,7 @@
 									onchange={changeQuietTimes}
 								/>
 							</label>
-							<label class="flex items-center gap-2 font-semibold">
+							<label class="contents font-semibold">
 								{t('quiet_hours_until')}
 								<Input
 									type="time"

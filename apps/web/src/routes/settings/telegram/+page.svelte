@@ -80,9 +80,10 @@
 		<p class="text-ink-soft max-w-prose text-sm">{t('telegram_intro')}</p>
 
 		{#if status?.configured}
-			<Section label={t('telegram_title')}>
+			<div class="grid gap-2.5">
 				<Card rows>
 					<Row
+						wrap
 						title={t('telegram_connected_as', { name: status.botUsername ?? '' })}
 						meta={tDynamic(`app:telegram_state_${status.state}`)}
 					>
@@ -100,7 +101,7 @@
 					</Row>
 				</Card>
 				<p class="text-ink-soft max-w-prose text-[0.8125rem]">{t('telegram_needs_worker')}</p>
-			</Section>
+			</div>
 		{/if}
 
 		{#if status && (!status.configured || replacing)}
