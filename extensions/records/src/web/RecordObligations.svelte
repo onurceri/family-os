@@ -111,6 +111,19 @@
 		else app.toast(message);
 	};
 
+	// The note written when a finished duty was marked done, read once the list is opened.
+	let finishedOpen = $state(false);
+	let doneNotes = $state<Record<string, string>>({});
+	$effect(() => {
+		if (!finishedOpen) return;
+		for (const o of finished) {
+			if (!o.lastDoneOn) continue;
+			loadHistory(o.id)
+				.then((h) => (doneNotes[o.id] = h[0]?.note ?? ''))
+				.catch(() => app.toast(t('error')));
+		}
+	});
+
 	// Marking done: asks for an optional note first.
 	let completing = $state<string | null>(null);
 	let note = $state('');
@@ -469,7 +482,7 @@
 	{/if}
 
 	{#if finished.length > 0}
-		<details class="text-sm">
+		<details class="text-sm" bind:open={finishedOpen}>
 			<summary class="text-ink-soft min-h-9 cursor-pointer font-semibold"
 				>{t('finished', { count: finished.length })}</summary
 			>
@@ -480,6 +493,7 @@
 						{#if o.lastDoneOn}
 							· {dateOf(o.lastDoneOn)}{:else if o.lapses}
 							· {dueLabel(o, today, t, app.dateLocale())}{/if}
+						{#if doneNotes[o.id]}<span class="block break-words">{doneNotes[o.id]}</span>{/if}
 					</li>
 				{/each}
 			</ul>
