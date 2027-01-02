@@ -28,6 +28,7 @@ import {
 	removeObligation,
 	renameRecord,
 	undoCompletion,
+	undoCompletionOf,
 	upcoming,
 	updateObligation,
 } from './obligations.ts';
@@ -80,6 +81,7 @@ export default defineExtension({
 		updateObligation,
 		completeObligation,
 		undoCompletion,
+		undoCompletionOf,
 		removeObligation,
 		archiveForRecord,
 		renameRecord,

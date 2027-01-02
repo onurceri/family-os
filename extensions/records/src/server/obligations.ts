@@ -8,6 +8,7 @@ import {
 	defineRoute,
 	type ExtensionContext,
 	FamosError,
+	isFamosError,
 	selfOf,
 	type UnitOfWork,
 } from '@famos/sdk';
@@ -17,6 +18,7 @@ import {
 	AddObligationSchema,
 	CompletedObligationSchema,
 	CompleteObligationSchema,
+	type CompletionBeforeSchema,
 	DEFAULT_AUDIENCE,
 	HistoryEntrySchema,
 	OBLIGATION_CONTEXT_KIND,
@@ -26,6 +28,7 @@ import {
 	obligationContextLabel,
 	RecordIdSchema,
 	RenameRecordSchema,
+	UndoCompletionOfSchema,
 	UndoCompletionSchema,
 	UpdateObligationSchema,
 } from '../contract/index.ts';
@@ -379,45 +382,108 @@ export const undoCompletion = defineAction({
 		governedBy: 'owner',
 		record: (ctx, { id }) => recordOfObligation(ctx.db, id),
 	},
-	async run(uow, { id, entryId, dueDate, rruleStart, lastDoneOn }) {
-		const row = await load(uow, id);
+	run: (uow, { id, ...before }) => takeBack(uow, id, before),
+});
+
+/** Opens a completed obligation again as it was; nothing when that completion is already gone. */
+async function takeBack(
+	uow: UnitOfWork,
+	id: string,
+	{ entryId, dueDate, rruleStart, lastDoneOn }: z.infer<typeof CompletionBeforeSchema>,
+) {
+	const row = await load(uow, id);
+	const db = tables(uow.db);
+	const entry = await db
+		.selectFrom('records_obligation_history')
+		.select(['id', 'created_at'])
+		.where('id', '=', entryId)
+		.where('obligation_id', '=', id)
+		.executeTakeFirst();
+	if (!entry) return toObligation(row);
+	// The due date a later completion moved on to must not be rewound.
+	const newer = await db
+		.selectFrom('records_obligation_history')
+		.select('id')
+		.where('obligation_id', '=', id)
+		.where((eb) =>
+			eb.or([
+				eb('created_at', '>', entry.created_at),
+				eb.and([eb('created_at', '=', entry.created_at), eb('id', '>', entry.id)]),
+			]),
+		)
+		.executeTakeFirst();
+	if (newer) throw new FamosError('conflict', 'A newer completion exists; undo that one first');
+	await db.deleteFrom('records_obligation_history').where('id', '=', entryId).execute();
+	await db
+		.updateTable('records_obligations')
+		.set({
+			due_date: dueDate,
+			rrule_start: row.rrule ? rruleStart : null,
+			last_done_on: lastDoneOn,
+			archived_at: null,
+			updated_at: uow.clock.now(),
+		})
+		.where('id', '=', id)
+		.execute();
+	await uow.ai.reindex(OBLIGATION_KIND, id);
+	await scheduleReminders(uow, id);
+	emitChanged(uow, row.record_id, [row.audience]);
+	return toObligation(await load(uow, id));
+}
+
+/** How long after an entry a completion still counts as made with it. */
+const MADE_WITH_MS = 5_000;
+
+/**
+ * Takes back the completion that came with another record's entry (a treatment that fulfilled a
+ * duty), when that entry is removed later and what it answered is no longer at hand. It is found
+ * by its record, day and moment. Nothing happens without one, or once the duty was completed
+ * again since.
+ */
+export const undoCompletionOf = defineAction({
+	id: 'records.undoCompletionOf',
+	agent: AGENT_NEVER.undo,
+	title: 'Take back marking an obligation done',
+	draftTitle: 'records:draft_title_undo_completion',
+	input: UndoCompletionOfSchema,
+	output: z.object({ ok: z.literal(true) }),
+	approval: { unless: recordsEdit.id },
+	nested: { governedBy: 'owner', record: (_ctx, { recordId }) => recordId },
+	async run(uow, { recordId, doneOn, madeAt }) {
 		const db = tables(uow.db);
 		const entry = await db
-			.selectFrom('records_obligation_history')
-			.select(['id', 'created_at'])
-			.where('id', '=', entryId)
-			.where('obligation_id', '=', id)
+			.selectFrom('records_obligation_history as h')
+			.innerJoin('records_obligations as o', 'o.id', 'h.obligation_id')
+			.select(['h.id', 'h.obligation_id', 'h.due_date', 'h.created_at', 'o.due_date as now_due'])
+			.select(['o.rrule', 'o.rrule_start'])
+			.where('o.record_id', '=', recordId)
+			.where('h.done_on', '=', doneOn)
+			.where('h.created_at', '>=', madeAt)
+			.where('h.created_at', '<=', madeAt + MADE_WITH_MS)
+			.orderBy('h.created_at')
 			.executeTakeFirst();
-		if (!entry) return toObligation(row);
-		// The due date a later completion moved on to must not be rewound.
-		const newer = await db
+		if (!entry) return { ok: true as const };
+		const others = await db
 			.selectFrom('records_obligation_history')
-			.select('id')
-			.where('obligation_id', '=', id)
-			.where((eb) =>
-				eb.or([
-					eb('created_at', '>', entry.created_at),
-					eb.and([eb('created_at', '=', entry.created_at), eb('id', '>', entry.id)]),
-				]),
-			)
-			.executeTakeFirst();
-		if (newer) throw new FamosError('conflict', 'A newer completion exists; undo that one first');
-		await db.deleteFrom('records_obligation_history').where('id', '=', entryId).execute();
-		await db
-			.updateTable('records_obligations')
-			.set({
-				due_date: dueDate,
-				rrule_start: row.rrule ? rruleStart : null,
-				last_done_on: lastDoneOn,
-				archived_at: null,
-				updated_at: uow.clock.now(),
-			})
-			.where('id', '=', id)
+			.select('done_on')
+			.where('obligation_id', '=', entry.obligation_id)
+			.where('id', '!=', entry.id)
+			.orderBy('created_at', 'desc')
 			.execute();
-		await uow.ai.reindex(OBLIGATION_KIND, id);
-		await scheduleReminders(uow, id);
-		emitChanged(uow, row.record_id, [row.audience]);
-		return toObligation(await load(uow, id));
+		// A given next date became the start of the series; the old start is then the old due date.
+		const moved = entry.rrule !== null && entry.rrule_start === entry.now_due;
+		try {
+			await takeBack(uow, entry.obligation_id, {
+				entryId: entry.id,
+				dueDate: entry.due_date,
+				rruleStart: moved ? entry.due_date : entry.rrule_start,
+				lastDoneOn: others[0]?.done_on ?? null,
+			});
+		} catch (error) {
+			// Completed again since: that later date stands.
+			if (!isFamosError(error) || error.code !== 'conflict') throw error;
+		}
+		return { ok: true as const };
 	},
 });
 

@@ -12,6 +12,7 @@ import {
 	storedAsWhole,
 	type UnitOfWork,
 } from '@famos/sdk';
+import { compareDates, todayIn } from '@famos/time';
 import { z } from 'zod';
 import {
 	AddedTreatmentSchema,
@@ -299,6 +300,9 @@ export const addTreatment = defineAction({
 	},
 	async run(uow, input) {
 		await load(uow, input.petId);
+		const { timeZone } = await uow.family.settings();
+		if (compareDates(input.givenOn, todayIn(timeZone, uow.clock.now())) > 0)
+			throw new FamosError('bad_request', 'A treatment cannot be dated in the future');
 		const row = {
 			id: uow.ids.next('pet_treatment'),
 			pet_id: input.petId,
@@ -345,11 +349,17 @@ export const removeTreatment = defineAction({
 	async run(uow, { id }) {
 		const row = await tables(uow.db)
 			.selectFrom('pets_treatments')
-			.select('pet_id')
+			.select(['pet_id', 'given_on', 'created_at'])
 			.where('id', '=', id)
 			.executeTakeFirst();
 		if (!row) throw new FamosError('not_found', 'Treatment not found');
 		await tables(uow.db).deleteFrom('pets_treatments').where('id', '=', id).execute();
+		// A duty this treatment fulfilled is due again, with the date it had.
+		await uow.run('records.undoCompletionOf', {
+			recordId: row.pet_id,
+			doneOn: row.given_on,
+			madeAt: row.created_at,
+		});
 		uow.emit(petChanged, { petId: row.pet_id });
 		return { ok: true as const };
 	},

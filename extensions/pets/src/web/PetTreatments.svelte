@@ -10,7 +10,6 @@
 		ConfirmButton,
 		removeLabels,
 		EmptyLine,
-		FIELD_REASON,
 		fieldAria,
 		FieldError,
 		focusFirstInvalid,
@@ -37,6 +36,7 @@
 		type Outcome,
 		removeTreatment,
 	} from './data.js';
+	import { givenOnError } from './given-on.js';
 	import { usePets } from './i18n.js';
 
 	/** The treatment history of a pet: vaccines, parasite treatment, check-ups; newest first. */
@@ -129,10 +129,12 @@
 			duties = [];
 		}
 	}
+	const today = $derived(todayIn(app.timeZone(), Date.now()));
+	const dateError = $derived(givenOnError(givenOn, today));
 	async function submit(event: SubmitEvent) {
 		event.preventDefault();
 		showErrors = true;
-		if (!/^\d{4}-\d{2}-\d{2}$/.test(givenOn)) {
+		if (dateError) {
 			void focusFirstInvalid(event.currentTarget);
 			return;
 		}
@@ -228,13 +230,11 @@
 					id="treatment-date"
 					type="date"
 					bind:value={givenOn}
+					max={today}
 					required
-					{...fieldAria(showErrors && !givenOn ? FIELD_REASON.date : undefined, 'treatment-date')}
+					{...fieldAria(showErrors ? dateError : undefined, 'treatment-date')}
 				/>
-				<FieldError
-					for="treatment-date"
-					error={showErrors && !givenOn ? FIELD_REASON.date : undefined}
-				/>
+				<FieldError for="treatment-date" error={showErrors ? dateError : undefined} />
 			</div>
 		</div>
 		<div class="grid gap-1.5">

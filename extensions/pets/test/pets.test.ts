@@ -10,7 +10,7 @@ import {
 	petUrl,
 	presetsFor,
 } from '../src/contract/index.ts';
-import { AI, applied, createKernel, type Person, person } from './support.ts';
+import { AI, applied, at, createKernel, type Person, person } from './support.ts';
 
 let k: TestKernel;
 let admin: Person;
@@ -640,5 +640,73 @@ describe('AI context', () => {
 		const ext = k.registry.extensions.find((e) => e.id === 'pets');
 		expect(ext?.ai?.context).toBe('pets.aiContext');
 		expect(k.registry.actions.get('pets.aiContext')?.readOnly).toBe(true);
+	});
+});
+
+describe('treatments and their duties', () => {
+	const treat = (petId: string, input: Record<string, unknown>) =>
+		applied<PetTreatment>(k, 'pets.addTreatment', { petId, ...input }, admin.actor);
+	const remove = (id: string) => applied(k, 'pets.removeTreatment', { id }, admin.actor);
+	const rabiesOf = async (petId: string) =>
+		(await obligations(petId)).find((o) => o.title === 'Rabies');
+
+	it('refuses a treatment dated after today', async () => {
+		const cat = await withRabies();
+		const rabies = await rabiesOf(cat.id);
+		await expect(
+			treat(cat.id, { givenOn: '2026-10-07', obligationId: rabies?.id }),
+		).rejects.toThrow('A treatment cannot be dated in the future');
+		expect(await treatments(cat.id)).toEqual([]);
+		expect((await rabiesOf(cat.id))?.dueDate).toBe('2026-10-20');
+		await expect(treat(cat.id, { givenOn: '2026-10-06' })).resolves.toBeDefined();
+	});
+
+	it('gives the due date back when the treatment that fulfilled a duty is removed', async () => {
+		const cat = await withRabies();
+		const rabies = await rabiesOf(cat.id);
+		const given = await treat(cat.id, { givenOn: '2026-10-05', obligationId: rabies?.id });
+		expect((await rabiesOf(cat.id))?.dueDate).not.toBe('2026-10-20');
+		k.clock.set(at('2026-10-09', '10:00'));
+		await remove(given.id);
+		expect(await rabiesOf(cat.id)).toMatchObject({ dueDate: '2026-10-20', lastDoneOn: null });
+	});
+
+	it('restores the series when the treatment gave the next date', async () => {
+		const cat = await withRabies();
+		const rabies = await rabiesOf(cat.id);
+		const given = await treat(cat.id, {
+			givenOn: '2026-10-05',
+			obligationId: rabies?.id,
+			nextDueDate: '2027-04-01',
+		});
+		await remove(given.id);
+		expect(await rabiesOf(cat.id)).toMatchObject({ dueDate: '2026-10-20', lastDoneOn: null });
+	});
+
+	it('leaves the duty alone when the removed entry did not complete it', async () => {
+		const cat = await withRabies();
+		const rabies = await rabiesOf(cat.id);
+		await applied(
+			k,
+			'records.completeObligation',
+			{ id: rabies?.id, doneOn: '2026-10-05' },
+			admin.actor,
+		);
+		const done = await rabiesOf(cat.id);
+		k.clock.set(at('2026-10-06', '11:00'));
+		const note = await treat(cat.id, { givenOn: '2026-10-05' });
+		await remove(note.id);
+		expect((await rabiesOf(cat.id))?.dueDate).toBe(done?.dueDate);
+	});
+
+	it('keeps a later completion of the same duty', async () => {
+		const cat = await withRabies();
+		const rabies = await rabiesOf(cat.id);
+		const first = await treat(cat.id, { givenOn: '2026-10-04', obligationId: rabies?.id });
+		k.clock.set(at('2026-10-06', '11:00'));
+		await treat(cat.id, { givenOn: '2026-10-05', obligationId: rabies?.id });
+		const due = (await rabiesOf(cat.id))?.dueDate;
+		await remove(first.id);
+		expect((await rabiesOf(cat.id))?.dueDate).toBe(due);
 	});
 });

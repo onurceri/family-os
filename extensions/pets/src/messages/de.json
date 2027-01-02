@@ -70,6 +70,7 @@
 	"treatment_kind_medication": "Medikament",
 	"treatment_kind_other": "Sonstiges",
 	"treatment_given_on": "Datum",
+	"treatment_future": "Dieser Tag ist noch nicht gekommen. Wähle heute oder einen früheren Tag.",
 	"treatment_product": "Präparat",
 	"treatment_product_hint": "Was verabreicht wurde, z. B. Impfstoff oder Tablette.",
 	"treatment_batch": "Chargennummer",

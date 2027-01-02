@@ -70,6 +70,7 @@
 	"treatment_kind_medication": "Medicación",
 	"treatment_kind_other": "Otro",
 	"treatment_given_on": "Fecha",
+	"treatment_future": "Ese día aún no ha llegado. Elige hoy o un día anterior.",
 	"treatment_product": "Producto",
 	"treatment_product_hint": "Lo que se administró, p. ej. la vacuna o la pastilla.",
 	"treatment_batch": "Número de lote",

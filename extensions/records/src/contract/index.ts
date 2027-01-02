@@ -328,6 +328,15 @@ export const CompletedObligationSchema = ObligationSchema.extend({
 
 export const UndoCompletionSchema = CompletionBeforeSchema.extend({ id: ObligationIdSchema });
 
+/** The completion another action made along with its own entry: a treatment and its vaccination. */
+export const UndoCompletionOfSchema = z.object({
+	recordId: RecordIdSchema,
+	/** The day it was marked done for. */
+	doneOn: IsoDateSchema,
+	/** When that entry was made: the completion made with it follows within moments. */
+	madeAt: z.number().int(),
+});
+
 export const RenameRecordSchema = z.object({
 	recordId: RecordIdSchema,
 	name: RecordNameSchema,

@@ -70,6 +70,7 @@
 	"treatment_kind_medication": "İlaç",
 	"treatment_kind_other": "Diğer",
 	"treatment_given_on": "Tarih",
+	"treatment_future": "Bu gün henüz gelmedi. Bugünü ya da daha önceki bir günü seç.",
 	"treatment_product": "Ürün",
 	"treatment_product_hint": "Ne yapıldı; örneğin aşının veya hapın adı.",
 	"treatment_batch": "Seri numarası",

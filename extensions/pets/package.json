@@ -24,7 +24,8 @@
 			"records.dueBetween",
 			"records.completeObligation",
 			"records.renameRecord",
-			"records.undoCompletion"
+			"records.undoCompletion",
+			"records.undoCompletionOf"
 		]
 	},
 	"exports": {

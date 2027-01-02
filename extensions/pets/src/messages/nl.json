@@ -70,6 +70,7 @@
 	"treatment_kind_medication": "Medicatie",
 	"treatment_kind_other": "Anders",
 	"treatment_given_on": "Datum",
+	"treatment_future": "Die dag is nog niet geweest. Kies vandaag of een eerdere dag.",
 	"treatment_product": "Middel",
 	"treatment_product_hint": "Wat er gegeven is, bijv. het vaccin of de tablet.",
 	"treatment_batch": "Batchnummer",
