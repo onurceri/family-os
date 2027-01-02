@@ -1372,7 +1372,7 @@
 	"nav_ai_usage_words": "kosten, prijs, geld, uitgaven, limiet, tokens, logboek, geschiedenis",
 	"nav_connected_apps_words": "mcp, api, sleutel, token, claude, agent, oauth, script",
 	"nav_devices_displays_words": "tablet, tv, scherm, kiosk, muur, vertrouwd, koppelen",
-	"nav_language_region_words": "datum, tijd, zone, tijdzone, eenheden, week, klok, getal, valuta",
+	"nav_language_region_words": "datum, tijd, zone, tijdzone, eenheden, week, klok, getal, valuta, temperatuur, celsius, fahrenheit, taal",
 	"nav_notifications_words": "meldingen, herinneringen, push, geluid",
 	"about_title": "Over FamilyOS",
 	"about_version": "Versie",

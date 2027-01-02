@@ -1372,7 +1372,7 @@
 	"nav_ai_usage_words": "kosten, preis, geld, ausgeben, limit, tokens, protokoll, verlauf",
 	"nav_connected_apps_words": "mcp, api, schlüssel, token, claude, agent, oauth, skript",
 	"nav_devices_displays_words": "tablet, fernseher, bildschirm, kiosk, wand, vertrauenswürdig, koppeln",
-	"nav_language_region_words": "datum, zeit, zeitzone, einheiten, woche, uhr, zahl, währung",
+	"nav_language_region_words": "datum, zeit, zeitzone, einheiten, woche, uhr, zahl, währung, temperatur, celsius, fahrenheit, sprache",
 	"nav_notifications_words": "meldungen, erinnerungen, push, ton",
 	"about_title": "Über FamilyOS",
 	"about_version": "Version",
