@@ -14,7 +14,7 @@
 	import { Label } from '@famos/ui/label';
 	import { DEFAULT_STYLE, STYLE_IDS, STYLES, type StyleId } from '@famos/ui/styles';
 	import { Plus } from '@lucide/svelte';
-	import { onDestroy } from 'svelte';
+	import { onDestroy, untrack } from 'svelte';
 	import { api } from '#lib/api.js';
 	import { appearance, type Theme } from '#lib/appearance.svelte.js';
 	import { t } from '#lib/i18n.svelte.js';
@@ -57,6 +57,18 @@
 	let error = $state<string | null>(null);
 	let addError = $state<string | null>(null);
 	let fetchState = $state<Fetch>(null);
+	/** The address being fetched for this page; its outcome is said here, wherever the panel is. */
+	let awaited = $state<string | null>(null);
+	$effect(() => {
+		const state = fetchState;
+		if (awaited === null || state?.url !== awaited || state.status === 'fetching') return;
+		awaited = null;
+		if (state.status === 'done') {
+			toasts.show(t('appearance_fetch_done'));
+			url = '';
+			adding = false;
+		} else if (!untrack(() => adding)) toasts.show(fetchProblem(state));
+	});
 	let displays = $state<Display[]>([]);
 	/** The theme chosen per display (display id → theme id). */
 	let displayThemes = $state<Record<string, string>>({});
@@ -253,10 +265,9 @@
 			api.POST('/api/v1/actions/core.installThemePackFromUrl', { body: { url } }),
 			{ onError: (failure) => (addError = failure.message), reload: refresh },
 		);
-		if (result.ok) {
-			url = '';
-			adding = false;
-		}
+		// The pack is fetched by a job: the panel stays open until it says how it went.
+		if (result.ok && result.data.status === 'applied') awaited = url;
+		else if (result.ok) adding = false;
 		busy = false;
 	}
 
@@ -582,7 +593,7 @@
 					</p>
 				{/if}
 				<div>
-					<Button type="submit" variant="primary" disabled={busy}
+					<Button type="submit" variant="primary" disabled={busy || awaited !== null}
 						>{t('appearance_install_button')}</Button
 					>
 				</div>

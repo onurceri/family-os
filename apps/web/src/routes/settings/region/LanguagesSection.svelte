@@ -4,6 +4,7 @@
 	import { Input } from '@famos/ui/input';
 	import { Label } from '@famos/ui/label';
 	import { Plus } from '@lucide/svelte';
+	import { untrack } from 'svelte';
 	import { api } from '#lib/api.js';
 	import { runAction } from '#lib/run-action.js';
 	import { family } from '#lib/family.svelte.js';
@@ -37,6 +38,18 @@
 	let busy = $state(false);
 	let error = $state<string | null>(null);
 	let fetchState = $state<Fetch>(null);
+	/** The address being fetched for this page; its outcome is said here, wherever the panel is. */
+	let awaited = $state<string | null>(null);
+	$effect(() => {
+		const state = fetchState;
+		if (awaited === null || state?.url !== awaited || state.status === 'fetching') return;
+		awaited = null;
+		if (state.status === 'done') {
+			toasts.show(t('languages_fetch_done'));
+			url = '';
+			adding = false;
+		} else if (!untrack(() => adding)) toasts.show(fetchProblem(state));
+	});
 
 	async function loadFetchState() {
 		const res = await api.GET('/api/v1/core/languages/fetch');
@@ -110,10 +123,9 @@
 			api.POST('/api/v1/actions/core.installLanguagePackFromUrl', { body: { url } }),
 			{ onError: (failure) => (error = failure.message), reload: refresh },
 		);
-		if (result.ok) {
-			url = '';
-			adding = false;
-		}
+		// The pack is fetched by a job: the panel stays open until it says how it went.
+		if (result.ok && result.data.status === 'applied') awaited = url;
+		else if (result.ok) adding = false;
 		busy = false;
 	}
 
@@ -206,7 +218,7 @@
 				</p>
 			{/if}
 			<div>
-				<Button type="submit" variant="primary" disabled={busy}
+				<Button type="submit" variant="primary" disabled={busy || awaited !== null}
 					>{t('languages_install_button')}</Button
 				>
 			</div>
