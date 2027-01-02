@@ -50,6 +50,8 @@
 		gap: 6px;
 		min-height: 36px;
 		max-width: 100%;
+		/* In a row that scrolls, a chip keeps its words on one line. */
+		flex-shrink: 0;
 		padding: 2px 12px;
 		border: 0;
 		border-radius: 999px;

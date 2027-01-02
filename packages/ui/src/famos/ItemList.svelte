@@ -98,11 +98,15 @@
 		flex: 1;
 		min-width: 0;
 	}
+	/* Two lines, then cut: a long name stays readable in a narrow list. */
 	.title,
 	.meta {
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		line-clamp: 2;
 		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
+		overflow-wrap: anywhere;
 	}
 	.title {
 		font-weight: 600;
