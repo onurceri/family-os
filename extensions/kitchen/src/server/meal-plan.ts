@@ -75,6 +75,16 @@ export const addToMealPlan = defineAction({
 	undo: (entry) => ({ actionId: 'kitchen.removeMealPlanEntry', input: { id: entry.id } }),
 	// A meal for a day that has passed is no longer worth planning.
 	draftDate: (input) => input.date,
+	// A saved recipe is planned by its id: notices about the proposal say which dish it is.
+	async subject(ctx, { recipeId, title }) {
+		if (!recipeId) return title || null;
+		const recipe = await tables(ctx.db)
+			.selectFrom('kitchen_recipes')
+			.select('title')
+			.where('id', '=', recipeId)
+			.executeTakeFirst();
+		return recipe?.title ?? (title || null);
+	},
 	ai: {
 		thing: 'kitchen.mealPlan',
 		direct: true,

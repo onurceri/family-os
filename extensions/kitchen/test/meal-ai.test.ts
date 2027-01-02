@@ -93,4 +93,24 @@ describe('removing a planned meal as the AI', () => {
 		expect(draft?.status).toBe('applied');
 		expect(draft?.input.label).toMatch(/^Pancakes · /);
 	});
+
+	it('names the saved recipe of a proposed meal, as notices about it do', async () => {
+		const admin = await person(k, 'admin', 'Deniz');
+		const recipe = await applied<{ id: string }>(
+			k,
+			'kitchen.createRecipe',
+			{ title: 'Lentil soup' },
+			admin.actor,
+		);
+		await k.runner.invoke(
+			'kitchen.addToMealPlan',
+			{ date: '2026-10-08', slot: 'dinner', recipeId: recipe.id },
+			AI,
+		);
+		const [draft] = (await k.route('core.listDrafts').call({
+			query: { limit: 5 },
+			actor: admin.actor,
+		})) as { subject: string | null }[];
+		expect(draft?.subject).toBe('Lentil soup');
+	});
 });
