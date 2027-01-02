@@ -800,10 +800,42 @@
 		}
 		.bs.paired:not(.fm):has(> .col > .weather :global([data-testid='weather-block'])) .head {
 			grid-column: 1;
+			align-content: start;
 		}
 		.bs.paired:not(.fm):has(> .col > .weather :global([data-testid='weather-block'])) .weather {
 			grid-column: 2;
 			align-self: start;
+		}
+		/* The narrow column beside the window has no room for the buttons next to the clock, least
+		   of all at a large text size: they take a row of their own on top, the weekday at its
+		   other end, and the clock keeps the column's whole width. */
+		.bs.paired:not(.fm):has(> .col > .weather :global([data-testid='weather-block'])):has(
+				.bell:not(:empty)
+			) {
+			position: relative;
+		}
+		.bs.paired:not(.fm):has(> .col > .weather :global([data-testid='weather-block'])):has(
+				.bell:not(:empty)
+			)
+			:is(.head, .weather) {
+			padding-block-start: calc(2.75rem + 10px);
+		}
+		.bs.paired:not(.fm):has(> .col > .weather :global([data-testid='weather-block'])) .bell {
+			position: absolute;
+			inset-block-start: 0;
+			inset-inline-end: 0;
+		}
+		.bs.paired:not(.fm):has(> .col > .weather :global([data-testid='weather-block'])):has(
+				.bell:not(:empty)
+			)
+			.time
+			:global(.weekday) {
+			position: absolute;
+			inset-block-start: 0;
+			inset-inline-start: 0;
+			display: flex;
+			align-items: center;
+			height: 2.75rem;
 		}
 		/* The next hours do not fit the narrow window; the day's range in it says enough. */
 		.bs.paired:not(.fm) .weather :global([data-testid='hourly-strip']) {
