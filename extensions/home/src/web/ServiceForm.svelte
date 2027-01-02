@@ -43,7 +43,8 @@
 			<FieldError for={id('provider')} error={errors.provider} />
 		</div>
 		{#if app.can('home.edit')}
-			<div class="grid gap-1.5">
+			<!-- A long label: on its own line, so no neighbour's box sits higher or lower. -->
+			<div class="col-span-2 grid gap-1.5">
 				<Label for={id('account')}>{t('field_account_number')} {@render optional()}</Label>
 				<Input
 					id={id('account')}
@@ -53,7 +54,7 @@
 				/>
 			</div>
 		{/if}
-		<div class="grid content-end gap-1.5">
+		<div class="col-span-2 grid gap-1.5">
 			<Label for={id('due-day')}>{t('field_due_day')} {@render optional()}</Label>
 			<Input
 				id={id('due-day')}
