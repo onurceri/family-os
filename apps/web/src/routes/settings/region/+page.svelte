@@ -25,6 +25,7 @@
 	import { browserFormatLocale, browserLocales, family } from '#lib/family.svelte.js';
 	import { getLanguages, getLocale, t } from '#lib/i18n.svelte.js';
 	import { regionOptions, startingFormatLocales, timeZoneOptions } from '#lib/region.js';
+	import LoadFailed from '#lib/LoadFailed.svelte';
 	import LanguagesSection from './LanguagesSection.svelte';
 
 	/**
@@ -168,172 +169,177 @@
 <Page template="settings">
 	<PageHeader title={t('nav_language_region')} />
 
-	<div class="grid gap-7">
-		<Notice>
-			<span class="font-bold">{t('region_preview')}</span> ·
-			<span data-testid="region-preview">{preview}</span>
-			<span class="sr-only" data-testid="region-numeric-date">{numericDate}</span>
-		</Notice>
+	<!-- Without the saved settings the fields would show the browser's own, and save them. -->
+	{#if !family.loaded && family.settingsFailed}
+		<LoadFailed />
+	{:else}
+		<div class="grid gap-7">
+			<Notice>
+				<span class="font-bold">{t('region_preview')}</span> ·
+				<span data-testid="region-preview">{preview}</span>
+				<span class="sr-only" data-testid="region-numeric-date">{numericDate}</span>
+			</Notice>
 
-		<div class="grid gap-3">
-			<Card rows>
-				<SettingRow label={t('family_name')} for="family-name" hint={t('family_name_hint')}>
-					{#snippet control()}
-						<Input
-							id="family-name"
-							bind:value={familyName}
-							maxlength={60}
-							autocomplete="off"
-							onchange={() => void saveName()}
-						/>
-					{/snippet}
-				</SettingRow>
-
-				<SettingRow
-					label={t('languages_family_default')}
-					for="family-language"
-					hint={t('languages_family_default_hint')}
-				>
-					{#snippet control()}
-						<SelectField
-							id="family-language"
-							value={family.locale}
-							onchange={(e) => chooseFamilyLanguage(e.currentTarget.value)}
-						>
-							{#each getLanguages() as language (language.code)}
-								<option value={language.code} lang={language.code}>{language.nativeName}</option>
-							{/each}
-						</SelectField>
-					{/snippet}
-				</SettingRow>
-
-				<SettingRow
-					label={t('region_time_zone')}
-					for="time-zone"
-					hint={`${t('region_time_zone_hint')} ${t('region_time_zone_now', { time: zoneNow })}`}
-				>
-					{#snippet control()}
-						<Combobox
-							id="time-zone"
-							bind:value={timeZone}
-							options={allZones}
-							onpick={() => void save()}
-							onchange={() => void save()}
-							invalid={!zoneValid}
-							placeholder={t('region_time_zone_search')}
-							max={80}
-						/>
-					{/snippet}
-				</SettingRow>
-
-				<SettingRow
-					label={t('region_locale')}
-					for="format-locale"
-					hint={valid ? t('region_locale_hint') : t('region_locale_invalid')}
-				>
-					{#snippet control()}
-						<div class="grid gap-1">
-							<Combobox
-								id="format-locale"
-								bind:value={formatLocale}
-								options={regions}
-								named
-								placeholder={t('region_locale_search')}
-								max={300}
-								onpick={() => {
-									useRegionDefaults();
-									void save();
-								}}
-								onchange={() => {
-									useRegionDefaults();
-									void save();
-								}}
-								invalid={!valid}
+			<div class="grid gap-3">
+				<Card rows>
+					<SettingRow label={t('family_name')} for="family-name" hint={t('family_name_hint')}>
+						{#snippet control()}
+							<Input
+								id="family-name"
+								bind:value={familyName}
+								maxlength={60}
+								autocomplete="off"
+								onchange={() => void saveName()}
 							/>
-							<Button
-								type="button"
-								variant="ghost"
-								size="sm"
-								class="justify-self-start"
-								onclick={useBrowser}>{t('region_use_browser')}</Button
+						{/snippet}
+					</SettingRow>
+
+					<SettingRow
+						label={t('languages_family_default')}
+						for="family-language"
+						hint={t('languages_family_default_hint')}
+					>
+						{#snippet control()}
+							<SelectField
+								id="family-language"
+								value={family.locale}
+								onchange={(e) => chooseFamilyLanguage(e.currentTarget.value)}
 							>
-						</div>
-					{/snippet}
-				</SettingRow>
+								{#each getLanguages() as language (language.code)}
+									<option value={language.code} lang={language.code}>{language.nativeName}</option>
+								{/each}
+							</SelectField>
+						{/snippet}
+					</SettingRow>
 
-				<SettingRow label={t('region_week_start')}>
-					{#snippet control()}
-						<Segmented
-							grow
-							label={t('region_week_start')}
-							options={weekOptions}
-							value={String(weekStart)}
-							onchange={(v) => {
-								weekStart = Number(v);
-								void save();
-							}}
-						/>
-					{/snippet}
-				</SettingRow>
+					<SettingRow
+						label={t('region_time_zone')}
+						for="time-zone"
+						hint={`${t('region_time_zone_hint')} ${t('region_time_zone_now', { time: zoneNow })}`}
+					>
+						{#snippet control()}
+							<Combobox
+								id="time-zone"
+								bind:value={timeZone}
+								options={allZones}
+								onpick={() => void save()}
+								onchange={() => void save()}
+								invalid={!zoneValid}
+								placeholder={t('region_time_zone_search')}
+								max={80}
+							/>
+						{/snippet}
+					</SettingRow>
 
-				<SettingRow label={t('region_hour_cycle')}>
-					{#snippet control()}
-						<Segmented
-							grow
-							label={t('region_hour_cycle')}
-							options={[
-								{ value: 'h23', label: t('region_hour_24_short') },
-								{ value: 'h12', label: t('region_hour_12_short') },
-							]}
-							value={hourCycle}
-							onchange={(v) => {
-								hourCycle = v as 'h12' | 'h23';
-								void save();
-							}}
-						/>
-					{/snippet}
-				</SettingRow>
+					<SettingRow
+						label={t('region_locale')}
+						for="format-locale"
+						hint={valid ? t('region_locale_hint') : t('region_locale_invalid')}
+					>
+						{#snippet control()}
+							<div class="grid gap-1">
+								<Combobox
+									id="format-locale"
+									bind:value={formatLocale}
+									options={regions}
+									named
+									placeholder={t('region_locale_search')}
+									max={300}
+									onpick={() => {
+										useRegionDefaults();
+										void save();
+									}}
+									onchange={() => {
+										useRegionDefaults();
+										void save();
+									}}
+									invalid={!valid}
+								/>
+								<Button
+									type="button"
+									variant="ghost"
+									size="sm"
+									class="justify-self-start"
+									onclick={useBrowser}>{t('region_use_browser')}</Button
+								>
+							</div>
+						{/snippet}
+					</SettingRow>
 
-				<SettingRow
-					label={t('region_reminder_time')}
-					for="reminder-time"
-					hint={t('region_reminder_time_hint')}
-				>
-					{#snippet control()}
-						<Input
-							id="reminder-time"
-							type="time"
-							class="w-auto"
-							bind:value={reminderTime}
-							onchange={() => {
-								if (reminderTime) void save();
-							}}
-						/>
-					{/snippet}
-				</SettingRow>
+					<SettingRow label={t('region_week_start')}>
+						{#snippet control()}
+							<Segmented
+								grow
+								label={t('region_week_start')}
+								options={weekOptions}
+								value={String(weekStart)}
+								onchange={(v) => {
+									weekStart = Number(v);
+									void save();
+								}}
+							/>
+						{/snippet}
+					</SettingRow>
 
-				<SettingRow label={t('region_temperature')}>
-					{#snippet control()}
-						<Segmented
-							grow
-							label={t('region_temperature')}
-							options={[
-								{ value: 'celsius', label: '°C' },
-								{ value: 'fahrenheit', label: '°F' },
-							]}
-							value={temperatureUnit}
-							onchange={(v) => {
-								temperatureUnit = v as 'celsius' | 'fahrenheit';
-								void save();
-							}}
-						/>
-					{/snippet}
-				</SettingRow>
-			</Card>
-			<p class="text-ink-soft px-1 text-[0.8125rem]">{t('settings_saved_as_you_go')}</p>
-			{#if error}<p class="text-attention font-semibold" role="alert">{error}</p>{/if}
+					<SettingRow label={t('region_hour_cycle')}>
+						{#snippet control()}
+							<Segmented
+								grow
+								label={t('region_hour_cycle')}
+								options={[
+									{ value: 'h23', label: t('region_hour_24_short') },
+									{ value: 'h12', label: t('region_hour_12_short') },
+								]}
+								value={hourCycle}
+								onchange={(v) => {
+									hourCycle = v as 'h12' | 'h23';
+									void save();
+								}}
+							/>
+						{/snippet}
+					</SettingRow>
+
+					<SettingRow
+						label={t('region_reminder_time')}
+						for="reminder-time"
+						hint={t('region_reminder_time_hint')}
+					>
+						{#snippet control()}
+							<Input
+								id="reminder-time"
+								type="time"
+								class="w-auto"
+								bind:value={reminderTime}
+								onchange={() => {
+									if (reminderTime) void save();
+								}}
+							/>
+						{/snippet}
+					</SettingRow>
+
+					<SettingRow label={t('region_temperature')}>
+						{#snippet control()}
+							<Segmented
+								grow
+								label={t('region_temperature')}
+								options={[
+									{ value: 'celsius', label: '°C' },
+									{ value: 'fahrenheit', label: '°F' },
+								]}
+								value={temperatureUnit}
+								onchange={(v) => {
+									temperatureUnit = v as 'celsius' | 'fahrenheit';
+									void save();
+								}}
+							/>
+						{/snippet}
+					</SettingRow>
+				</Card>
+				<p class="text-ink-soft px-1 text-[0.8125rem]">{t('settings_saved_as_you_go')}</p>
+				{#if error}<p class="text-attention font-semibold" role="alert">{error}</p>{/if}
+			</div>
+
+			<LanguagesSection />
 		</div>
-
-		<LanguagesSection />
-	</div>
+	{/if}
 </Page>

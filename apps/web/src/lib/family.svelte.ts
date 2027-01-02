@@ -27,6 +27,9 @@ class Family {
 	locale = $state('en');
 	/** Whether the family settings have been read at least once. */
 	loaded = $state(false);
+	/** Whether the last read of the members, or of the settings, failed. */
+	membersFailed = $state(false);
+	settingsFailed = $state(false);
 	/** What the family is called, when it chose a name. */
 	name = $state<string | null>(null);
 	timeZone = $state(Intl.DateTimeFormat().resolvedOptions().timeZone);
@@ -74,6 +77,8 @@ class Family {
 		if (address.data) this.configuredAddress = address.data.url;
 		// The same members again keep the same array, so nothing that reads them runs again.
 		// A failed read keeps the members known so far.
+		this.membersFailed = !members.data;
+		this.settingsFailed = !settings.data;
 		if (members.data) {
 			const next = members.data.map(withPhotoUrl);
 			if (JSON.stringify(next) !== JSON.stringify(this.members)) this.members = next;

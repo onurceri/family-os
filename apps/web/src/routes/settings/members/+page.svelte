@@ -24,6 +24,7 @@
 	import { type ActionFailure, runAction } from '#lib/run-action.js';
 	import { family } from '#lib/family.svelte.js';
 	import { t, tDynamic } from '#lib/i18n.svelte.js';
+	import LoadFailed from '#lib/LoadFailed.svelte';
 	import MemberPhoto from '#lib/MemberPhoto.svelte';
 	import { onEvent } from '#lib/realtime.js';
 	import RowMenu from '#lib/RowMenu.svelte';
@@ -295,7 +296,14 @@
 		{/snippet}
 	</PageHeader>
 
-	<div class="settings-pair grid items-start gap-8 @[80rem]:grid-cols-2">
+	{#if family.membersFailed && members.length === 0}
+		<LoadFailed />
+	{/if}
+
+	<div
+		class="settings-pair grid items-start gap-8 @[80rem]:grid-cols-2"
+		hidden={family.membersFailed && members.length === 0}
+	>
 		<div class="grid gap-3">
 			<Section label={t('members_title')} count={members.length}>
 				<Card rows data-testid="members-list">
