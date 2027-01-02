@@ -185,6 +185,10 @@ export class Arrange {
 		let at = start;
 		let frame = 0;
 		let hold: ReturnType<typeof setTimeout> | undefined;
+		// How far the page (or the sheet) could scroll when the block was lifted. The lifted block
+		// can stick out below, and scrolling after it would never end.
+		let scroller: Element | undefined;
+		let room = 0;
 
 		const follow = () => {
 			const drag = this.drag;
@@ -196,10 +200,14 @@ export class Arrange {
 			if (to && (to.column !== drag.to.column || to.index !== drag.to.index)) drag.to = to;
 		};
 		const scroll = () => {
-			const dy = at.y < EDGE ? -12 : at.y > window.innerHeight - EDGE ? 12 : 0;
-			if (dy) {
-				scrollerOf(root).scrollBy(0, dy);
-				follow();
+			if (scroller) {
+				const dy =
+					at.y < EDGE
+						? -12
+						: at.y > window.innerHeight - EDGE
+							? Math.max(0, Math.min(12, room - scroller.scrollTop))
+							: 0;
+				if (dy) scroller.scrollBy(0, dy);
 			}
 			frame = requestAnimationFrame(scroll);
 		};
@@ -207,6 +215,8 @@ export class Arrange {
 			const from = placeOf(this.columns, id);
 			if (!from) return;
 			const base = root.getBoundingClientRect();
+			scroller = scrollerOf(root);
+			room = scroller.scrollHeight - scroller.clientHeight;
 			this.#dragged = true;
 			this.drag = {
 				id,
@@ -234,7 +244,8 @@ export class Arrange {
 			window.removeEventListener('pointermove', move);
 			window.removeEventListener('pointerup', up);
 			window.removeEventListener('pointercancel', abort);
-			window.removeEventListener('keydown', onEscape);
+			window.removeEventListener('keydown', onEscape, true);
+			window.removeEventListener('scroll', follow, true);
 		};
 		const up = (e: PointerEvent) => {
 			if (e.pointerId !== event.pointerId) return;
@@ -253,13 +264,21 @@ export class Arrange {
 			if (this.drag) this.message = this.#options.say('cancelled', this.drag.id, null);
 			this.drag = null;
 		};
+		// Heard before anything under it: Escape puts the block back and closes nothing else.
 		const onEscape = (e: KeyboardEvent) => {
-			if (e.key === 'Escape') abort();
+			if (e.key !== 'Escape') return;
+			if (this.drag) {
+				e.preventDefault();
+				e.stopPropagation();
+			}
+			abort();
 		};
 		window.addEventListener('pointermove', move);
 		window.addEventListener('pointerup', up);
 		window.addEventListener('pointercancel', abort);
-		window.addEventListener('keydown', onEscape);
+		window.addEventListener('keydown', onEscape, true);
+		// The page or the sheet can scroll under a still pointer (a wheel, the edge).
+		window.addEventListener('scroll', follow, true);
 		if (touch) hold = setTimeout(lift, HOLD_MS);
 	}
 

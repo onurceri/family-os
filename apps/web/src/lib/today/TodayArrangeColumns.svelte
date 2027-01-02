@@ -106,7 +106,8 @@
 <style>
 	.dragged {
 		position: absolute;
-		z-index: 20;
+		/* Above the sticky bar and the sidebar. */
+		z-index: 40;
 		rotate: -2deg;
 		box-shadow: 0 18px 40px color-mix(in srgb, var(--ink) 25%, transparent);
 	}
