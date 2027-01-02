@@ -230,7 +230,6 @@
 					id="treatment-date"
 					type="date"
 					bind:value={givenOn}
-					max={today}
 					required
 					{...fieldAria(showErrors ? dateError : undefined, 'treatment-date')}
 				/>
