@@ -1,13 +1,29 @@
 <script lang="ts">
 	import { Button } from '@famos/ui/button';
-	import { Dialog, Notice, Segmented, SidePanel, Step, Steps } from '@famos/ui/famos';
+	import {
+		Dialog,
+		fieldAria,
+		FieldError,
+		Notice,
+		Segmented,
+		SidePanel,
+		Step,
+		Steps,
+	} from '@famos/ui/famos';
 	import { Input } from '@famos/ui/input';
 	import { Label } from '@famos/ui/label';
 	import { api } from '#lib/api.js';
 	import { runAction } from '#lib/run-action.js';
 	import { t, tDynamic } from '#lib/i18n.svelte.js';
 	import KeyFileDialog from './KeyFileDialog.svelte';
-	import { LOCK_MODES, type LockMode, lockMismatch, lockReady, MIN_PASSPHRASE } from './lock.js';
+	import {
+		LOCK_MODES,
+		type LockMode,
+		lockMismatch,
+		lockReady,
+		lockShort,
+		MIN_PASSPHRASE,
+	} from './lock.js';
 
 	/**
 	 * How copies are locked (encrypted) before they leave this server, in three guided steps: why,
@@ -51,6 +67,7 @@
 
 	const fields = $derived({ passphrase, again, written, recipient });
 	const mismatch = $derived(lockMismatch(fields));
+	const shortError = $derived(lockShort(fields) ? 'app:backups_enc_short' : undefined);
 	const ready = $derived(lockReady(mode, fields));
 	const modeName = (m: LockMode) => tDynamic(`app:backups_enc_mode_${m}`);
 
@@ -165,8 +182,13 @@
 								autocomplete="new-password"
 								minlength={MIN_PASSPHRASE}
 								maxlength={500}
+								{...fieldAria(shortError, 'backup-passphrase')}
 							/>
-							<p class="text-ink-soft text-[0.8125rem]">{t('backups_enc_passphrase_hint')}</p>
+							{#if shortError}
+								<FieldError for="backup-passphrase" error={shortError} />
+							{:else}
+								<p class="text-ink-soft text-[0.8125rem]">{t('backups_enc_passphrase_hint')}</p>
+							{/if}
 						</div>
 						<div class="grid gap-1.5">
 							<Label for="backup-passphrase-again">{t('backups_enc_passphrase_again')}</Label>

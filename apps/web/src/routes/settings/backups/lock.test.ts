@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type LockFields, lockMismatch, lockReady } from './lock.js';
+import { type LockFields, lockMismatch, lockReady, lockShort } from './lock.js';
 
 const empty: LockFields = { passphrase: '', again: '', written: false, recipient: '' };
 
@@ -33,5 +33,13 @@ describe('lockMismatch', () => {
 		expect(lockMismatch({ ...empty, passphrase: 'abc' })).toBe(false);
 		expect(lockMismatch({ ...empty, passphrase: 'abc', again: 'ab' })).toBe(true);
 		expect(lockMismatch({ ...empty, passphrase: 'abc', again: 'abc' })).toBe(false);
+	});
+});
+
+describe('lockShort', () => {
+	it('is said only once something too short was typed', () => {
+		expect(lockShort(empty)).toBe(false);
+		expect(lockShort({ ...empty, passphrase: 'too short' })).toBe(true);
+		expect(lockShort({ ...empty, passphrase: 'long enough now' })).toBe(false);
 	});
 });

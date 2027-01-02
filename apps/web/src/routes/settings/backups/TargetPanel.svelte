@@ -1,10 +1,20 @@
 <script lang="ts">
 	import { Button } from '@famos/ui/button';
-	import { ConfirmButton, Notice, Segmented, SidePanel, SwitchRow } from '@famos/ui/famos';
+	import {
+		ConfirmButton,
+		fieldAria,
+		FieldError,
+		focusFirstInvalid,
+		Notice,
+		Segmented,
+		SidePanel,
+		SwitchRow,
+	} from '@famos/ui/famos';
 	import { Input } from '@famos/ui/input';
 	import { Label } from '@famos/ui/label';
 	import { api } from '#lib/api.js';
-	import { runAction } from '#lib/run-action.js';
+	import { refusedFields } from '#lib/field-errors.js';
+	import { type ActionFailure, runAction } from '#lib/run-action.js';
 	import { t, tDynamic } from '#lib/i18n.svelte.js';
 	import { reason } from './reason.js';
 	import type { Target, TargetKind } from './types.js';
@@ -42,6 +52,10 @@
 	let enabled = $state(true);
 	let busy = $state(false);
 	let failed = $state(false);
+	/** The address the server refused, so its field can say so until it is changed. */
+	let refusedAddress = $state<string | null>(null);
+	const addressError = (typed: string) =>
+		typed === refusedAddress ? 'app:backups_f_address_invalid' : undefined;
 	let test = $state<'running' | { ok: boolean; code: string } | null>(null);
 	let form = $state<HTMLFormElement>();
 
@@ -68,6 +82,7 @@
 		accessKeyId = secretAccessKey = password = '';
 		enabled = target?.enabled ?? true;
 		failed = false;
+		refusedAddress = null;
 		test = null;
 	});
 
@@ -82,6 +97,7 @@
 	async function save() {
 		busy = true;
 		failed = false;
+		refusedAddress = null;
 		await persist();
 		busy = false;
 	}
@@ -133,8 +149,12 @@
 		onclose();
 	}
 
-	const fail = () => {
-		failed = true;
+	const fail = (failure?: ActionFailure) => {
+		const fields = refusedFields((failure?.error as { details?: unknown } | undefined)?.details);
+		if (fields.has('url') || fields.has('endpoint')) {
+			refusedAddress = kind === 's3' ? endpoint : url;
+			void focusFirstInvalid(form);
+		} else failed = true;
 	};
 
 	async function runTest() {
@@ -194,7 +214,7 @@
 	onsave={() => form?.requestSubmit()}
 	danger={target ? removeButton : undefined}
 >
-	<div class="grid gap-5">
+	<div class="grid grid-cols-[minmax(0,1fr)] gap-5">
 		{#if !target}
 			<Segmented
 				label={t('backups_targets_title')}
@@ -206,7 +226,7 @@
 				]}
 			/>
 		{/if}
-		<p class="text-ink-soft text-sm">
+		<p class="text-ink-soft text-sm [overflow-wrap:anywhere]">
 			{kind === 's3' ? t('backups_s3_hint') : t('backups_webdav_hint')}
 		</p>
 		{#if failed}<Notice tone="alert">{t('backups_target_failed')}</Notice>{/if}
@@ -227,7 +247,15 @@
 			{#if kind === 's3'}
 				<div class="grid gap-1.5">
 					<Label for="{idp}-endpoint">{t('backups_f_endpoint')}</Label>
-					<Input id="{idp}-endpoint" type="url" bind:value={endpoint} required spellcheck={false} />
+					<Input
+						id="{idp}-endpoint"
+						type="url"
+						bind:value={endpoint}
+						required
+						spellcheck={false}
+						{...fieldAria(addressError(endpoint), `${idp}-endpoint`)}
+					/>
+					<FieldError for="{idp}-endpoint" error={addressError(endpoint)} />
 					<p class="text-ink-soft text-[0.8125rem]">{t('backups_f_endpoint_hint')}</p>
 				</div>
 				<div class="grid grid-cols-2 gap-4">
@@ -265,7 +293,7 @@
 					/>
 					{#if keepSecret}<p class="text-ink-soft text-[0.8125rem]">{keepSecret}</p>{/if}
 				</div>
-				<div class="border-line -mx-5 border-y">
+				<div class="border-line -mx-3 border-y">
 					<SwitchRow
 						id="{idp}-path"
 						label={t('backups_f_path_style')}
@@ -276,7 +304,15 @@
 			{:else}
 				<div class="grid gap-1.5">
 					<Label for="{idp}-url">{t('backups_f_url')}</Label>
-					<Input id="{idp}-url" type="url" bind:value={url} required spellcheck={false} />
+					<Input
+						id="{idp}-url"
+						type="url"
+						bind:value={url}
+						required
+						spellcheck={false}
+						{...fieldAria(addressError(url), `${idp}-url`)}
+					/>
+					<FieldError for="{idp}-url" error={addressError(url)} />
 				</div>
 				<div class="grid gap-1.5">
 					<Label for="{idp}-user">{t('backups_f_username')}</Label>
@@ -317,7 +353,7 @@
 		</form>
 
 		{#if target}
-			<div class="border-line -mx-5 border-y">
+			<div class="border-line -mx-3 border-y">
 				<SwitchRow
 					id="enabled-{target.id}"
 					label={t('backups_target_enabled')}

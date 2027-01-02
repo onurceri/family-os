@@ -25,3 +25,7 @@ export function lockReady(mode: LockMode, f: LockFields): boolean {
 /** The two passphrases differ, said only once something was typed in the second field. */
 export const lockMismatch = (f: LockFields): boolean =>
 	f.again.length > 0 && f.passphrase !== f.again;
+
+/** Something was typed that is shorter than the server takes. */
+export const lockShort = (f: LockFields): boolean =>
+	f.passphrase.length > 0 && f.passphrase.length < MIN_PASSPHRASE;
