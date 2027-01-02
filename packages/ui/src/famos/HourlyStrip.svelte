@@ -118,15 +118,14 @@
 	}
 	.bars {
 		gap: 6px;
-		align-items: end;
-		height: 96px;
+		/* At least this tall; the tallest bar with its two labels may need more. */
+		min-height: 96px;
 	}
 	.bars li {
 		display: grid;
 		justify-items: center;
 		align-content: end;
 		gap: 4px;
-		height: 100%;
 	}
 	.bars .temp {
 		font-size: 0.75rem;
