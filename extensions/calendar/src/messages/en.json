@@ -15,6 +15,8 @@
 	"empty_title": "Your calendar is waiting",
 	"week_count_one": "{{count}} thing this week.",
 	"week_count_other": "{{count}} things this week.",
+	"month_count_one": "{{count}} thing in {{month}}.",
+	"month_count_other": "{{count}} things in {{month}}.",
 	"field_title": "Title",
 	"field_all_day": "All day",
 	"field_date": "Date",

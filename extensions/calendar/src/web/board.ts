@@ -37,6 +37,21 @@ export function monthLabel(date: string, locale: string): string {
 	}).format(Date.parse(`${date}T12:00:00Z`));
 }
 
+/** The days the count under the title speaks of: the shown month's own, or today's week. */
+export function countedDays(
+	month: boolean,
+	shown: string,
+	today: string,
+	weekStart: number,
+): string[] {
+	if (!month) return weekOf(today, weekStart);
+	return monthGrid(shown, weekStart).filter((date) => sameMonth(date, shown));
+}
+
+/** How many occurrences touch any of these days, each counted once. */
+export const countOn = (items: readonly Occurrence[], days: readonly string[], timeZone: string) =>
+	items.filter((o) => days.some((date) => onDay(o, date, timeZone))).length;
+
 /** Colours that mark an occurrence: its subscription's, its members', or a neutral one. */
 export function stripeColors(
 	occurrence: Occurrence,

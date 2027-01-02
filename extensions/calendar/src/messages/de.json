@@ -15,6 +15,8 @@
 	"empty_title": "Dein Kalender wartet",
 	"week_count_one": "{{count}} Eintrag diese Woche.",
 	"week_count_other": "{{count}} Einträge diese Woche.",
+	"month_count_one": "{{count}} Eintrag im {{month}}.",
+	"month_count_other": "{{count}} Einträge im {{month}}.",
 	"field_title": "Titel",
 	"field_all_day": "Ganztägig",
 	"field_date": "Datum",

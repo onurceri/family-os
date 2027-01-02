@@ -180,7 +180,7 @@ export function clipToDay(
 /** Pixels per hour: at least 44, otherwise 1/14 of the visible body so about 13 hours fit. */
 export const hourHeight = (bodyHeight: number): number => Math.max(44, Math.floor(bodyHeight / 14));
 
-/** The room above the first fitted hour, so its label is not cut in half. */
+/** The room above the first and below the last fitted hour, so neither label is cut in half. */
 export const FIT_LEAD = 10;
 
 /**
@@ -202,7 +202,7 @@ export function fitWindow(spans: readonly { start: number; end: number }[]): {
 
 /** Pixels per hour so that the window fills a body `bodyHeight` tall (never under 20). */
 export const fitHour = (bodyHeight: number, window: { from: number; to: number }): number =>
-	Math.max(20, Math.floor((bodyHeight - FIT_LEAD) / (window.to - window.from)));
+	Math.max(20, Math.floor((bodyHeight - 2 * FIT_LEAD) / (window.to - window.from)));
 
 /**
  * The box of an event block on the hour grid, in px: its border, its padding (`tight` when the

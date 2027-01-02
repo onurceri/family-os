@@ -150,7 +150,7 @@
 			? 'border-line text-ink-soft border border-dashed bg-transparent'
 			: occurrence.source
 				? 'bg-idle border-line border'
-				: 'bg-surface border-line border'} {past ? 'opacity-55' : ''} {happening && !long
+				: 'bg-surface border-line border'} {past ? '*:opacity-55' : ''} {happening && !long
 			? 'ring-now z-[1] ring-2'
 			: ''}"
 	>

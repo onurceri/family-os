@@ -25,6 +25,8 @@
 	import { MediaQuery } from 'svelte/reactivity';
 	import type { EventDetail, Occurrence, Tag } from '../contract/index.js';
 	import {
+		countedDays,
+		countOn,
 		filterBoard,
 		monthGrid,
 		monthLabel,
@@ -211,14 +213,20 @@
 			: [...memberFilter, id]);
 	const boardItems = $derived(filterBoard(visible, memberFilter, hiddenSources));
 	const dayItems = $derived(boardItems.filter((o) => onDay(o, day, tz)));
-	/** Under the title: how much this week holds, while what is loaded covers it. */
-	const weekLine = $derived.by(() => {
-		const days = weekOf(today, app.weekStart());
+	/** Under the title: how much this week holds (the month, in the month view), while loaded. */
+	const countLine = $derived.by(() => {
+		const month = tablet.current ? boardMonth : phoneMonth;
+		const days = countedDays(month, day, today, app.weekStart());
 		const [from = '', to = ''] = loadedRange.split(':');
-		const [first = '', last = ''] = [days[0], days[6]];
-		if (!from || from > first || to < last) return '';
-		const count = boardItems.filter((o) => days.some((date) => onDay(o, date, tz))).length;
-		return count > 0 ? t('week_count', { count }) : '';
+		if (!from || from > (days[0] as string) || to < (days.at(-1) as string)) return '';
+		const count = countOn(boardItems, days, tz);
+		if (count === 0) return '';
+		return month
+			? t('month_count', {
+					count,
+					month: formatDate(day, app.dateLocale(), { month: 'long' }),
+				})
+			: t('week_count', { count });
 	});
 	const dotsFor = (date: string) => {
 		const colors = boardItems
@@ -784,8 +792,8 @@
 						</div>
 					</div>
 				{/if}
-				{#if weekLine && !noEvents}
-					<p class="text-ink-soft -mt-1 basis-full text-sm" data-testid="week-count">{weekLine}</p>
+				{#if countLine && !noEvents}
+					<p class="text-ink-soft -mt-1 basis-full text-sm" data-testid="week-count">{countLine}</p>
 				{/if}
 			</header>
 
@@ -865,7 +873,7 @@
 	{:else}
 		<PageHeader
 			title={t('title')}
-			subtitle={noEvents ? undefined : [phoneTitle, weekLine].filter(Boolean).join(' · ')}
+			subtitle={noEvents ? undefined : [phoneTitle, countLine].filter(Boolean).join(' · ')}
 			filter={noEvents ? undefined : phoneView}
 		>
 			{#snippet actions()}
@@ -927,10 +935,11 @@
 							{/each}
 						</div>
 					{/if}
-					<div class="flex items-center gap-1">
+					<div class="flex items-center">
 						<Button
 							variant="ghost"
 							size="icon-lg"
+							class="w-[44px]"
 							aria-label={phoneMonth ? t('previous_month') : t('previous_week')}
 							onclick={() => (selected = phoneMonth ? shiftMonth(day, -1) : addDays(day, -7))}
 							><ChevronLeft /></Button
@@ -938,7 +947,7 @@
 						{#if phoneMonth}
 							<p class="flex-1 text-center font-bold">{monthLabel(day, app.dateLocale())}</p>
 						{:else}
-							<ol class="grid flex-1 grid-cols-7 gap-1">
+							<ol class="grid flex-1 grid-cols-7 gap-0.5">
 								{#each week as date (date)}
 									{@const isSelected = date === day}
 									{@const isToday = date === today}
@@ -972,6 +981,7 @@
 						<Button
 							variant="ghost"
 							size="icon-lg"
+							class="w-[44px]"
 							aria-label={phoneMonth ? t('next_month') : t('next_week')}
 							onclick={() => (selected = phoneMonth ? shiftMonth(day, 1) : addDays(day, 7))}
 							><ChevronRight /></Button

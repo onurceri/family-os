@@ -354,8 +354,8 @@ describe('fitted board', () => {
 	it('gives every hour of the window an equal share of the body', () => {
 		const window = { from: 7, to: 22 };
 		const hour = fitHour(700, window);
-		expect(hour).toBe(Math.floor((700 - FIT_LEAD) / 15));
-		expect(hour * 15 + FIT_LEAD).toBeLessThanOrEqual(700);
+		expect(hour).toBe(Math.floor((700 - 2 * FIT_LEAD) / 15));
+		expect(hour * 15 + 2 * FIT_LEAD).toBeLessThanOrEqual(700);
 		expect(fitHour(10, window)).toBe(20);
 	});
 

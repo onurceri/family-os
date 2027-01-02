@@ -242,7 +242,7 @@
 		class="relative min-h-0 flex-1 contain-size {fit ? 'overflow-hidden' : 'overflow-y-auto'}"
 	>
 		<div bind:clientHeight={headH} class="bg-surface sticky top-0 z-20">
-			<div class="border-line grid h-[52px] border-b" style:grid-template-columns={cols}>
+			<div class="border-line grid min-h-[52px] border-b" style:grid-template-columns={cols}>
 				<span></span>
 				{#each days as date (date)}
 					{@const isToday = date === today}
