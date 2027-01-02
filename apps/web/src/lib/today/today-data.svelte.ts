@@ -840,6 +840,16 @@ export class TodayData {
 			!this.stepsHidden &&
 			this.steps.some((s) => !s.done && s.href),
 	);
+	/**
+	 * A new family with nothing on the day or the days after: the first step that says whether
+	 * the family is new offers to put something on the day.
+	 */
+	readonly openDay = $derived.by(() => {
+		if (!this.showSteps || this.todayItems.length > 0 || this.nextDaysItems.length > 0) return null;
+		const fresh = this.#setupHints.filter((h) => h.fresh && this.hintsDone[h.id] === false);
+		return fresh[0] ? { href: fresh[0].href, action: tDynamic(fresh[0].actionKey) } : null;
+	});
+
 	readonly showAiRow = $derived(
 		!this.fresh &&
 			!this.showSteps &&

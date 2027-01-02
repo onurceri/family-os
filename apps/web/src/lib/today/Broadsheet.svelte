@@ -29,6 +29,7 @@
 	import { Arrange } from './arrange.svelte.js';
 	import ArrangeGrip from './ArrangeGrip.svelte';
 	import ArrangeList from './ArrangeList.svelte';
+	import OpenDay from './OpenDay.svelte';
 	import { blockOfCard } from './blocks.js';
 	import { byTightness, type CompositionProps, type FitDrop, endedFirst } from './display-fit.js';
 	import { keepColumns, resolveColumns } from './layout.js';
@@ -572,6 +573,9 @@
 			/>
 		{/if}
 	{:else if id === 'steps'}
+		{#if data.openDay && data.shows('next')}
+			<OpenDay href={data.openDay.href} action={data.openDay.action} />
+		{/if}
 		<FirstSteps steps={data.steps} onhide={() => data.hideSteps()} />
 	{:else if id === 'next'}
 		{@render next()}

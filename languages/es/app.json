@@ -103,6 +103,8 @@
 	"home_quiet_plan": "nada planeado",
 	"home_quiet_bare": "Eso es todo por hoy.",
 	"home_quiet_bare_new": "Eso es todo por ahora.",
+	"home_open_title": "El día es tuyo",
+	"home_open_text": "Añade el primer evento: aquí verás quién, dónde y cuándo.",
 	"home_quiet_title": "Un día tranquilo.",
 	"home_quiet_text": "Hoy no hay nada en el calendario y no hay nada esperándote.",
 	"home_quiet_text_week": "Hoy no hay nada en el calendario ni en la semana que viene, y no hay nada esperándote.",
