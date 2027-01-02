@@ -175,7 +175,9 @@
 		/** Where on the paper it was taken hold of. */
 		dx: number;
 		dy: number;
-		/** The place last chosen, and where the pointer was then. */
+		/** How far the page could scroll when the note was lifted. */
+		room: number;
+		/** The place last chosen, and where on the board the pointer was then. */
 		slot: number;
 		at: { x: number; y: number };
 		holdTimer?: ReturnType<typeof setTimeout>;
@@ -209,8 +211,9 @@
 			y: event.clientY,
 			dx: 0,
 			dy: 0,
+			room: 0,
 			slot: -1,
-			at: { x: event.clientX, y: event.clientY },
+			at: { x: 0, y: 0 },
 		};
 		if (touch) drag.holdTimer = setTimeout(startDrag, HOLD_MS);
 		else event.preventDefault(); // no text selection while a mouse drags a note
@@ -231,6 +234,8 @@
 		} catch {
 			// The pointer is already gone; the next event ends the drag.
 		}
+		// The lifted paper can stick out below the board: scrolling after it would never end.
+		d.room = document.documentElement.scrollHeight - window.innerHeight;
 		draggingId = d.id;
 		window.addEventListener('touchmove', holdStill, { passive: false });
 		window.addEventListener('keydown', onDragKey);
@@ -259,16 +264,20 @@
 		const d = drag;
 		if (!d || !draggingId || !notesEl) return;
 		if (d.y < EDGE) window.scrollBy(0, -Math.ceil((EDGE - d.y) / 4));
-		else if (d.y > window.innerHeight - EDGE)
-			window.scrollBy(0, Math.ceil((d.y - window.innerHeight + EDGE) / 4));
+		else if (d.y > window.innerHeight - EDGE) {
+			const wanted = Math.ceil((d.y - window.innerHeight + EDGE) / 4);
+			const by = Math.min(wanted, d.room - window.scrollY);
+			if (by > 0) window.scrollBy(0, by);
+		}
 		const board = notesEl.getBoundingClientRect();
 		const x = d.x - board.left;
 		const y = d.y - board.top;
-		if (d.slot < 0 || Math.hypot(d.x - d.at.x, d.y - d.at.y) > SETTLE) {
+		// Measured on the board, so scrolling under a still pointer moves the place too.
+		if (d.slot < 0 || Math.hypot(x - d.at.x, y - d.at.y) > SETTLE) {
 			const slot = slotAt(placed.boxes, columns, width, gap, x, y);
 			if (slot !== d.slot) {
 				d.slot = slot;
-				d.at = { x: d.x, y: d.y };
+				d.at = { x, y };
 				dragPlace = placeAt(notes, d.id, slot);
 			}
 		}

@@ -119,6 +119,12 @@
 			calc(-1 * var(--shell-bottom, 0px));
 		padding: var(--shell-top, 0px) var(--shell-x, 0px) var(--shell-bottom, 0px);
 	}
+	/* A paper being dragged goes over the sidebar too, not under it. */
+	@media (min-width: 768px) {
+		.bleed:has(:global(.lifted)) {
+			z-index: 35;
+		}
+	}
 	.backdrop {
 		position: absolute;
 		inset: 0;
