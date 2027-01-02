@@ -1850,6 +1850,7 @@
 	"draft_title_mark_notifications_read": "Marcar avisos como leídos",
 	"draft_title_confirm_display_pairing": "Vincular una pantalla",
 	"draft_title_update_display": "Cambiar una pantalla",
+	"draft_title_rename_device": "Cambiar el nombre de un dispositivo familiar",
 	"draft_title_revoke_device": "Revocar un dispositivo o una pantalla",
 	"draft_title_set_device_slideshow": "Activar o desactivar las fotos de un dispositivo",
 	"draft_title_set_device_sleep": "Fijar cuándo se apaga una pantalla",

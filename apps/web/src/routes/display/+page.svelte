@@ -11,7 +11,14 @@
 	import { browserFormatLocale } from '#lib/family.svelte.js';
 	import { memberPhotoUrl } from '#lib/member-photo.js';
 	import { contributions, enabledOnly } from '#lib/extensions.js';
-	import { getLocale, loadLanguages, setLocale, t, tDynamic } from '#lib/i18n.svelte.js';
+	import {
+		bootLanguage,
+		getLocale,
+		loadLanguages,
+		setLocale,
+		t,
+		tDynamic,
+	} from '#lib/i18n.svelte.js';
 	import { connectRealtime, onEvent, onSessionDoubt } from '#lib/realtime.js';
 	import { onExtensionsChanged } from '#lib/server-changes.js';
 	import {
@@ -193,6 +200,11 @@
 
 	$effect(() => {
 		void check();
+	});
+
+	// A screen with no family yet speaks the browser's language; paired, it takes the family's.
+	$effect(() => {
+		if (phase !== 'paired') untrack(() => void bootLanguage(() => phase !== 'paired'));
 	});
 
 	// A screen that starts before the server does asks until it answers.

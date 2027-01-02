@@ -3,6 +3,8 @@
 	import { page } from '$app/state';
 
 	import { Button } from '@famos/ui/button';
+	import { Input } from '@famos/ui/input';
+	import { Label } from '@famos/ui/label';
 	import {
 		Card,
 		ConfirmButton,
@@ -121,6 +123,7 @@
 	let editSleepUntil = $state(DEFAULT_UNTIL);
 	let sleepError = $state<string | null>(null);
 	let editError = $state<string | null>(null);
+	let renameError = $state<string | null>(null);
 	let editForm = $state<HTMLFormElement>();
 
 	const opened = $derived(devices.find((d) => d.id === openId));
@@ -142,16 +145,20 @@
 		pageSeconds: editPageSeconds,
 		backSeconds: editBackSeconds,
 	});
+	const renamed = $derived(
+		opened?.kind === 'family' && editName.trim() !== '' && editName.trim() !== opened.name,
+	);
 	const editDirty = $derived(
-		opened?.kind === 'kiosk' &&
-			(editName !== opened.name ||
-				editNames !== (opened.display?.showNames ?? false) ||
-				[...editCaps].sort().join() !== [...(opened.display?.capabilities ?? [])].sort().join() ||
-				pagesChanged(editChoice, savedPages(opened)) ||
-				sleepChanged(
-					{ on: editSleepOn, from: editSleepFrom, until: editSleepUntil },
-					sleeps[opened.id],
-				)),
+		renamed ||
+			(opened?.kind === 'kiosk' &&
+				(editName !== opened.name ||
+					editNames !== (opened.display?.showNames ?? false) ||
+					[...editCaps].sort().join() !== [...(opened.display?.capabilities ?? [])].sort().join() ||
+					pagesChanged(editChoice, savedPages(opened)) ||
+					sleepChanged(
+						{ on: editSleepOn, from: editSleepFrom, until: editSleepUntil },
+						sleeps[opened.id],
+					))),
 	);
 
 	const when = (ms: number) =>
@@ -225,6 +232,7 @@
 		editPageSeconds = pages.pageSeconds;
 		editBackSeconds = pages.backSeconds;
 		editError = null;
+		renameError = null;
 	}
 
 	async function saveDisplay() {
@@ -263,6 +271,19 @@
 		}
 		openId = null;
 		await load();
+	}
+
+	/** A family device's name, the one thing of it that is typed: saved by its own button. */
+	async function rename(deviceId: string) {
+		renameError = null;
+		const result = await runAction(
+			api.POST('/api/v1/actions/core.renameDevice', { body: { deviceId, name: editName } }),
+			{ onError: (failure) => (renameError = failure.message) },
+		);
+		if (!result.ok) return;
+		await load();
+		editName = devices.find((d) => d.id === deviceId)?.name ?? editName;
+		if (deviceId === current?.id) current = { id: deviceId, name: editName };
 	}
 
 	async function setSlideshow(deviceId: string, on: boolean) {
@@ -460,6 +481,22 @@
 			</div>
 		{:else if opened}
 			<div class="grid gap-4">
+				<form
+					class="grid gap-1.5"
+					onsubmit={(event) => {
+						event.preventDefault();
+						if (renamed) void rename(opened.id);
+					}}
+				>
+					<Label for="family-name">{t('devices_name')}</Label>
+					<div class="flex gap-2">
+						<Input id="family-name" class="min-w-0 flex-1" bind:value={editName} maxlength={60} />
+						<Button type="submit" variant="secondary" disabled={!renamed}>{t('save')}</Button>
+					</div>
+					{#if renameError}
+						<p class="text-attention text-sm font-semibold" role="alert">{renameError}</p>
+					{/if}
+				</form>
 				<SleepField
 					idPrefix="family"
 					bind:on={editSleepOn}

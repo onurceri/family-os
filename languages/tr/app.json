@@ -1817,6 +1817,7 @@
 	"draft_title_mark_notifications_read": "Bildirimleri okundu olarak işaretle",
 	"draft_title_confirm_display_pairing": "Bir ekranı eşleştir",
 	"draft_title_update_display": "Bir ekranı değiştir",
+	"draft_title_rename_device": "Bir aile cihazının adını değiştir",
 	"draft_title_revoke_device": "Bir cihazın veya ekranın erişimini kaldır",
 	"draft_title_set_device_slideshow": "Bir cihazın fotoğraflarını aç veya kapat",
 	"draft_title_set_device_sleep": "Bir ekranın ne zaman kararacağını ayarla",

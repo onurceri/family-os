@@ -92,6 +92,8 @@ export interface DeviceService {
 		deviceId: string,
 		patch: Partial<DisplayGrant>,
 	): Promise<DeviceRow>;
+	/** Renames a family device (a display is renamed with what it may show, `updateDisplay`). */
+	renameIn(db: DbExecutor, actor: Actor, deviceId: string, name: string): Promise<DeviceRow>;
 	/** The view capabilities an admin can give a display (extensions that are on). */
 	grantableCapabilities(): CapabilityDefinition[];
 	/**
@@ -393,7 +395,29 @@ export function createDeviceService(deps: {
 		return { ...row, ...set };
 	};
 
+	const renameIn = async (
+		db: DbExecutor,
+		actor: Actor,
+		deviceId: string,
+		name: string,
+	): Promise<DeviceRow> => {
+		requireAdmin(actor);
+		const row = await db
+			.withTables<CoreTables>()
+			.updateTable('core_devices')
+			.set({ name: cleanName(name) })
+			.where('id', '=', deviceId)
+			.where('kind', '=', 'family')
+			.where('revoked_at', 'is', null)
+			.returningAll()
+			.executeTakeFirst();
+		if (!row) throw new FamosError('not_found', 'Family device not found');
+		return row;
+	};
+
 	return {
+		renameIn,
+
 		async trust(actor, input) {
 			const createdBy = requireAdmin(actor);
 			const name = shownName(input.name);

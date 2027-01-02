@@ -354,6 +354,27 @@ export function createAdminActions(deps: {
 		},
 	});
 
+	const renameDevice = defineAction({
+		id: 'core.renameDevice',
+		draftTitle: 'app:draft_title_rename_device',
+		ai: {
+			agentsOnly: true,
+			thing: 'core.displays',
+			description: 'Rename a trusted family device',
+		},
+		title: 'Rename a trusted family device',
+		input: z.object({ deviceId: idSchema('device'), name: DisplayGrantSchema.shape.name }),
+		output: DeviceSchema,
+		requires: CORE_CAPABILITIES.devicesManage.id,
+		approval: 'ai',
+		target: (input) => ({ table: 'core_devices', id: input.deviceId }),
+		async run(uow, { deviceId, name }) {
+			const row = await deps.devices().renameIn(uow.db, person(uow.actor), deviceId, name);
+			uow.emit(deviceChanged, { deviceId });
+			return toDevice(row);
+		},
+	});
+
 	const revokeDevice = defineAction({
 		id: 'core.revokeDevice',
 		draftTitle: 'app:draft_title_revoke_device',
@@ -431,6 +452,7 @@ export function createAdminActions(deps: {
 			deleteOAuthClient,
 			confirmDisplayPairing,
 			updateDisplay,
+			renameDevice,
 			revokeDevice,
 		],
 		jobs: [endDeviceSessions],

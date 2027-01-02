@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
 	displayOptions,
+	grantForNames,
 	initialGrant,
 	leftOutNames,
 	needingNames,
@@ -93,5 +94,18 @@ describe('needing names', () => {
 		expect(wastedWithoutNames(ticked, needing, false)).toEqual(['homeassistant.presence']);
 		expect(wastedWithoutNames(ticked, needing, true)).toEqual([]);
 		expect(wastedWithoutNames(['calendar.view'], needing, false)).toEqual([]);
+	});
+});
+
+describe('grantForNames', () => {
+	const offered = [{ id: 'calendar.view' }, { id: 'homeassistant.presence' }];
+	const needing = new Set(['homeassistant.presence']);
+
+	it('leaves what needs names unticked until they are on', () => {
+		const ticked = ['calendar.view', 'homeassistant.presence'];
+		const off = grantForNames(ticked, needing, offered, false);
+		expect(off).toEqual(['calendar.view']);
+		expect(grantForNames(off, needing, offered, true)).toEqual(ticked);
+		expect(grantForNames(off, needing, [], true)).toEqual(['calendar.view']);
 	});
 });

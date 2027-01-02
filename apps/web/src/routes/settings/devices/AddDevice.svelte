@@ -4,6 +4,7 @@
 </script>
 
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import { isApiError } from '@famos/api-client';
 	import { Button } from '@famos/ui/button';
 	import {
@@ -28,7 +29,8 @@
 	import DisplayForm from './DisplayForm.svelte';
 	import SleepField from './SleepField.svelte';
 	import { DEFAULT_FROM, DEFAULT_UNTIL, sleepProblem, sleepToSave } from './sleep-field.js';
-	import { initialGrant } from './display-options.js';
+	import { grantForNames, initialGrant, needingNames } from './display-options.js';
+	import { contributions } from '#lib/extensions.js';
 	import { screenAddress } from './screen-address.js';
 
 	/**
@@ -133,6 +135,13 @@
 		if (!open || !optionsLoaded || capsFilled) return;
 		caps = initialGrant(options, optIn);
 		capsFilled = true;
+	});
+	// Who is home is read only with names: ticked once names are on, not before.
+	const needing = needingNames(contributions.facets);
+	$effect(() => {
+		const names = showNames;
+		if (!capsFilled) return;
+		untrack(() => (caps = grantForNames(caps, needing, options, names)));
 	});
 
 	function choose(next: Kind) {

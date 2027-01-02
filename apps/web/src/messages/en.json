@@ -1817,6 +1817,7 @@
 	"draft_title_mark_notifications_read": "Mark notifications as read",
 	"draft_title_confirm_display_pairing": "Pair a display",
 	"draft_title_update_display": "Change a display",
+	"draft_title_rename_device": "Rename a family device",
 	"draft_title_revoke_device": "Revoke a device or display",
 	"draft_title_set_device_slideshow": "Turn a device’s photos on or off",
 	"draft_title_set_device_sleep": "Set when a screen goes dark",

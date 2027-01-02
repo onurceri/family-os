@@ -68,6 +68,20 @@ export function wastedWithoutNames(
 	return showNames ? [] : ticked.filter((id) => needing.has(id));
 }
 
+/**
+ * A new screen's ticks as names are switched: what needs names is unticked while they are off and
+ * ticked (where offered) once they are on, so the form never starts with a warning.
+ */
+export function grantForNames(
+	ticked: readonly string[],
+	needing: ReadonlySet<string>,
+	offered: readonly { id: string }[],
+	showNames: boolean,
+): string[] {
+	const rest = ticked.filter((id) => !needing.has(id));
+	return showNames ? [...rest, ...offered.map((o) => o.id).filter((id) => needing.has(id))] : rest;
+}
+
 /** The words of each group of Today's blocks a display may have no room for. */
 const LEFT_OUT_GROUPS = {
 	family: 'devices_left_out_family',

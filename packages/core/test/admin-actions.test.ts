@@ -263,6 +263,24 @@ describe('displays and devices are changed by actions', () => {
 		expect(await auditOf('core.revokeDevice')).toMatchObject([{ target: display.id }]);
 	});
 
+	it('renames a family device, and only a family device', async () => {
+		const { device } = await k.devices.trust(admin.actor, { name: 'Tablet' });
+		const renamed = await invoke(
+			'core.renameDevice',
+			{ deviceId: device.id, name: 'Kitchen tablet' },
+			admin.actor,
+		);
+		expect(renamed).toMatchObject({ status: 'applied', output: { name: 'Kitchen tablet' } });
+		expect(await auditOf('core.renameDevice')).toMatchObject([{ target: device.id }]);
+		const display = await newDisplay();
+		expect(
+			await codeOf(invoke('core.renameDevice', { deviceId: display.id, name: 'x' }, admin.actor)),
+		).toBe('not_found');
+		expect(
+			await codeOf(invoke('core.renameDevice', { deviceId: device.id, name: 'x' }, member.actor)),
+		).toBe('forbidden');
+	});
+
 	it('stops a revoked family device at once and ends its sessions from the queue', async () => {
 		const { device, token } = await k.devices.trust(admin.actor, { name: 'Tablet' });
 		await invoke('core.revokeDevice', { deviceId: device.id }, admin.actor);
