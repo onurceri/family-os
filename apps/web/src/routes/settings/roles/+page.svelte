@@ -19,6 +19,7 @@
 	import { Check, ChevronRight, Lock, Minus, Pencil, Plus } from '@lucide/svelte';
 	import { SvelteSet } from 'svelte/reactivity';
 	import { api } from '#lib/api.js';
+	import { flipGrant } from '#lib/role-grants.js';
 	import { type ActionFailure, runAction } from '#lib/run-action.js';
 	import { getLocale, t, tDynamic } from '#lib/i18n.svelte.js';
 	import { onEvent } from '#lib/realtime.js';
@@ -106,9 +107,7 @@
 	}
 	function toggle(id: string) {
 		if (!editing) return;
-		const next = new Set(editing.granted);
-		next.has(id) ? next.delete(id) : next.add(id);
-		editing.granted = next;
+		editing.granted = flipGrant(editing.granted, id, data?.capabilities ?? []);
 	}
 
 	/** Overrides are the differences from the base role, so later capabilities follow the base. */
@@ -146,8 +145,7 @@
 	/** On phones a switch of your own role is saved as soon as it is flipped. */
 	async function flip(role: Role, capabilityId: string) {
 		error = null;
-		const granted = new Set(role.capabilities);
-		granted.has(capabilityId) ? granted.delete(capabilityId) : granted.add(capabilityId);
+		const granted = flipGrant(new Set(role.capabilities), capabilityId, data?.capabilities ?? []);
 		await runAction(
 			api.POST('/api/v1/actions/core.updateRole', {
 				body: {
