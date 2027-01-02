@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { MealEntry } from '../src/contract/index.ts';
-import { planPath, restoreMeal, slotLines, weekOffset } from '../src/web/plan.ts';
+import { planPath, restoreMeal, slotLines, waitingFor, weekOffset } from '../src/web/plan.ts';
 
 const meal = (date: string, slot: MealEntry['slot'], title: string): MealEntry => ({
 	id: `meal_${date}_${slot}_${title}`,
@@ -91,5 +91,18 @@ describe('restoreMeal', () => {
 				note: null,
 			}),
 		).toEqual({ date: '2027-01-02', slot: 'lunch', title: 'Leftovers' });
+	});
+});
+
+describe('waitingFor', () => {
+	const changes = [
+		{ input: { date: '2027-01-02', title: 'Soup' } },
+		{ input: { date: '2027-01-02', slot: 'lunch', recipeId: 'recipe_1' } },
+	];
+
+	it('puts a waiting meal in its day and meal, dinner when none was said', () => {
+		expect(waitingFor(changes, '2027-01-02', 'dinner')).toMatchObject([{ title: 'Soup' }]);
+		expect(waitingFor(changes, '2027-01-02', 'lunch')).toMatchObject([{ title: '' }]);
+		expect(waitingFor(changes, '2027-01-03', 'dinner')).toEqual([]);
 	});
 });

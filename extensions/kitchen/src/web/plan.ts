@@ -16,11 +16,17 @@ export interface SlotLine {
 }
 
 /** A day's meal places in order: breakfast, lunch and dinner always, `other` when it has a meal. */
-export function slotLines(date: string, meals: MealEntry[]): SlotLine[] {
+export function slotLines(
+	date: string,
+	meals: MealEntry[],
+	also: readonly MealSlot[] = [],
+): SlotLine[] {
 	return MEAL_SLOTS.map((slot) => ({
 		slot,
 		meals: meals.filter((m) => m.date === date && m.slot === slot),
-	})).filter((line) => line.meals.length > 0 || DAILY_SLOTS.includes(line.slot));
+	})).filter(
+		(line) => line.meals.length > 0 || DAILY_SLOTS.includes(line.slot) || also.includes(line.slot),
+	);
 }
 
 /** The meal plan's address, opened at the week of `date`. */
@@ -48,4 +54,22 @@ export function restoreMeal(removed: {
 }): AddToMealPlanInput {
 	const { date, slot, recipeId, title, note } = removed;
 	return { date, slot, title, ...(recipeId && { recipeId }), ...(note && { note }) };
+}
+
+/**
+ * The meals waiting for approval for one place on the plan, with the dish when it was written out
+ * (a recipe is named by the suggestion itself). A day with nothing else in `other` has no such
+ * place, so `other` is not shown until approved.
+ */
+export function waitingFor<C extends { input: unknown }>(
+	changes: readonly C[],
+	date: string,
+	slot: MealSlot,
+): { change: C; title: string }[] {
+	return changes.flatMap((change) => {
+		const input = change.input as Partial<AddToMealPlanInput>;
+		return input.date === date && (input.slot ?? 'dinner') === slot
+			? [{ change, title: input.title ?? '' }]
+			: [];
+	});
 }

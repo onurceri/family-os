@@ -1,10 +1,15 @@
 <script lang="ts">
 	import { addDays, formatDate, todayIn, weekOf } from '@famos/time';
-	import { IconButton, wide } from '@famos/ui/famos';
+	import { awaitingRowText, IconButton, wide } from '@famos/ui/famos';
 	import { Button } from '@famos/ui/button';
 	import { latestOnly } from '@famos/ui/latest-only';
 	import { ChevronDown, ChevronLeft, ChevronRight, Plus, ShoppingCart, X } from '@lucide/svelte';
-	import type { MealEntry, MealSlot, RecipeSummary } from '../contract/index.js';
+	import {
+		MEAL_SLOTS,
+		type MealEntry,
+		type MealSlot,
+		type RecipeSummary,
+	} from '../contract/index.js';
 	import {
 		addMeal,
 		addToShopping,
@@ -17,7 +22,7 @@
 	} from './data.js';
 	import { useKitchen } from './i18n.js';
 	import KitchenFrame from './KitchenFrame.svelte';
-	import { slotLines, weekOffset } from './plan.js';
+	import { slotLines, waitingFor, weekOffset } from './plan.js';
 	import PlanPanel from './PlanPanel.svelte';
 	import { shoppingSummary, type ShoppingOutcome } from './shopping-summary.js';
 
@@ -73,6 +78,10 @@
 	const mayPlan = $derived(app.access('kitchen.addToMealPlan') !== 'no');
 	const mayUnplan = $derived(app.access('kitchen.removeMealPlanEntry') !== 'no');
 	const suggestsPlan = $derived(app.access('kitchen.addToMealPlan') === 'suggest');
+	// A meal someone asked to plan keeps its place while it waits for approval.
+	const waitingNew = $derived(app.awaitedNew(['kitchen.addToMealPlan']));
+	const waitingSlots = (date: string) =>
+		MEAL_SLOTS.filter((slot) => waitingFor(waitingNew, date, slot).length > 0);
 	const label = (date: string) =>
 		formatDate(date, app.dateLocale(), { weekday: 'long', day: 'numeric', month: 'long' });
 	/** A day's heading: the weekday and the day. */
@@ -258,7 +267,7 @@
 					{/if}
 				</div>
 				<div class="slots">
-					{#each slotLines(date, meals) as line (line.slot)}
+					{#each slotLines(date, meals, waitingSlots(date)) as line (line.slot)}
 						{#each line.meals as m (m.id)}
 							<div class="slot filled" class:now={date === today && m.slot === 'dinner'}>
 								<div class="flex items-start gap-1">
@@ -282,7 +291,9 @@
 							</div>
 						{:else}
 							<!-- An empty meal: tap to fill it. -->
-							{#if mayPlan}
+							{#if waitingFor(waitingNew, date, line.slot).length}
+								<!-- Said below: the meal that waits takes the place. -->
+							{:else if mayPlan}
 								<button
 									type="button"
 									class="slot empty"
@@ -301,6 +312,15 @@
 									<span class="add">{t('plan_nothing')}</span>
 								</p>
 							{/if}
+						{/each}
+						{#each waitingFor(waitingNew, date, line.slot) as waiting, i (waiting.change.draftId ?? i)}
+							<div class="slot waiting" data-testid="awaiting-row">
+								<span class="name">{t(`slot_${line.slot}`)}</span>
+								<span class="meal"
+									>{waiting.title || awaitingRowText(app, waiting.change).title}</span
+								>
+								<span class="name">{awaitingRowText(app, waiting.change).meta}</span>
+							</div>
 						{/each}
 					{/each}
 				</div>
@@ -346,6 +366,10 @@
 	}
 	button.slot {
 		cursor: pointer;
+	}
+	.waiting {
+		border-style: dashed;
+		color: var(--ink-soft);
 	}
 	.filled {
 		background: var(--tint);
