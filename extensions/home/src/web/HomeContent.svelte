@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { formatDate } from '@famos/time';
+	import { compareDates, formatDate, todayIn } from '@famos/time';
 	import { Button } from '@famos/ui/button';
 	import {
 		AwaitingRow,
@@ -304,11 +304,13 @@
 		}
 	}
 
+	const warrantyEnded = (until: string) =>
+		compareDates(until, todayIn(app.timeZone(), Date.now())) < 0;
 	const itemSubtitle = (i: ItemFacts & { warrantyUntil?: string | null }) =>
 		[
 			itemLine(i),
 			i.warrantyUntil
-				? `${t('field_warranty_until')} ${formatDate(i.warrantyUntil, app.dateLocale(), { month: 'short', year: 'numeric' })}`
+				? `${t(warrantyEnded(i.warrantyUntil) ? 'warranty_ended' : 'field_warranty_until')} ${formatDate(i.warrantyUntil, app.dateLocale(), { month: 'short', year: 'numeric' })}`
 				: '',
 		]
 			.filter(Boolean)
