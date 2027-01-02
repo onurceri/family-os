@@ -247,14 +247,17 @@
 		<!-- With a checkbox, everything else stands in one column beside it, on one left edge. -->
 		<div class={picking ? 'flex items-start gap-3' : 'contents'}>
 			{#if picking && selectable}
-				<input
-					type="checkbox"
-					checked={selectable.checked}
-					onchange={(e) => selectable.onchange(e.currentTarget.checked)}
-					aria-label={selectable.label}
-					disabled={busy}
-					class="accent-primary size-5 shrink-0 {icon ? 'mt-1.5' : 'mt-0'}"
-				/>
+				<!-- A 44 px target around the box; the negative margin keeps the box where it was. -->
+				<label class="-m-3 grid size-11 shrink-0 place-items-center {icon ? '-mt-1.5' : ''}">
+					<input
+						type="checkbox"
+						checked={selectable.checked}
+						onchange={(e) => selectable.onchange(e.currentTarget.checked)}
+						aria-label={selectable.label}
+						disabled={busy}
+						class="accent-primary size-5"
+					/>
+				</label>
 			{/if}
 			<div class={picking ? 'grid min-w-0 flex-1 gap-3' : 'contents'}>
 				<div class="text-ink-soft flex items-center gap-2 text-[0.8125rem] font-bold">
