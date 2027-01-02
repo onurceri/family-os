@@ -31,6 +31,8 @@
 	"setup_email_invalid": "Vul een e-mailadres in, bijvoorbeeld naam@voorbeeld.com.",
 	"setup_password_short": "Gebruik minstens 10 tekens.",
 	"login_title": "Wie gebruikt FamilyOS?",
+	"login_hint": "Tik op je naam en voer dan je pincode in.",
+	"setup_step_of": "Stap {{step}} van {{total}}",
 	"login_adult": "Inloggen met e-mail",
 	"login_email": "E-mail",
 	"login_password": "Wachtwoord",

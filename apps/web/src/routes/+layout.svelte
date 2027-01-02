@@ -792,7 +792,8 @@
 		{#if navigating.to}<LoadingMark />{/if}
 	</div>
 {:else}
-	<main class="mx-auto max-w-5xl px-4 py-6">
+	<!-- Signing in and setting up fill the window by themselves. -->
+	<main class={path === signedOutPage ? '' : 'mx-auto max-w-5xl px-4 py-6'}>
 		{#if bootState.failed}
 			<BootFailed />
 		{:else if session.status === 'loading' || session.status === 'ready'}

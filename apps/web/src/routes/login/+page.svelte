@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Delete } from '@lucide/svelte';
+	import { Delete, Mail } from '@lucide/svelte';
 	import { Button } from '@famos/ui/button';
 	import { Avatar, SelectField } from '@famos/ui/famos';
 	import { profilePhotoUrl } from '#lib/member-photo.js';
@@ -9,6 +9,7 @@
 	import { type SignInResult, signInWithPassword, signInWithPin } from '#lib/auth.js';
 	import { getLanguages, getLocale, setLocale, t } from '#lib/i18n.svelte.js';
 	import { session } from '#lib/session.svelte.js';
+	import Solo from '#lib/Solo.svelte';
 	import WrongAddress from '#lib/WrongAddress.svelte';
 
 	type Profile = { id: string; displayName: string; color: string; photo: string | null };
@@ -104,135 +105,137 @@
 		key === 'del' ? t('login_delete') : key === 'ok' ? t('login_submit') : key;
 </script>
 
-<div class="mx-auto grid max-w-lg gap-6 pt-6">
-	{#if getLanguages().length > 1}
-		<!-- Before sign-in the language is this device's choice; afterwards it is the person's. -->
-		<div class="flex items-center justify-end gap-2">
-			<label for="login-language" class="text-ink-soft text-sm font-semibold">{t('language')}</label
-			>
-			<SelectField
-				class="w-auto"
-				id="login-language"
-				value={getLocale()}
-				onchange={(e) => setLocale(e.currentTarget.value, { remember: true })}
-			>
-				{#each getLanguages() as language (language.code)}
-					<option value={language.code} lang={language.code}>{language.nativeName}</option>
-				{/each}
-			</SelectField>
-		</div>
-	{/if}
-	{#if mode === 'profiles'}
-		{#if familyName}
-			<p class="text-ink-soft text-center text-lg font-semibold" data-testid="family-name">
-				{familyName}
-			</p>
-		{/if}
-		<h1 class="text-center text-2xl font-extrabold tracking-tight">{t('login_title')}</h1>
-		<div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
-			{#each profiles as profile (profile.id)}
-				<button
-					type="button"
-					class="bg-surface shadow-lit flex min-h-36 flex-col items-center justify-center gap-3 rounded-xl p-4 text-lg font-bold"
-					onclick={() => choose(profile)}
+<Solo
+	art={mode === 'pin' ? 'lock' : 'home'}
+	note={mode === 'email' && !trustedDevice ? null : familyName}
+	noteTestid="family-name"
+>
+	<div class="grid gap-6">
+		{#if getLanguages().length > 1}
+			<!-- Before sign-in the language is this device's choice; afterwards it is the person's. -->
+			<div class="flex items-center justify-end gap-2">
+				<label for="login-language" class="text-ink-soft text-sm font-semibold"
+					>{t('language')}</label
 				>
-					<Avatar
-						name={profile.displayName}
-						color={profile.color}
-						photo={profilePhotoUrl(profile.id, profile.photo)}
-						size={64}
-					/>
-					{profile.displayName}
-				</button>
-			{/each}
-		</div>
-		<Button variant="link" class="justify-self-center" onclick={() => (mode = 'email')}>
-			{t('login_adult')}
-		</Button>
-	{:else if mode === 'pin' && selected}
-		<section
-			class="bg-surface shadow-lit mx-auto grid w-full max-w-xs gap-5 rounded-xl p-5"
-			aria-labelledby="pin-title"
-		>
-			<div class="grid justify-items-center gap-3">
-				<Avatar
-					name={selected.displayName}
-					color={selected.color}
-					photo={profilePhotoUrl(selected.id, selected.photo)}
-					size={56}
-				/>
-				<h1 id="pin-title" class="text-center text-lg font-extrabold">
-					{t('login_pin_for', { name: selected.displayName })}
-				</h1>
-				<div class="flex gap-2" aria-hidden="true">
-					{#each Array.from({ length: 6 }) as _, i (i)}
-						<span
-							class="size-3 rounded-full border-2 {i < pin.length
-								? 'bg-ink border-ink'
-								: 'border-line'}"
-						></span>
+				<SelectField
+					class="w-auto"
+					id="login-language"
+					value={getLocale()}
+					onchange={(e) => setLocale(e.currentTarget.value, { remember: true })}
+				>
+					{#each getLanguages() as language (language.code)}
+						<option value={language.code} lang={language.code}>{language.nativeName}</option>
 					{/each}
-				</div>
+				</SelectField>
 			</div>
-			<div class="grid grid-cols-3 gap-2">
-				{#each KEYS as key (key)}
+		{/if}
+		{#if mode === 'profiles'}
+			<div class="grid gap-1">
+				<h1 class="type-page">{t('login_title')}</h1>
+				<p class="text-ink-soft">{t('login_hint')}</p>
+			</div>
+			<div class="grid grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))] gap-3">
+				{#each profiles as profile (profile.id)}
 					<button
 						type="button"
-						disabled={busy || (key === 'ok' && pin.length < 4)}
-						onclick={() => press(key)}
-						aria-label={keyLabel(key)}
-						class="flex min-h-14 items-center justify-center rounded-lg text-xl font-bold disabled:opacity-40 {key ===
-						'ok'
-							? 'bg-ink text-wall'
-							: 'bg-idle text-ink'}"
+						class="bg-surface border-line hover:bg-idle flex min-h-20 min-w-0 items-center gap-3 rounded-2xl border p-3 text-start font-bold"
+						onclick={() => choose(profile)}
 					>
-						{#if key === 'del'}<Delete
-								class="size-6"
-								aria-hidden="true"
-							/>{:else if key === 'ok'}✓{:else}{key}{/if}
+						<Avatar
+							name={profile.displayName}
+							color={profile.color}
+							photo={profilePhotoUrl(profile.id, profile.photo)}
+							size={52}
+						/>
+						<span class="min-w-0 wrap-anywhere">{profile.displayName}</span>
 					</button>
 				{/each}
 			</div>
-			{#if error && addressRefused}<WrongAddress address={session.address} />{:else if error}<p
-					class="text-attention text-center text-sm font-semibold"
-					role="alert"
-				>
-					{error}
-				</p>{/if}
-			<Button variant="ghost" onclick={back}>{t('login_back')}</Button>
-		</section>
-	{:else}
-		{#if !trustedDevice}
-			<p class="bg-idle text-ink-soft rounded-xl px-4 py-3 text-sm">{t('login_untrusted')}</p>
-		{/if}
-		<section class="bg-surface shadow-lit grid gap-4 rounded-xl p-5" aria-labelledby="email-title">
-			<h1 id="email-title" class="text-lg font-extrabold">{t('login_adult')}</h1>
-			<form class="grid gap-4" onsubmit={submitEmail}>
-				<div class="grid gap-2">
-					<Label for="email">{t('login_email')}</Label>
-					<Input id="email" type="email" bind:value={email} required autocomplete="username" />
-				</div>
-				<div class="grid gap-2">
-					<Label for="password">{t('login_password')}</Label>
-					<Input
-						id="password"
-						type="password"
-						bind:value={password}
-						required
-						autocomplete="current-password"
+			<Button variant="ghost" class="justify-self-start" onclick={() => (mode = 'email')}>
+				<Mail class="size-4" aria-hidden="true" />{t('login_adult')}
+			</Button>
+		{:else if mode === 'pin' && selected}
+			<section class="grid w-full max-w-xs gap-5" aria-labelledby="pin-title">
+				<div class="flex flex-wrap items-center gap-x-4 gap-y-3">
+					<h1 id="pin-title" class="type-page basis-full">
+						{t('login_pin_for', { name: selected.displayName })}
+					</h1>
+					<Avatar
+						name={selected.displayName}
+						color={selected.color}
+						photo={profilePhotoUrl(selected.id, selected.photo)}
+						size={56}
 					/>
+					<div class="flex gap-3" aria-hidden="true">
+						{#each Array.from({ length: 6 }) as _, i (i)}
+							<span
+								class="size-4 rounded-full border-2 {i < pin.length
+									? 'bg-primary border-primary'
+									: 'border-ink-soft'}"
+							></span>
+						{/each}
+					</div>
+				</div>
+				<div class="grid grid-cols-3 gap-2">
+					{#each KEYS as key (key)}
+						<button
+							type="button"
+							disabled={busy || (key === 'ok' && pin.length < 4)}
+							onclick={() => press(key)}
+							aria-label={keyLabel(key)}
+							class="flex min-h-14 items-center justify-center rounded-lg text-xl font-bold disabled:opacity-40 {key ===
+							'ok'
+								? 'bg-primary text-on-primary'
+								: 'bg-surface border-line text-ink border'}"
+						>
+							{#if key === 'del'}<Delete
+									class="size-6"
+									aria-hidden="true"
+								/>{:else if key === 'ok'}✓{:else}{key}{/if}
+						</button>
+					{/each}
 				</div>
 				{#if error && addressRefused}<WrongAddress address={session.address} />{:else if error}<p
-						class="text-attention text-sm font-semibold"
+						class="text-attention text-center text-sm font-semibold"
 						role="alert"
 					>
 						{error}
 					</p>{/if}
-				<Button type="submit" disabled={busy}>{t('login_submit')}</Button>
-				{#if trustedDevice}
-					<Button type="button" variant="ghost" onclick={back}>{t('login_back')}</Button>
-				{/if}
-			</form>
-		</section>
-	{/if}
-</div>
+				<Button variant="ghost" onclick={back}>{t('login_back')}</Button>
+			</section>
+		{:else}
+			{#if !trustedDevice}
+				<p class="bg-idle text-ink-soft rounded-xl px-4 py-3 text-sm">{t('login_untrusted')}</p>
+			{/if}
+			<section class="grid gap-4" aria-labelledby="email-title">
+				<h1 id="email-title" class="type-page">{t('login_adult')}</h1>
+				<form class="grid gap-4" onsubmit={submitEmail}>
+					<div class="grid gap-2">
+						<Label for="email">{t('login_email')}</Label>
+						<Input id="email" type="email" bind:value={email} required autocomplete="username" />
+					</div>
+					<div class="grid gap-2">
+						<Label for="password">{t('login_password')}</Label>
+						<Input
+							id="password"
+							type="password"
+							bind:value={password}
+							required
+							autocomplete="current-password"
+						/>
+					</div>
+					{#if error && addressRefused}<WrongAddress address={session.address} />{:else if error}<p
+							class="text-attention text-sm font-semibold"
+							role="alert"
+						>
+							{error}
+						</p>{/if}
+					<Button type="submit" disabled={busy}>{t('login_submit')}</Button>
+					{#if trustedDevice}
+						<Button type="button" variant="ghost" onclick={back}>{t('login_back')}</Button>
+					{/if}
+				</form>
+			</section>
+		{/if}
+	</div>
+</Solo>

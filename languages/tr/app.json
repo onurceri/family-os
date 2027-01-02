@@ -31,6 +31,8 @@
 	"setup_email_invalid": "Bir e-posta adresi gir, örneğin ad@ornek.com.",
 	"setup_password_short": "En az 10 karakter kullan.",
 	"login_title": "FamilyOS'i kim kullanıyor?",
+	"login_hint": "Adına dokun, sonra PIN'ini gir.",
+	"setup_step_of": "{{total}} adımın {{step}}. adımı",
 	"login_adult": "E-posta ile giriş",
 	"login_email": "E-posta",
 	"login_password": "Parola",

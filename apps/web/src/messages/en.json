@@ -31,6 +31,8 @@
 	"setup_email_invalid": "Enter an email address, for example name@example.com.",
 	"setup_password_short": "Use at least 10 characters.",
 	"login_title": "Who's using FamilyOS?",
+	"login_hint": "Tap your name, then enter your PIN.",
+	"setup_step_of": "Step {{step}} of {{total}}",
 	"login_adult": "Sign in with email",
 	"login_email": "Email",
 	"login_password": "Password",
