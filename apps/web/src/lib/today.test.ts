@@ -4,6 +4,7 @@ import { viewTimeline } from '@famos/ui/timeline';
 import { describe, expect, it } from 'vitest';
 import {
 	composeSentence,
+	doneTitles,
 	emphasisRuns,
 	eveningStart,
 	isEvening,
@@ -80,6 +81,18 @@ describe('evening mode', () => {
 		const items = [event('a', '19:30', '21:00')];
 		expect(isEvening(at('20:30'), items, DAY, TZ)).toBe(false);
 		expect(isEvening(at('21:00'), items, DAY, TZ)).toBe(true);
+	});
+});
+
+describe('the evening line of what is done', () => {
+	it('names no task or chore nobody ticked', () => {
+		const items = [
+			event('Dentist', '13:00', '14:00'),
+			event('Book the cat check-up', '17:00', undefined, { kind: 'task' }),
+			event('Bins', undefined, undefined, { kind: 'chore' }),
+			event('Pay the bill', '09:00', undefined, { kind: 'task', done: true }),
+		];
+		expect(doneTitles(items)).toEqual(['Dentist', 'Pay the bill']);
 	});
 });
 

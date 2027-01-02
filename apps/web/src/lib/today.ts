@@ -216,5 +216,9 @@ export function orderCards<T extends { id: string; order?: number }>(
 	);
 }
 
-/** "Done: a, b, c" for evening mode; the titles of what was on today's line. */
-export const doneTitles = (items: readonly TimelineItem[]): string[] => items.map((i) => i.title);
+/**
+ * "Done: a, b, c" for evening mode; the titles of what is over on today's line. Events and meals
+ * are over once it is evening; a task or a chore only when someone ticked it.
+ */
+export const doneTitles = (items: readonly TimelineItem[]): string[] =>
+	items.filter((i) => i.done || (i.kind !== 'task' && i.kind !== 'chore')).map((i) => i.title);

@@ -1011,9 +1011,10 @@ export class TodayData {
 					tomorrow: t('home_plan_tomorrow', { count: this.tomorrowItems.length }),
 				}),
 	);
+	readonly #done = $derived(doneTitles(this.todayItems));
 	readonly doneLine = $derived(
-		this.evening && this.todayItems.length > 0 && this.shows('done')
-			? t('home_done_line', { list: doneTitles(this.todayItems).join(', ') })
+		this.evening && this.#done.length > 0 && this.shows('done')
+			? t('home_done_line', { list: this.#done.join(', ') })
 			: '',
 	);
 	readonly tomorrowWeekday = $derived(
