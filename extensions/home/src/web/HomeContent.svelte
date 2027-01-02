@@ -82,8 +82,12 @@
 	let loaded = $state(false);
 	let missing = $state(false);
 	let loadError = $state(false);
+	// The record being archived: its own change event must not read it again (it is gone).
+	let leaving: string | null = null;
 	async function load() {
 		const id = homeId;
+		if (id === leaving) return;
+		leaving = null;
 		try {
 			const loadedHome = await loadHome(id);
 			const [loadedItems, loadedServices] = await Promise.all([loadItems(id), loadServices(id)]);
@@ -191,10 +195,13 @@
 		archiving = false;
 		if (!home) return;
 		try {
+			leaving = homeId;
 			const outcome = await archiveHome(home.id);
 			report(outcome, t('archived'));
 			if (outcome === 'applied') openPath('/home');
+			else leaving = null;
 		} catch {
+			leaving = null;
 			failed();
 		}
 	}

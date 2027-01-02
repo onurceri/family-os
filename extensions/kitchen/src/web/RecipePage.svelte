@@ -66,9 +66,13 @@
 	let recipe = $state<Recipe | null>(null);
 	let missing = $state(false);
 	let loadError = $state(false);
+	// The record being archived: its own change event must not read it again (it is gone).
+	let leaving: string | null = null;
 	async function load() {
 		// A slower answer for the record chosen before must not replace this one.
 		const id = recipeId;
+		if (id === leaving) return;
+		leaving = null;
 		// The recipes alone (`/kitchen`): nothing chosen yet.
 		if (!id) {
 			recipe = null;
@@ -228,11 +232,14 @@
 	async function archive() {
 		if (!recipe) return;
 		try {
+			leaving = recipeId;
 			const outcome = await archiveRecipe(recipe.id);
 			report(outcome, t('archived'));
 			editing = false;
 			if (outcome === 'applied') openPath('/kitchen');
+			else leaving = null;
 		} catch {
+			leaving = null;
 			app.toast(t('error'));
 		}
 	}

@@ -42,9 +42,13 @@
 	let home = $state<Home | null>(null);
 	let missing = $state(false);
 	let loadError = $state(false);
+	// The record being archived: its own change event must not read it again (it is gone).
+	let leaving: string | null = null;
 	async function load() {
 		// A slower answer for the record chosen before must not replace this one.
 		const id = itemId;
+		if (id === leaving) return;
+		leaving = null;
 		try {
 			const loaded = await loadItem(id);
 			const loadedHome = await loadHome(loaded.homeId).catch(() => null);
@@ -136,10 +140,13 @@
 		archiving = false;
 		if (!item) return;
 		try {
+			leaving = itemId;
 			const outcome = await archiveItem(item.id);
 			report(outcome, t('item_archived'));
 			if (outcome === 'applied') openPath(home ? `/home/${home.id}` : '/home');
+			else leaving = null;
 		} catch {
+			leaving = null;
 			app.toast(t('error'));
 		}
 	}

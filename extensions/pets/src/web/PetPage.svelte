@@ -36,9 +36,13 @@
 	let pet = $state<Pet | null>(null);
 	let missing = $state(false);
 	let loadError = $state(false);
+	// The record being archived: its own change event must not read it again (it is gone).
+	let leaving: string | null = null;
 	async function load() {
 		// A slower answer for the record chosen before must not replace this one.
 		const id = petId;
+		if (id === leaving) return;
+		leaving = null;
 		// The list alone (`/pets`): nothing chosen yet.
 		if (!id) {
 			pet = null;
@@ -133,10 +137,13 @@
 		archiving = false;
 		if (!pet) return;
 		try {
+			leaving = petId;
 			const outcome = await archivePet(pet.id);
 			report(outcome, t('archived'));
 			if (outcome === 'applied') openPath('/pets');
+			else leaving = null;
 		} catch {
+			leaving = null;
 			app.toast(t('error'));
 		}
 	}
