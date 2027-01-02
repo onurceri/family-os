@@ -12,6 +12,7 @@
 	import RecentList from './RecentList.svelte';
 	import { requestTitle } from './request-title.js';
 	import RequestGroup from './RequestGroup.svelte';
+	import { linkedRecord } from './ways.js';
 	import WaysIn from './WaysIn.svelte';
 
 	/**
@@ -49,7 +50,12 @@
 	const requestId = $derived(app.query().get('request'));
 	const request = $derived(requestId ? feed.decidedRequest(requestId) : undefined);
 
-	const sent = (item: InboxItem) => feed.add(item);
+	// `/add?to=…`: a record's page asked for its papers.
+	const filing = linkedRecord(app.query());
+	function sent(item: InboxItem) {
+		feed.add(item);
+		if (filing) app.setQuery({ to: null, kind: null, name: null }, { replace: true });
+	}
 	const open = (entry: RecentEntry) =>
 		app.setQuery(
 			entry.kind === 'capture'
@@ -65,7 +71,7 @@
 	>
 		<div class="grid content-start gap-8">
 			<div class="grid gap-4">
-				<CaptureBox onsent={sent} hero />
+				<CaptureBox onsent={sent} hero initialFileTo={filing} />
 				<NoAiNote />
 			</div>
 			{#if feed.loaded}

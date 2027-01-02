@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { accepts, addFiles, dragHasFiles, wayStatus } from '../src/web/ways.ts';
+import { accepts, addFiles, dragHasFiles, linkedRecord, wayStatus } from '../src/web/ways.ts';
 
 const ACCEPT = ['image/*', 'audio/*', 'application/pdf', 'text/plain'];
 const file = (name: string, type: string) => new File(['x'], name, { type });
@@ -48,5 +48,21 @@ describe('files dropped or pasted', () => {
 		expect(dragHasFiles(['Files'])).toBe(true);
 		expect(dragHasFiles(['text/plain'])).toBe(false);
 		expect(dragHasFiles(undefined)).toBe(false);
+	});
+});
+
+describe('linkedRecord', () => {
+	it('reads the record a "Add a paper" link names', () => {
+		const params = new URLSearchParams('to=vehicle_1&kind=vehicle&name=Clio');
+		expect(linkedRecord(params)).toEqual({
+			recordId: 'vehicle_1',
+			recordKind: 'vehicle',
+			recordName: 'Clio',
+			label: 'other',
+		});
+	});
+
+	it('takes nothing from a half-written link', () => {
+		expect(linkedRecord(new URLSearchParams('to=vehicle_1'))).toBeNull();
 	});
 });

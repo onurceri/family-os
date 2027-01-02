@@ -27,7 +27,8 @@
 
 	let fileTo = $state<FileChoice | null>(null);
 	let filing = $state(false);
-	const canFile = $derived(item.files.length > 0 && item.status !== 'filed');
+	// Also after filing: a paper taken off its record can be filed again.
+	const canFile = $derived(item.files.length > 0);
 	async function file() {
 		if (!fileTo) return;
 		filing = true;

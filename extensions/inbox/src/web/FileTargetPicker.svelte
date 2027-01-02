@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { SelectField } from '@famos/ui/famos';
 	import Slot from '@famos/ui/slot';
+	import { untrack } from 'svelte';
 	import type { FileTarget } from '../contract/index.js';
 	import { FILE_LABELS, type FileLabel } from '../contract/index.js';
 	import type { FileChoice } from './data.js';
@@ -19,7 +20,8 @@
 
 	const { app, t } = useInbox();
 	const available = $derived(app.slots('inbox.fileTarget').length > 0);
-	let open = $state(false);
+	// Open when a record was chosen before the picker came (a link from its page).
+	let open = $state(untrack(() => value !== null));
 	let label = $state<FileLabel>('other');
 
 	const selected = $derived<FileTarget | null>(

@@ -50,3 +50,16 @@ export function addFiles(
 /** Whether a drag carries files (not text or a link being moved inside the page). */
 export const dragHasFiles = (types: readonly string[] | undefined): boolean =>
 	Boolean(types?.includes('Files'));
+
+/**
+ * The record a link asks the box to file on (`/add?to=&kind=&name=`, from a record's "Add a
+ * paper"); null unless all three are there.
+ */
+export function linkedRecord(params: URLSearchParams) {
+	const recordId = params.get('to');
+	const recordKind = params.get('kind');
+	const recordName = params.get('name');
+	return recordId && recordKind && recordName
+		? { recordId, recordKind, recordName, label: 'other' as const }
+		: null;
+}

@@ -1,14 +1,14 @@
 <script lang="ts">
 	import { Button } from '@famos/ui/button';
-	import { isApiError } from '@famos/api-client';
 	import { LimitCounter, lengthState } from '@famos/ui/famos';
 	import { ArrowUp, Mic, Paperclip, Square, X } from '@lucide/svelte';
-	import { onDestroy } from 'svelte';
+	import { onDestroy, untrack } from 'svelte';
 	import { type InboxItem, UPLOAD_LIMITS } from '../contract/index.js';
 	import { type FileChoice, sendItem } from './data.js';
 	import FileTargetPicker from './FileTargetPicker.svelte';
 	import { useInbox } from './i18n.js';
 	import { createMicrophone } from './microphone.js';
+	import { sendErrorKey } from './send-error.js';
 	import { addFiles, dragHasFiles } from './ways.js';
 
 	/**
@@ -22,6 +22,7 @@
 		compact = false,
 		hero = false,
 		dirty = $bindable(false),
+		initialFileTo = null,
 	}: {
 		onsent: (item: InboxItem) => void;
 		/** The id of the text area, so a button elsewhere can focus it. */
@@ -30,6 +31,8 @@
 		hero?: boolean;
 		/** Out: something is typed, attached or being recorded that closing would lose. */
 		dirty?: boolean;
+		/** A record the files are to be filed on, chosen before the box opened. */
+		initialFileTo?: FileChoice | null;
 	} = $props();
 	const { app, t } = useInbox();
 
@@ -38,7 +41,7 @@
 	let sending = $state(false);
 	let picker = $state<HTMLInputElement | null>(null);
 	let area = $state<HTMLTextAreaElement | null>(null);
-	let fileTo = $state<FileChoice | null>(null);
+	let fileTo = $state<FileChoice | null>(untrack(() => initialFileTo));
 
 	// The box grows with what is typed, up to about a third of the window.
 	$effect(() => {
@@ -177,7 +180,7 @@
 			fileTo = null;
 			onsent(item);
 		} catch (error) {
-			app.toast(isApiError(error) && error.code === 'limit_reached' ? t('quota') : t('error'));
+			app.toast(t(sendErrorKey(error)));
 		} finally {
 			sending = false;
 		}
@@ -221,6 +224,9 @@
 		max={TEXT_MAX}
 		tooLong={(_, { length, max }) => app.t('app:too_long', { length, max })}
 	/>
+	{#if fileTo && files.length === 0}
+		<p class="px-2 text-sm font-semibold">{t('file_to_chosen', { name: fileTo.recordName })}</p>
+	{/if}
 	{#if files.length}
 		<ul class="flex flex-wrap gap-2 px-1">
 			{#each files as file, i (i)}

@@ -456,7 +456,9 @@ async function addUpload(
 	} catch (error) {
 		await Promise.all(stored.map((f) => ctx.files.delete(f.key)));
 		if (error instanceof MalformedImageError)
-			throw new FamosError('bad_request', 'A photo could not be read; it was not added');
+			throw new FamosError('bad_request', 'A photo could not be read; it was not added', {
+				reason: 'unreadable_photo',
+			});
 		throw error;
 	}
 }

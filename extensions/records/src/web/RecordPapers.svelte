@@ -27,13 +27,22 @@
 	import { useRecords } from './i18n.js';
 
 	/** "Papers" on a record's page: the files filed to it, with label and expiry. */
-	let { recordId }: { recordId: string } = $props();
+	let {
+		recordId,
+		recordKind,
+		recordName,
+	}: { recordId: string; recordKind: string; recordName: string } = $props();
 
 	const { app, t } = useRecords();
 	const today = $derived(todayIn(app.timeZone(), Date.now()));
 	const mayAttach = $derived(app.access('records.attachDocument') !== 'no');
 	// Papers arrive through the family's share page (Quick add), for those who may use it.
 	const share = $derived(app.share());
+	// Quick add then starts with this record chosen.
+	const sharePath = $derived(
+		share &&
+			`${share.path}?${new URLSearchParams({ to: recordId, kind: recordKind, name: recordName })}`,
+	);
 	const mayEdit = $derived(app.access('records.updateDocument') !== 'no');
 	const mayDetach = $derived(app.access('records.detachDocument') !== 'no');
 
@@ -192,7 +201,7 @@
 
 {#snippet addAction()}
 	{#if mayAttach && share}
-		<Button variant="ghost" size="sm" href={share.path}
+		<Button variant="ghost" size="sm" href={sharePath}
 			><Plus class="size-[15px]" aria-hidden="true" />{t('papers_add')}</Button
 		>
 	{/if}
@@ -210,7 +219,7 @@
 			{#snippet icon()}<FileText />{/snippet}
 			{#if share}
 				<a
-					href={share.path}
+					href={sharePath}
 					class="text-info inline-flex min-h-9 items-center font-semibold underline underline-offset-4"
 					>{t('papers_share')}</a
 				>

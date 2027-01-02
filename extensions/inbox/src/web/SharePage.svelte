@@ -1,13 +1,13 @@
 <script lang="ts">
-	import { isApiError } from '@famos/api-client';
 	import { Button } from '@famos/ui/button';
-	import { Page } from '@famos/ui/famos';
+	import { EmptyState, Page } from '@famos/ui/famos';
 	import { FileText, LoaderCircle } from '@lucide/svelte';
 	import CaptureGroup from './CaptureGroup.svelte';
 	import { type FileChoice, sendItem } from './data.js';
 	import { CaptureFeed } from './feed.svelte.js';
 	import FileTargetPicker from './FileTargetPicker.svelte';
 	import { useInbox } from './i18n.js';
+	import { sendErrorKey } from './send-error.js';
 
 	/**
 	 * Share target landing page. The service worker stored the shared title, text, link and files
@@ -34,7 +34,7 @@
 	$effect(() => (phase === 'sent' ? feed.start() : undefined));
 	let shared = $state<Shared | null>(null);
 	let previews = $state<Preview[]>([]);
-	let quota = $state(false);
+	let refusal = $state<'quota' | 'unreadable_photo' | 'error'>('error');
 	let fileTo = $state<FileChoice | null>(null);
 
 	async function load() {
@@ -90,7 +90,7 @@
 			sentId = item.id;
 			phase = 'sent';
 		} catch (error) {
-			quota = isApiError(error) && error.code === 'limit_reached';
+			refusal = sendErrorKey(error);
 			phase = 'failed';
 		}
 	}
@@ -112,7 +112,9 @@
 	{#if phase === 'loading'}
 		<LoaderCircle class="size-5 animate-spin motion-reduce:animate-none" aria-hidden="true" />
 	{:else if phase === 'empty'}
-		<p class="bg-idle text-ink-soft rounded-xl px-4 py-6">{t('share_empty')}</p>
+		<EmptyState art="quick-add" title={t('share_empty')} hint={t('share_empty_hint')}>
+			<Button href="/add">{t('open_quick_add')}</Button>
+		</EmptyState>
 	{:else if phase === 'sent'}
 		<div class="grid max-w-2xl gap-4">
 			{#if sentCapture}
@@ -157,7 +159,7 @@
 		{#if previews.length > 0}<FileTargetPicker bind:value={fileTo} />{/if}
 		{#if phase === 'failed'}
 			<p class="text-attention font-semibold" role="alert">
-				{quota ? t('quota') : t('share_failed')}
+				{refusal === 'error' ? t('share_failed') : t(refusal)}
 			</p>
 		{/if}
 		<div class="flex flex-wrap gap-2">
