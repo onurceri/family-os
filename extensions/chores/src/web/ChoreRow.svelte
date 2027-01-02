@@ -121,7 +121,7 @@
 		class="focus-visible:ring-ring grid min-h-14 min-w-0 flex-1 grid-cols-[minmax(0,1fr)] content-center gap-px rounded-md py-2 text-start outline-none focus-visible:ring-2"
 	>
 		<b
-			class="truncate text-[0.9375rem] leading-snug font-semibold {finished
+			class="line-clamp-2 text-[0.9375rem] leading-snug font-semibold [overflow-wrap:anywhere] {finished
 				? 'text-ink-soft line-through'
 				: ''}">{chore.title}</b
 		>

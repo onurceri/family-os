@@ -77,8 +77,10 @@
 		disabled={!onopen}
 		class="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] gap-px py-2 pe-2 text-start"
 	>
-		<span class="truncate text-[0.9375rem] leading-snug font-semibold {done ? 'line-through' : ''}"
-			>{task.title}</span
+		<span
+			class="line-clamp-2 text-[0.9375rem] leading-snug font-semibold [overflow-wrap:anywhere] {done
+				? 'line-through'
+				: ''}">{task.title}</span
 		>
 		{#if due || repeats || waiting || app.awaitsApproval(task.id)}
 			<span

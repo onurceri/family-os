@@ -81,13 +81,13 @@
 	{#if href}
 		<a
 			{href}
-			class="focus-visible:ring-ring truncate rounded-sm text-[0.9375rem] leading-snug font-semibold hover:underline focus-visible:ring-2 focus-visible:outline-none {check
+			class="focus-visible:ring-ring line-clamp-2 rounded-sm text-[0.9375rem] leading-snug font-semibold [overflow-wrap:anywhere] hover:underline focus-visible:ring-2 focus-visible:outline-none {check
 				? 'line-through opacity-60'
 				: ''}">{title}</a
 		>
 	{:else}
 		<b
-			class="truncate text-[0.9375rem] leading-snug font-semibold {check
+			class="line-clamp-2 text-[0.9375rem] leading-snug font-semibold [overflow-wrap:anywhere] {check
 				? 'line-through opacity-60'
 				: ''}">{title}</b
 		>
