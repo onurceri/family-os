@@ -72,6 +72,7 @@
 	"shopping_error": "Could not add to the shopping list. Is Lists turned on?",
 	"plan_this": "Put it on the meal plan",
 	"planned": "Added to the meal plan",
+	"unplanned": "Taken off the plan",
 	"week_nav": "Week",
 	"prev_week": "Previous week",
 	"next_week": "Next week",

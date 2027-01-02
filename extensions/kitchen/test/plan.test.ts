@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { MealEntry } from '../src/contract/index.ts';
-import { planPath, slotLines, weekOffset } from '../src/web/plan.ts';
+import { planPath, restoreMeal, slotLines, weekOffset } from '../src/web/plan.ts';
 
 const meal = (date: string, slot: MealEntry['slot'], title: string): MealEntry => ({
 	id: `meal_${date}_${slot}_${title}`,
@@ -59,5 +59,37 @@ describe('weekOffset', () => {
 describe('planPath', () => {
 	it('opens the plan at the given day', () => {
 		expect(planPath('2026-10-19')).toBe('/kitchen/plan?date=2026-10-19');
+	});
+});
+
+describe('restoreMeal', () => {
+	it('plans a removed recipe again, with its note', () => {
+		expect(
+			restoreMeal({
+				date: '2027-01-02',
+				slot: 'dinner',
+				recipeId: 'recipe_1',
+				title: 'Soup',
+				note: 'double',
+			}),
+		).toEqual({
+			date: '2027-01-02',
+			slot: 'dinner',
+			recipeId: 'recipe_1',
+			title: 'Soup',
+			note: 'double',
+		});
+	});
+
+	it('leaves out what a written meal does not have', () => {
+		expect(
+			restoreMeal({
+				date: '2027-01-02',
+				slot: 'lunch',
+				recipeId: null,
+				title: 'Leftovers',
+				note: null,
+			}),
+		).toEqual({ date: '2027-01-02', slot: 'lunch', title: 'Leftovers' });
 	});
 });

@@ -6,6 +6,7 @@
 	import { ChevronDown, ChevronLeft, ChevronRight, Plus, ShoppingCart, X } from '@lucide/svelte';
 	import type { MealEntry, MealSlot, RecipeSummary } from '../contract/index.js';
 	import {
+		addMeal,
 		addToShopping,
 		loadMeals,
 		loadRecipe,
@@ -155,7 +156,21 @@
 	}
 	async function remove(entry: MealEntry) {
 		try {
-			report(await removeMeal(entry.id));
+			const { outcome, undo } = await removeMeal(entry.id);
+			if (undo)
+				app.toast(t('unplanned'), {
+					label: app.t('app:draft_undo'),
+					run: () => void planAgain(undo),
+				});
+			else report(outcome);
+			await load();
+		} catch {
+			app.toast(t('error'));
+		}
+	}
+	async function planAgain(meal: Parameters<typeof addMeal>[0]) {
+		try {
+			report(await addMeal(meal));
 			await load();
 		} catch {
 			app.toast(t('error'));
@@ -163,7 +178,7 @@
 	}
 </script>
 
-{#snippet addMeal()}
+{#snippet headAdd()}
 	<Button class="max-md:size-11 max-md:p-0" onclick={() => openAdd(offset === 0 ? today : days[0]!)}
 		><Plus class="size-4 max-md:size-5" aria-hidden="true" /><span class="max-md:sr-only"
 			>{t('plan_meal')}</span
@@ -175,7 +190,7 @@
 	tab="plan"
 	title={wide.current ? rangeLabel : undefined}
 	subtitle={summary}
-	headerActions={mayPlan ? addMeal : undefined}
+	headerActions={mayPlan ? headAdd : undefined}
 >
 	<div class="flex flex-wrap items-center gap-2" role="group" aria-label={t('week_nav')}>
 		<IconButton label={t('prev_week')} variant="outline" onclick={() => (offset -= 1)}

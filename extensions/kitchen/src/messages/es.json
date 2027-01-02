@@ -75,6 +75,7 @@
 	"shopping_error": "No se pudo añadir a la lista de la compra. ¿Están activadas las Listas?",
 	"plan_this": "Ponerlo en el plan de comidas",
 	"planned": "Añadido al plan de comidas",
+	"unplanned": "Quitado del plan de comidas",
 	"week_nav": "Semana",
 	"prev_week": "Semana anterior",
 	"next_week": "Semana siguiente",

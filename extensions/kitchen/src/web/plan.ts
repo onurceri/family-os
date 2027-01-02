@@ -1,5 +1,10 @@
 import { compareDates, isValidDate, Temporal, weekOf } from '@famos/time';
-import { MEAL_SLOTS, type MealEntry, type MealSlot } from '../contract/index.js';
+import {
+	type AddToMealPlanInput,
+	MEAL_SLOTS,
+	type MealEntry,
+	type MealSlot,
+} from '../contract/index.js';
 
 /** The meals every day offers as a place to fill; `other` shows only when something is in it. */
 export const DAILY_SLOTS: readonly MealSlot[] = ['breakfast', 'lunch', 'dinner'];
@@ -31,4 +36,16 @@ export function weekOffset(today: string, date: string, weekStart: number): numb
 		largestUnit: 'days',
 	}).days;
 	return Math.round(days / 7);
+}
+
+/** The meal to plan again to take a removal back (what `removeMealPlanEntry` said it took off). */
+export function restoreMeal(removed: {
+	date: string;
+	slot: MealSlot;
+	recipeId: string | null;
+	title: string;
+	note: string | null;
+}): AddToMealPlanInput {
+	const { date, slot, recipeId, title, note } = removed;
+	return { date, slot, title, ...(recipeId && { recipeId }), ...(note && { note }) };
 }

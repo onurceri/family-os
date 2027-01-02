@@ -9,6 +9,7 @@ import type {
 	RecipeSummary,
 } from '../contract/index.js';
 import { api } from './api.js';
+import { restoreMeal } from './plan.js';
 import type { ShoppingOutcome } from './shopping-summary.js';
 
 /** Kitchen API calls, all through the generated client. */
@@ -81,5 +82,13 @@ export const loadMeals = async (from: string, to: string): Promise<MealEntry[]> 
 export const addMeal = async (input: AddToMealPlanInput): Promise<Outcome> =>
 	unwrap(await api.POST('/api/v1/actions/kitchen.addToMealPlan', { body: input })).status;
 
-export const removeMeal = async (id: string): Promise<Outcome> =>
-	unwrap(await api.POST('/api/v1/actions/kitchen.removeMealPlanEntry', { body: { id } })).status;
+/** Takes a meal off the plan; `undo` plans it again, and is null when there is nothing to. */
+export async function removeMeal(
+	id: string,
+): Promise<{ outcome: Outcome; undo: AddToMealPlanInput | null }> {
+	const result = unwrap(
+		await api.POST('/api/v1/actions/kitchen.removeMealPlanEntry', { body: { id } }),
+	);
+	const removed = result.status === 'applied' ? result.output.removed : undefined;
+	return { outcome: result.status, undo: removed ? restoreMeal(removed) : null };
+}
