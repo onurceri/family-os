@@ -31,6 +31,8 @@
 	import AppPanel, { type ConnectedApp } from './AppPanel.svelte';
 	import KeyPanel from './KeyPanel.svelte';
 	import {
+		httpOffBlocked,
+		mcpOffKey,
 		registerBlocked,
 		type OAuthState,
 		showsHttpSwitch,
@@ -83,6 +85,8 @@
 	const openApp = $derived(apps.find((a) => a.id === panel) ?? null);
 
 	const isAdmin = $derived(session.can('core.ai.manage'));
+	/** An admin on a PIN sign-in: what they may do returns with their password. */
+	const adminByPassword = $derived(session.me?.passwordOnly.includes('core.ai.manage') ?? false);
 	/** Keys are made only where they can work: when AI apps may connect, or by an admin who can
 	 * turn that on. */
 	const usable = $derived(enabled === true || (enabled === false && isAdmin));
@@ -341,7 +345,11 @@
 
 	{#if pageEmpty}
 		{#if enabled === false}
-			<EmptyState art="plug" title={t('mcp_off_title')} hint={t('mcp_off')} />
+			<EmptyState
+				art="plug"
+				title={t('mcp_off_title')}
+				hint={t(mcpOffKey(isAdmin, adminByPassword))}
+			/>
 		{:else if !mayCreate}
 			<EmptyState art="plug" title={t('mcp_empty_title')} hint={t('sign_in_password_for_keys')} />
 		{:else}
@@ -360,7 +368,7 @@
 			{/if}
 			{#if enabled === false}
 				<div data-testid="mcp-off">
-					<Notice tone="warn">{isAdmin ? t('mcp_off_admin') : t('mcp_off')}</Notice>
+					<Notice tone="warn">{t(mcpOffKey(isAdmin, adminByPassword))}</Notice>
 				</div>
 			{/if}
 
@@ -487,8 +495,9 @@
 									<SwitchRow
 										id="mcp-http"
 										label={t('mcp_http_switch')}
-										hint={t('mcp_http_hint')}
+										hint={httpOffBlocked(oauth) ? t('mcp_http_signin_on') : t('mcp_http_hint')}
 										checked={oauth.allowPlainHttp}
+										disabled={httpOffBlocked(oauth)}
 										onchange={onHttp}
 									/>
 								{/if}

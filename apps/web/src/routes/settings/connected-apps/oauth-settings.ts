@@ -41,6 +41,23 @@ export const showsHttpSwitch = (state: OAuthState): boolean =>
 	(state.mcpUrl?.startsWith('http://') ?? false);
 
 /**
+ * Plain http cannot be taken back while apps sign in over it: the server refuses, so signing in
+ * has to be turned off first.
+ */
+export const httpOffBlocked = (state: OAuthState): boolean =>
+	state.allowPlainHttp && state.oauthEnabled && (state.mcpUrl?.startsWith('http://') ?? false);
+
+/**
+ * Why AI apps cannot connect, as the reader may act on it: an admin signed in with a PIN has
+ * only to sign in with their password.
+ */
+export const mcpOffKey = (
+	isAdmin: boolean,
+	adminByPassword: boolean,
+): 'mcp_off_admin' | 'mcp_off_password' | 'mcp_off' =>
+	isAdmin ? 'mcp_off_admin' : adminByPassword ? 'mcp_off_password' : 'mcp_off';
+
+/**
  * Whether the family address is plain http and the admin has allowed that: apps then reach it
  * without https, so what the screens say about the address must say so too.
  */
