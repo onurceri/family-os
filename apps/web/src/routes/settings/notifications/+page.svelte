@@ -3,7 +3,17 @@
 	import { dateTimeFormat } from '#lib/format.svelte.js';
 	import { type paths } from '@famos/api-client';
 	import { Button } from '@famos/ui/button';
-	import { Card, Notice, Page, PageHeader, Row, Section, SwitchRow } from '@famos/ui/famos';
+	import {
+		Card,
+		fieldAria,
+		FieldError,
+		Notice,
+		Page,
+		PageHeader,
+		Row,
+		Section,
+		SwitchRow,
+	} from '@famos/ui/famos';
 	import { Input } from '@famos/ui/input';
 	import { tick } from 'svelte';
 	import { api } from '#lib/api.js';
@@ -12,6 +22,7 @@
 	import { t } from '#lib/i18n.svelte.js';
 	import { push } from '#lib/push.svelte.js';
 	import { session } from '#lib/session.svelte.js';
+	import { timeError, timeOr } from '#lib/time-field.js';
 	import { groupKinds, kindAnchor, kindFromHash } from './groups.js';
 	import KindRow from './KindRow.svelte';
 	import TelegramLink from './TelegramLink.svelte';
@@ -147,6 +158,9 @@
 
 	function setQuiet(on: boolean) {
 		if (!options) return;
+		// A time emptied before the switch was flipped starts from the usual one again.
+		quietStart = timeOr(quietStart, DEFAULT_QUIET.start);
+		quietEnd = timeOr(quietEnd, DEFAULT_QUIET.end);
 		void save({
 			kinds: {},
 			quietHours: on ? { start: quietStart, end: quietEnd } : null,
@@ -154,8 +168,13 @@
 	}
 
 	function changeQuietTimes() {
-		if (!options?.prefs.quietHours || !quietStart || !quietEnd) return;
-		void save({ kinds: {}, quietHours: { start: quietStart, end: quietEnd } });
+		const saved = options?.prefs.quietHours;
+		if (!saved) return;
+		// An emptied time keeps its saved value (and says so under the field); the other one saves.
+		const start = timeOr(quietStart, saved.start);
+		const end = timeOr(quietEnd, saved.end);
+		if (start !== saved.start || end !== saved.end)
+			void save({ kinds: {}, quietHours: { start, end } });
 	}
 
 	const added = (at: number) =>
@@ -252,21 +271,35 @@
 							<label class="contents font-semibold">
 								{t('quiet_hours_from')}
 								<Input
+									id="quiet-start"
 									type="time"
 									class="w-auto"
 									bind:value={quietStart}
 									onchange={changeQuietTimes}
+									{...fieldAria(timeError(quietStart), 'quiet-start')}
 								/>
 							</label>
+							{#if timeError(quietStart)}
+								<div class="col-span-2">
+									<FieldError for="quiet-start" error={timeError(quietStart)} />
+								</div>
+							{/if}
 							<label class="contents font-semibold">
 								{t('quiet_hours_until')}
 								<Input
+									id="quiet-end"
 									type="time"
 									class="w-auto"
 									bind:value={quietEnd}
 									onchange={changeQuietTimes}
+									{...fieldAria(timeError(quietEnd), 'quiet-end')}
 								/>
 							</label>
+							{#if timeError(quietEnd)}
+								<div class="col-span-2">
+									<FieldError for="quiet-end" error={timeError(quietEnd)} />
+								</div>
+							{/if}
 						</div>
 					{/if}
 				</Card>

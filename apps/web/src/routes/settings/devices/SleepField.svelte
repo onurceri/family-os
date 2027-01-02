@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Card, fieldAria, FieldError, SwitchRow } from '@famos/ui/famos';
+	import { Card, FIELD_REASON, fieldAria, FieldError, SwitchRow } from '@famos/ui/famos';
 	import { Input } from '@famos/ui/input';
 	import { t } from '#lib/i18n.svelte.js';
 	import { sleepProblem } from './sleep-field.js';
@@ -27,8 +27,15 @@
 		ontimes?: () => void;
 	} = $props();
 
-	const same = $derived(sleepProblem({ on, from, until }));
-	const reason = $derived(same ? 'app:devices_sleep_same' : undefined);
+	const problem = $derived(sleepProblem({ on, from, until }));
+	const fromReason = $derived(problem === 'empty' && !from ? FIELD_REASON.time : undefined);
+	const untilReason = $derived(
+		problem === 'same'
+			? 'app:devices_sleep_same'
+			: problem === 'empty' && !until
+				? FIELD_REASON.time
+				: undefined,
+	);
 </script>
 
 <Card rows>
@@ -50,6 +57,7 @@
 						class="w-auto"
 						bind:value={from}
 						onchange={ontimes}
+						{...fieldAria(fromReason, `${idPrefix}-sleep-from`)}
 					/>
 				</label>
 				<label class="flex items-center gap-2 font-semibold">
@@ -60,11 +68,12 @@
 						class="w-auto"
 						bind:value={until}
 						onchange={ontimes}
-						{...fieldAria(reason, `${idPrefix}-sleep-until`)}
+						{...fieldAria(untilReason, `${idPrefix}-sleep-until`)}
 					/>
 				</label>
 			</div>
-			<FieldError for="{idPrefix}-sleep-until" error={reason} />
+			<FieldError for="{idPrefix}-sleep-from" error={fromReason} />
+			<FieldError for="{idPrefix}-sleep-until" error={untilReason} />
 		</div>
 	{/if}
 </Card>

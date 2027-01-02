@@ -5,9 +5,11 @@ export const DEFAULT_UNTIL = '07:00';
 export type SleepChoice = { on: boolean; from: string; until: string };
 type Saved = { from: string; until: string } | null | undefined;
 
-/** The same two times cannot make a window. */
-export function sleepProblem(choice: SleepChoice): boolean {
-	return choice.on && choice.from === choice.until;
+/** Why the hours cannot be saved: a time is missing, or the two are the same. Only while on. */
+export function sleepProblem(choice: SleepChoice): 'empty' | 'same' | null {
+	if (!choice.on) return null;
+	if (!choice.from || !choice.until) return 'empty';
+	return choice.from === choice.until ? 'same' : null;
 }
 
 /** What is sent: the hours when the switch is on and both times are filled in, else null (never sleeps). */

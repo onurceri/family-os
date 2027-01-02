@@ -300,7 +300,7 @@
 	/** A family device's hours apply at once, as its photo switch does. */
 	async function saveSleep(deviceId: string) {
 		const choice = { on: editSleepOn, from: editSleepFrom, until: editSleepUntil };
-		if (sleepProblem(choice) || (choice.on && sleepToSave(choice) === null)) return;
+		if (sleepProblem(choice)) return;
 		sleepError = null;
 		const result = await runAction(
 			api.POST('/api/v1/actions/core.setDeviceSleep', {

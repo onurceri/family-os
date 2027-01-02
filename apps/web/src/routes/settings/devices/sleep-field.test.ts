@@ -25,9 +25,16 @@ describe('sleep choice', () => {
 	});
 
 	it('refuses two equal times only while on', () => {
-		expect(sleepProblem({ on: true, from: '22:00', until: '22:00' })).toBe(true);
-		expect(sleepProblem({ on: false, from: '22:00', until: '22:00' })).toBe(false);
-		expect(sleepProblem({ on: true, from: '22:00', until: '07:00' })).toBe(false);
+		expect(sleepProblem({ on: true, from: '22:00', until: '22:00' })).toBe('same');
+		expect(sleepProblem({ on: false, from: '22:00', until: '22:00' })).toBeNull();
+		expect(sleepProblem({ on: true, from: '22:00', until: '07:00' })).toBeNull();
+	});
+
+	// An empty time used to be saved as "never sleeps", switching the dark hours off.
+	it('refuses an empty time while on, so it is not saved as never sleeping', () => {
+		expect(sleepProblem({ on: true, from: '', until: '07:00' })).toBe('empty');
+		expect(sleepProblem({ on: true, from: '22:00', until: '' })).toBe('empty');
+		expect(sleepProblem({ on: false, from: '', until: '' })).toBeNull();
 	});
 
 	it('tells a change from what is saved', () => {

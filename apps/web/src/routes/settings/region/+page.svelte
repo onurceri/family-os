@@ -13,6 +13,8 @@
 	import {
 		Card,
 		Combobox,
+		fieldAria,
+		FieldError,
 		Notice,
 		Page,
 		PageHeader,
@@ -26,6 +28,7 @@
 	import { getLanguages, getLocale, t } from '#lib/i18n.svelte.js';
 	import { regionOptions, startingFormatLocales, timeZoneOptions } from '#lib/region.js';
 	import LoadFailed from '#lib/LoadFailed.svelte';
+	import { timeError, timeOr } from '#lib/time-field.js';
 	import LanguagesSection from './LanguagesSection.svelte';
 
 	/**
@@ -138,7 +141,8 @@
 					weekStart,
 					hourCycle,
 					temperatureUnit,
-					reminderTime,
+					// An emptied reminder time is not a setting: the saved one goes, so the rest still saves.
+					reminderTime: timeOr(reminderTime, family.reminderTime),
 				},
 			}),
 			{ saved: t('region_saved'), onError: showError },
@@ -305,15 +309,19 @@
 						hint={t('region_reminder_time_hint')}
 					>
 						{#snippet control()}
-							<Input
-								id="reminder-time"
-								type="time"
-								class="w-auto"
-								bind:value={reminderTime}
-								onchange={() => {
-									if (reminderTime) void save();
-								}}
-							/>
+							<div class="grid justify-items-start gap-1">
+								<Input
+									id="reminder-time"
+									type="time"
+									class="w-auto"
+									bind:value={reminderTime}
+									onchange={() => {
+										if (reminderTime) void save();
+									}}
+									{...fieldAria(timeError(reminderTime), 'reminder-time')}
+								/>
+								<FieldError for="reminder-time" error={timeError(reminderTime)} />
+							</div>
 						{/snippet}
 					</SettingRow>
 
