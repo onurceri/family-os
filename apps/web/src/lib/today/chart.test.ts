@@ -358,14 +358,17 @@ describe('a day with something timed', () => {
 });
 
 describe('laneRowLimit', () => {
-	it('never makes blocks share a row in the one lane of a display with names off', () => {
-		const spans = [0, 1, 2, 3].map((i) => ({ id: `s${i}`, start: 17 * 60 + i * 10, end: 19 * 60 }));
-		const blocks = layoutLane(spans, AXIS, 900, MIN_BLOCK_PX, laneRowLimit(false, 3));
-		expect(new Set(blocks.map((b) => b.row)).size).toBe(spans.length);
+	const spans = [0, 1, 2].map((i) => ({ id: `s${i}`, start: 17 * 60 + i * 10, end: 19 * 60 }));
+	const rows = (onDisplay: boolean, showNames: boolean) =>
+		rowsOf(layoutLane(spans, AXIS, 900, MIN_BLOCK_PX, laneRowLimit(onDisplay, showNames)));
+
+	it('never makes blocks share a row on a display, with names on or off', () => {
+		expect(rows(true, true)).toBe(spans.length);
+		expect(rows(true, false)).toBe(spans.length);
+		expect(rows(false, false)).toBe(spans.length);
 	});
 
-	it('still gives up rows on a tight display where each person has a lane', () => {
-		expect(laneRowLimit(true, 0)).toBe(MAX_ROWS);
-		expect(laneRowLimit(true, 2)).toBe(1);
+	it("stops at two rows on a person's own Today", () => {
+		expect(rows(false, true)).toBe(MAX_ROWS);
 	});
 });

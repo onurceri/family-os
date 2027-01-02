@@ -55,8 +55,8 @@
 	 * links; `status` (the display's pills) takes the bell's place, and the photo of the day joins
 	 * the band. With names off the chart has one lane for everyone (more rows, all-day on top).
 	 *
-	 * A display fits one screen (`fit`): the lanes give up rows first (overlapping blocks share
-	 * one), then the atmosphere (the photo, the weather's hours), the extras (shopping, the
+	 * A display fits one screen (`fit`): its lanes keep a row for every overlap (shorter rows when
+	 * tight), and it leaves out the atmosphere (the photo, the weather's hours), the extras (shopping, the
 	 * kitchen, the next days). Its widgets run across the page under the chart, or (`shift`) down a
 	 * column of their own beside it; who is home stands in each lane's head, which is never left
 	 * out. A display folds the chores into the lane heads, beside each one's
@@ -124,8 +124,7 @@
 
 	/* ───────────── the chart ───────────── */
 
-	/** Rows a lane may grow to on a display, tighter as the screen asks. */
-	const laneRows = $derived(laneRowLimit(data.showNames, fit?.tight ?? 0));
+	const laneRows = $derived(laneRowLimit(Boolean(fit), data.showNames));
 
 	/** The chart's day: today, or tomorrow in the evening. */
 	const chartDay = $derived(data.evening ? data.tomorrow : data.today);
@@ -306,6 +305,7 @@
 	class="ln"
 	class:fm={data.familyMode}
 	class:shift={fit?.shift}
+	class:compact={(fit?.tight ?? 0) >= 2}
 	class:pending={!shown}
 	aria-busy={!shown}
 	data-testid="today-body"
@@ -422,7 +422,7 @@
 					{blockName}
 					weather={gone('atmosphere') ? null : weatherRow}
 					quiet={data.quietDay ? quietWords : null}
-					maxRows={fit || !data.showNames ? laneRows : undefined}
+					maxRows={laneRows}
 					allDayRow={!data.showNames}
 				/>
 			{:else}
@@ -639,6 +639,10 @@
 		grid-template-columns: minmax(0, 1fr);
 		gap: 22px;
 		max-width: 96rem;
+	}
+	/* A tight display draws shorter rows rather than laying one block on another. */
+	.ln.compact {
+		--lane-row: 30px;
 	}
 	.top,
 	.band {
