@@ -160,7 +160,9 @@
 	<ul class="week grid gap-x-2.5 gap-y-5 xl:grid-cols-7" data-testid="week-board">
 		{#each days as date (date)}
 			<li
-				class="day min-w-0 {offset === 0 && date < today && !showEarlier ? 'max-xl:hidden' : ''}"
+				class="plan-day min-w-0 {offset === 0 && date < today && !showEarlier
+					? 'max-xl:hidden'
+					: ''}"
 				class:today={date === today}
 				aria-label={label(date)}
 			>
@@ -327,7 +329,7 @@
 		outline-offset: 2px;
 	}
 	@media (width >= 80rem) {
-		.day {
+		.plan-day {
 			display: flex;
 			flex-direction: column;
 			gap: 8px;
