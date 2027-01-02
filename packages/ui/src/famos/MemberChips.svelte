@@ -29,7 +29,7 @@
 	}
 
 	const chip = (on: boolean) =>
-		`flex min-h-11 items-center gap-2 rounded-full py-1 pr-3.5 pl-1 text-sm font-bold transition-colors ${on ? 'bg-surface text-ink shadow-lit ring-2' : 'bg-idle text-ink-soft'}`;
+		`flex min-h-11 items-center gap-2 rounded-full py-1 pr-3.5 pl-1 text-sm font-bold transition-colors ${on ? 'bg-tint text-primary ring-2 ring-inset' : 'bg-idle text-ink-soft'}`;
 </script>
 
 <div class="flex flex-wrap gap-2">
@@ -38,7 +38,7 @@
 			type="button"
 			aria-pressed={selected.length === 0}
 			onclick={() => (selected = [])}
-			class="{chip(selected.length === 0)} pl-3.5 ring-[var(--ink-soft)]"
+			class="{chip(selected.length === 0)} ring-primary pl-3.5"
 		>
 			{noneLabel}
 		</button>

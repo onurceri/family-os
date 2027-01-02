@@ -113,9 +113,9 @@
 	}
 
 	const chip = (on: boolean) =>
-		`min-h-11 rounded-full px-3.5 text-sm font-bold transition-colors ${on ? 'bg-primary text-on-primary' : 'bg-idle text-ink-soft hover:text-ink'}`;
+		`min-h-11 rounded-full px-3.5 text-sm font-bold transition-colors ${on ? 'bg-tint text-primary ring-primary ring-2 ring-inset' : 'bg-idle text-ink-soft hover:text-ink'}`;
 	const dayChip = (on: boolean) =>
-		`min-h-11 min-w-11 rounded-full text-sm font-bold transition-colors ${on ? 'bg-primary text-on-primary' : 'bg-idle text-ink-soft hover:text-ink'}`;
+		`min-h-11 min-w-11 rounded-full text-sm font-bold transition-colors ${on ? 'bg-tint text-primary ring-primary ring-2 ring-inset' : 'bg-idle text-ink-soft hover:text-ink'}`;
 </script>
 
 <div class="grid gap-2">
