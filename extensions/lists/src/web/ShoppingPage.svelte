@@ -478,10 +478,12 @@
 	];
 	let showBought = $state(false);
 
-	// From 40 rem of width the cart is a column beside the list, open; narrower it is folded under
-	// the list. Only with something in it: never a half-empty column.
+	// From 44 rem of width the cart is a column beside the list, open; narrower it is folded under
+	// the list. Only with something in it: never a half-empty column. Measured in rem (`need`), so
+	// larger text asks for more room.
 	let width = $state(0);
-	const twoColumns = $derived(width >= 640 && bought.length > 0);
+	let need = $state(0);
+	const twoColumns = $derived(need > 0 && width >= need && bought.length > 0);
 	const cartOpen = $derived(twoColumns || showBought);
 
 	// List management: "+" adds a list, the list's ⋯ renames or removes it. The name is typed in
@@ -679,6 +681,9 @@
 
 <Page template="list">
 	<div class="@container" bind:clientWidth={width}>
+		<div class="relative h-0 overflow-hidden" aria-hidden="true">
+			<div class="invisible absolute h-0 w-[44rem]" bind:offsetWidth={need}></div>
+		</div>
 		<ListsHeader
 			page="shopping"
 			subtitle={list && (toGet || bought.length)
