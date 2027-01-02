@@ -9,6 +9,7 @@ import {
 	parseExtensionList,
 	sourceEntries,
 } from './extension-loading.js';
+import { keepFirstReads } from './first-reads.js';
 
 /**
  * Registers the web half of every extension the server runs. Read what they contribute through
@@ -71,6 +72,8 @@ export function keepExtensionsOffline(): void {
 	void navigator.serviceWorker.ready.then((reg) => {
 		reg.active?.postMessage({ type: 'CACHE_EXTENSIONS', files });
 		reg.active?.postMessage({ type: 'OFFLINE_READS', paths });
+		// After the paths above, so the worker knows which of the reads to keep.
+		keepFirstReads(reg.active);
 	});
 }
 

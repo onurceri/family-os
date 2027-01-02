@@ -105,7 +105,33 @@ self.addEventListener('message', (event) => {
 	if (event.data?.type === 'CLEAR_API_CACHE') event.waitUntil(caches.delete(API_CACHE));
 	if (event.data?.type === 'CACHE_EXTENSIONS') event.waitUntil(keepExtensions(event.data.files));
 	if (event.data?.type === 'OFFLINE_READS') event.waitUntil(keepReads(event.data.paths));
+	if (event.data?.type === 'KEEP_READS') event.waitUntil(keepMissedReads(event.data.urls));
 });
+
+/**
+ * Reads the allow-listed ones of these again and keeps them: the app names what it read while
+ * this worker did not yet control it (the very first visit).
+ */
+async function keepMissedReads(urls: unknown): Promise<void> {
+	if (!Array.isArray(urls)) return;
+	await readsLoaded;
+	const cache = await caches.open(API_CACHE);
+	await Promise.all(
+		urls
+			.filter((url): url is string => typeof url === 'string')
+			.map((url) => new URL(url, self.location.origin))
+			.filter(
+				(url) =>
+					url.origin === self.location.origin &&
+					url.pathname.startsWith(API_PREFIX) &&
+					isOfflineRead(url.pathname),
+			)
+			.map(async (url) => {
+				const response = await fetch(url.href).catch(() => undefined);
+				if (response?.status === 200) await cache.put(url.href, response);
+			}),
+	);
+}
 
 /**
  * Keeps exactly the extension files the app names: drops the others (older builds, removed

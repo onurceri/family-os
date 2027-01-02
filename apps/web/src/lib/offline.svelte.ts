@@ -143,7 +143,11 @@ class Offline {
 const LAST_MEMBER_KEY = 'famos-offline-member';
 
 function clearCachedReads(): void {
-	navigator.serviceWorker?.controller?.postMessage({ type: 'CLEAR_API_CACHE' });
+	const clear = { type: 'CLEAR_API_CACHE' };
+	const sw = navigator.serviceWorker;
+	if (sw?.controller) sw.controller.postMessage(clear);
+	// On the first visit no worker controls the page yet, but it may already hold copies.
+	else void sw?.getRegistration().then((reg) => reg?.active?.postMessage(clear));
 }
 
 export const offline = new Offline();
