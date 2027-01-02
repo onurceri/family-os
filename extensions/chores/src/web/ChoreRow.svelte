@@ -126,11 +126,15 @@
 				: ''}">{chore.title}</b
 		>
 		<small class="text-ink-soft flex flex-wrap items-center gap-x-1 text-[0.8125rem] leading-snug">
-			<span class={!finished && group === 'overdue' ? 'text-attention font-bold' : ''}>{lead}</span>
-			{#if rest}<span class="min-w-0 truncate">&middot; {rest}</span>{/if}
+			<!-- The dot ends a part, so a wrapped line never starts with one. -->
+			<span class={!finished && group === 'overdue' ? 'text-attention font-bold' : ''}
+				>{lead}{#if rest || waiting}&nbsp;&middot;{/if}</span
+			>
+			{#if rest}<span class="min-w-0 truncate"
+					>{rest}{#if waiting}&nbsp;&middot;{/if}</span
+				>{/if}
 			{#if waiting}
-				<span class="shrink-0 font-semibold" data-testid="waiting-mark"
-					>&middot; {t('waiting_to_send')}</span
+				<span class="shrink-0 font-semibold" data-testid="waiting-mark">{t('waiting_to_send')}</span
 				>
 			{/if}
 			<AwaitingMark id={chore.id} />
