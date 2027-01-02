@@ -376,7 +376,8 @@
 		<TodayBlock block={data.menuFor('day')}>
 			<TodaySection title={dayTitle} href={data.dayHref} more={t('home_day_link')}>
 				{#if columns}
-					<div class="mcols" data-testid="member-days">
+					<!-- Without names (a display may hide them) there are no columns, nor their colors. -->
+					<div class="mcols" class:none={data.days.people.length === 0} data-testid="member-days">
 						{#each data.days.people as person (person.memberId)}
 							{@const m = memberOf(person.memberId)}
 							{#if m}
@@ -395,10 +396,16 @@
 					</div>
 					{#if data.days.family.length > 0}
 						<!-- What is for everyone runs across, under the people, on their colors. -->
-						<div class="together" data-testid="member-days-together">
-							<div class="colors" aria-hidden="true">
-								{#each data.members as m (m.id)}<i style={colorVars('m', m.color)}></i>{/each}
-							</div>
+						<div
+							class="together"
+							class:alone={data.days.people.length === 0}
+							data-testid="member-days-together"
+						>
+							{#if data.days.people.length > 0}
+								<div class="colors" aria-hidden="true">
+									{#each data.members as m (m.id)}<i style={colorVars('m', m.color)}></i>{/each}
+								</div>
+							{/if}
 							<MemberDay
 								member={anyone}
 								items={dayOf(data.days.family, anyoneMax ?? 3)}
@@ -659,6 +666,10 @@
 			<span class="unit-name" data-tools aria-hidden="true"
 				>{nameOf(id)}<small>{t('edit_empty')}</small></span
 			>
+			<!-- A block that keeps its heading when it has nothing says so under it. -->
+			{#if (id === 'needs' && data.needsTotal === 0) || (id === 'ahead' && data.aheadTotal === 0)}
+				<small class="still-empty" data-tools>{t('edit_empty')}</small>
+			{/if}
 			<div class="tools" data-tools>
 				<ArrangeGrip {arrange} {id} class="bg-primary text-primary-foreground !size-9" />
 				<button
@@ -802,7 +813,7 @@
 	.editing {
 		position: relative;
 		/* Room for the tools that stand above a block, clear of the link its label may have. */
-		padding-block-start: 24px;
+		padding-block-start: 34px;
 	}
 	.editing .col {
 		gap: 46px;
@@ -828,7 +839,7 @@
 	.tools {
 		position: absolute;
 		z-index: 5;
-		inset-block-start: -30px;
+		inset-block-start: -40px;
 		inset-inline-end: -10px;
 		display: flex;
 		gap: 4px;
@@ -848,6 +859,14 @@
 	}
 	.editing .col > [data-unit]:not(:has(> :not([data-tools]))) > .unit-name {
 		display: block;
+	}
+	.still-empty {
+		display: block;
+		font-size: 0.75rem;
+		color: var(--ink-soft);
+	}
+	.editing .col > [data-unit]:not(:has(> :not([data-tools]))) > .still-empty {
+		display: none;
 	}
 	.drop {
 		display: grid;
@@ -869,10 +888,13 @@
 		gap: 10px;
 		min-width: 0;
 	}
-	.bell:not(:empty) {
-		display: flex;
-		align-items: center;
-		gap: 2px;
+	/* The phone's only: from 768 px the side bar has the bell and the page's end the editing. */
+	@media (max-width: 767.98px) {
+		.bell:not(:empty) {
+			display: flex;
+			align-items: center;
+			gap: 2px;
+		}
 	}
 	.clockrow {
 		display: flex;
@@ -969,6 +991,12 @@
 	}
 	.together :global(.mday) {
 		border-top: 0;
+	}
+	.mcols.none {
+		display: none;
+	}
+	.together.alone {
+		margin-top: 0;
 	}
 	.mcols {
 		display: grid;
