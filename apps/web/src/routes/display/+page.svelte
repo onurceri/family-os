@@ -576,21 +576,25 @@
 		{#if pages.length > 0 && !held}
 			<!-- Where the screen is in its turn; a tap on a dot goes there. -->
 			<nav class="dots" aria-label={t('display_pages_label')} data-testid="display-dots">
-				{#each dots as dot, i (dot.id)}
-					<button
-						type="button"
-						class="pagedot"
-						aria-label={dot.name}
-						aria-current={shownIndex === i ? 'true' : undefined}
-						onclick={() => (rotation = goTo(i, Date.now(), rotationConfig))}
-					>
-						<span
-							class="{bleeding
-								? 'day bg-on-color ring-backdrop/60 ring-1'
-								: 'bg-ink'} {shownIndex === i ? '' : 'opacity-30'}"
-						></span>
-					</button>
-				{/each}
+				<div class="track" class:onphoto={bleeding}>
+					{#each dots as dot, i (dot.id)}
+						<button
+							type="button"
+							class="pagedot"
+							aria-label={dot.name}
+							aria-current={shownIndex === i ? 'true' : undefined}
+							onclick={() => (rotation = goTo(i, Date.now(), rotationConfig))}
+						>
+							<span
+								class="{bleeding ? 'day bg-on-color' : 'bg-ink'} {shownIndex === i
+									? ''
+									: bleeding
+										? 'opacity-45'
+										: 'opacity-30'}"
+							></span>
+						</button>
+					{/each}
+				</div>
 			</nav>
 		{/if}
 
@@ -724,7 +728,23 @@
 		justify-content: center;
 		pointer-events: none;
 	}
+	.track {
+		display: flex;
+		position: relative;
+	}
+	/* On a photo the dots stand on a dark pill, so they read on a white one too. The pill is as
+	   wide as the row of targets, whose margins overlap. */
+	.track.onphoto::before {
+		content: '';
+		position: absolute;
+		inset-inline: 0;
+		top: 12px;
+		height: 20px;
+		border-radius: 9999px;
+		background: color-mix(in srgb, var(--backdrop) 55%, transparent);
+	}
 	.pagedot {
+		position: relative;
 		pointer-events: auto;
 		display: grid;
 		place-items: center;
