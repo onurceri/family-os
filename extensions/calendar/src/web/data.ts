@@ -20,6 +20,11 @@ export function loadRange(from: string, to: string): Promise<Occurrence[]> {
 	);
 }
 
+/** Whether the calendar holds nothing at all: no event and no subscribed calendar. */
+export async function loadStatus(): Promise<{ empty: boolean }> {
+	return unwrap(await api.GET('/api/v1/calendar/status'));
+}
+
 /** The marked events that have not started (shared by Today's card and a display's widget). */
 export function loadCountdowns(): Promise<Countdowns> {
 	return sharedRead('/api/v1/calendar/countdowns', async () =>
@@ -61,6 +66,11 @@ export async function replaceEvent(
 export async function deleteEvent(id: string, occurrence?: string): Promise<Outcome> {
 	const body = occurrence ? { id, occurrence } : { id };
 	return unwrap(await api.POST('/api/v1/actions/calendar.deleteEvent', { body })).status;
+}
+
+export async function restoreEvent(id: string, occurrence?: string): Promise<Outcome> {
+	const body = occurrence ? { id, occurrence } : { id };
+	return unwrap(await api.POST('/api/v1/actions/calendar.restoreEvent', { body })).status;
 }
 
 export { onDay } from './board.js';

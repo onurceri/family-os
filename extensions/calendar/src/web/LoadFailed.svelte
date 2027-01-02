@@ -4,12 +4,12 @@
 	import { useCalendar } from './i18n.js';
 
 	/** A list that could not be read: says so and offers another try. */
-	const { onretry }: { onretry: () => void } = $props();
+	const { onretry, message }: { onretry: () => void; message?: string } = $props();
 	const { t } = useCalendar();
 </script>
 
 <div class="grid gap-2" role="alert">
-	<Notice tone="alert">{t('load_failed')}</Notice>
+	<Notice tone="alert">{message ?? t('load_failed')}</Notice>
 	<div>
 		<Button variant="outline" size="sm" onclick={onretry}>{t('load_retry')}</Button>
 	</div>

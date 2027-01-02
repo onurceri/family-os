@@ -278,3 +278,7 @@ export const snapSlot = (minutes: number): number => Math.min(1410, Math.floor(m
 
 /** A stretch of six hours or more (someone at work): drawn hollow, behind the day's other events. */
 export const isLongBlock = (start: number, end: number): boolean => end - start >= 6 * HOUR_MS;
+
+/** The day view's lines under a title: who, where and when, each one only when known. */
+export const dayLines = (who: string, location: string | null, range: string): string[] =>
+	[who, location ?? '', range].filter(Boolean);

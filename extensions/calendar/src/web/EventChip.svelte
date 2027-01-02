@@ -5,7 +5,7 @@
 	import { isPast, stripeBackground, stripeColors } from './board.js';
 	import { timeLabel } from './format.js';
 	import { useCalendar } from './i18n.js';
-	import { BLOCK, blockFit, isLongBlock } from './layout.js';
+	import { BLOCK, blockFit, dayLines, isLongBlock } from './layout.js';
 	import { canvasMeasure, titleFitter } from './title-fit.js';
 	import { isWaiting } from './waiting.js';
 
@@ -98,9 +98,7 @@
 	);
 	// The lines under the title: who and where in the week; in the day view who, where and when each
 	// on its own line when all of them fit, otherwise the week's one line.
-	const details = $derived(
-		showDetails ? [who || time, occurrence.location ?? '', range].filter(Boolean) : [sub],
-	);
+	const details = $derived(showDetails ? dayLines(who, occurrence.location, range) : [sub]);
 	// Whether the title is wider than one line of the block: then the second line is the title's,
 	// not the time's. The block is as wide as its button; the title has what is left of its border
 	// and its padding (3 px edge side 10 px, other side 6 px, or 16 beside the hourglass).

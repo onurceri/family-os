@@ -124,7 +124,7 @@
 				/>
 				{t('field_all_day')}{@render check('allDay')}
 			</label>
-			<div class="grid grid-cols-2 gap-3">
+			<div class="grid grid-cols-2 items-start gap-3">
 				<div class="grid gap-1.5 {value.allDay ? '' : 'col-span-2'}">
 					<Label for={id('date')}>{t('field_date')}{@render check('date')}</Label>
 					<Input

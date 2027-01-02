@@ -4,6 +4,7 @@ import {
 	blockFit,
 	blockHeight,
 	clipToDay,
+	dayLines,
 	FIT_LEAD,
 	firstVisibleHour,
 	fitHour,
@@ -365,5 +366,12 @@ describe('fitted board', () => {
 		const visible = placed.filter((p) => !p.hidden).length;
 		expect(more).toHaveLength(1);
 		expect(visible + (more[0]?.count ?? 0)).toBe(8);
+	});
+});
+
+describe('dayLines', () => {
+	it('says the time once for an event with nobody and no place', () => {
+		expect(dayLines('', null, '19:30–20:30')).toEqual(['19:30–20:30']);
+		expect(dayLines('Ada', 'Hall', '19:30–20:30')).toEqual(['Ada', 'Hall', '19:30–20:30']);
 	});
 });

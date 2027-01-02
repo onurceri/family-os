@@ -468,6 +468,16 @@ export const refreshJob = defineJob({
 	},
 });
 
+/** Whether any calendar is followed, with or without events. */
+export async function hasSubscriptions(db: UnitOfWork['db']): Promise<boolean> {
+	const one = await events(db)
+		.selectFrom('calendar_subscriptions')
+		.select('id')
+		.limit(1)
+		.executeTakeFirst();
+	return one !== undefined;
+}
+
 /** Occurrences of all subscriptions overlapping the inclusive local date range. */
 export async function externalOccurrencesBetween(
 	db: UnitOfWork['db'],

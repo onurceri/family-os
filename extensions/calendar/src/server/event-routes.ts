@@ -14,7 +14,7 @@ import { upcomingCountdowns } from './countdown.ts';
 import { MAX_RANGE_DAYS } from './find-events.ts';
 import { api } from './public.ts';
 import { events, occurrencesBetween, sortOccurrences, toDetail } from './store.ts';
-import { externalOccurrencesBetween } from './subscriptions.ts';
+import { externalOccurrencesBetween, hasSubscriptions } from './subscriptions.ts';
 
 export const listOccurrences = defineRoute({
 	method: 'get',
@@ -36,6 +36,24 @@ export const listOccurrences = defineRoute({
 			externalOccurrencesBetween(ctx.db, query.from, query.to, timeZone),
 		]);
 		return sortOccurrences([...own, ...external], timeZone);
+	},
+});
+
+export const getStatus = defineRoute({
+	method: 'get',
+	path: '/status',
+	operationId: 'calendar.getStatus',
+	summary: 'Whether the calendar holds nothing at all: no event and no subscribed calendar',
+	requires: calendarView.id,
+	response: z.object({ empty: z.boolean() }),
+	async handle(ctx) {
+		const event = await events(ctx.db)
+			.selectFrom('calendar_events')
+			.select('id')
+			.where('deleted_at', 'is', null)
+			.limit(1)
+			.executeTakeFirst();
+		return { empty: !event && !(await hasSubscriptions(ctx.db)) };
 	},
 });
 

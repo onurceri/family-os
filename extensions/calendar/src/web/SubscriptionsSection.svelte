@@ -38,6 +38,7 @@
 	} from './data.js';
 	import { useCalendar } from './i18n.js';
 	import LoadFailed from './LoadFailed.svelte';
+	import { addressError } from './subscription-address.js';
 	import { readList } from './reload-list.js';
 
 	/**
@@ -118,8 +119,14 @@
 	let showErrors = $state(false);
 	const errors = $derived({
 		...(name.trim() ? {} : { name: FIELD_REASON.name }),
-		...(!panel?.id && !url.trim() ? { url: FIELD_REASON.required } : {}),
+		...urlError(),
 	} as Record<string, string>);
+	// An empty address when editing keeps the stored one.
+	function urlError() {
+		if (!url.trim()) return panel?.id ? {} : { url: FIELD_REASON.required };
+		const reason = addressError(url, allowLocal);
+		return reason ? { url: reason } : {};
+	}
 
 	// The defaults (on the day, at the family's time; the default lead) are saved as none chosen.
 	const timing = () => ({
