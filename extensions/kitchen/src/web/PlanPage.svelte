@@ -3,13 +3,22 @@
 	import { IconButton, wide } from '@famos/ui/famos';
 	import { Button } from '@famos/ui/button';
 	import { latestOnly } from '@famos/ui/latest-only';
-	import { ChevronDown, ChevronLeft, ChevronRight, Plus, X } from '@lucide/svelte';
+	import { ChevronDown, ChevronLeft, ChevronRight, Plus, ShoppingCart, X } from '@lucide/svelte';
 	import type { MealEntry, MealSlot, RecipeSummary } from '../contract/index.js';
-	import { loadMeals, loadRecipes, type Outcome, removeMeal } from './data.js';
+	import {
+		addToShopping,
+		loadMeals,
+		loadRecipe,
+		loadRecipes,
+		loadShoppingLists,
+		type Outcome,
+		removeMeal,
+	} from './data.js';
 	import { useKitchen } from './i18n.js';
 	import KitchenFrame from './KitchenFrame.svelte';
 	import { slotLines, weekOffset } from './plan.js';
 	import PlanPanel from './PlanPanel.svelte';
+	import { shoppingSummary, type ShoppingOutcome } from './shopping-summary.js';
 
 	/**
 	 * The Meal plan tab: one week at a time. Seven columns from 1280 px, a day after the other
@@ -79,6 +88,51 @@
 		const tonight = meals.find((m) => m.date === today && m.slot === 'dinner');
 		return tonight ? `${line} ${t('plan_tonight', { title: tonight.title })}` : line;
 	});
+	// The week's ingredients in one tap, while there is a shopping list to put them on. Lists may
+	// be off or hidden from this person.
+	let hasLists = $state(false);
+	function readLists() {
+		void loadShoppingLists().then(
+			(lists) => (hasLists = lists.length > 0),
+			() => (hasLists = false),
+		);
+	}
+	$effect(() => {
+		if (!app.can('kitchen.view')) return;
+		readLists();
+		return app.onEvent('core.features.', () => readLists());
+	});
+	/** The recipes still to be cooked in the shown week. */
+	const toCook = $derived([
+		...new Set(
+			meals.flatMap((m) => (m.recipeId && (offset !== 0 || m.date >= today) ? [m.recipeId] : [])),
+		),
+	]);
+	let buying = $state(false);
+	async function planToShopping() {
+		buying = true;
+		const total: ShoppingOutcome = { added: 0, alreadyThere: 0, existing: [], unknownLines: [] };
+		try {
+			for (const id of toCook) {
+				// A recipe put away since it was planned has nothing to add.
+				const recipe = await loadRecipe(id).catch(() => null);
+				const lines = recipe?.ingredients ?? [];
+				for (let at = 0; at < lines.length; at += 50) {
+					const result = await addToShopping(id, lines.slice(at, at + 50));
+					total.added += result.added;
+					total.alreadyThere += result.alreadyThere;
+					total.unknownLines.push(...result.unknownLines);
+				}
+			}
+			if (app.access('kitchen.addIngredientsToShopping') === 'suggest') app.sentForApproval();
+			else app.toast(shoppingSummary(total, t).headline || t('shopping_nothing_new'));
+		} catch {
+			app.toast(t('shopping_error'));
+		} finally {
+			buying = false;
+		}
+	}
+
 	// A narrow screen lists the days one under another: this week's past days start folded.
 	let showEarlier = $state(false);
 	const earlier = $derived(offset === 0 ? days.filter((d) => d < today).length : 0);
@@ -138,6 +192,11 @@
 		>
 		{#if offset !== 0}
 			<Button variant="outline" onclick={() => (offset = 0)}>{t('this_week')}</Button>
+		{/if}
+		{#if hasLists && toCook.length > 0 && app.access('kitchen.addIngredientsToShopping') !== 'no'}
+			<Button variant="secondary" class="ms-auto" disabled={buying} onclick={planToShopping}>
+				<ShoppingCart class="size-4" aria-hidden="true" />{t('plan_to_shopping')}
+			</Button>
 		{/if}
 	</div>
 

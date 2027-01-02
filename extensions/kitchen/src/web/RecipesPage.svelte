@@ -12,10 +12,11 @@
 		wide,
 		openPath,
 	} from '@famos/ui/famos';
+	import { todayIn, weekOf } from '@famos/time';
 	import { CalendarPlus, CookingPot, Plus, Search } from '@lucide/svelte';
 	import type { Snippet } from 'svelte';
 	import type { RecipeSummary } from '../contract/index.js';
-	import { createRecipe, loadRecipes, recipePhotoUrl } from './data.js';
+	import { createRecipe, loadMeals, loadRecipes, recipePhotoUrl } from './data.js';
 	import { emptyRecipe, type RecipeFormValue, toFields, validate } from './form.js';
 	import { useKitchen } from './i18n.js';
 	import KitchenFrame from './KitchenFrame.svelte';
@@ -36,7 +37,17 @@
 	let tag = $state('');
 	let loaded = $state(false);
 	let loadError = $state(false);
+	let planned = $state(0);
+	async function loadPlanned() {
+		const days = weekOf(todayIn(app.timeZone(), Date.now()), app.weekStart());
+		const [first = '', last = ''] = [days[0], days[6]];
+		planned = await loadMeals(first, last).then(
+			(meals) => meals.length,
+			() => 0,
+		);
+	}
 	async function load() {
+		void loadPlanned();
 		try {
 			all = await loadRecipes();
 			loadError = false;
@@ -74,6 +85,17 @@
 	let busy = $state(false);
 	const errors = $derived(showErrors ? validate(form) : {});
 	const empty = $derived(loaded && !loadError && all.length === 0);
+	/** Under the title: how many recipes there are, and how much of this week is planned. */
+	const status = $derived(
+		all.length === 0
+			? undefined
+			: [
+					t('recipes_count', { count: all.length }),
+					planned ? t('plan_summary', { count: planned }) : '',
+				]
+					.filter(Boolean)
+					.join(' '),
+	);
 	// From 1024 px the recipes are a pane beside the chosen one, which then holds the title.
 	const paned = $derived(wide.current && !empty && (Boolean(selectedDetail) || all.length > 0));
 
@@ -220,10 +242,11 @@
 
 <PlanPanel open={planning !== null} recipe={planning} onclose={() => (planning = null)} />
 
-<KitchenFrame tab="recipes" headerActions={empty ? undefined : add} bare={paned}>
+<KitchenFrame tab="recipes" subtitle={status} headerActions={empty ? undefined : add} bare={paned}>
 	{#snippet children(tabs)}
 		<ListDetail
 			title={paned ? t('title') : undefined}
+			subtitle={paned ? status : undefined}
 			paneActions={paneAdd}
 			paneTop={tabs}
 			selected={!!selectedDetail}
