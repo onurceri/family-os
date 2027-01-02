@@ -101,3 +101,4 @@ A screen or a family device can go fully black at night, so a screen in a bedroo
 - For a screen that lights a bedroom, turn on **Dark screen at night** ([Sleep hours](#sleep-hours)).
 - An old tablet, Android photo frame or fridge browser works if its browser is Chrome (or Android WebView) 106 or newer, Safari 16.4 or newer, or Firefox 114 or newer. If it says FamilyOS could not open, update the browser or the system, then tap **Try again**.
 - If it shows an old state, reload; it retries by itself when the network returns.
+- A screen that starts while FamilyOS cannot be reached shows a large clock and the date, with a small note at the bottom, until the connection is back.
